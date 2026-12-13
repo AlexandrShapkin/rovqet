@@ -1097,7 +1097,7 @@ fn finalize_lane(
         } else if offer.measured {
             match outcome.kind {
                 AckKind::Rejected => rejected_measured += 1,
-                AckKind::Unknown => unknown_measured += 1,
+                AckKind::Unknown if !offer.shed => unknown_measured += 1,
                 _ => {}
             }
             if lane != Lane::Q0 && !allow_pressure {

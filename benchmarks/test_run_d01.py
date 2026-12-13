@@ -73,7 +73,7 @@ class D01RunnerTests(unittest.TestCase):
         command = D01.generator_command(profiles["P4"], "127.0.0.1:1", 42,
                                         Path("/tmp/out"), 1.0, 3.0, 3000)
         for expected in (
-            "--q0-rate", "1000", "--q1-rate", "100", "--q2-rate", "10",
+            "--q0-rate", "1000", "--q1-rate", "50", "--q2-rate", "10",
             "--q1-topic", "durable", "--q2-topic", "durable-q2",
             "--q2-voters", "3", "--q2-healthy", "true",
             "--q0-allow-pressure", "false",

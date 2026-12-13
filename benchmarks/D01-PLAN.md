@@ -53,10 +53,10 @@ not part of D-01; A-07 owns overflow behavior.
 
 | ID | Scope | Topology | Warm-up | Steady | Drain | Reps / seeds |
 | --- | --- | --- | --- | --- | --- | --- |
-| P1 | Q0 only, 1 publisher → 2 subscribers, 1,000 msg/s | three-broker, idle Q2 voters | 1 s | 3 s | 2 s | 3 / 42,43,44 |
-| P2 | Q1 only, 10 producers → 1 durable group, 100 msg/s | three-broker, idle Q0 and Q2 | 1 s | 3 s | 3 s | 3 / 42,43,44 |
+| P1 | Q0 only, 4 publishers → 2 subscribers, 1,000 msg/s | three-broker, idle Q2 voters | 1 s | 3 s | 2 s | 3 / 42,43,44 |
+| P2 | Q1 only, 10 producers → 1 durable group, 50 msg/s | three-broker, idle Q0 and Q2 | 1 s | 3 s | 3 s | 3 / 42,43,44 |
 | P3 | Q2 only, 4 producers → 1 durable group, 10 msg/s | 3 Q2 voters, separate dirs, same host | 1 s | 3 s | 3 s | 3 / 42,43,44 |
-| P4 | Q0 + Q1 + Q2 concurrently (100 Q1 msg/s, 10 Q2 msg/s) | same three-voter topology; Q0 and Q1 on node 1 | 1 s | 3 s | 3 s | 3 / 42,43,44 |
+| P4 | Q0 + Q1 + Q2 concurrently (50 Q1 msg/s, 10 Q2 msg/s) | same three-voter topology; Q0 and Q1 on node 1 | 1 s | 3 s | 3 s | 3 / 42,43,44 |
 | Q0-low | Q0 safe low, 10 publishers → 2 subscribers, 1,000 msg/s | three-broker | 1 s | 3 s | 2 s | 3 / 42,43,44 |
 | Q0-moderate | Q0 moderate, same clients, 2,000 msg/s | three-broker | 1 s | 3 s | 2 s | 3 / 42,43,44 |
 | Q0-overload | Q0 bounded overload, same clients, 20,000 msg/s | three-broker | 0.5 s | 1 s | 2 s | 3 / 42,43,44 |

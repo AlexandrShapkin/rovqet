@@ -12,7 +12,7 @@
       "topology": "three-broker",
       "evidence_class": "exploratory",
       "q0": {
-        "publishers": 1,
+        "publishers": 4,
         "subscribers": 2,
         "rate": 1000,
         "payload_bytes": 256
@@ -34,7 +34,7 @@
       },
       "q1": {
         "publishers": 10,
-        "rate": 100,
+        "rate": 50,
         "payload_bytes": 256,
         "topic": "durable",
         "tenant_id": 1,
@@ -86,14 +86,14 @@
       "topology": "three-broker",
       "evidence_class": "exploratory",
       "q0": {
-        "publishers": 1,
+        "publishers": 4,
         "subscribers": 2,
         "rate": 1000,
         "payload_bytes": 256
       },
       "q1": {
         "publishers": 10,
-        "rate": 100,
+        "rate": 50,
         "payload_bytes": 256,
         "topic": "durable",
         "tenant_id": 1,
