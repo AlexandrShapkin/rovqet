@@ -1244,14 +1244,14 @@
         "C-05",
         "C-06"
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "architecture": "14",
       "proof": "Independent oracle, one-node failure and no-quorum rejection",
       "paths": [
         "crates/testkit/"
       ],
       "evidence": {
-        "validation_run": "Fresh authoritative verification executed in the current worktree on top of fafa557c45790dba2b98011b16fd9078f3416e65: the C-07 five-scenario live campaign passed 5/5 with its own aggregate oracle PASS (217 records, 6 reused-evidence citations), the q1 oracle suite passed 120 tests, and the retained-capture mutation/provenance suite passed 13 tests. Evidence is under benchmarks/evidence/c07-cluster-fault-gate/authoritative-verification/: fault-gate.jsonl (the parent-owned journal), campaign.stdout, oracle.json, mutations.stdout and provenance.json. The capture ran with C07_EVIDENCE_DIR pointed at an isolated temporary directory and was copied unmodified; provenance.json records the SHA256 of every staged file and of every reused source, and the mutation suite re-verifies them. Earlier captures (ordered-verification/, final-verification/, case-bound-*) are retained as historical and are not the current gate.",
+        "validation_run": "Fresh authoritative verification executed in the current worktree on top of fafa557c45790dba2b98011b16fd9078f3416e65: the C-07 five-scenario live campaign passed 5/5 with its own aggregate oracle PASS (217 records, 6 reused-evidence citations), the q1 oracle suite passed 120 tests, and the retained-capture mutation/provenance suite passed 13 tests. Evidence is under benchmarks/evidence/c07-cluster-fault-gate/authoritative-verification/: fault-gate.jsonl (the parent-owned journal), campaign.stdout, oracle.json, mutations.stdout and provenance.json. The capture ran with C07_EVIDENCE_DIR pointed at an isolated temporary directory and was copied unmodified; provenance.json records the SHA256 of every staged file and of every reused source, and the mutation suite re-verifies them. Earlier captures (ordered-verification/, final-verification/, case-bound-*) are retained as historical and are not the current gate. The candidate was pushed as fad202d7a93d74f3ce92887fbe2300a7cb6ae968 and its exact-head GitHub Actions run 49104596442 is green on all six jobs.",
         "validation_commands": [
           "cargo fmt --all -- --check",
           "cargo check --workspace --locked",
@@ -1301,14 +1301,14 @@
         "evidence": "benchmarks/evidence/c07-cluster-fault-gate/authoritative-verification/ is the current capture (fault-gate.jsonl, oracle.json, campaign.stdout, mutations.stdout, provenance.json, SHA256SUMS); the directory-level SHA256SUMS verifies with sha256sum -c. The index README.md distinguishes the current capture from the historical ordered-verification/, final-verification/ and case-bound-* runs.",
         "commit": "Campaign commits 356d036, b0d0627, f5282d2, bc56efd, 6e6d84a, d2c90d1, c28b23e, 7eabdf3, 000d02c and 890ab6d; this executed matrix and the evidence-index update are the documentation commit \"docs(c07): record the executed fault gate matrix\" on top of 890ab6d.",
         "verification": "The current oracle re-derives the ordered proofs instead of trusting scenario verdicts: F2 requires the raw publication, delivery, ACK_COMMITTED on exactly the two surviving voters and the original-storage catch-up in order; F3 requires the surviving cursor to stay unchanged through the actual continuous minority interval and rejects any cursor justified by an ACK observed later; F8 requires a complete exact-run scenario-15 journal and independently checks the corruption offset against the committed log record, the affected replica's non-zero checksum refusal with no presented state, and the healthy majority's unchanged committed chain. Retained mutations of the real captures (including a line-boundary truncation of the cited F8 journal and an outage-cursor change with the recovery ACK left intact) are rejected. final-verification/ is preserved but superseded: its saved PASS came from an oracle that accepted the incomplete F2 witness, and the current oracle rejects that journal.",
-        "ci_run": "GitHub Actions run 45523659863 for 890ab6d, the validated source, is green with all six jobs (docs, rust, q2-publish, q1-q2-wire, q1-q2-isolation, c07-fault-gate). The recording commit on top changes only this ledger and the C-07 evidence index; its own run is verified after push.",
+        "ci_run": "Candidate verification commit fad202d7a93d74f3ce92887fbe2300a7cb6ae968: GitHub Actions run 49104596442 is green with all six jobs (docs, rust, c07-fault-gate, q2-publish, q1-q2-isolation, q1-q2-wire). The earlier run 45523659863 for 890ab6d is historical. The documentation commit that records this run is verified by its own separate run after push, so no commit records its own SHA.",
         "limitations": [
           "The broker exposes one Q2 route per process, so cross-partition isolation is proven at the shard and adapter level with a real three-voter Raft group (crates/consensus/tests/three_voters.rs::two_partitions_in_one_shard_group_stay_independent) and not at the client route level; no two-route wire isolation is claimed.",
           "All campaigns are loopback on one host with three processes; they do not establish independent physical failure domains, multi-host independence or a production operating profile.",
           "The crash scenarios are process crashes (SIGKILL) on disposable storage; they do not certify power-loss safety.",
           "Metadata authority expiry is observed through the DLQ-configured route's authority line (\"Q1 DLQ authority: epoch=7 owner=3 lease_ms=200\"); no separate metadata-expiry probe is claimed."
         ],
-        "next_action": "Pending independent review and final-head CI; D-01 remains TODO and untouched.",
+        "next_action": "C-07 is DONE. D-01 remains TODO and is not started by this package.",
         "final_verification": "benchmarks/evidence/c07-cluster-fault-gate/authoritative-verification/"
       }
     },
