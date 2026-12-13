@@ -565,6 +565,7 @@ fn coordinator_options(directory: std::path::PathBuf) -> crate::q1::Options {
         retry_initial: Duration::from_millis(10),
         retry_max: Duration::from_millis(100),
         dlq: None,
+        diag_prefix: None,
     }
 }
 
@@ -1141,6 +1142,7 @@ mod migration_tests {
                 retry_initial: Duration::from_millis(10),
                 retry_max: Duration::from_millis(100),
                 dlq: None,
+                diag_prefix: None,
             })
             .expect("the source route"),
         );
@@ -1405,6 +1407,7 @@ mod successor_tests {
             retry_initial: Duration::from_millis(10),
             retry_max: Duration::from_millis(100),
             dlq: None,
+            diag_prefix: None,
         }
     }
 

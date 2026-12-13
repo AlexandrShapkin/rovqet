@@ -9,6 +9,7 @@
 //!
 //! Loopback only and bounded inline payload: the shard transport refuses a non-loopback
 //! listener and [`MAX_INLINE_PAYLOAD_BYTES`] bounds what one Raft entry may carry.
+use crate::diag::{Diag, StageEvent};
 use rovqet_consensus::{
     ShardAuthority, ShardNode, ShardNodeConfig,
     sm::ShardState,
@@ -25,6 +26,7 @@ use std::{
     io,
     net::SocketAddr,
     path::PathBuf,
+    sync::Arc,
     time::{Duration, Instant},
 };
 
@@ -64,6 +66,8 @@ pub struct Options {
     /// Every voter of the group, including this node.
     pub peers: Vec<(u64, SocketAddr)>,
     pub bootstrap: bool,
+    /// Opt-in same-process stage journal prefix; `None` is the default.
+    pub diag_prefix: Option<PathBuf>,
 }
 
 fn invalid(message: impl Into<String>) -> io::Error {
@@ -154,6 +158,7 @@ impl Options {
             listen,
             peers,
             bootstrap,
+            diag_prefix: None,
         };
         if result.partition.tenant_id != 1
             || result.partition.topic_id <= 2
@@ -193,6 +198,7 @@ pub struct Route {
     options: Options,
     node_id: u64,
     leases: tokio::sync::Mutex<Leases>,
+    diag: Option<Arc<Diag>>,
 }
 
 impl Route {
@@ -227,6 +233,7 @@ impl Route {
         })
         .await
         .map_err(|error| io::Error::other(format!("Q2 route startup failed: {error}")))?;
+        let diag = Diag::open(options.diag_prefix.as_deref(), "q2").map_err(io::Error::other)?;
         Ok(Self {
             node,
             options,
@@ -236,6 +243,7 @@ impl Route {
                 sequence: 0,
                 entries: HashMap::new(),
             }),
+            diag,
         })
     }
     /// The configured Q2 topic this route serves.
@@ -748,6 +756,23 @@ impl Route {
         }
         let request_id = frame.request_id;
         let message_id = number::<16>(&frame, f::MESSAGE_ID)?;
+        let producer_epoch = number::<8>(&frame, f::PRODUCER_EPOCH)? as u64;
+        let sequence = number::<8>(&frame, f::PRODUCER_SEQUENCE)? as u64;
+        if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2RouteReceive {
+                at_ns: diag.now(),
+                request_id,
+                tenant_id: self.options.partition.tenant_id,
+                topic_id: self.options.partition.topic_id,
+                partition_id: self.options.partition.partition_id,
+                incarnation: self.options.incarnation.to_string(),
+                ownership_epoch: metadata_epoch,
+                producer_id: producer_id.to_string(),
+                producer_epoch,
+                sequence,
+                message_id: message_id.to_string(),
+            });
+        }
         let command = ShardCommand::Publish(ShardPublish {
             partition: self.options.partition,
             durable_class: 2,
@@ -755,13 +780,37 @@ impl Route {
             metadata_epoch,
             principal,
             producer_id,
-            producer_epoch: number::<8>(&frame, f::PRODUCER_EPOCH)? as u64,
-            sequence: number::<8>(&frame, f::PRODUCER_SEQUENCE)? as u64,
+            producer_epoch,
+            sequence,
             message_id,
             payload: frame.payload,
             payload_digest,
         });
-        match self.node.propose(command).await {
+        if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2ProposeBegin {
+                at_ns: diag.now(),
+                request_id,
+                message_id: message_id.to_string(),
+            });
+        }
+        let proposed = self.node.propose(command).await;
+        let (outcome, offset) = match &proposed {
+            Ok(ShardCommandResponse::Published { logical_offset, .. }) => {
+                ("published".to_string(), Some(*logical_offset))
+            }
+            Ok(other) => (format!("{other:?}"), None),
+            Err(error) => (format!("error:{error:?}"), None),
+        };
+        if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2ProposeEnd {
+                at_ns: diag.now(),
+                request_id,
+                message_id: message_id.to_string(),
+                outcome,
+                offset,
+            });
+        }
+        match proposed {
             Ok(ShardCommandResponse::Published { logical_offset, .. }) => {
                 let mut ack = Frame::new(FrameType::PubAck, request_id);
                 ack.fields = vec![
@@ -923,6 +972,7 @@ mod tests {
                 listen,
                 peers: vec![(1, listen)],
                 bootstrap: true,
+                diag_prefix: None,
             };
             match Route::open(options, 1, 7).await {
                 Ok(route) => {
@@ -1268,6 +1318,7 @@ mod tests {
                 listen: peers[index].1,
                 peers: peers.clone(),
                 bootstrap: index == 0,
+                diag_prefix: None,
             };
             let route = Route::open(options, index as u64 + 1, 7).await.unwrap();
             route.install_authority(Some(ShardAuthority { owner: 1, epoch: 5 }));

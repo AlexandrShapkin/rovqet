@@ -1,4 +1,5 @@
 //! One explicitly configured Q1 route for the trusted loopback development profile.
+use crate::diag::{Diag, StageEvent};
 use fs2::FileExt;
 use rovqet_core::{PartitionRef, PublishOutcome, QoS};
 use rovqet_durable::{Error as DurableError, Partition, PartitionConfig, PublishRequest};
@@ -56,6 +57,8 @@ pub struct Options {
     pub retry_initial: Duration,
     pub retry_max: Duration,
     pub dlq: Option<DlqOptions>,
+    /// Opt-in same-process stage journal prefix; `None` is the default.
+    pub diag_prefix: Option<PathBuf>,
 }
 fn invalid(message: impl Into<String>) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput, message.into())
@@ -147,6 +150,7 @@ impl Options {
                     .unwrap_or(30_000),
             ),
             dlq: None,
+            diag_prefix: None,
         };
         result.terminal_policy = match values
             .get("--q1-terminal-policy")
@@ -384,6 +388,7 @@ pub struct Route {
     partition: Partition,
     pub(crate) options: Options,
     dlq: Option<Arc<DlqRoute>>,
+    diag: Option<Arc<Diag>>,
     // Kept until the actor is drained and closed. Never unlink a lock file on crash/restart.
     _lock: File,
 }
@@ -575,10 +580,12 @@ impl Route {
         let partition = partition.map_err(|e| {
             io::Error::other(format!("Q1 recovery failed (history preserved): {e}"))
         })?;
+        let diag = Diag::open(options.diag_prefix.as_deref(), "q1").map_err(io::Error::other)?;
         Ok(Self {
             partition,
             options,
             dlq,
+            diag,
             _lock: lock,
         })
     }
@@ -1299,27 +1306,76 @@ impl Route {
         }
         let request_id = frame.request_id;
         let sequence = number::<8>(&frame, f::PRODUCER_SEQUENCE)? as u64;
+        let message_id = number::<16>(&frame, f::MESSAGE_ID)?;
+        let producer_epoch = number::<8>(&frame, f::PRODUCER_EPOCH)? as u64;
+        let diag = self.diag.clone();
+        if let Some(diag) = &diag {
+            diag.record(StageEvent::Q1RouteReceive {
+                at_ns: diag.now(),
+                request_id,
+                tenant_id: self.options.partition.tenant_id,
+                topic_id: self.options.partition.topic_id,
+                partition_id: self.options.partition.partition_id,
+                incarnation: self.options.incarnation.to_string(),
+                ownership_epoch: self.options.owner_epoch,
+                producer_id: producer_id.to_string(),
+                producer_epoch,
+                sequence,
+                message_id: message_id.to_string(),
+            });
+        }
         let request = PublishRequest {
             partition: self.options.partition,
             qos: QoS::Q1,
             ownership_epoch: self.options.owner_epoch,
             principal,
             producer_id,
-            producer_epoch: number::<8>(&frame, f::PRODUCER_EPOCH)? as u64,
+            producer_epoch,
             sequence,
-            message_id: number::<16>(&frame, f::MESSAGE_ID)?,
+            message_id,
             payload: frame.payload,
         };
         let pending = self
             .partition
             .try_publish_before(request, Instant::now() + Duration::from_millis(ttl))
             .map_err(map_error)?;
+        if let Some(diag) = &diag {
+            diag.record(StageEvent::Q1PartitionSubmit {
+                at_ns: diag.now(),
+                request_id,
+                message_id: message_id.to_string(),
+                producer_id: producer_id.to_string(),
+                sequence,
+            });
+        }
         #[cfg(feature = "fault-injection")]
         eprintln!("Q1_TEST_ADMITTED {producer_id} {sequence}");
         let partition = self.options.partition;
         let incarnation = self.options.incarnation;
         Ok(SessionReply::Deferred(Box::pin(async move {
-            match pending.wait_async().await.map_err(map_error)? {
+            let settled = pending.wait_async().await;
+            let (outcome, offset, offset_incarnation) = match &settled {
+                Ok(PublishOutcome::CommittedLocal(offset)) => (
+                    "committed_local".to_string(),
+                    Some(offset.sequence),
+                    Some(offset.log_incarnation.to_string()),
+                ),
+                Ok(other) => (format!("{other:?}"), None, None),
+                Err(error) => (format!("error:{error:?}"), None, None),
+            };
+            if let Some(diag) = &diag {
+                diag.record(StageEvent::Q1PartitionOutcome {
+                    at_ns: diag.now(),
+                    request_id,
+                    message_id: message_id.to_string(),
+                    producer_id: producer_id.to_string(),
+                    sequence,
+                    outcome,
+                    offset,
+                    incarnation: offset_incarnation,
+                });
+            }
+            match settled.map_err(map_error)? {
                 PublishOutcome::CommittedLocal(offset) if offset.log_incarnation == incarnation => {
                     let mut ack = Frame::new(FrameType::PubAck, request_id);
                     ack.fields = vec![
@@ -2058,6 +2114,7 @@ mod tests {
                 partition,
                 options,
                 dlq,
+                diag: None,
                 _lock: File::create(root.join("SERVER.lock")).unwrap(),
             });
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();

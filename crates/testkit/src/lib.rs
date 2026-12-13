@@ -7,6 +7,7 @@
 
 pub mod d01;
 pub mod d02;
+pub mod diag;
 pub mod journal;
 pub mod validity;
 

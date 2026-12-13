@@ -6,6 +6,7 @@ use rovqet_router::{OverflowPolicy, TopicConfig};
 use rovqet_transport::{Config, TransportStats, serve};
 mod barrier;
 mod cluster;
+mod diag;
 mod migration;
 mod promotion;
 mod q1;
@@ -35,6 +36,8 @@ struct Options {
     q1: Option<q1::Options>,
     q2: Option<q2::Options>,
     cluster: Option<cluster::ClusterOptions>,
+    /// Opt-in stage journal prefix for all durable routes in this process.
+    diag_journal: Option<PathBuf>,
     /// The node this broker hands its partition over to.
     migrate_to: Option<u64>,
 }
@@ -51,6 +54,7 @@ impl Options {
             q1: None,
             q2: None,
             cluster: None,
+            diag_journal: None,
             migrate_to: None,
         };
         let mut q1_values = HashMap::new();
@@ -130,6 +134,7 @@ impl Options {
                 }
                 "--metadata-raft-dir" => metadata_raft_dir = Some(PathBuf::from(&pair[1])),
                 "--transfer-staging-dir" => transfer_staging = Some(PathBuf::from(&pair[1])),
+                "--diag-journal" => result.diag_journal = Some(PathBuf::from(&pair[1])),
                 "--migrate-to" => {
                     migrate_to = Some(
                         pair[1]
@@ -244,6 +249,12 @@ impl Options {
         }
         result.q1 = q1::Options::parse(&q1_values)?;
         result.q2 = q2::Options::parse(&q2_values)?;
+        if let Some(q1) = &mut result.q1 {
+            q1.diag_prefix = result.diag_journal.clone();
+        }
+        if let Some(q2) = &mut result.q2 {
+            q2.diag_prefix = result.diag_journal.clone();
+        }
         if let (Some(q1), Some(q2)) = (&result.q1, &result.q2) {
             // Both routes own durable history under their topic name; sharing one name
             // would make a publication ambiguous between the two durability domains.
@@ -443,6 +454,7 @@ async fn main() -> io::Result<()> {
         println!(concat!(
             "Usage: rovqet [--listen 127.0.0.1:7443] [--max-connections N]\n",
             "  [--connection-budget-bytes N] [--metrics-interval-ms 250]\n",
+            "  [--diag-journal PREFIX] opt-in same-process stage journal; default off\n",
             "  Q1 opt-in (all required): --q1-data-dir EXISTING_DIR --q1-topic NAME\n",
             "    --q1-tenant-id 1 --q1-topic-id ID --q1-partition-id ID\n",
             "    --q1-incarnation U128 --q1-owner-epoch U64\n",

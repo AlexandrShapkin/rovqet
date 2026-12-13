@@ -2141,6 +2141,7 @@ mod dependency_tests {
             max_attempts: 3,
             retry_initial: std::time::Duration::from_millis(10),
             retry_max: std::time::Duration::from_millis(100),
+            diag_prefix: None,
             dlq: dlq.map(|directory| crate::q1::DlqOptions {
                 directory,
                 topic: "durable-dlq".into(),
@@ -2432,6 +2433,7 @@ mod bundle_tests {
             max_attempts: 1,
             retry_initial: std::time::Duration::from_millis(10),
             retry_max: std::time::Duration::from_millis(100),
+            diag_prefix: None,
             dlq: dlq.map(|directory| crate::q1::DlqOptions {
                 directory,
                 topic: "durable-dlq".into(),
@@ -2933,6 +2935,7 @@ mod adversarial_recovery_tests {
             max_attempts: 1,
             retry_initial: Duration::from_millis(10),
             retry_max: Duration::from_millis(100),
+            diag_prefix: None,
             dlq: dlq.map(|directory| crate::q1::DlqOptions {
                 directory,
                 topic: "durable-dlq".into(),

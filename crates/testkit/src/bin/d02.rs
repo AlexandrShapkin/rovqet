@@ -12,6 +12,9 @@ use rovqet_testkit::d02::{
     D02AckKind, D02Check, D02ClusterCheck, D02ConsumerCheck, D02DurableLane, D02Event, D02Peer,
     D02RunConfig, D02StoredMessage, D02StreamCheck, load_events,
 };
+use rovqet_testkit::diag::{
+    DEFAULT_MAX_RECORDS, DiagWriter, DiagnosticEvent, DiagnosticLog, Phase,
+};
 use rovqet_testkit::journal::JsonlLog;
 use rovqet_testkit::{digest, payload, payload_identity};
 use serde_json::json;
@@ -34,6 +37,7 @@ struct Events {
     writer: rovqet_testkit::journal::JsonlWriter<D02Event>,
     failed: Arc<AtomicBool>,
     origin: Instant,
+    diag: Option<DiagWriter>,
 }
 
 impl Events {
@@ -45,6 +49,18 @@ impl Events {
         if self.writer.record(&event).is_err() {
             self.failed.store(true, Ordering::Relaxed);
         }
+    }
+
+    fn diag(&self, event: DiagnosticEvent) {
+        if let Some(diag) = &self.diag {
+            diag.record(event);
+        }
+    }
+
+    fn diag_failed(&self) -> bool {
+        self.diag
+            .as_ref()
+            .is_some_and(|diag| diag.failed() || diag.truncated())
     }
 
     fn error(&self, lane: Option<Lane>, message: impl Into<String>) {
@@ -63,6 +79,8 @@ struct LoadConfig {
     endpoint: SocketAddr,
     output: PathBuf,
     run: D02RunConfig,
+    diag_journal: Option<PathBuf>,
+    diag_max_records: u64,
 }
 
 #[derive(Clone)]
@@ -83,7 +101,9 @@ fn usage() -> &'static str {
        optional second stream: --second-lane q1|q2 --second-replicas N
        --second-subject-base NAME --second-stream-base NAME --second-consumer-base NAME
        --second-durable-topic NAME --second-durable-publishers N --second-durable-rate N
-       --second-durable-payload-bytes N --second-durable-group-id N"
+       --second-durable-payload-bytes N --second-durable-group-id N
+  \
+     optional diagnostic side journal: --diag-journal PATH --diag-max-records N"
 }
 
 fn parse_values(args: &[String]) -> Result<HashMap<String, String>, String> {
@@ -139,6 +159,12 @@ fn parse_load(args: &[String]) -> Result<LoadConfig, String> {
         .map(PathBuf::from)
         .ok_or("missing --output")?;
     let lane = parse_lane(values.remove("--lane").as_deref().ok_or("missing --lane")?)?;
+    let diag_journal = values.remove("--diag-journal").map(PathBuf::from);
+    let diag_max_records =
+        take::<u64>(&mut values, "--diag-max-records")?.unwrap_or(DEFAULT_MAX_RECORDS);
+    if diag_max_records == 0 {
+        return Err("--diag-max-records must be nonzero".into());
+    }
     let mut run = D02RunConfig {
         seed: 42,
         warmup_secs: 1.0,
@@ -244,6 +270,8 @@ fn parse_load(args: &[String]) -> Result<LoadConfig, String> {
         endpoint,
         output,
         run,
+        diag_journal,
+        diag_max_records,
     })
 }
 
@@ -444,6 +472,7 @@ async fn run_durable_consumer(
             }
         };
     let mut acked = 0u64;
+    let mut batch_seq = 0u64;
     loop {
         if acked >= total {
             progress.store(true, Ordering::Relaxed);
@@ -452,13 +481,41 @@ async fn run_durable_consumer(
         if *stop.borrow() {
             break;
         }
+        batch_seq += 1;
+        let batch_id = batch_seq;
+        events.diag(DiagnosticEvent::FetchBatch {
+            at_ns: events.now(),
+            lane: lane.lane.as_str().into(),
+            batch: batch_id,
+            phase: Phase::Begin,
+            requested_max: 32,
+            received: None,
+        });
         let batch = tokio::select! {
-            _ = stop.changed() => break,
+            _ = stop.changed() => {
+                events.diag(DiagnosticEvent::FetchBatch {
+                    at_ns: events.now(),
+                    lane: lane.lane.as_str().into(),
+                    batch: batch_id,
+                    phase: Phase::End,
+                    requested_max: 32,
+                    received: None,
+                });
+                break;
+            }
             batch = consumer.fetch().max_messages(32).expires(Duration::from_millis(500)).messages() => batch,
         };
         let mut batch = match batch {
             Ok(batch) => batch,
             Err(error) => {
+                events.diag(DiagnosticEvent::FetchBatch {
+                    at_ns: events.now(),
+                    lane: lane.lane.as_str().into(),
+                    batch: batch_id,
+                    phase: Phase::End,
+                    requested_max: 32,
+                    received: None,
+                });
                 let text = error.to_string();
                 if text.contains("503")
                     || text.contains("no responders")
@@ -471,6 +528,7 @@ async fn run_durable_consumer(
                 break;
             }
         };
+        let mut member_index = 0u32;
         while let Some(message) = batch.next().await {
             let message = match message {
                 Ok(message) => message,
@@ -505,6 +563,14 @@ async fn run_durable_consumer(
                     return;
                 }
             };
+            events.diag(DiagnosticEvent::BatchMember {
+                at_ns: events.now(),
+                lane: lane.lane.as_str().into(),
+                batch: batch_id,
+                index: member_index,
+                id,
+            });
+            member_index += 1;
             events.emit(D02Event::Delivery {
                 lane: lane.lane,
                 id,
@@ -514,7 +580,26 @@ async fn run_durable_consumer(
                 digest: digest(&message.payload),
                 stream_sequence: Some(stream_sequence),
             });
-            match message.double_ack().await {
+            events.diag(DiagnosticEvent::ConsumerAckAttempt {
+                at_ns: events.now(),
+                lane: lane.lane.as_str().into(),
+                id,
+                subscriber: 0,
+                attempt: 1,
+                phase: Phase::Begin,
+                confirmed: None,
+            });
+            let double_ack = message.double_ack().await;
+            events.diag(DiagnosticEvent::ConsumerAckAttempt {
+                at_ns: events.now(),
+                lane: lane.lane.as_str().into(),
+                id,
+                subscriber: 0,
+                attempt: 1,
+                phase: Phase::End,
+                confirmed: Some(double_ack.is_ok()),
+            });
+            match double_ack {
                 Ok(()) => {
                     events.emit(D02Event::ConsumerAck {
                         lane: lane.lane,
@@ -532,6 +617,14 @@ async fn run_durable_consumer(
                 }
             }
         }
+        events.diag(DiagnosticEvent::FetchBatch {
+            at_ns: events.now(),
+            lane: lane.lane.as_str().into(),
+            batch: batch_id,
+            phase: Phase::End,
+            requested_max: 32,
+            received: Some(member_index),
+        });
     }
     progress.store(acked >= total, Ordering::Relaxed);
 }
@@ -679,10 +772,26 @@ async fn schedule_lane(
 async fn run_load(load: LoadConfig) -> Result<bool, String> {
     std::fs::create_dir_all(&load.output).map_err(|error| error.to_string())?;
     let log = JsonlLog::create(load.output.join("events.jsonl"), 65_536)?;
+    let origin = Instant::now();
+    let (diag_log, diag_writer) = match &load.diag_journal {
+        Some(path) => {
+            let (log, writer) = DiagnosticLog::create(
+                path,
+                65_536,
+                origin,
+                load.diag_max_records,
+                std::process::id(),
+            )?;
+            writer.start();
+            (Some(log), Some(writer))
+        }
+        None => (None, None),
+    };
     let events = Events {
         writer: log.writer(),
         failed: Arc::new(AtomicBool::new(false)),
-        origin: Instant::now(),
+        origin,
+        diag: diag_writer,
     };
     events.emit(D02Event::RunStart {
         at_ns: events.now(),
@@ -846,20 +955,32 @@ async fn run_load(load: LoadConfig) -> Result<bool, String> {
         while consumers_set.join_next().await.is_some() {}
     }
 
-    let failed = events.failed.load(Ordering::Relaxed) || setup_error.is_some();
+    let diagnostic_failed = events.diag_failed();
+    let diagnostic_truncated = events.diag.as_ref().is_some_and(DiagWriter::truncated);
+    let failed =
+        events.failed.load(Ordering::Relaxed) || setup_error.is_some() || diagnostic_failed;
     let outcome = if failed { "invalid" } else { "complete" };
     events.emit(D02Event::RunEnd {
         at_ns: events.now(),
         outcome: outcome.into(),
         detail: setup_error,
     });
+    if let Some(diag) = &events.diag {
+        diag.finish();
+    }
     log.finish()?;
+    if let Some(diag) = diag_log {
+        diag.finish()?;
+    }
     let state = json!({
         "schema": "rovqet-d02-run-v1",
         "endpoint": load.endpoint.to_string(),
         "config": load.run,
         "status": if failed { "INVALID" } else { "COMPLETE" },
         "event_queue_overflow_or_writer_error": failed,
+        "diagnostic_journal": load.diag_journal,
+        "diagnostic_failed": diagnostic_failed,
+        "diagnostic_truncated": diagnostic_truncated,
     });
     std::fs::write(
         load.output.join("run.json"),

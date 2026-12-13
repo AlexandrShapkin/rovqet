@@ -13,6 +13,9 @@ use rovqet_testkit::d01::{
     AckKind, D01Event, D01Log, D01Writer, DurableLaneConfig, Lane, Persisted, RunConfig,
     load_events, load_persisted, reconcile,
 };
+use rovqet_testkit::diag::{
+    DEFAULT_MAX_RECORDS, DiagWriter, DiagnosticEvent, DiagnosticLog, Phase,
+};
 use rovqet_testkit::{digest, payload, payload_identity};
 use serde_json::json;
 use std::collections::HashMap;
@@ -31,6 +34,7 @@ struct Events {
     writer: D01Writer,
     failed: Arc<AtomicBool>,
     origin: Instant,
+    diag: Option<DiagWriter>,
 }
 
 impl Events {
@@ -42,6 +46,18 @@ impl Events {
         if self.writer.record(&event).is_err() {
             self.failed.store(true, Ordering::Relaxed);
         }
+    }
+
+    fn diag(&self, event: DiagnosticEvent) {
+        if let Some(diag) = &self.diag {
+            diag.record(event);
+        }
+    }
+
+    fn diag_failed(&self) -> bool {
+        self.diag
+            .as_ref()
+            .is_some_and(|diag| diag.failed() || diag.truncated())
     }
 
     fn error(&self, lane: Option<Lane>, message: impl Into<String>) {
@@ -60,6 +76,8 @@ struct LoadConfig {
     endpoint: SocketAddr,
     output: PathBuf,
     run: RunConfig,
+    diag_journal: Option<PathBuf>,
+    diag_max_records: u64,
 }
 
 #[derive(Clone)]
@@ -85,7 +103,9 @@ fn usage() -> &'static str {
      --q2-topic NAME --q2-publishers N --q2-rate N --q2-payload-bytes N --q2-tenant-id N\n  \
      --q2-topic-id N --q2-partition-id N --q2-incarnation N --q2-ownership-epoch N\n  \
      --q2-producer-base N --q2-producer-epoch N --q2-group-id N --q2-max-messages N --q2-max-bytes N\n  \
-     --q2-voters N --q2-healthy true|false"
+     --q2-voters N --q2-healthy true|false
+  \
+     optional diagnostic side journal: --diag-journal PATH --diag-max-records N"
 }
 
 fn parse_values(args: &[String]) -> Result<HashMap<String, String>, String> {
@@ -133,6 +153,12 @@ fn parse_load(args: &[String]) -> Result<LoadConfig, String> {
         return Err("D-01 endpoint must be loopback".into());
     }
     let output = take_path(&mut values, "--output").ok_or("missing --output")?;
+    let diag_journal = take_path(&mut values, "--diag-journal");
+    let diag_max_records =
+        take::<u64>(&mut values, "--diag-max-records")?.unwrap_or(DEFAULT_MAX_RECORDS);
+    if diag_max_records == 0 {
+        return Err("--diag-max-records must be nonzero".into());
+    }
     let mut run = RunConfig::default();
     macro_rules! field {
         ($flag:literal, $target:expr) => {
@@ -193,6 +219,8 @@ fn parse_load(args: &[String]) -> Result<LoadConfig, String> {
         endpoint,
         output,
         run,
+        diag_journal,
+        diag_max_records,
     })
 }
 
@@ -278,6 +306,7 @@ async fn run_condurable_consumer(
     let mut generation: Option<u64> = None;
     let mut acked = 0u64;
     let mut finished = false;
+    let mut batch_seq = 0u64;
     loop {
         if acked >= total {
             finished = true;
@@ -295,8 +324,28 @@ async fn run_condurable_consumer(
             max_bytes: durable.max_bytes,
             wait: Duration::from_millis(200),
         };
+        batch_seq += 1;
+        let batch_id = batch_seq;
+        events.diag(DiagnosticEvent::FetchBatch {
+            at_ns: events.now(),
+            lane: lane.as_str().into(),
+            batch: batch_id,
+            phase: Phase::Begin,
+            requested_max: durable.max_messages as u32,
+            received: None,
+        });
         let fetched = tokio::select! {
-            _ = stop.changed() => break,
+            _ = stop.changed() => {
+                events.diag(DiagnosticEvent::FetchBatch {
+                    at_ns: events.now(),
+                    lane: lane.as_str().into(),
+                    batch: batch_id,
+                    phase: Phase::End,
+                    requested_max: durable.max_messages as u32,
+                    received: None,
+                });
+                break;
+            }
             result = async {
                 match lane {
                     Lane::Q1 => client.fetch_q1_group(&topic, options).await.map_err(|e| format!("{e:?}")),
@@ -306,13 +355,31 @@ async fn run_condurable_consumer(
             } => result,
         };
         let batch = match fetched {
-            Ok(batch) => batch,
+            Ok(batch) => {
+                events.diag(DiagnosticEvent::FetchBatch {
+                    at_ns: events.now(),
+                    lane: lane.as_str().into(),
+                    batch: batch_id,
+                    phase: Phase::End,
+                    requested_max: durable.max_messages as u32,
+                    received: Some(batch.messages.len() as u32),
+                });
+                batch
+            }
             Err(error)
                 if error.contains("ReplayNotAvailable")
                     || error.contains("OutcomeUnknown")
                     || error.contains("Closed")
                     || error.contains("Incomplete") =>
             {
+                events.diag(DiagnosticEvent::FetchBatch {
+                    at_ns: events.now(),
+                    lane: lane.as_str().into(),
+                    batch: batch_id,
+                    phase: Phase::End,
+                    requested_max: durable.max_messages as u32,
+                    received: None,
+                });
                 // A fresh Q2 group has no applied partition until the first commit, and
                 // the group may briefly have no elected leader. The SDK closes a stream
                 // after a framing-uncertain failure, so reconnect rather than reusing it.
@@ -327,6 +394,14 @@ async fn run_condurable_consumer(
                 continue;
             }
             Err(error) => {
+                events.diag(DiagnosticEvent::FetchBatch {
+                    at_ns: events.now(),
+                    lane: lane.as_str().into(),
+                    batch: batch_id,
+                    phase: Phase::End,
+                    requested_max: durable.max_messages as u32,
+                    received: None,
+                });
                 events.error(Some(lane), format!("fetch: {error}"));
                 break;
             }
@@ -336,7 +411,7 @@ async fn run_condurable_consumer(
             tokio::time::sleep(Duration::from_millis(5)).await;
             continue;
         }
-        for message in batch.messages {
+        for (member_index, message) in batch.messages.into_iter().enumerate() {
             let (id, _) = match payload_identity(&message.payload) {
                 Ok(identity) => identity,
                 Err(error) => {
@@ -344,6 +419,13 @@ async fn run_condurable_consumer(
                     return;
                 }
             };
+            events.diag(DiagnosticEvent::BatchMember {
+                at_ns: events.now(),
+                lane: lane.as_str().into(),
+                batch: batch_id,
+                index: member_index as u32,
+                id,
+            });
             let received_digest = digest(&message.payload);
             let token: DeliveryToken = message.token.clone();
             events.emit(D01Event::Delivery {
@@ -356,11 +438,29 @@ async fn run_condurable_consumer(
                 offset: Some(token.offset.sequence),
                 incarnation: Some(token.offset.log_incarnation as u64),
             });
+            events.diag(DiagnosticEvent::ConsumerAckAttempt {
+                at_ns: events.now(),
+                lane: lane.as_str().into(),
+                id,
+                subscriber: 0,
+                attempt: 1,
+                phase: Phase::Begin,
+                confirmed: None,
+            });
             let ack = match lane {
                 Lane::Q1 => client.ack_q1_group(&topic, &token).await,
                 Lane::Q2 => client.ack_q2_group(&topic, &message).await,
                 Lane::Q0 => unreachable!(),
             };
+            events.diag(DiagnosticEvent::ConsumerAckAttempt {
+                at_ns: events.now(),
+                lane: lane.as_str().into(),
+                id,
+                subscriber: 0,
+                attempt: 1,
+                phase: Phase::End,
+                confirmed: Some(matches!(&ack, Ok(AckOutcome::Committed { .. }))),
+            });
             match ack {
                 Ok(AckOutcome::Committed { offset, generation }) => {
                     events.emit(D01Event::ConsumerAck {
@@ -484,6 +584,28 @@ async fn run_q0_subscriber(
     let _ = client.close().await;
 }
 
+fn diag_publish(
+    events: &Events,
+    lane: Lane,
+    id: u64,
+    publisher: u64,
+    attempt: u32,
+    phase: Phase,
+    outcome: Option<String>,
+    detail: Option<String>,
+) {
+    events.diag(DiagnosticEvent::PublishAttempt {
+        at_ns: events.now(),
+        lane: lane.as_str().into(),
+        id,
+        publisher,
+        attempt,
+        phase,
+        outcome,
+        detail,
+    });
+}
+
 async fn publish_worker(
     lane: Lane,
     topic: String,
@@ -505,6 +627,16 @@ async fn publish_worker(
             id: job.id,
             at_ns: events.now(),
         });
+        diag_publish(
+            &events,
+            lane,
+            job.id,
+            job.publisher as u64,
+            1,
+            Phase::Begin,
+            None,
+            None,
+        );
         let (outcome, offset, incarnation, detail) = match lane {
             Lane::Q0 => match client
                 .publish(
@@ -532,6 +664,17 @@ async fn publish_worker(
                 let durable = durable.as_ref().expect("Q1 durable config");
                 let mut attempts = 0;
                 loop {
+                    attempts += 1;
+                    diag_publish(
+                        &events,
+                        lane,
+                        job.id,
+                        job.publisher as u64,
+                        attempts,
+                        Phase::Begin,
+                        None,
+                        None,
+                    );
                     let result = client
                         .publish_q1(
                             &durable.topic,
@@ -548,6 +691,16 @@ async fn publish_worker(
                             },
                         )
                         .await;
+                    diag_publish(
+                        &events,
+                        lane,
+                        job.id,
+                        job.publisher as u64,
+                        attempts,
+                        Phase::End,
+                        Some(format!("{result:?}")),
+                        None,
+                    );
                     match result {
                         Ok(PublishOutcome::CommittedLocal(offset)) => {
                             break (
@@ -566,8 +719,7 @@ async fn publish_worker(
                             );
                         }
                         Err(error @ ClientError::Remote { .. }) => break classify_error(error),
-                        Err(error) if attempts < 3 => {
-                            attempts += 1;
+                        Err(error) if attempts < 4 => {
                             match connect(endpoint).await {
                                 Ok(reconnected) => client = reconnected,
                                 Err(connect_error) => {
@@ -589,6 +741,17 @@ async fn publish_worker(
                 let durable = durable.as_ref().expect("Q2 durable config");
                 let mut attempts = 0;
                 loop {
+                    attempts += 1;
+                    diag_publish(
+                        &events,
+                        lane,
+                        job.id,
+                        job.publisher as u64,
+                        attempts,
+                        Phase::Begin,
+                        None,
+                        None,
+                    );
                     let options = Q2PublishOptions {
                         partition: lane_partition(durable),
                         incarnation: durable.incarnation as u128,
@@ -600,7 +763,18 @@ async fn publish_worker(
                         payload: job.payload.clone(),
                         ttl_ms: 30_000,
                     };
-                    match client.publish_q2(&durable.topic, options).await {
+                    let result = client.publish_q2(&durable.topic, options).await;
+                    diag_publish(
+                        &events,
+                        lane,
+                        job.id,
+                        job.publisher as u64,
+                        attempts,
+                        Phase::End,
+                        Some(format!("{result:?}")),
+                        None,
+                    );
+                    match result {
                         Ok(PublishOutcome::CommittedQuorum(offset)) => {
                             break (
                                 AckKind::CommittedQuorum,
@@ -618,8 +792,7 @@ async fn publish_worker(
                             );
                         }
                         Err(error @ ClientError::Remote { .. }) => break classify_error(error),
-                        Err(error) if attempts < 3 => {
-                            attempts += 1;
+                        Err(error) if attempts < 4 => {
                             match connect(endpoint).await {
                                 Ok(reconnected) => client = reconnected,
                                 Err(connect_error) => {
@@ -638,6 +811,18 @@ async fn publish_worker(
                 }
             }
         };
+        if lane == Lane::Q0 {
+            diag_publish(
+                &events,
+                lane,
+                job.id,
+                job.publisher as u64,
+                1,
+                Phase::End,
+                Some(format!("{outcome:?}")),
+                detail.clone(),
+            );
+        }
         events.emit(D01Event::Ack {
             lane,
             id: job.id,
@@ -724,10 +909,26 @@ async fn schedule_lane(
 async fn run_load(load: LoadConfig) -> Result<LoadOutcome, String> {
     std::fs::create_dir_all(&load.output).map_err(|e| e.to_string())?;
     let log = D01Log::create(load.output.join("events.jsonl"), 65_536)?;
+    let origin = Instant::now();
+    let (diag_log, diag_writer) = match &load.diag_journal {
+        Some(path) => {
+            let (log, writer) = DiagnosticLog::create(
+                path,
+                65_536,
+                origin,
+                load.diag_max_records,
+                std::process::id(),
+            )?;
+            writer.start();
+            (Some(log), Some(writer))
+        }
+        None => (None, None),
+    };
     let events = Events {
         writer: log.writer(),
         failed: Arc::new(AtomicBool::new(false)),
-        origin: Instant::now(),
+        origin,
+        diag: diag_writer,
     };
     events.emit(D01Event::RunStart {
         at_ns: events.now(),
@@ -834,20 +1035,32 @@ async fn run_load(load: LoadConfig) -> Result<LoadOutcome, String> {
         }
     }
 
-    let failed = events.failed.load(Ordering::Relaxed) || setup_error.is_some();
+    let diagnostic_failed = events.diag_failed();
+    let diagnostic_truncated = events.diag.as_ref().is_some_and(DiagWriter::truncated);
+    let failed =
+        events.failed.load(Ordering::Relaxed) || setup_error.is_some() || diagnostic_failed;
     let outcome = if failed { "invalid" } else { "complete" };
     events.emit(D01Event::RunEnd {
         at_ns: events.now(),
         outcome: outcome.into(),
         detail: setup_error,
     });
+    if let Some(diag) = &events.diag {
+        diag.finish();
+    }
     log.finish()?;
+    if let Some(diag) = diag_log {
+        diag.finish()?;
+    }
     let state = json!({
         "schema": "rovqet-d01-run-v1",
         "endpoint": load.endpoint.to_string(),
         "config": load.run,
         "status": if failed { "INVALID" } else { "COMPLETE" },
         "event_queue_overflow_or_writer_error": failed,
+        "diagnostic_journal": load.diag_journal,
+        "diagnostic_failed": diagnostic_failed,
+        "diagnostic_truncated": diagnostic_truncated,
     });
     std::fs::write(
         load.output.join("run.json"),
