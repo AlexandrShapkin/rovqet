@@ -344,7 +344,18 @@ post-SIGKILL restart and replay checks. The isolated-vs-mixed comparison uses th
 same lane p99 (offer→receipt, successful publication ACK, receipt→consumer ACK) and
 discloses the RF1 single-replica-on-three-process topology and idle-Q2-voter context.
 
-## 12. Execution order
+## 12. Revision 4: PubAck population correction
+
+Revision 4 corrects the residual JetStream PubAck histogram population: warmup PubAcks
+are excluded from the measured histogram, and a positive/negative fixture requires the
+histogram count to equal measured successful offers. The archived raw journals were not
+changed. All nine canonical final JetStream runs were replayed offline with the corrected
+binary; original oracle outputs are retained as `summary.measurement.json`, corrected
+outputs as `summary.json`, and per-run `replay-correction.json` records the original
+measurement binary and the corrected replay binary/revision. The canonical evidence is
+under `benchmarks/evidence/d02-nats-comparison/`.
+
+## 13. Execution order
 
 1. Initial harness unit/negative fixtures.
 2. Pinned provenance/config validation independently of API success.

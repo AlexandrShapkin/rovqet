@@ -188,8 +188,10 @@ python3 benchmarks/run_d02.py --shapes N4-isolated-rf1,N4-isolated-rf3 \
   --nats-server /tmp/rovqet-nats-server-2.11.10 --verify-release
 ```
 
-The executed revision-2 main matrix is retained in
+The executed revision-2/3 main and isolated matrices are retained in
 [evidence/d02-nats-comparison/REPORT.md](evidence/d02-nats-comparison/REPORT.md).
+JetStream PubAck histograms were corrected by offline replay from unchanged raw
+journals; original oracle outputs and replay corrections are retained separately.
 The earlier initial smoke remains in [evidence/d02-initial-smoke/REPORT.md](evidence/d02-initial-smoke/REPORT.md).
 This is exploratory research, not D-03 or a production/H1/PERF/VAL-01 claim. JetStream
 stores must be on a checked persistent mount; each node's effective

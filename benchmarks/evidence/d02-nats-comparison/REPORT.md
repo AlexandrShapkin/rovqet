@@ -1,6 +1,6 @@
 # D-02 semantically constrained comparison — revision 2 main matrix
 
-Status: **REVISION-3 FINAL MATRIX EXECUTED, NOT PUSHED, D-02 NOT DONE.**
+Status: **REVISION-4 CORRECTED MATRIX EXECUTED, NOT PUSHED, D-02 NOT DONE.**
 This is exploratory loopback research on one host. Three repetitions per point are a
 deterministic exploratory check, not a confidence interval or statistical-power
 calculation. D-03 has not started; no public ingress or production optimization was
@@ -33,8 +33,13 @@ NATS processes and a three-process Rovqet context.
 
 ## Provenance
 
-- Base Git SHA at execution: `75826f37627aafb22b083d72fc3751bd515f2415`; working
-  tree dirty because the revision-2 harness changes were not yet committed.
+- Main campaign execution: HEAD `3a0b293d089b06c57a094c1b26c105813809c97d`,
+  working tree dirty.
+- Isolated campaign execution: HEAD `47c3daa463465d250b7dd91fb750669dd927db1f`,
+  working tree dirty.
+- Corrected replay source: HEAD `f244b2be9d706c9384ddb6bf4a0c75737920aa5b`,
+  source clean (untracked `.serena` only), replay binary
+  `992b500e8bc9846850f1639d2354acdefe1e3cfa66f868bc9a4822639d7b0f10`.
 - NATS Server `v2.11.10`; extracted binary SHA-256
   `60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3`.
 - Release archive SHA-256 `e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e`.
@@ -104,19 +109,18 @@ pressure-only. These are retained as pressure observations, not capacity claims.
 | Rep | Side | Q0 offer p99 | Q1 offer p99 | Q2 offer p99 | Q1 ACK p99 | Q2 ACK p99 | Q1 cACK p99 | Q2 cACK p99 | RF observed | Post ack floor Q1/Q2 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | r1 | Rovqet | 5,019,665 | 18,466,044 | 49,189,454 | 17,179,689 | 44,829,971 | 16,430,800 | 50,250,716 | 1 / 3 | n/a |
-| r1 | NATS | 864,687 | 4,600,291 | 12,612,821 | 4,366,783 | 8,433,445 | 1,705,951 | 9,528,509 | 1 / 3 | 1500 / 300 |
+| r1 | NATS | 864,687 | 4,600,291 | 12,612,821 | 4,366,783 | 7,770,502 | 1,705,951 | 9,528,509 | 1 / 3 | 1500 / 300 |
 | r2 | Rovqet | 6,773,580 | 2,814,276,350 | 1,894,093,387 | 1,807,996,680 | 1,429,629,236 | 80,810,193 | 300,793,784 | 1 / 3 | n/a |
-| r2 | NATS | 892,138 | 4,473,906 | 13,443,253 | 4,513,912 | 10,121,034 | 1,531,409 | 6,505,393 | 1 / 3 | 1500 / 300 |
+| r2 | NATS | 892,138 | 4,473,906 | 13,443,253 | 4,133,434 | 8,846,031 | 1,531,409 | 6,505,393 | 1 / 3 | 1500 / 300 |
 | r3 | Rovqet | 138,526,897 | 11,904,473,642 | 6,179,957,652 | 87,814,296 | 70,030,897 | 21,437,937 | 50,140,370 | 1 / 3 | n/a |
-| r3 | NATS | 922,961 | 4,751,552 | 15,565,498 | 1,747,423,885 | 924,833,668 | 1,890,706 | 9,051,452 | 1 / 3 | 1500 / 300 |
+| r3 | NATS | 922,961 | 4,751,552 | 15,565,498 | 4,391,124 | 9,880,322 | 1,890,706 | 9,051,452 | 1 / 3 | 1500 / 300 |
 
 N4 mixed delivery was complete in all six side runs. Post-SIGKILL stream last
 sequences and ack floors were preserved (Q1 1500/1500, Q2 300/300), stored identities
 and digests matched, RF1/RF3 placement was observed, and no run was missing a live
-sampler for any node or the generator. The large Q1/Q2 latency tails in r2/r3 — and
-the NATS Q1/Q2 ACK tails in r3 — are retained as observations; they do not support a
-stable-latency or capacity claim. This repeats the provisional nature of the D-01
-conservative mixed-lane p99 spike.
+sampler for any node or the generator. The large Rovqet Q1/Q2 latency tails in r2/r3 remain observations and do not support
+a stable-latency or capacity claim. Corrected replay removed warmup ACK samples from
+the NATS histograms; the corrected NATS ACK p99 values are retained below.
 
 ## Isolated Q1/RF1 and Q2/RF3 finals
 
@@ -130,22 +134,23 @@ deployment, and the Rovqet Q1 context still carries idle Q2 infrastructure.
 | Shape / rep | Side | Actual offered/s | Max lateness ns | Offer→receipt p99 ns | ACK p99 ns | cACK p99 ns | Missing | Actual RF |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | RF1 r1 | Rovqet | 49.999 | 1,180,119 | 7,981,639 | 7,755,379 | 10,147,935 | 0 | 1 |
-| RF1 r1 | NATS | 50.001 | 2,363,082 | 3,467,793 | 3,560,400 | 1,013,623 | 0 | 1 |
+| RF1 r1 | NATS | 50.001 | 2,363,082 | 3,467,793 | 3,344,690 | 1,013,623 | 0 | 1 |
 | RF1 r2 | Rovqet | 50.001 | 1,479,682 | 2,174,731,031 | 760,355,175 | 18,608,374 | 0 | 1 |
-| RF1 r2 | NATS | 49.999 | 1,599,782 | 3,938,007 | 3,653,792 | 1,205,992 | 0 | 1 |
+| RF1 r2 | NATS | 49.999 | 1,599,782 | 3,938,007 | 3,645,771 | 1,205,992 | 0 | 1 |
 | RF1 r3 | Rovqet | 49.999 | 3,265,883 | 11,560,138 | 7,908,193 | 10,082,959 | 0 | 1 |
-| RF1 r3 | NATS | 50.000 | 1,618,796 | 3,546,972 | 923,962,691 | 1,120,355 | 0 | 1 |
+| RF1 r3 | NATS | 50.000 | 1,618,796 | 3,546,972 | 3,383,561 | 1,120,355 | 0 | 1 |
 | RF3 r1 | Rovqet | 10.000 | 1,474,227 | 47,086,034 | 42,083,431 | 52,865,958 | 0 | 3 |
-| RF3 r1 | NATS | 10.000 | 1,969,366 | 12,516,188 | 8,331,470 | 5,219,414 | 0 | 3 |
+| RF3 r1 | NATS | 10.000 | 1,969,366 | 12,516,188 | 8,200,830 | 5,219,414 | 0 | 3 |
 | RF3 r2 | Rovqet | 10.000 | 1,206,687 | 45,588,242 | 41,143,116 | 51,833,824 | 0 | 3 |
-| RF3 r2 | NATS | 10.000 | 1,571,351 | 16,038,231 | 9,299,883 | 5,690,111 | 0 | 3 |
+| RF3 r2 | NATS | 10.000 | 1,571,351 | 16,038,231 | 10,425,758 | 5,690,111 | 0 | 3 |
 | RF3 r3 | Rovqet | 10.000 | 1,512,450 | 46,258,260 | 44,204,666 | 51,872,942 | 0 | 3 |
-| RF3 r3 | NATS | 10.000 | 2,132,158 | 12,019,341 | 7,976,334 | 8,453,433 | 0 | 3 |
+| RF3 r3 | NATS | 10.000 | 2,132,158 | 12,019,341 | 8,631,201 | 8,453,433 | 0 | 3 |
 
 All six isolated pairs are delivery `MATCHED`, publication/durability `PARTIAL`,
 consumer ACK `PARTIAL`, actual RF `MATCHED`. The RF1 Rovqet r2 offer→receipt and ACK
-tails above one second, and the NATS RF1 r3 ACK tail, are retained as latency
-observations; no stable-latency claim is made.
+tails above one second are retained as latency observations; no stable-latency claim
+is made. Corrected replay removed the warmup samples that had inflated the original
+NATS ACK histograms.
 
 ### Isolated resource samples (representative RF1 r1)
 
@@ -171,7 +176,7 @@ Loopback and socket-memory counters are namespace aggregates, not broker-exclusi
 `isolated-vs-mixed.json` contains every per-rep lane comparison. Key observations:
 
 - NATS RF1 isolated offer→receipt p99 is 3.47–3.94 ms versus mixed q1 4.47–4.75 ms.
-- NATS RF3 isolated offer→receipt p99 is 12.02–16.04 ms versus mixed q2 12.61–15.57 ms.
+- NATS RF3 isolated offer→receipt p99 is 12.02–16.04 ms versus mixed q2 13.44–15.57 ms.
 - Rovqet RF3 isolated offer→receipt p99 is 45.6–47.1 ms versus mixed q2 49.2 ms
   (r1), 1.89 s (r2) and 6.18 s (r3). The mixed r2/r3 spikes are not reproduced in
   the isolated RF3 runs.
@@ -179,6 +184,51 @@ Loopback and socket-memory counters are namespace aggregates, not broker-exclusi
   the long-tail risk.
 - These are same-lane p99 observations under explicit topology/context confounds, not
   causal attribution to isolation.
+
+## Execution state, source pin and corrected replay
+
+Execution state is read from each source manifest, not from the clean D-01 base:
+
+- Main campaign: HEAD `3a0b293d089b06c57a094c1b26c105813809c97d`, working tree
+  dirty at execution.
+- Isolated campaign: HEAD `47c3daa463465d250b7dd91fb750669dd927db1f`, working tree
+  dirty at execution.
+- The earlier `75826f3` reference was the clean repository base, not the execution
+  revision. It is corrected here.
+
+The detailed per-artifact pin table and UNVERIFIED labels are in
+[SOURCE-PIN.md](SOURCE-PIN.md). Summary:
+
+- NATS Server is pinned by release/source archive SHA-256 and the extracted binary
+  SHA-256; this is **PROVEN**.
+- The Rovqet broker execution SHA-256 `79f1689f…` was reproduced by a clean release
+  build at the later commits; broker source bytes are **PROVEN** for that binary.
+- Original D-01/D-02/testkit execution binaries were `e75d24dd…`/`13ccf76c…`/
+  `d85d4be8…`. Clean builds at `47c3daa` and `c4186d1` produced different hashes, so
+  the exact uncommitted harness source bytes at measurement time are **UNVERIFIED**.
+  The execution binary hashes remain recorded in the source manifests.
+- Python harness source bytes at execution were dirty and not captured;
+  **UNVERIFIED**. This does not affect raw journals or the corrected replay inputs.
+
+Corrected replay (offline, no live rerun):
+
+- `fix(d02): exclude warmup from PubAck histogram replay` at
+  `29a4fdfea99fc36285e9aa394443912607714823`; final replay source state
+  `f244b2be9d706c9384ddb6bf4a0c75737920aa5b`, source clean, untracked `.serena`
+  present, replay binary SHA-256
+  `992b500e8bc9846850f1639d2354acdefe1e3cfa66f868bc9a4822639d7b0f10`.
+- Nine archived JetStream runs were replayed from unchanged `generator/events.jsonl`
+  and `evidence.json`; raw SHA-256 before/after matched for every run.
+- Original oracle output is preserved as `summary.measurement.json`; corrected output
+  is `summary.json`; per-run `replay-correction.json` and aggregate
+  `replay-corrections.json` retain old/new counts/p99 and both binary/revision
+  identities.
+- Every Q1 corrected PubAck count is 1250 measured successful offers (old 1500 with
+  250 warmup); every Q2 count is 250 (old 300 with 50 warmup). Counts reconcile for
+  all nine runs.
+- Representative p99 corrections: mixed Q1 r3 `1747.424 ms -> 4.391 ms`; isolated RF1
+  r3 `923.963 ms -> 3.384 ms`; mixed Q2 r3 `924.834 ms -> 9.880 ms`; mixed Q2 r1
+  `8.433 ms -> 7.770 ms`. All tables/graphs below use corrected replay outputs.
 
 ## Harness corrections retained in this revision
 
@@ -208,17 +258,28 @@ cargo build --release --locked -p rovqet-testkit --bins
 python3 scripts/check_docs.py
 python3 -m unittest discover -s benchmarks -p 'test_*.py'
 git diff --check
-python3 benchmarks/summarize_d02.py \
+python3 benchmarks/replay_d02_corrected.py \
+  --results benchmarks/results/d02-main-2026-12-13-final \
+            benchmarks/results/d02-isolated-2026-12-13-final \
+  --output benchmarks/evidence/d02-nats-comparison/replay-corrections.json
+python3 benchmarks/merge_d02_evidence.py \
   --results benchmarks/results/d02-main-2026-12-13-final \
             benchmarks/results/d02-isolated-2026-12-13-final \
   --output benchmarks/evidence/d02-nats-comparison
+python3 benchmarks/verify_d02_evidence.py
 ```
 
-Observed: formatting passed; `rovqet-testkit` library 36 tests passed (including
-schedule-validity, RunEnd rejection, multi-lane evidence and negative fixtures); full
-workspace tests passed; release build passed; 36 Python benchmark tests passed.
-`summarize_d02.py` produced 48 compact run summaries and 24 pairs from the executed
-main and isolated matrices.
+Observed: formatting passed; `rovqet-testkit` library 37 tests passed (including the
+warmup PubAck parity fixture, schedule validity, RunEnd rejection, multi-lane evidence
+and negative fixtures); full workspace tests passed; release build passed; 36 Python
+benchmark tests passed; `verify_d02_evidence.py` passed 48 runs / 24 pairs / 48
+summaries / 18 checksums. The local bounded CI-shaped RF1/RF3 smoke (0.2 s/0.5 s) also
+completed both sides.
+
+A new `d02-harness` job in `.github/workflows/fast.yml` runs the docs rubric, format,
+workspace check, testkit tests, Python fixtures, canonical manifest/oracle/checksum
+verification, diff check, pinned NATS install, release smoke build, and bounded
+isolated RF1/RF3 smokes. YAML parses locally; no GitHub CI run was dispatched.
 
 ## Archive and reproduction
 
@@ -233,12 +294,13 @@ file over 100 MB.
 cd benchmarks/evidence/d02-nats-comparison
 cat raw-evidence.tar.xz.part-* > /tmp/d02-raw-evidence.tar.xz
 tar -tJf /tmp/d02-raw-evidence.tar.xz | head
-# extract under benchmarks/results and rerun summarize_d02.py for reproduction
+# extract under benchmarks/results and rerun merge_d02_evidence.py for reproduction
 sha256sum -c checksums.sha256
 ```
 
-`graphs/offer-to-receipt-p99.svg` and `graphs/publish-ack-p99.svg` are derived only
-from the observed summaries. The full exact histograms remain in the raw archive.
+The `graphs/` set separates Core delivery, Rovqet Q0 PUB_ACK, JetStream Q1/Q2
+delivery and JetStream STORED_ACK, uses logarithmic p99 scales, and keeps the protocol
+boundaries visible. The full exact histograms remain in the raw archive.
 
 ## Limitations
 
