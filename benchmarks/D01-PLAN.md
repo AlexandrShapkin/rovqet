@@ -166,7 +166,11 @@ The 3 s matrix is exploratory. The focused confirmation uses the same validated 
 and mixed rates with a longer observation:
 
 - `P4-long`: same lanes as P4 (Q0 1,000 msg/s; Q1 50 msg/s; Q2 10 msg/s), 5 s warm-up,
-  25 s measured steady window and 12 s bounded drain, three seeds 42/43/44.
+  25 s measured steady window and 12 s bounded drain, three seeds 42/43/44. This point
+  is retained as a negative/shortfall observation if its longer window does not hold.
+- `P4-long-conservative`: same Q1/Q2 lanes and clients, Q0 reduced to 500 msg/s, same
+  5 s warm-up, 25 s steady window and 12 s drain. This is the conservative P4
+  confirmation point if the 1,000 msg/s mixed window shows rare Q0 loss.
 - `Q0-moderate-long`: same clients and payload as Q0-moderate (2,000 msg/s), 5 s
   warm-up, 25 s measured steady window and 5 s bounded drain, three seeds 42/43/44.
 

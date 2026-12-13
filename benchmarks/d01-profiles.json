@@ -358,6 +358,53 @@
       "warmup_secs": 5.0,
       "steady_secs": 25.0,
       "max_inflight": 2048
+    },
+    "P4-long-conservative": {
+      "description": "P4 lanes with a conservative Q0 rate for a sustained-region confirmation",
+      "topology": "three-broker",
+      "evidence_class": "sustained-confirmation",
+      "q0": {
+        "publishers": 4,
+        "subscribers": 2,
+        "rate": 500,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "publishers": 10,
+        "rate": 50,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "q2": {
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "drain_ms": 12000,
+      "warmup_secs": 5.0,
+      "steady_secs": 25.0,
+      "max_inflight": 2048
     }
   }
 }

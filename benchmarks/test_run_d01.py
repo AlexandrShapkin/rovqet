@@ -67,7 +67,7 @@ class D01RunnerTests(unittest.TestCase):
         self.assertTrue(profiles["Q0-overload"]["q0_allow_pressure"])
         self.assertEqual(profiles["Q0-overload"]["evidence_class"], "pressure_only")
         self.assertEqual(profiles["Q0-moderate"]["q0"]["rate"], 2000)
-        for name in ("P4-long", "Q0-moderate-long"):
+        for name in ("P4-long", "P4-long-conservative", "Q0-moderate-long"):
             self.assertEqual(profiles[name]["evidence_class"], "sustained-confirmation")
             self.assertEqual(profiles[name]["warmup_secs"], 5.0)
             self.assertEqual(profiles[name]["steady_secs"], 25.0)
