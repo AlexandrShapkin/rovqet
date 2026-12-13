@@ -205,6 +205,20 @@ Fsync/quorum latency, replication wire bytes and exclusive kernel socket memory 
 `UNAVAILABLE`; CPU means include setup/drain and are not steady-state claims; a
 Q1−Q0 or Q2−Q1 latency difference is never attributed solely to fsync or replication.
 
+Per-run tables and observation-derived SVG plots are generated with:
+
+```sh
+python3 benchmarks/summarize_d01.py --results-root benchmarks/results \
+  --prefix d01-bffb133- --output benchmarks/evidence/d01-bffb133
+python3 benchmarks/plot_d01.py --results-root benchmarks/results \
+  --output benchmarks/evidence/d01-bffb133/graphs
+```
+
+The executed exploratory bundle is
+[evidence/d01-bffb133/REPORT.md](evidence/d01-bffb133/REPORT.md). It keeps pressure
+points separate from safe points and does not mark D-01 DONE pending independent
+review.
+
 Official references: [server release](https://github.com/nats-io/nats-server/releases/tag/v2.11.10),
 [configuration](https://docs.nats.io/reference/config/),
 [Core publish](https://docs.nats.io/using-nats/developer/sending), and

@@ -1343,13 +1343,18 @@
         "B-07",
         "C-07"
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "architecture": "10",
       "proof": "Measured mixed QoS, p99, CPU/RAM/kernel, egress",
       "paths": [
         "benchmarks/"
       ],
-      "evidence": null
+      "evidence": {
+        "commit": "bffb1331c9a4e69aefcd3f7d7e935c6a3d2a94ff",
+        "verification": "pending independent read-only review; 36 final measurement runs COMPLETE, 36 independent replays PASS, negative fixtures PASS, 3 seeds",
+        "bundle": "benchmarks/evidence/d01-bffb133/REPORT.md",
+        "notes": "P5 full scheduler CONTROL/BULK isolation NOT_RUN; P5 pressure points and Q0-overload are pressure evidence only; A07 10k idle not rerun; P6 is a separate 2,000-session idle/active contrast."
+      }
     },
     {
       "id": "D-02",
