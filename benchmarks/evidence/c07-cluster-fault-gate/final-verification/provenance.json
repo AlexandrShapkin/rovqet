@@ -1,0 +1,27 @@
+{
+  "git_head": "fafa557c45790dba2b98011b16fd9078f3416e65",
+  "model": "openai/gpt-5.6-luna-fast",
+  "campaign_command": "PYTHONPATH=scripts C07_EVIDENCE_DIR=benchmarks/evidence/c07-cluster-fault-gate/final-verification python3 scripts/test_cluster_fault_gate.py",
+  "native_command": "CARGO_HOME=/tmp/rovqet-cargo cargo test -p rovqet-consensus --test three_voters two_partitions_in_one_shard_group_stay_independent --locked",
+  "native_result": {
+    "returncode": 0,
+    "revision": "fafa557c45790dba2b98011b16fd9078f3416e65",
+    "stdout_artifact": "native-f10.stdout",
+    "captured_command": [
+      "cargo",
+      "test",
+      "-p",
+      "rovqet-consensus",
+      "--test",
+      "three_voters",
+      "two_partitions_in_one_shard_group_stay_independent",
+      "--locked"
+    ]
+  },
+  "d1_d2_fresh_rebuilt": {
+    "evidence": "/tmp/opencode/c07-dlq-fresh-rebuilt",
+    "result": "D1/D2/D3 scenarios and oracles PASS",
+    "fi_binary": "/tmp/opencode/rovqet-c07-separate-fi/debug/rovqet",
+    "historical_repetition": "20/20 preserved"
+  }
+}

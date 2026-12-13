@@ -3154,6 +3154,7 @@ def reconcile_q1_q2_isolation(records: list[dict], *, require_conclusion: bool =
 
 FAULT_GATE_SCENARIOS = (
     "healthy-q0-q1-q2-baseline",
+    "ack-catchup-after-single-follower-loss",
     "consumer-ack-refused-without-q2-majority",
     "metadata-election-preserves-ownership-epoch",
     "expired-authority-fails-closed",
@@ -3189,10 +3190,12 @@ def _gate_placements(record: dict) -> list[dict]:
 
 
 def _gate_consumer_outcome(record: dict) -> dict:
-    """The parsed consumer result, falling back to the raw client stdout."""
-    parsed = record.get("parsed")
-    if isinstance(parsed, dict) and parsed:
-        return parsed
+    """The raw client result.
+
+    Parsed fields are convenience annotations and are not an observation.  A
+    stale or fabricated annotation must not turn a failed client invocation
+    into an ACK.
+    """
     stdout = record.get("stdout")
     if isinstance(stdout, str) and stdout.lstrip().startswith("{"):
         try:
@@ -3266,6 +3269,647 @@ def _gate_cited_verdicts(path: Path) -> list:
     return verdicts
 
 
+FAULT_GATE_COVERAGE = tuple(f"F{i}" for i in range(1, 11))
+_VALID_EXPIRY_REFUSALS = {"StaleEpoch", "FenceExpired", "Fenced"}
+
+
+def _gate_exact_run(rows) -> bool:
+    """A cited journal is one run with a complete, contiguous ``seq`` sequence."""
+    if not isinstance(rows, list) or not rows or not all(isinstance(r, dict) for r in rows):
+        return False
+    if [r.get("seq") for r in rows] != list(range(len(rows))):
+        return False
+    runs = {r.get("run") for r in rows}
+    return len(runs) == 1 and isinstance(next(iter(runs)), str) and bool(next(iter(runs)))
+
+
+def _gate_complete_run(rows) -> bool:
+    """A cited subscenario journal is usable only as one complete, exact run.
+
+    A line-boundary truncation leaves every surviving line parseable, so the
+    citation must also prove a contiguous ``seq`` from zero and its own
+    concluding verdict.  A journal that stops early is not evidence.
+    """
+    return (_gate_exact_run(rows)
+            and rows[-1].get("event") == "conclusion"
+            and rows[-1].get("verdict") == PASS)
+
+
+def _gate_text(record: dict) -> str:
+    """Every raw failure string a record carries, never the parent's annotation."""
+    parts = []
+    for key in ("error_line", "stdout", "stderr"):
+        value = record.get(key)
+        if isinstance(value, str):
+            parts.append(value)
+    errors = record.get("errors")
+    if isinstance(errors, list):
+        parts.extend(str(item) for item in errors if isinstance(item, str))
+    return "\n".join(parts)
+
+
+def _gate_cursor_observation(record: dict) -> dict:
+    """Cursor values one consumer_state observation reports, keyed by voter."""
+    found = {}
+    cursors = record.get("cursors")
+    if isinstance(cursors, dict):
+        for key, value in cursors.items():
+            if str(key).isdigit():
+                found[int(key)] = value
+        return found
+    progress = record.get("progress")
+    if isinstance(progress, dict):
+        for key, value in progress.items():
+            if str(key).isdigit() and isinstance(value, dict):
+                found[int(key)] = value.get("cursor")
+    return found
+
+
+def _gate_saved_acked_offsets(record: dict) -> set[int]:
+    """Offsets whose completion this very observation shows durably saved."""
+    offsets = set()
+    progress = record.get("progress")
+    if not isinstance(progress, dict):
+        return offsets
+    for value in progress.values():
+        outcomes = value.get("outcomes") if isinstance(value, dict) else None
+        if not isinstance(outcomes, dict):
+            continue
+        for key, saved in outcomes.items():
+            if not str(key).isdigit() or not isinstance(saved, dict):
+                continue
+            outcome = saved.get("outcome")
+            if isinstance(outcome, dict) and "GroupAcked" in outcome:
+                offsets.add(int(key))
+    return offsets
+
+
+def _gate_case_witness(case, source_id, rows):
+    """Evaluate only observations in the named subscenario, never a global PASS."""
+    def select(event, **fields):
+        return [r for r in rows if r.get("event") == event and
+                all(r.get(k) == v for k, v in fields.items())]
+
+    if source_id in (12, 13, 14) and case in ("F2", "F4", "F5"):
+        if not (_gate_exact_run(rows)
+                and rows[-1].get("event") == "oracle_verdict"
+                and rows[-1].get("verdict") == PASS):
+            return False
+        starts = select("scenario_started", scenario=source_id)
+        ends = select("scenario_conclusion", scenario=source_id, verdict=PASS)
+        if len(starts) != 1 or len(ends) != 1:
+            return False
+        rows = rows[rows.index(starts[0])+1:rows.index(ends[0])]
+        if source_id == 13:
+            return any(d.get("live") == a.get("live") and len(set(d["live"])) == 2
+                       and d.get("stopped") == a.get("stopped") not in d["live"]
+                       and type(a.get("offset")) is int
+                       for d in select("follower_unavailable") for a in select("ack_with_follower_down")
+                       if isinstance(d.get("live"), list) and rows.index(d) < rows.index(a))
+        barrier = "premajority_barrier" if source_id == 12 else "postmajority_barrier"
+        for b in select(barrier):
+            barrier_index = rows.index(b)
+            if not isinstance(b.get("message_id"), int):
+                continue
+            kills = [k for k in select("broker_killed")
+                     if rows.index(k) > barrier_index
+                     and k.get("node") == b.get("node")
+                     and k.get("exit_code") == -9]
+            if not kills:
+                continue
+            kill_index = rows.index(kills[0])
+            token = {"message_id": b["message_id"], "producer": b.get("producer_id"),
+                     "epoch": b.get("producer_epoch"), "sequence": b.get("sequence")}
+            if not all(type(v) is int for v in token.values()):
+                continue
+            calls = select("publication_attempt", **token)
+            results = select("publication_committed", **token)
+            attempts = 2 if source_id == 12 else 3
+            if len(calls) != attempts or len(results) != attempts - 1:
+                continue
+            original = calls[0]
+            fields = (*token, "digest", "partition", "incarnation")
+            def same_identity(row, keys):
+                return all(original.get(key) is not None and
+                           row.get(key) == original[key] for key in keys)
+            unknown = select("publication_unknown", **token, digest=original.get("digest"),
+                             reason="OutcomeUnknown")
+            if not (rows.index(original) < barrier_index and len(unknown) == 1
+                    and kill_index < rows.index(unknown[0])
+                    and any(rows.index(unknown[0]) < rows.index(s) < rows.index(calls[1])
+                            for s in select("broker_started", node=b.get("node"), bootstrap=False))):
+                continue
+            if not all(same_identity(call, (*fields, "owner_epoch", "payload"))
+                       and same_identity(result, fields)
+                       and result.get("outcome") == "committed_quorum"
+                       and type(result.get("offset")) is int
+                       and rows.index(call) < rows.index(result)
+                       and (i+2 == len(calls) or rows.index(result) < rows.index(calls[i+2]))
+                       for i, (call, result) in enumerate(zip(calls[1:], results))):
+                continue
+            for result in results:
+                carriers = set()
+                for state in rows[rows.index(result)+1:]:
+                    if state.get("event") == "publication_attempt":
+                        break
+                    if state.get("event") != "voter_state" or state.get("partition") != result["partition"]:
+                        continue
+                    copies = [m for m in state.get("messages", ()) if isinstance(m, dict)
+                              and m.get("message_id") == result["message_id"]]
+                    if (len(copies) == 1 and all(copies[0].get(k) == result[k] for k in
+                                                ("producer", "sequence", "digest", "offset"))
+                            and copies[0].get("producer_epoch") == result["epoch"]
+                            and state.get("node") in (1, 2, 3)):
+                        carriers.add(state["node"])
+                if len(carriers) < 2:
+                    return False
+            commits = [r for r in select("publication_committed")
+                       if rows.index(r) > kill_index
+                       and r.get("message_id") == b["message_id"]]
+            if not commits:
+                continue
+            if source_id == 12:
+                # The interrupted attempt must not be a success; only the
+                # post-restart retry may commit the exact logical identity.
+                attempts = [r for r in select("publication_attempt")
+                            if r.get("message_id") == b["message_id"]
+                            and rows.index(r) > barrier_index]
+                if any(str(a.get("outcome", "")).lower() in
+                       ("committed", "committed_local", "committed_quorum")
+                       or a.get("acknowledgment") in
+                       ("COMMITTED_LOCAL", "COMMITTED_QUORUM")
+                       for a in attempts if rows.index(a) < kill_index):
+                    continue
+            if source_id == 14:
+                offsets = {r.get("offset") for r in commits}
+                if type(b.get("logical_offset")) is not int or offsets != {b["logical_offset"]}:
+                    continue
+            return True
+        return False
+    if source_id == "quorum":
+        live = set()
+        observed = False
+        for r in rows:
+            if r.get("event") == "consumer_scenario" and r.get("name") == "idempotent":
+                observed = False
+            if r.get("event") == "broker_started":
+                live.add(r.get("node"))
+            if r.get("event") in ("broker_stopped", "broker_killed"):
+                live.discard(r.get("node"))
+            if len(live) == 2 and r.get("event") == "consumer_result":
+                observed |= _gate_consumer_outcome(r).get("outcome") == "ack_committed"
+            if r.get("event") == "consumer_scenario" and r.get("name") == "quorum":
+                return observed and r.get("verdict") == PASS
+        return False
+    if case == "F6":
+        if not _gate_complete_run(rows):
+            return False
+        return all(select("consumer_scenario", name="crash_" + stage, verdict=PASS) and
+                   any(k.get("token") and k["token"] == recovery.get("token") and
+                       rows.index(k) < rows.index(recovery)
+                       for k in select("consumer_barrier_kill", stage=stage, signal="SIGKILL")
+                       for recovery in select("consumer_crash_recovered", stage=stage))
+                   for stage in ("before_proposal", "before_majority", "after_majority"))
+    if case == "F8":
+        # The cited scenario-15 journal is historical, so it must be complete
+        # and every claim below is re-derived from its ordered observations:
+        # the corrupted bytes must sit inside a committed log record, the
+        # affected replica must refuse rather than present altered history, and
+        # the healthy majority must still retain the committed chain.
+        started = select("scenario_started", scenario=source_id,
+                         barrier="committed_corruption")
+        if len(started) != 1 or not _gate_complete_run(rows):
+            return False
+        clusters = select("cluster_started")
+        if len(clusters) != 1 or not isinstance(clusters[0].get("nodes"), list):
+            return False
+        nodes = {n for n in clusters[0]["nodes"] if isinstance(n, int)}
+        if len(nodes) < 3:
+            return False
+        required = len(nodes) // 2 + 1
+        full = [r for r in select("quorum_observed") if r.get("available_nodes") == len(nodes)]
+        if not full or full[0].get("quorum") != required:
+            return False
+
+        corruptions = select("corruption_injected", kind="committed-record-payload")
+        if len(corruptions) != 1:
+            return False
+        corruption = corruptions[0]
+        node, offset = corruption.get("node"), corruption.get("offset")
+        if node not in nodes or type(offset) is not int or offset < 0:
+            return False
+        corrupted_at = rows.index(corruption)
+
+        # The last applied state every voter reported before the corruption is
+        # the committed history the survivors must keep.
+        states = {}
+        for record in rows[:corrupted_at]:
+            if record.get("event") != "applied_state" or record.get("node") not in nodes:
+                continue
+            partitions = record.get("partitions")
+            if not isinstance(partitions, list) or len(partitions) != 1:
+                continue
+            state = partitions[0]
+            if not isinstance(state, dict) or not isinstance(state.get("chain"), str):
+                continue
+            if not all(type(record.get(key)) is int for key in ("applied_index", "revision")):
+                continue
+            states[record["node"]] = (record, state)
+        if set(states) != nodes:
+            return False
+        committed = {
+            (record["applied_index"], record["revision"], state["partition"],
+             state.get("count"), state.get("request_id"), state["chain"])
+            for record, state in states.values()
+        }
+        if len(committed) != 1:
+            return False
+        committed_index = next(iter(committed))[0]
+
+        # The injected offset must fall inside a log record the affected voter
+        # itself reported as present, and that record must be committed.
+        stopped = None
+        inspection = None
+        for record in rows[:corrupted_at]:
+            if record.get("event") == "process_stopped" and record.get("node") in nodes:
+                stopped = record["node"]
+            elif record.get("event") == "evidence" and isinstance(record.get("log"), dict):
+                log = record["log"]
+                if log.get("truncated") is False and isinstance(log.get("entries"), list):
+                    inspection = (stopped, log)
+        if inspection is None or inspection[0] != node:
+            return False
+        log = inspection[1]
+        entries = [e for e in log["entries"]
+                   if isinstance(e, dict) and type(e.get("offset")) is int
+                   and type(e.get("length")) is int and type(e.get("index")) is int]
+        inside = [e for e in entries
+                  if e["offset"] <= offset < e["offset"] + e["length"]]
+        if len(inside) != 1 or inside[0]["index"] > committed_index:
+            return False
+
+        later = rows[corrupted_at + 1:]
+        restarted = [r for r in later
+                     if r.get("event") == "process_restarted" and r.get("node") == node]
+        refused = [r for r in later
+                   if type(r.get("exit_code")) is int and r["exit_code"] != 0
+                   and "checksum mismatch" in _gate_text(r)]
+        presented = [r for r in later
+                     if r.get("event") == "applied_state" and r.get("node") == node]
+        if not restarted or not refused or presented:
+            return False
+        if rows.index(restarted[0]) > rows.index(refused[0]):
+            return False
+
+        survivors = nodes - {node}
+        if len(survivors) < required:
+            return False
+        observed = {}
+        for record in later:
+            live = record.get("live")
+            if isinstance(live, dict) and live.get("node") in survivors:
+                observed.setdefault(live["node"], []).append((record, live))
+            summary = record.get("survivors")
+            if isinstance(summary, dict):
+                for key, value in summary.items():
+                    if str(key).isdigit() and int(key) in survivors and isinstance(value, dict):
+                        observed.setdefault(int(key), []).append((record, value))
+        if set(observed) != survivors:
+            return False
+
+        def preserves(observation, state) -> bool:
+            partition = observation.get("partition")
+            return (
+                isinstance(partition, dict)
+                and observation.get("applied_index") == committed_index
+                and partition.get("chain") == state["chain"]
+                and partition.get("count") == state.get("count")
+                and partition.get("request_id") == state.get("request_id")
+                and partition.get("partition") == state["partition"]
+            )
+
+        for voter in survivors:
+            if not any(preserves(value, states[voter][1])
+                       and rows.index(record) > rows.index(refused[0])
+                       for record, value in observed[voter]):
+                return False
+
+        classified = select("outcome_classified", scenario=source_id,
+                            classification="committed_corruption_failed_closed")
+        return bool(classified) and rows.index(classified[0]) > rows.index(refused[0])
+    if case == "F9":
+        if not _gate_complete_run(rows):
+            return False
+        return bool(select("scenario_started", scenario=source_id)
+                    and select("pending_terminal", observed=True, stage="quiescence_barrier")
+                    and select("dlq_authority_after_handover") and
+                    any(d.get("disposition_id") and select("terminal_lookup", node="target",
+                            disposition_id=d["disposition_id"], dlq_records=1)
+                        for d in select("dlq_disposition", node="target", verified=True,
+                                        completed_after_handover=True)))
+    return False
+
+
+def _gate_live_f2(rows: list[dict]) -> list[str]:
+    """Validate F2 from ordered live observations, never a scenario claim."""
+    reasons = []
+    failures = [r for r in rows if r.get("event") == "follower_unavailable"]
+    if len(failures) != 1 or failures[0].get("signal") != "SIGKILL":
+        return ["F2 requires exactly one SIGKILL follower failure"]
+    failure = failures[0]
+    live = failure.get("live")
+    if live != [1, 2] and set(live or ()) != {1, 2}:
+        reasons.append(f"F2 failure did not leave exactly voters 1 and 2 live: {live}")
+    commit = next((r for r in rows
+                   if r.get("event") == "publication_committed"
+                   and r.get("outcome") == "committed_quorum"
+                   and rows.index(r) > rows.index(failure)), None)
+    if commit is None:
+        reasons.append("F2 has no post-failure real quorum publication")
+    witnesses = set()
+    if commit is not None:
+        failure_index = rows.index(failure)
+        for index, r in enumerate(rows):
+            if r.get("event") == "voter_state" and index > failure_index:
+                if r.get("node") in (1, 2) and any(
+                    m.get("message_id") == commit.get("message_id")
+                    for m in r.get("messages", ()) if isinstance(m, dict)
+                ):
+                    witnesses.add(r["node"])
+        if witnesses != {1, 2}:
+            reasons.append(f"F2 commit has wrong live voter witnesses: {sorted(witnesses)}")
+    restart = next((r for r in rows
+                    if r.get("event") in
+                    ("voter_restarted_on_original_storage", "broker_started")
+                    and r.get("node") == failure.get("node")
+                    and rows.index(r) > rows.index(failure)), None)
+    ack = next((r for r in rows if r.get("event") == "consumer_result"
+                and rows.index(r) > rows.index(failure)
+                and (restart is None or rows.index(r) < rows.index(restart))
+                and type(r.get("returncode")) is int and r["returncode"] == 0
+                and r.get("timed_out") is False
+                and isinstance(r.get("stdout"), str)
+                and _gate_consumer_outcome(r).get("outcome") == "ack_committed"), None)
+    if ack is None:
+        reasons.append("F2 has no successful raw ACK_COMMITTED before restart")
+    else:
+        token = next((r.get("token") for r in rows
+                      if r.get("event") == "consumer_delivery"
+                      and r.get("phase") == "post_failure"), None)
+        outcome = _gate_consumer_outcome(ack)
+        command = ack.get("command")
+        command_has_message = isinstance(token, dict) and isinstance(command, list) and str(
+            token.get("message_id")) in {str(value) for value in command}
+        if not isinstance(token, dict) or any(
+                outcome.get(key) != token.get(key)
+                for key in ("offset", "generation")
+                if key in token) or (
+                    "message_id" in token
+                    and outcome.get("message_id") != token.get("message_id")
+                    and not (outcome.get("message_id") is None and command_has_message)
+                ):
+            reasons.append("F2 ACK identity does not match the delivered token")
+        if set(live or ()) != {1, 2}:
+            reasons.append("F2 ACK_COMMITTED is not bound to the two live voters")
+    catchup = next((r for r in rows if r.get("event") == "f2_catchup_observed"), None)
+    if catchup is None or catchup.get("retry_stable") is not True:
+        reasons.append("F2 lacks original-storage catchup and stable retry evidence")
+    if catchup is not None and (
+        catchup.get("restored_payload") != catchup.get("payload")
+        or catchup.get("retry_offset") != catchup.get("original_offset")
+    ):
+        reasons.append("F2 restored payload or producer retry is not stable")
+    if catchup is not None and set(catchup.get("cursor", {}).keys()) != {"1", "2"}:
+        reasons.append("F2 lacks durable cursor evidence on exactly the two surviving voters")
+    if restart is None:
+        reasons.append("F2 lacks ordered original-storage restart")
+    elif catchup is not None and rows.index(catchup) <= rows.index(restart):
+        reasons.append("F2 matching restored state follows restart is missing")
+    if reasons:
+        return reasons
+    start, stop = rows.index(failure), rows.index(restart)
+    window = rows[start+1:stop]
+    attempt = next((r for r in window if r.get("event") == "publication_attempt"), {})
+    delivery = next((r for r in window if r.get("event") == "consumer_delivery"
+                     and r.get("phase") == "post_failure"), {})
+    token = delivery.get("token")
+    keys = ("group_id", "generation", "lease_id", "metadata_epoch", "incarnation",
+            "offset", "attempt", "message_id")
+    fields = ("producer", "epoch", "sequence", "message_id", "partition", "digest", "incarnation")
+    if not (attempt and delivery and commit in window and isinstance(token, dict)
+            and all(type(token.get(k)) is int for k in (*keys, "principal"))
+            and all(commit.get(k) is not None and commit[k] == attempt.get(k) for k in fields)
+            and isinstance(attempt.get("payload"), str)
+            and type(attempt.get("owner_epoch")) is int
+            and isinstance(commit.get("partition"), dict)
+            and set(commit["partition"]) == {"tenant_id", "topic_id", "partition_id"}
+            and window.index(attempt) < window.index(commit) < window.index(delivery) < window.index(ack)):
+        return ["F2 incomplete or out-of-order publication and delivery"]
+    off = commit.get("offset")
+    cursor = {"1": off+1, "2": off+1} if type(off) is int else {}
+    payload = attempt["payload"].encode()
+    if not (all(token.get(k) == commit.get(k) for k in ("incarnation", "message_id", "offset"))
+            and all(token.get(k) == v for k, v in commit["partition"].items())
+            and token["metadata_epoch"] == attempt.get("owner_epoch")
+            and token["principal"] == 1 and token["group_id"] == delivery.get("group")
+            and token.get("payload") == payload.hex()
+            and hashlib.sha256(payload).hexdigest() == commit["digest"] == delivery.get("payload_digest")
+            and ack.get("command") == ["ack", *(str(token[k]) for k in keys), "parent"]
+            and any(r.get("event") == "consumer_state" and r.get("kind") == "group_cursor"
+                    and r.get("group") == token["group_id"] and r.get("cursors") == cursor
+                    for r in window[window.index(ack)+1:])):
+        return ["F2 delivery, raw ACK command/result or pre-restart cursor does not match publication"]
+    def witnessed(part):
+        return {r.get("node") for r in part if r.get("event") == "voter_state"
+                and r.get("partition") == commit["partition"]
+                and any(isinstance(m, dict) and all(m.get(k) == commit[k] for k in
+                        ("producer", "sequence", "message_id", "digest", "offset"))
+                        and m.get("producer_epoch") == commit["epoch"] and m.get("payload") == payload.hex()
+                        for m in r.get("messages", []))}
+    retry = next((r for r in rows[stop:] if r.get("event") == "publication_attempt"), {})
+    storage = next((r.get("voters", {}).get("3") for r in rows
+                    if r.get("event") == "scenario_started"), None)
+    if not (failure.get("node") == 3 and failure.get("stopped") == [3]
+            and any(r.get("event") == "broker_killed" and r.get("node") == 3
+                    and r.get("exit_code") == -9 for r in rows[:start])
+            and not any(r.get("event") in ("broker_killed", "broker_stopped", "broker_started",
+                                          "voter_restarted_on_original_storage") for r in window)
+            and witnessed(window[window.index(commit)+1:window.index(delivery)]) == {1, 2}
+            and retry and storage and any(r.get("event") == "voter_restarted_on_original_storage"
+                and r.get("node") == 3 and r.get("storage") == storage for r in rows[stop:rows.index(retry)])
+            and 3 in witnessed(rows[stop:rows.index(retry)])
+            and all(retry.get(k) == attempt[k] for k in (*fields, "owner_epoch", "payload"))
+            and any(r.get("event") == "publication_committed" and r.get("outcome") == "committed_quorum"
+                    and all(r.get(k) == commit[k] for k in (*fields, "offset"))
+                    for r in rows[rows.index(retry)+1:rows.index(catchup)])
+            and catchup.get("cursor") == cursor and catchup.get("storage") == storage
+            and catchup.get("payload") == attempt["payload"]
+            and catchup.get("original_offset") == catchup.get("restored_offset") == off):
+        return ["F2 lacks identity-bound voter state, original storage catchup or stable producer retry"]
+    return []
+
+
+def _gate_live_f3(rows: list[dict], voters: set[int], required: int):
+    """Validate F3 from the ordered minority interval, never a later ACK."""
+    reasons, invalid = [], []
+    if not voters or not required:
+        return [], ["F3 has no observed Q2 voter set"]
+    live = set(voters)
+    intervals = []
+    opened = None
+    for index, record in enumerate(rows):
+        node = record.get("node")
+        if node in voters:
+            if record.get("event") in ("broker_killed", "voter_stop_observed"):
+                live.discard(node)
+            elif record.get("event") in ("broker_started",
+                                         "voter_restarted_on_original_storage"):
+                live.add(node)
+        if len(live) < required and opened is None:
+            opened = index
+        elif len(live) >= required and opened is not None:
+            intervals.append((opened, index))
+            opened = None
+    if opened is not None:
+        intervals.append((opened, None))
+    uncertain = [index for index, record in enumerate(rows)
+                 if record.get("event") == "consumer_result"
+                 and "OutcomeUnknown" in str(_gate_consumer_outcome(record).get("detail", ""))]
+    anchored = [pair for pair in intervals
+                if any(pair[0] < index < (pair[1] if pair[1] is not None else len(rows))
+                       for index in uncertain)]
+    if len(anchored) != 1:
+        return [], ["F3 requires one minority interval around the observed uncertain ACK, "
+                    f"observed {len(anchored)}"]
+    start, end = anchored[0]
+    if end is None:
+        return [], ["F3 minority interval never regained a majority"]
+    for pair in intervals:
+        if pair == (start, end):
+            continue
+        low, high = pair[0] + 1, pair[1] if pair[1] is not None else len(rows)
+        if any(rows[index].get("event") == "consumer_result"
+               and _gate_consumer_outcome(rows[index]).get("outcome") == "ack_committed"
+               for index in range(low, high)):
+            reasons.append("F3 committed an ACK inside a second minority interval")
+
+    # The cursor before the outage is the baseline the surviving voters keep.
+    stopped = set()
+    for record in rows[:start + 1]:
+        if record.get("event") in ("broker_killed", "voter_stop_observed"):
+            stopped.add(record.get("node"))
+        elif record.get("event") in ("broker_started",
+                                     "voter_restarted_on_original_storage"):
+            stopped.discard(record.get("node"))
+    survivors = {voter for voter in voters if voter not in stopped}
+    if len(survivors) >= required:
+        invalid.append("F3 minority interval does not actually stop a majority")
+    baseline = {}
+    for record in rows[:start]:
+        for voter, value in _gate_cursor_observation(record).items():
+            if voter in survivors:
+                baseline[voter] = 0 if value is None else value
+    missing = survivors - set(baseline)
+    if missing:
+        invalid.append(
+            "F3 lacks a pre-outage cursor observation for voters "
+            + ", ".join(str(v) for v in sorted(missing)))
+
+    # During the continuous minority interval a surviving cursor may not move.
+    inside = []
+    for record in rows[start + 1:end]:
+        for voter, value in _gate_cursor_observation(record).items():
+            if voter in survivors:
+                inside.append((voter, 0 if value is None else value))
+    if not inside:
+        invalid.append("F3 lacks an as-of cursor observation during the minority interval")
+    for voter, value in inside:
+        if voter in baseline and value != baseline[voter]:
+            reasons.append(
+                f"F3 surviving voter {voter} cursor advanced to {value} during the "
+                f"outage instead of staying at {baseline[voter]}")
+
+    # An ACK observed later never justifies an earlier cursor: each cursor is
+    # bounded by the prefix completed before that observation, or by the
+    # outcomes that same observation shows durably saved.
+    acked: set[int] = set()
+    for record in rows:
+        if record.get("event") == "consumer_result":
+            outcome = _gate_consumer_outcome(record)
+            if outcome.get("outcome") == "ack_committed" and type(outcome.get("offset")) is int:
+                acked.add(outcome["offset"])
+        observation = _gate_cursor_observation(record)
+        if not observation:
+            continue
+        allowed = acked | _gate_saved_acked_offsets(record)
+        prefix = 0
+        while prefix in allowed:
+            prefix += 1
+        for voter, value in observation.items():
+            if type(value) is int and value > prefix:
+                reasons.append(
+                    f"F3 cursor {value} of voter {voter} outran the completed prefix "
+                    f"{prefix} at that observation")
+
+    token = next((r.get("token") for r in rows if r.get("event") == "consumer_delivery"
+                  and r.get("phase") == "pre_quorum_loss"), None)
+    refused_in_window = [r for r in rows[start + 1:end]
+                         if r.get("event") == "consumer_result"
+                         and "OutcomeUnknown" in str(_gate_consumer_outcome(r).get("detail", ""))]
+    if not refused_in_window:
+        invalid.append("F3 lacks the ordered uncertain ACK inside the minority interval")
+    recovered = [r for r in rows[end:] if r.get("event") == "consumer_result"
+                 and _gate_consumer_outcome(r).get("outcome") == "ack_committed"]
+    if not recovered:
+        reasons.append("F3 lacks a post-recovery ACK_COMMITTED")
+    for record in recovered:
+        outcome = _gate_consumer_outcome(record)
+        command = record.get("command")
+        command_has_message = isinstance(token, dict) and isinstance(command, list) and str(
+            token.get("message_id")) in {str(value) for value in command}
+        if not isinstance(token, dict) or any(
+            outcome.get(key) != token.get(key)
+            for key in ("offset", "generation")
+            if key in token
+        ) or (
+            isinstance(token, dict) and "message_id" in token
+            and outcome.get("message_id") != token.get("message_id")
+            and not (outcome.get("message_id") is None and command_has_message)
+        ):
+            reasons.append("F3 recovery ACK does not resolve the delivered token")
+            continue
+        if type(outcome.get("offset")) is int:
+            expected = outcome["offset"] + 1
+            after = [r for r in rows[rows.index(record) + 1:]
+                     if r.get("kind") == "group_cursor"]
+            if rows.index(record) == rows.index(recovered[0]) and not any(
+                isinstance(r.get("cursors"), dict)
+                and set(r["cursors"]) == {str(v) for v in voters}
+                and all(value == expected for value in r["cursors"].values())
+                for r in after
+            ):
+                reasons.append(
+                    f"F3 lacks the recovered durable cursor {expected} on all Q2 voters")
+    summaries = [r for r in rows[end:] if r.get("kind") == "idempotency_summary"]
+    for record in summaries:
+        counts = record.get("record_counts")
+        if not isinstance(counts, dict) or set(counts) != {str(v) for v in voters}:
+            reasons.append("F3 lacks per-voter record counts after the retries")
+        elif any(value != 1 for value in counts.values()):
+            reasons.append("F3 retries created more than one durable record per voter")
+    return reasons, invalid
+
+
+_CASE_SOURCES = {
+    "F4": (("c04-q2-publish/q2-publish.jsonl", 12),),
+    "F5": (("c04-q2-publish/q2-publish.jsonl", 14),),
+    "F6": (("c05-q2-consumer/consumer.jsonl", "consumer-crash-windows"),),
+    "F8": (("c03-q2-raft/scenario-15.jsonl", 15),),
+    "F9": (("c02-safety-matrix/D2-pending-terminal-at-migration.jsonl",
+            "D2-pending-terminal-at-migration"),),
+}
+
+
 def reconcile_cluster_fault_gate(
     records: list[dict], *, require_conclusion: bool = True
 ) -> dict:
@@ -3330,6 +3974,8 @@ def reconcile_cluster_fault_gate(
 
     witness_fields = 0
     for scenario, journal in journals.items():
+        if scenario == "ack-catchup-after-single-follower-loss":
+            invalid.extend(_gate_live_f2(journal))
         # -- the routes, voters and metadata epochs this scenario advertises --
         q1_partition = q2_partition = None
         voters: set[int] = set()
@@ -3487,10 +4133,6 @@ def reconcile_cluster_fault_gate(
             elif event in ("broker_started", "voter_restarted_on_original_storage"):
                 if isinstance(node, int) and node in voters:
                     dead.discard(node)
-            elif event in ("quorum_loss_outcome", "q1_commits_without_q2_quorum"):
-                live = record.get("live_voters", record.get("live_q2_voters"))
-                if isinstance(live, list) and voters:
-                    dead = set(voters) - {v for v in live if isinstance(v, int)}
             elif event == "consumer_result":
                 outcome = _gate_consumer_outcome(record)
                 if outcome.get("outcome") == "ack_committed":
@@ -3552,11 +4194,18 @@ def reconcile_cluster_fault_gate(
 
         # -- 6. a cursor never crosses the contiguous acknowledged prefix --
         acknowledged: dict[object, set[int]] = {}
+        missing_raw = set()
+        observed_results = set()
         for record in journal:
             event = record.get("event")
             group = record.get("group")
             if event == "consumer_result":
                 outcome = _gate_consumer_outcome(record)
+                if not outcome and record.get("consumer") != "q0":
+                    missing_raw.add(group)
+                    invalid.append(f"{scenario} lacks a raw consumer result for group {group}")
+                elif outcome:
+                    observed_results.add(group)
                 if outcome.get("outcome") == "ack_committed" and isinstance(
                     outcome.get("offset"), int
                 ):
@@ -3580,7 +4229,8 @@ def reconcile_cluster_fault_gate(
                 if not isinstance(cursor, int):
                     continue
                 if cursor > prefix:
-                    failures.append(
+                    (invalid if group in missing_raw or (not acked and group not in observed_results)
+                     else failures).append(
                         f"cursor {cursor} of voter {voter} is beyond the contiguous "
                         f"acknowledged prefix {prefix}"
                     )
@@ -3723,33 +4373,284 @@ def reconcile_cluster_fault_gate(
                     "or recovery"
                 )
 
-    # -- the reuse check: a cited evidence file exists and records PASS --
+        if scenario == "consumer-ack-refused-without-q2-majority":
+            f3_failures, f3_invalid = _gate_live_f3(journal, voters, required)
+            failures.extend(f3_failures)
+            invalid.extend(f3_invalid)
+
+        # Q0 is part of the live fault gate, not an optional smoke test.  In
+        # particular, F3b must prove admission while the Q2 data quorum is down.
+        if scenario in (
+            "healthy-q0-q1-q2-baseline",
+            "consumer-ack-refused-without-q2-majority",
+        ):
+            q0_checks = [
+                r for r in journal
+                if r.get("event") == "q0_check" and r.get("result") == PASS
+            ]
+            window = journal
+            if scenario == "consumer-ack-refused-without-q2-majority":
+                live = set(voters)
+                start = end = len(journal)
+                for i, r in enumerate(journal):
+                    node = r.get("node")
+                    if node not in voters:
+                        continue
+                    if ((r.get("event") == "broker_killed" and r.get("exit_code") == -9)
+                            or (r.get("event") == "voter_stop_observed" and r.get("returncode") == -9)):
+                        live.discard(node)
+                    elif r.get("event") in ("broker_started", "voter_restarted_on_original_storage"):
+                        live.add(node)
+                    if len(live) < required and start == len(journal):
+                        start = i
+                    elif len(live) >= required and start < i:
+                        end = i
+                        break
+                if start == len(journal):
+                    invalid.append(f"{scenario} lacks overlapping observed voter exits")
+                window = journal[start+1:end]
+            verified = False
+            for i, pub in enumerate(window):
+                if not (pub.get("event") == "publication_committed" and
+                        pub.get("durable_class") == "q0" and pub.get("client_stdout") == "Admitted"
+                        and pub.get("acknowledgment") == "ADMITTED"
+                        and isinstance(pub.get("topic"), str) and isinstance(pub.get("payload"), str)):
+                    continue
+                expected = f"{pub['topic']}: {pub['payload']}"
+                pids = {r.get("subscriber"): r["pid"] for r in window[:i]
+                        if r.get("consumer") == "q0" and r.get("event") == "consumer_state"
+                        and type(r.get("pid")) is int and r["pid"] > 0
+                        and str(r.get("subscription_line", "")).startswith("SUBSCRIBED ")}
+                recipients = {pids[r["subscriber"]] for r in window[i+1:]
+                              if r.get("consumer") == "q0" and r.get("event") == "consumer_result"
+                              and r.get("subscriber") in pids and type(r.get("returncode")) is int
+                              and r["returncode"] == 0 and r.get("subscriber_stdout") == expected}
+                verified |= len(recipients) >= 2
+            if not q0_checks or not verified:
+                invalid.append(f"{scenario} has no mandatory Q0 check")
+            if not any(r.get("event") == "publication_committed"
+                       and r.get("acknowledgment") == "COMMITTED_LOCAL" for r in window):
+                invalid.append(f"{scenario} has no Q1 local commit inside the required window")
+            if scenario == "healthy-q0-q1-q2-baseline" and not (
+                any(r.get("event") == "publication_committed" and
+                    r.get("outcome") == "committed_quorum" for r in journal)
+                and any(_gate_consumer_outcome(r).get("outcome") == "ack_committed"
+                        for r in journal if r.get("event") == "consumer_result")
+                and any(r.get("event") == "dedup_check" and type(r.get("original_offset")) is int
+                        and r["original_offset"] == r.get("retry_offset") for r in journal)
+            ):
+                invalid.append("F1 lacks raw quorum publish, ACK or deduplicated retry")
+            if scenario == "consumer-ack-refused-without-q2-majority" and not (
+                any(r.get("event") == "publication_attempt" and r.get("durable_class") == "q1-local"
+                    and any(c.get("event") == "publication_committed" and
+                            c.get("acknowledgment") == "COMMITTED_LOCAL" and
+                            all(r.get(k) is not None and r[k] == c.get(k) for k in
+                                ("partition", "incarnation", "message_id", "sequence", "payload_digest"))
+                            for c in window[i+1:]) for i, r in enumerate(window))
+                and any(r.get("event") == "publication_attempt" and r.get("durable_class") == "q0"
+                        and any(c.get("durable_class") == "q0" and c.get("event") == "publication_committed"
+                                and c.get("topic") == r.get("topic") and c.get("payload") == r.get("payload")
+                                for c in window[i+1:]) for i, r in enumerate(window))
+                and
+                any(r.get("event") == "consumer_result" and
+                    _gate_consumer_outcome(r).get("outcome") == "error" for r in window)
+                and any(r.get("event") == "consumer_result" and
+                        _gate_consumer_outcome(r).get("outcome") == "ack_committed"
+                        for r in journal[end:])
+            ):
+                invalid.append("F3 lacks outage refusal or recovered ACK")
+
+        if scenario == "metadata-election-preserves-ownership-epoch" and not (
+            any(r.get("event") == "leader_observed" and type(r.get("new_leader")) is int
+                and type(r.get("old_leader")) is int and r["old_leader"] != r["new_leader"]
+                for r in journal)
+            and any(r.get("event") == "metadata_revision" and r.get("phase") == "after_election"
+                    and type(r.get("epoch_before")) is int and r["epoch_before"] == r.get("epoch_after")
+                    for r in journal)
+        ):
+            invalid.append("metadata election lacks replacement leader and unchanged epoch")
+
+        if scenario == "expired-authority-fails-closed":
+            installed = [
+                r for r in journal if r.get("event") == "dlq_authority_installed"
+            ]
+            windows = [
+                r for r in journal if r.get("event") == "authority_expiry_window"
+            ]
+            refusals = [
+                r for r in journal if r.get("event") == "publication_refused"
+            ]
+            if not installed or not windows or not refusals:
+                invalid.append("authority expiry lacks install/window/typed refusal evidence")
+            attempts = [r for r in journal if r.get("event") == "publication_attempt"
+                        and r.get("phase") == "after_expiry"]
+            if not (len(installed) == len(windows) == len(attempts) == len(refusals) == 1):
+                invalid.append("authority expiry needs one correlated install/window/attempt/refusal")
+            else:
+                install, window, attempt, refusal = installed[0], windows[0], attempts[0], refusals[0]
+                lease = install.get("lease_ms")
+                elapsed = window.get("elapsed_ns")
+                if not (journal.index(install) < journal.index(window) < journal.index(attempt)
+                        < journal.index(refusal)
+                        and type(lease) is int and lease > 0
+                        and window.get("lease_ms") == attempt.get("lease_ms") == lease
+                        and type(install.get("observed_at_ns")) is int
+                        and install["observed_at_ns"] == window.get("observed_at_ns")
+                        and type(elapsed) is int and elapsed >= lease * 1_000_000
+                        and window.get("lease_ns") == lease * 1_000_000
+                        and type(attempt.get("attempt_at_ns", attempt.get("time_mono_ns"))) is int
+                        and attempt.get("attempt_at_ns", attempt.get("time_mono_ns")) >= install["observed_at_ns"]
+                        and attempt.get("attempt_at_ns", attempt.get("time_mono_ns")) - install["observed_at_ns"] >= lease * 1_000_000
+                        and attempt.get("owner_epoch") == install.get("ownership_epoch")
+                        and type(attempt.get("sequence")) is int
+                        and attempt["sequence"] == refusal.get("sequence")
+                        and refusal.get("phase") == "after_expiry"):
+                    invalid.append("authority expiry timing, order or identity mismatch")
+                output = str(refusal.get("stdout", "")) + str(refusal.get("stderr", ""))
+                if not (refusal.get("timed_out") is False
+                        and type(refusal.get("returncode")) is int and refusal["returncode"] > 0
+                        and refusal.get("refusal_code") in _VALID_EXPIRY_REFUSALS
+                        and f"Some({refusal['refusal_code']})" in output and "COMMITTED_LOCAL" not in output
+                        and not any(r.get("event") == "publication_committed"
+                                    for r in journal[journal.index(attempt) + 1:])):
+                    invalid.append("authority expiry lacks a completed typed client refusal")
+                before = [r for r in journal[journal.index(window)+1:journal.index(attempt)]
+                          if r.get("event") == "manifest_records"]
+                after = [r for r in journal[journal.index(refusal)+1:]
+                         if r.get("state") == "expired_fail_closed"]
+                for rows, suffix in ((before, "before"), (after, "after")):
+                    if len(rows) != 1 or any(
+                        type(rows[0].get(key)) is not int or
+                        rows[0][key] != refusal.get(f"{key}_{suffix}")
+                        for key in ("manifest_records", "record_count")
+                    ):
+                        invalid.append("authority expiry lacks matching observed durable counts")
+            for refusal in refusals:
+                code = refusal.get("refusal_code")
+                if code not in _VALID_EXPIRY_REFUSALS:
+                    invalid.append("authority expiry refusal has no typed authority-expiry outcome")
+                counts_before = (
+                    refusal.get("manifest_records_before"),
+                    refusal.get("record_count_before"),
+                )
+                counts_after = (
+                    refusal.get("manifest_records_after"),
+                    refusal.get("record_count_after"),
+                )
+                if not all(type(value) is int and value >= 0
+                           for value in counts_before + counts_after):
+                    invalid.append(
+                        "expired authority refusal lacks typed count-preservation fields"
+                    )
+                elif counts_before != counts_after:
+                    failures.append("expired authority refusal changed durable record counts")
+
+    # -- the reuse check: a cited evidence file exists, is in the evidence
+    # tree, contains verdict-bearing records, and records PASS.  A campaign
+    # PASS string is never accepted as a substitute for these checks.
     reused = [record for record in records if record.get("event") == "reused_evidence"]
     counts["reused_evidence"] = len(reused)
     for record in reused:
+        if record.get("case") not in FAULT_GATE_COVERAGE:
+            invalid.append("reused evidence lacks a valid F1-F10 case")
+    covered_cases = {
+        record.get("case") for record in records
+        if record.get("event") == "coverage"
+        and record.get("result") == PASS
+        and (record.get("case"), record.get("scenario")) in {
+            ("F1", "healthy-q0-q1-q2-baseline"),
+            ("F3", "consumer-ack-refused-without-q2-majority"),
+            ("F2", "ack-catchup-after-single-follower-loss"),
+            ("F7", "expired-authority-fails-closed"),
+        }
+    }
+    raw_requirements = {
+        "F1": ("healthy-q0-q1-q2-baseline", {"healthy_baseline", "q0_check"}),
+        "F2": ("ack-catchup-after-single-follower-loss",
+               {"follower_unavailable", "consumer_result", "f2_catchup_observed"}),
+        "F3": ("consumer-ack-refused-without-q2-majority",
+               {"q1_commits_without_q2_quorum", "q0_check"}),
+        "F7": ("expired-authority-fails-closed",
+               {"dlq_authority_installed", "authority_expiry_window",
+                "publication_refused"}),
+    }
+    for case, (scenario, required_events) in raw_requirements.items():
+        if case in covered_cases:
+            observed_events = {
+                record.get("event") for record in journals.get(scenario, ())
+            }
+            if not required_events.issubset(observed_events):
+                invalid.append(
+                    f"{case} coverage lacks raw evidence events: "
+                    + ", ".join(sorted(required_events - observed_events))
+                )
+    witnesses = set()
+    for record in reused:
+        case = record.get("case")
         cited = record.get("path") or record.get("file")
         if not isinstance(cited, str) or not cited:
             invalid.append("reused evidence without a cited path")
             continue
-        resolved = Path(cited)
-        if not resolved.is_absolute():
-            resolved = (REPOSITORY_ROOT / resolved).resolve()
+        resolved = (REPOSITORY_ROOT / cited).resolve()
         try:
-            resolved.relative_to(EVIDENCE_ROOT)
+            relative = resolved.relative_to(EVIDENCE_ROOT).as_posix()
         except ValueError:
+            invalid.append(f"cited evidence {cited} is outside the evidence tree")
             continue
         if not resolved.is_file():
             invalid.append(f"cited evidence {cited} does not exist")
             continue
         try:
+            source = (relative, record.get("scenario_id"))
+            if source in _CASE_SOURCES.get(case, ()):
+                with resolved.open(encoding="utf-8") as evidence:
+                    rows = [json.loads(line) for line in evidence if line.strip()]
+                if not all(isinstance(row, dict) for row in rows):
+                    invalid.append(f"{case} malformed rows in {cited}")
+                elif case in ("F4", "F5") and not (
+                        rows and rows[-1].get("event") == "oracle_verdict"
+                        and rows[-1].get("verdict") == PASS):
+                    invalid.append(f"{case} incomplete C-04 campaign in {cited}")
+                elif _gate_case_witness(case, source[1], rows):
+                    witnesses.add((case, source))
+                else:
+                    invalid.append(f"{case} incomplete raw observations for {source}")
+                continue
+            if record.get("case") == "F10" and resolved == (
+                    EVIDENCE_ROOT / "c07-cluster-fault-gate/case-bound-run/native.json"):
+                native = json.loads(resolved.read_text())
+                test = "two_partitions_in_one_shard_group_stay_independent"
+                lines = native.get("stdout", "").splitlines()
+                if (record.get("scenario_id") == native.get("test_id") == test and native.get("command") == [
+                        "cargo", "test", "-p", "rovqet-consensus", "--test",
+                        "three_voters", test, "--locked"]
+                        and type(native.get("returncode")) is int and native["returncode"] == 0
+                        and len(native.get("revision", "")) == 40
+                        and "running 1 test" in lines and f"test {test} ... ok" in lines
+                        and any(line.startswith("test result: ok. 1 passed; 0 failed;")
+                                for line in lines)):
+                    covered_cases.add("F10")
+                continue
+            invalid.append(f"{case} citation is not an allowed case-specific source: {cited}")
             verdicts = _gate_cited_verdicts(resolved)
-        except OSError as error:
+        except (json.JSONDecodeError, UnicodeError) as error:
+            invalid.append(f"cited evidence {cited} is malformed or truncated: {error}")
+            continue
+        except (OSError, ValueError, TypeError, AttributeError) as error:
             invalid.append(f"cited evidence {cited} is unreadable: {error}")
             continue
+        if not verdicts:
+            invalid.append(f"cited evidence {cited} has no recorded verdict")
         for verdict in verdicts:
             if verdict != PASS:
                 invalid.append(f"cited evidence {cited} records verdict {verdict}")
 
+    for case, sources in _CASE_SOURCES.items():
+        if all((case, source) in witnesses for source in sources):
+            covered_cases.add(case)
+    missing_cases = set(FAULT_GATE_COVERAGE) - covered_cases
+    if missing_cases:
+        invalid.append("required C-07 coverage missing: " + ", ".join(sorted(missing_cases)))
     unique_failures = list(dict.fromkeys(failures))
     unique_invalid = list(dict.fromkeys(invalid))
     counts["witness_fields"] = witness_fields

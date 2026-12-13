@@ -119,6 +119,8 @@ jobs:
         run: cargo build -p rovqet-metadata-raft --bin metadata-raft-node --locked
       - name: Cluster fault gate (C-07)
         run: python3 scripts/test_cluster_fault_gate.py
+      - name: Retained C-07 capture mutations and provenance
+        run: python3 scripts/test_c07_capture_mutations.py
 
 # Fast checks only. No PR requirement, mandatory human review, release build,
 # long-running soak or full benchmark suite on ordinary main commits.

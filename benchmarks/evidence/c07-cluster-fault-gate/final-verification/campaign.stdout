@@ -1,0 +1,32 @@
+PASS healthy-q0-q1-q2-baseline: Q0 Admitted with 2 subscriber deliveries; Q1 COMMITTED_LOCAL incarnation 42 offsets [0, 2]; Q2 COMMITTED_QUORUM offset 0 digest c9b832517ae5c476650c25c095a65bfdeadb072c8f29a264d7757184539ebe48, ACK cursor {1: 1, 2: 1, 3: 1}, dedup retry offset 0 created no second record; vocabularies {'q0': 'ADMITTED', 'q1': 'COMMITTED_LOCAL', 'q2': 'COMMITTED_QUORUM'}
+PASS ack-catchup-after-single-follower-loss: published offset 1 with live voters [1, 2] after follower 3 SIGKILL; ACK committed at offset 1, cursor {1: 2, 2: 2}; original storage caught up payload 'c07-f2-catchup', retry returned offset 1
+PASS consumer-ack-refused-without-q2-majority: delivery token at offset 0 ACKed with 1/3 Q2 voters alive was uncertain (OutcomeUnknown); cursor {'1': None, '2': None, '3': None} -> {'1': None}; Q1 COMMITTED_LOCAL 42 0 during the outage; voters [2, 3] restored with leader 1; identical ACK resolved committed exactly once at offset 0 with durable cursor {1: 1, 2: 1, 3: 1} (client outcomes refused then committed); second retry committed kept 1 record per voter
+[node 2] {"event":"applied","node":2,"nodes":{},"placements":[],"revision":0}
+[node 1] {"event":"applied","node":1,"nodes":{},"placements":[],"revision":0}
+[node 2] {"event":"follower","leader":1,"node":2,"term":1}
+[node 1] {"event":"leader","leader":1,"node":1,"term":1}
+[node 1] {"event":"proposed","node":1,"ok":true,"response":{"Applied":{"revision":1}}}
+[node 1] {"event":"proposed","node":1,"ok":true,"response":{"Applied":{"revision":2}}}
+[node 1] {"event":"proposed","node":1,"ok":true,"response":{"Applied":{"revision":3}}}
+[node 2] {"event":"applied","node":2,"nodes":{"3":"127.0.0.1:37547"},"placements":[{"lease_valid_for_ms":60000,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":3}],"revision":3}
+[node 1] {"event":"applied","node":1,"nodes":{"3":"127.0.0.1:37547"},"placements":[{"lease_valid_for_ms":60000,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":3}],"revision":3}
+[node 2] {"event":"leader","leader":2,"node":2,"term":2}
+PASS metadata-election-preserves-ownership-epoch: metadata leader 1->2, term 1->2; committed placement unchanged, epoch 7->7; COMMITTED_LOCAL 42 0; COMMITTED_LOCAL 42 2 within 60000 ms cached authority
+[node 2] {"event":"applied","node":2,"nodes":{},"placements":[],"revision":0}
+[node 1] {"event":"applied","node":1,"nodes":{},"placements":[],"revision":0}
+[node 2] {"event":"follower","leader":1,"node":2,"term":1}
+[node 1] {"event":"leader","leader":1,"node":1,"term":1}
+[node 1] {"event":"proposed","node":1,"ok":true,"response":{"Applied":{"revision":1}}}
+[node 1] {"event":"proposed","node":1,"ok":true,"response":{"Applied":{"revision":2}}}
+[node 1] {"event":"proposed","node":1,"ok":true,"response":{"Applied":{"revision":3}}}
+[node 2] {"event":"applied","node":2,"nodes":{"3":"127.0.0.1:35687"},"placements":[{"lease_valid_for_ms":60000,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":3}],"revision":3}
+[node 1] {"event":"applied","node":1,"nodes":{"3":"127.0.0.1:35687"},"placements":[{"lease_valid_for_ms":60000,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":3}],"revision":3}
+[node 1] {"event":"proposed","node":1,"ok":true,"response":{"Applied":{"revision":4}}}
+[node 1] {"event":"applied","node":1,"nodes":{"3":"127.0.0.1:35687"},"placements":[{"lease_valid_for_ms":200,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":3}],"revision":4}
+[node 2] {"event":"applied","node":2,"nodes":{"3":"127.0.0.1:35687"},"placements":[{"lease_valid_for_ms":200,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":3}],"revision":4}
+[node 1] {"event":"proposed","node":1,"ok":true,"response":{"Applied":{"revision":5}}}
+[node 2] {"event":"applied","node":2,"nodes":{"3":"127.0.0.1:35687"},"placements":[{"lease_valid_for_ms":200,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":3},{"lease_valid_for_ms":200,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":7}],"revision":5}
+[node 1] {"event":"applied","node":1,"nodes":{"3":"127.0.0.1:35687"},"placements":[{"lease_valid_for_ms":200,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":3},{"lease_valid_for_ms":200,"owner":3,"ownership_epoch":7,"partition_id":0,"tenant_id":1,"topic_id":7}],"revision":5}
+PASS expired-authority-fails-closed: Q1 DLQ authority: epoch=7 owner=3 lease_ms=200; lease lapsed after 303.5 ms (>= 200 ms); sequence 1 refused rc=1 with no COMMITTED_LOCAL; manifest records 2->2 and history 1->1 records
+PASS oracle-cluster-fault-gate: 6 reused-evidence citations examined, 5/5 scenarios PASS
+campaign_exit=0

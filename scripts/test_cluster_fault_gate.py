@@ -42,6 +42,7 @@ non-PASS verdict.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -74,12 +75,16 @@ from test_q2_publish import (
     TOPIC_ID as Q2_TOPIC_ID,
 )
 
-EVIDENCE = (Path(__file__).resolve().parents[1] / "benchmarks" / "evidence"
-            / "c07-cluster-fault-gate")
+EVIDENCE = Path(os.environ.get(
+    "C07_EVIDENCE_DIR",
+    str(Path(__file__).resolve().parents[1] / "benchmarks" / "evidence"
+        / "c07-cluster-fault-gate"),
+)).resolve()
 Q2_CONSUMER = (Path(__file__).resolve().parents[1] / "target" / "debug"
                / "examples" / "q2_consumer")
 
 F1 = "healthy-q0-q1-q2-baseline"
+F2 = "ack-catchup-after-single-follower-loss"
 F3B = "consumer-ack-refused-without-q2-majority"
 F7A = "metadata-election-preserves-ownership-epoch"
 F7B = "expired-authority-fails-closed"
@@ -112,6 +117,9 @@ F3B_GROUP = 71
 F3B_PAYLOAD = "c07-f3b-ack-refusal"
 F3B_MESSAGE = 500
 F3B_Q0_PAYLOAD = "c07-f3b-q0-outage"
+F2_GROUP = 72
+F2_PAYLOAD = "c07-f2-catchup"
+F2_MESSAGE = 600
 
 TIMEOUT_CLIENT = 15
 TIMEOUT_CONSUMER = 20
@@ -257,6 +265,8 @@ def exercise_q0(journal, broker, payload: str = Q0_PAYLOAD) -> dict:
                     f"Q0 subscriber {index} observed {out.strip()!r} with exit "
                     f"{subscriber.returncode}, expected {expected!r}")
             outcome["deliveries"].append(out.strip())
+        journal.append("q0_check", result=oracle.PASS, mode="external-round-trip",
+                       subscribers=2, publisher="external-q0-client")
         return outcome
     finally:
         for subscriber in subscribers:
@@ -398,12 +408,12 @@ def lease_expired(parsed: dict | None) -> bool:
 
 
 def attempt_ack(journal, broker, token, *, phase: str, timeout: float,
-                attempt_index: int = 1) -> dict:
+                attempt_index: int = 1, environment=None, group: int | None = None) -> dict:
     """Run one bounded ACK attempt and journal its exact client result first."""
     command = [str(Q2_CONSUMER), *ack_arguments(token)]
-    observed = run_bounded(command, broker.environment(), timeout)
+    observed = run_bounded(command, environment or broker.environment(), timeout)
     classification, parsed = classify_ack(observed)
-    journal.append("consumer_result", consumer="q2", phase=phase,
+    journal.append("consumer_result", consumer="q2", group=group, phase=phase,
                    durable_class="q2-quorum", attempt_index=attempt_index,
                    classification=classification, parsed=parsed,
                    command=ack_arguments(token), **observed)
@@ -657,6 +667,132 @@ def scenario_f1(journal) -> str:
             f"vocabularies {vocabularies}")
 
 
+def scenario_f2(journal) -> str:
+    """F2: one follower is killed, then a real ACK commits and catches it up."""
+    with tempfile.TemporaryDirectory(prefix="rovqet-c07-f2-") as temporary:
+        cluster = Path(temporary) / "q2"
+        cluster.mkdir()
+        campaign = Campaign(journal, cluster)
+        campaign.start([1, 2, 3], bootstrap_only_node=1)
+        journal.append("scenario_started",
+                       q2_route={"partition": {"tenant_id": Q2_TENANT,
+                                               "topic_id": Q2_TOPIC_ID,
+                                               "partition_id": Q2_PARTITION},
+                                 "owner_epoch": Q2_OWNER},
+                       voters={str(number): str(node.directory)
+                               for number, node in campaign.nodes.items()},
+                       quorum_scope={"configured_voters": [1, 2, 3],
+                                     "required_majority": 2})
+        environment = dict(
+            os.environ,
+            ROVQET_ADDR=f"127.0.0.1:{campaign.nodes[1].client_port}",
+        )
+        follower = 3
+        try:
+            baseline = q2_publish_certain(campaign, 0, F2_MESSAGE - 1,
+                                           "c07-f2-baseline")
+            campaign.await_message(baseline["offset"], F2_MESSAGE - 1)
+            campaign.record_states([1, 2, 3])
+            fetch = run_bounded(
+                [str(Q2_CONSUMER), "fetch", str(F2_GROUP), "0"],
+                environment, TIMEOUT_CONSUMER)
+            journal.append("consumer_fetch", consumer="q2", group=F2_GROUP,
+                           phase="pre_failure", **fetch)
+            batch = parse_json_line(fetch, "f2 fetch")
+            assert batch.get("outcome") == "batch" and len(batch["messages"]) == 1, batch
+            token = batch["messages"][0]
+            assert token["offset"] == baseline["offset"], token
+            journal.append("consumer_delivery", consumer="q2", group=F2_GROUP,
+                           token=token, payload_digest=oracle.digest_hex(
+                               bytes.fromhex(token["payload"])))
+            baseline_ack = attempt_ack(
+                journal, campaign.nodes[1], token,
+                phase="healthy_baseline_ack", timeout=TIMEOUT_ACK,
+                environment=environment, group=F2_GROUP)
+            assert baseline_ack["classification"] == "committed", baseline_ack
+            await_cursor(journal, campaign, F2_GROUP, token["offset"] + 1)
+
+            node = campaign.nodes[follower]
+            pid = node.process.pid
+            node.kill()
+            journal.append("follower_unavailable", node=follower, pid=pid,
+                           signal="SIGKILL", stopped=[follower],
+                           live=campaign.live())
+            outage_live = campaign.live()
+            assert outage_live == [1, 2], outage_live
+
+            published = q2_publish_certain(campaign, 1, F2_MESSAGE, F2_PAYLOAD)
+            assert published["outcome"] == "committed_quorum", published
+            live_states = campaign.await_message(published["offset"], F2_MESSAGE)
+            assert set(live_states) == {1, 2}, live_states
+            campaign.record_states([1, 2])
+            journal.append("publication_committed", outcome="committed_quorum",
+                           durable_class="q2-quorum", producer=Q2_PRODUCER,
+                           epoch=Q2_PRODUCER_EPOCH, sequence=1,
+                           message_id=F2_MESSAGE, offset=published["offset"],
+                           partition={"tenant_id": Q2_TENANT, "topic_id": Q2_TOPIC_ID,
+                                      "partition_id": Q2_PARTITION},
+                           payload=F2_PAYLOAD, acknowledgment="COMMITTED_QUORUM")
+
+            fetch_after_failure = run_bounded(
+                [str(Q2_CONSUMER), "fetch", str(F2_GROUP), "0"],
+                environment, TIMEOUT_CONSUMER)
+            second_batch = parse_json_line(fetch_after_failure,
+                                           "f2 post-failure fetch")
+            assert len(second_batch["messages"]) == 1, second_batch
+            token = second_batch["messages"][0]
+            assert token["message_id"] == F2_MESSAGE, token
+            journal.append("consumer_delivery", consumer="q2", group=F2_GROUP,
+                           phase="post_failure", token=token,
+                           payload_digest=oracle.digest_hex(
+                               bytes.fromhex(token["payload"])))
+            ack = attempt_ack(journal, campaign.nodes[1], token,
+                              phase="surviving_two_voter_ack",
+                              timeout=TIMEOUT_ACK, environment=environment,
+                              group=F2_GROUP)
+            assert ack["classification"] == "committed", ack
+            assert ack["parsed"].get("offset") == token["offset"], ack
+            cursors = await_cursor(journal, campaign, F2_GROUP,
+                                   token["offset"] + 1)
+
+            node.start(bootstrap=False)
+            node.wait_ready()
+            journal.append("voter_restarted_on_original_storage", node=follower,
+                           storage=str(node.directory), bootstrap=False)
+            campaign.await_message(published["offset"], F2_MESSAGE)
+            campaign.record_states([1, 2, 3])
+            restored = node.read_state()
+            assert restored is not None
+            restored_message = campaign.message(restored, published["offset"])
+            assert restored_message is not None
+            assert restored_message["payload"] == F2_PAYLOAD.encode().hex()
+            retry = q2_publish_certain(campaign, 1, F2_MESSAGE, F2_PAYLOAD)
+            assert retry["offset"] == published["offset"], retry
+            fetch_after = run_bounded(
+                [str(Q2_CONSUMER), "fetch", str(F2_GROUP), "0"],
+                environment, TIMEOUT_CONSUMER)
+            after_batch = parse_json_line(fetch_after, "f2 catchup fetch")
+            assert after_batch["messages"] == [], after_batch
+            journal.append("f2_catchup_observed", node=follower,
+                           storage=str(node.directory),
+                           original_offset=published["offset"],
+                           payload=F2_PAYLOAD,
+                           restored_offset=restored_message["offset"],
+                           restored_payload=bytes.fromhex(
+                               restored_message["payload"]).decode(),
+                           cursor={str(k): v for k, v in cursors.items()},
+                           retry_offset=retry["offset"], retry_stable=True)
+            return (f"published offset {published['offset']} with live voters "
+                    f"{outage_live} after follower {follower} SIGKILL; ACK "
+                    f"committed at offset {token['offset']}, cursor {cursors}; "
+                    f"original storage caught up payload {F2_PAYLOAD!r}, retry "
+                    f"returned offset {retry['offset']}")
+        finally:
+            for node in campaign.nodes.values():
+                if node.process is not None and node.process.poll() is None:
+                    node.kill()
+
+
 def scenario_f3b(journal) -> str:
     """F3b: a valid consumer ACK never commits while the Q2 quorum is lost."""
     with tempfile.TemporaryDirectory(prefix="rovqet-c07-f3b-") as temporary:
@@ -832,9 +968,10 @@ def scenario_f3b(journal) -> str:
             try:
                 exercise_q0(journal, broker, payload=F3B_Q0_PAYLOAD)
             except Q0Unavailable as error:
-                # Q0 is opportunistic here; its own q0_not_run records already
-                # carry the exact reason.
-                journal.append("q0_outage_not_run", reason=str(error))
+                raise ScenarioInvalid(
+                    "mandatory Q0 check failed during Q2 quorum outage: "
+                    f"{error}"
+                ) from error
 
             # Step 6: restore both voters on their original storage, then
             # resolve the uncertain ACK identity with the identical token.
@@ -1249,7 +1386,8 @@ def scenario_f7b(journal):
                 epoch=Q1_PRODUCER_EPOCH, sequence=1, message_id=101,
                 incarnation=Q1_INCARNATION, owner_epoch=Q1_OWNER_EPOCH,
                 partition=partition_identity(), command=command,
-                lease_ms=F7B_LEASE_MS, elapsed_ns=elapsed_ns)
+                lease_ms=F7B_LEASE_MS, elapsed_ns=elapsed_ns,
+                attempt_at_ns=time.monotonic_ns())
             observed = run_bounded(command, live.broker.environment(),
                                    TIMEOUT_CLIENT)
             count_after = manifest_record_count(live.broker.wal)
@@ -1286,7 +1424,7 @@ def scenario_f7b(journal):
             live.close()
 
 
-SCENARIOS = ((F1, scenario_f1), (F3B, scenario_f3b),
+SCENARIOS = ((F1, scenario_f1), (F2, scenario_f2), (F3B, scenario_f3b),
              (F7A, scenario_f7a), (F7B, scenario_f7b))
 
 # C-07 deliberately does not re-run properties that C-02..C-06 already proved.
@@ -1294,36 +1432,11 @@ SCENARIOS = ((F1, scenario_f1), (F3B, scenario_f3b),
 # cited file exists and that every verdict it records is PASS, so "reuse, don't
 # repeat" is a checked claim rather than a comment.
 REUSED_EVIDENCE = {
-    F1: (
-        ("benchmarks/evidence/c04-q2-publish/q2-publish.jsonl",
-         "C-04 scenario 12: premajority leader-crash Q2 publication safety"),
-        ("benchmarks/evidence/c04-q2-publish/q2-publish.jsonl",
-         "C-04 scenario 14: postmajority leader-crash Q2 publication safety"),
-        ("benchmarks/evidence/c04-q2-publish/q2-publish.jsonl",
-         "C-04 scenario 13: one-unavailable-follower Q2 publication"),
-        ("benchmarks/evidence/c05-q2-consumer/oracle.json",
-         "C-05: consumer ACK crash windows, sparse cursor and generation fencing"),
-        ("benchmarks/evidence/c03-q2-raft/scenario-14.jsonl",
-         "C-03 scenario 14: corrupted committed replica is refused"),
-        ("benchmarks/evidence/c03-q2-raft/scenario-15.jsonl",
-         "C-03 scenario 15: a healthy majority preserves committed history"),
-    ),
-    F3B: (
-        ("benchmarks/evidence/c06-q1-q2-isolation/oracle.json",
-         "C-06: Q1 commits while the Q2 data domain lacks quorum"),
-        ("benchmarks/evidence/c02-safety-matrix/D2-pending-terminal-at-migration.jsonl",
-         "C-02 D2: durable PENDING terminal survives migration without duplication"),
-    ),
-    F7A: (
-        ("benchmarks/evidence/c02-crash-matrix/verdicts.json",
-         "C-02: 16-window Q1 migration crash matrix (fencing/ownership boundaries)"),
-        ("benchmarks/evidence/c06-q1-q2-isolation/oracle.json",
-         "C-06: Q2 history survives isolated Q1 storage loss"),
-    ),
-    F7B: (
-        ("benchmarks/evidence/c02-bundle-campaign/verdict.json",
-         "C-02 bundle: no duplicate DLQ publication, exactly-once disposition"),
-    ),
+    F1: tuple((case, f"benchmarks/evidence/{path}", source_id)
+              for case, sources in oracle._CASE_SOURCES.items()
+              for path, source_id in sources) + (
+        ("F10", "benchmarks/evidence/c07-cluster-fault-gate/case-bound-run/native.json",
+         "two_partitions_in_one_shard_group_stay_independent"),),
 }
 
 
@@ -1358,9 +1471,20 @@ def main() -> int:
                     reason = f"{type(error).__name__}: {error}"
                     journal.append("scenario_failure", scenario=name,
                                    detail=traceback.format_exc())
-            for cited_path, proves in REUSED_EVIDENCE.get(name, ()):
-                journal.append("reused_evidence", scenario=name,
-                               path=cited_path, proves=proves)
+            for case, cited_path, source_id in REUSED_EVIDENCE.get(name, ()):
+                journal.append("reused_evidence", scenario=name, case=case,
+                               path=cited_path, scenario_id=source_id)
+            raw_cases = {
+                F1: ("F1", "fault-gate.jsonl", "live Q0/Q1/Q2 healthy baseline"),
+                F2: ("F2", "fault-gate.jsonl", "live ACK quorum and follower catchup"),
+                F3B: ("F3", "fault-gate.jsonl", "Q1 and mandatory Q0 during Q2 outage"),
+                F7A: ("F9", "fault-gate.jsonl", "metadata election and ownership epoch"),
+                F7B: ("F7", "fault-gate.jsonl", "typed authority expiry refusal"),
+            }
+            if verdict == oracle.PASS and name in raw_cases:
+                case, artifact, scope = raw_cases[name]
+                journal.append("coverage", scenario=name, case=case,
+                               artifact=artifact, result=oracle.PASS, scope=scope)
             if name in (F7A, F7B):
                 journal.conclusion(
                     verdict, reason, scenario=name,
@@ -1383,7 +1507,7 @@ def main() -> int:
         json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{result['verdict']} oracle-cluster-fault-gate: "
           f"{result['counts'].get('reused_evidence', 0)} reused-evidence "
-          f"citations verified, {result['counts'].get('scenario_passes', 0)}/4 "
+          f"citations examined, {result['counts'].get('scenario_passes', 0)}/{len(SCENARIOS)} "
           f"scenarios PASS", flush=True)
     for reason in result["reasons"]:
         print(f"  {reason}", flush=True)

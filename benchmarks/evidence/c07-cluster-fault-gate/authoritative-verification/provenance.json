@@ -1,0 +1,26 @@
+{
+  "campaign_command": "C07_EVIDENCE_DIR=<isolated tempdir> python3 scripts/test_cluster_fault_gate.py > campaign.stdout 2>&1",
+  "capture_promotion": "fault-gate.jsonl, oracle.json and campaign.stdout were copied unmodified from the isolated capture directory into this directory.",
+  "files": {
+    "campaign.stdout": "614b9a6a73f67570cf84fb13be35c257d89cb7f9a168d1e480dd7f9ac19d1d92",
+    "fault-gate.jsonl": "22bd3b62bfc6eb38cb81073bfc889d8865c86909e232801cdfe1f3dd5bcf7155",
+    "mutations.stdout": "858cc2de8290abb39892eb4575f03f06c0442855c7475d44c0a944df8c020454",
+    "oracle.json": "718c101b317cbfd266d1253a94335918b34f72bcd85bea08298579619056f981"
+  },
+  "harness_sha256": {
+    "scripts/q1_oracle.py": "a788163fa9f04f72ecbd46c5b550c940f281296923f5a6d170f020bf8019651b",
+    "scripts/test_cluster_fault_gate.py": "7a108ff4448bc384b6e0b4e6065fecf3949a759d5012ca60a0233ca6c4f9439f"
+  },
+  "kind": "c07-authoritative-live-capture",
+  "mutations_command": "C07_MUTATION_JOURNAL=benchmarks/evidence/c07-cluster-fault-gate/authoritative-verification/fault-gate.jsonl python3 scripts/test_c07_capture_mutations.py",
+  "python": "Python 3.14.4",
+  "repository_revision": "fafa557c45790dba2b98011b16fd9078f3416e65",
+  "repository_revision_note": "Rust sources are unmodified from this revision; the C-07 python harness and independent oracle are the staged candidate identified by harness_sha256.",
+  "reused_sources": {
+    "benchmarks/evidence/c02-safety-matrix/D2-pending-terminal-at-migration.jsonl": "3ae0442ad82db7ec3fdb45dcd28a31a9c044e285ec38b5c31b3e2f712111b85f",
+    "benchmarks/evidence/c03-q2-raft/scenario-15.jsonl": "69d428a8e2106702d6357f4dfa57393d26311da2a63714f40d08f191ab3326b6",
+    "benchmarks/evidence/c04-q2-publish/q2-publish.jsonl": "3087064055581a38de8b5c9fb8758c7029080dad3d91b8aa60594149e8aef22a",
+    "benchmarks/evidence/c05-q2-consumer/consumer.jsonl": "485ed3d9b5c757b515584aca5ffa8d5f71309be7acfd59396a1b6274c8a92fe7",
+    "benchmarks/evidence/c07-cluster-fault-gate/case-bound-run/native.json": "35cfe30fd9d5f1c9a825312b00b6a9eca6409fba062633ca3cce203dfe5584fb"
+  }
+}

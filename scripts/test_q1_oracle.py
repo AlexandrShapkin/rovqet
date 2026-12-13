@@ -1108,6 +1108,9 @@ def gate_voter_state(scenario, node, messages) -> dict:
 
 def gate_ack(scenario, group, offset, generation=1) -> dict:
     return gate_record("consumer_result", scenario, group=group,
+                       returncode=0, timed_out=False,
+                       stdout=json.dumps({"outcome": "ack_committed", "offset": offset,
+                                          "generation": generation}),
                        parsed={"outcome": "ack_committed", "offset": offset,
                                "generation": generation})
 
@@ -1134,7 +1137,45 @@ def cluster_fault_gate_journal() -> list[dict]:
         gate_ack(GATE_S1, 70, 0),
         gate_record("consumer_state", GATE_S1, kind="group_cursor", group=70,
                     cursors={"1": 1, "2": 1, "3": 1}),
+        gate_record("q0_check", GATE_S1, result=oracle.PASS),
         gate_record("conclusion", GATE_S1, verdict=oracle.PASS),
+
+        # -- F2: live two-voter publication, ACK and original-storage catchup --
+        gate_record("scenario_started", "ack-catchup-after-single-follower-loss",
+                    voters={"1": "/tmp/q2/node1", "2": "/tmp/q2/node2",
+                            "3": "/tmp/q2/node3"}),
+        gate_record("voter_state", "ack-catchup-after-single-follower-loss",
+                    node=1, messages=[gate_message(1, 600)]),
+        gate_record("voter_state", "ack-catchup-after-single-follower-loss",
+                    node=2, messages=[gate_message(1, 600)]),
+        gate_record("follower_unavailable", "ack-catchup-after-single-follower-loss",
+                    node=3, signal="SIGKILL", stopped=[3], live=[1, 2]),
+        gate_record("publication_committed", "ack-catchup-after-single-follower-loss",
+                    outcome="committed_quorum", message_id=600, offset=1,
+                    partition=dict(GATE_Q2)),
+        gate_record("voter_state", "ack-catchup-after-single-follower-loss",
+                    node=1, messages=[gate_message(1, 600)]),
+        gate_record("voter_state", "ack-catchup-after-single-follower-loss",
+                    node=2, messages=[gate_message(1, 600)]),
+        gate_record("consumer_delivery", "ack-catchup-after-single-follower-loss",
+                    phase="post_failure",
+                    token={"offset": 1, "message_id": 600, "generation": 1}),
+        gate_record("consumer_result", "ack-catchup-after-single-follower-loss",
+                    parsed={"outcome": "ack_committed", "offset": 1,
+                            "message_id": 600, "generation": 1},
+                    stdout='{"outcome":"ack_committed","offset":1,"message_id":600,"generation":1}',
+                    returncode=0, timed_out=False),
+        gate_record("voter_restarted_on_original_storage",
+                    "ack-catchup-after-single-follower-loss", node=3),
+        gate_record("f2_catchup_observed", "ack-catchup-after-single-follower-loss",
+                    payload="catchup", restored_payload="catchup",
+                    original_offset=1, retry_offset=1, retry_stable=True,
+                    cursor={"1": 2, "2": 2}),
+        gate_record("coverage", "ack-catchup-after-single-follower-loss",
+                    case="F2", artifact="fault-gate.jsonl", result=oracle.PASS,
+                    scope="fixture"),
+        gate_record("conclusion", "ack-catchup-after-single-follower-loss",
+                    verdict=oracle.PASS),
 
         # -- S2: ACK refused during majority loss, then resolved idempotently --
         gate_record("scenario_started", GATE_S2,
@@ -1144,13 +1185,24 @@ def cluster_fault_gate_journal() -> list[dict]:
         gate_voter_state(GATE_S2, 1, [gate_message(0, 500)]),
         gate_voter_state(GATE_S2, 2, [gate_message(0, 500)]),
         gate_voter_state(GATE_S2, 3, [gate_message(0, 500)]),
+        gate_record("consumer_delivery", GATE_S2, phase="pre_quorum_loss",
+                    token={"group_id": 71, "generation": 1, "offset": 0,
+                           "attempt": 1, "message_id": 500}),
+        gate_record("consumer_state", GATE_S2, kind="group_progress",
+                    phase="pre_quorum_loss",
+                    progress={str(node): {"cursor": None, "outcomes": {}} for node in (1, 2, 3)}),
         gate_record("broker_killed", GATE_S2, node=2, exit_code=-9),
         gate_record("broker_killed", GATE_S2, node=3, exit_code=-9),
         gate_record("quorum_loss_outcome", GATE_S2, live_voters=[1],
                     quorum_scope={"configured_voters": [1, 2, 3],
                                   "required_majority": 2}),
         gate_record("consumer_result", GATE_S2, group=71,
+                    stdout='{"outcome":"error","detail":"OutcomeUnknown"}',
+                    returncode=0, timed_out=False,
                     parsed={"outcome": "error", "detail": "OutcomeUnknown"}),
+        gate_record("consumer_state", GATE_S2, kind="group_progress",
+                    phase="post_quorum_loss_attempt",
+                    progress={"1": {"cursor": None, "outcomes": {}}}),
         gate_commit(GATE_S2, GATE_Q1, 0, 100, durable_class="q1-local",
                     acknowledgment="COMMITTED_LOCAL", sequence=5),
         gate_record("q1_commits_without_q2_quorum", GATE_S2,
@@ -1158,9 +1210,15 @@ def cluster_fault_gate_journal() -> list[dict]:
                     partition=dict(GATE_Q1), offset=0),
         gate_record("voter_restarted_on_original_storage", GATE_S2, node=2),
         gate_record("voter_restarted_on_original_storage", GATE_S2, node=3),
-        gate_ack(GATE_S2, 71, 0),
+        gate_record("consumer_result", GATE_S2, group=71,
+                    command=["ack", "71", "1", "lease", "5", "42", "0", "1", "500", "parent"],
+                    stdout='{"outcome":"ack_committed","offset":0,"generation":1}',
+                    returncode=0, timed_out=False,
+                    parsed={"outcome": "ack_committed", "offset": 0,
+                            "generation": 1}),
         gate_record("consumer_state", GATE_S2, kind="group_cursor", group=71,
                     cursors={"1": 1, "2": 1, "3": 1}),
+        gate_record("q0_check", GATE_S2, result=oracle.PASS),
         gate_record("conclusion", GATE_S2, verdict=oracle.PASS),
 
         # -- S3: a metadata election keeps the placement and its epoch --
@@ -1180,7 +1238,22 @@ def cluster_fault_gate_journal() -> list[dict]:
         gate_commit(GATE_S4, GATE_Q1, 0, 100, durable_class="q1-local",
                     acknowledgment="COMMITTED_LOCAL", sequence=5),
         gate_record("authority_expiry_window", GATE_S4, lease_ms=200),
-        gate_record("publication_refused", GATE_S4, refusal_code="StaleEpoch"),
+        gate_record("publication_refused", GATE_S4, refusal_code="StaleEpoch",
+                    manifest_records_before=1, manifest_records_after=1,
+                    record_count_before=1, record_count_after=1),
+        *[
+            gate_record("coverage", scenario, case=case, artifact="fault-gate.jsonl",
+                        result=oracle.PASS, scope="fixture")
+            for scenario, case in (
+                (GATE_S1, "F1"), (GATE_S2, "F3"), (GATE_S3, "F9"),
+                (GATE_S4, "F7"),
+            )
+        ],
+        *[
+            gate_record("coverage", GATE_S1, case=case, artifact="fixture.json",
+                        result=oracle.PASS, scope="fixture")
+            for case in ("F4", "F5", "F6", "F8", "F10")
+        ],
         gate_record("conclusion", GATE_S4, verdict=oracle.PASS),
     ]
 
@@ -1201,13 +1274,14 @@ class ClusterFaultGateOracle(unittest.TestCase):
             and all(r.get(k) == v for k, v in fields.items())
         )
 
-    def test_well_formed_journal_passes(self):
+    def test_declaration_only_journal_is_invalid(self):
         result = self.reconcile()
-        self.assertEqual(result["verdict"], oracle.PASS, result)
-        self.assertEqual(result["counts"]["scenarios"], 4, result)
-        self.assertEqual(result["counts"]["q2_committed"], 2, result)
-        self.assertEqual(result["counts"]["majority_proofs"], 2, result)
-        self.assertEqual(result["counts"]["ack_committed"], 2, result)
+        self.assertEqual(result["verdict"], oracle.INVALID, result)
+        self.assertIn("F10", " ".join(result["reasons"]))
+        self.assertEqual(result["counts"]["scenarios"], 5, result)
+        self.assertEqual(result["counts"]["q2_committed"], 3, result)
+        self.assertEqual(result["counts"]["majority_proofs"], 3, result)
+        self.assertEqual(result["counts"]["ack_committed"], 3, result)
         self.assertEqual(result["counts"]["uncertain"], 1, result)
         self.assertEqual(result["counts"]["violations"], 0, result)
 
@@ -1299,6 +1373,7 @@ class ClusterFaultGateOracle(unittest.TestCase):
         records = cluster_fault_gate_journal()
         index = self.index_of(records, "consumer_result", GATE_S1, group=70)
         records[index]["parsed"]["generation"] = 0
+        records[index]["stdout"] = json.dumps(records[index]["parsed"])
         self.assertIn("stale generation 0 mutated group 70 while 1 is current",
                       self.reasons(records))
         self.assertEqual(self.reconcile(records)["verdict"], oracle.FAIL)
@@ -1355,7 +1430,7 @@ class ClusterFaultGateOracle(unittest.TestCase):
                    if not (r["event"] == "conclusion" and r["scenario"] == GATE_S4)]
         result = self.reconcile(records)
         self.assertEqual(result["verdict"], oracle.FAIL, result)
-        self.assertEqual(result["counts"]["scenarios"], 4, result)
+        self.assertEqual(result["counts"]["scenarios"], 5, result)
         self.assertIn(
             "incomplete scenario set: missing conclusion for " + GATE_S4,
             " | ".join(result["reasons"]),
@@ -1380,6 +1455,262 @@ class ClusterFaultGateOracle(unittest.TestCase):
             target.unlink()
         self.assertEqual(result["verdict"], oracle.INVALID, result)
         self.assertIn("records verdict FAIL", " | ".join(result["reasons"]))
+
+    def test_required_coverage_is_fail_closed(self):
+        records = cluster_fault_gate_journal()
+        records[:] = [r for r in records
+                       if not (r.get("event") == "coverage"
+                               and r.get("case") == "F1")]
+        result = self.reconcile(records)
+        self.assertEqual(result["verdict"], oracle.INVALID, result)
+        self.assertIn("F1", " | ".join(result["reasons"]))
+
+    def test_citation_outside_evidence_tree_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        records.insert(0, gate_record(
+            "reused_evidence", GATE_S1, case="F1",
+            path="/tmp/outside.jsonl", proves="outside",
+        ))
+        result = self.reconcile(records)
+        self.assertEqual(result["verdict"], oracle.INVALID, result)
+        self.assertIn("outside the evidence tree", " | ".join(result["reasons"]))
+
+    def test_verdict_free_citation_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        target = oracle.EVIDENCE_ROOT / "c07-cluster-fault-gate" / "fixture-empty.jsonl"
+        target.write_text('{"event":"observation"}\n', encoding="utf-8")
+        try:
+            records.insert(0, gate_record(
+                "reused_evidence", GATE_S1, case="F1", path=str(target),
+            ))
+            result = self.reconcile(records)
+        finally:
+            target.unlink()
+        self.assertEqual(result["verdict"], oracle.INVALID, result)
+        self.assertIn("has no recorded verdict", " | ".join(result["reasons"]))
+
+    def test_q0_and_expiry_checks_are_mandatory(self):
+        records = cluster_fault_gate_journal()
+        records[:] = [r for r in records if r.get("event") != "q0_check"]
+        records[:] = [r for r in records
+                       if r.get("event") != "publication_refused"]
+        result = self.reconcile(records)
+        self.assertEqual(result["verdict"], oracle.INVALID, result)
+        reasons = " | ".join(result["reasons"])
+        self.assertIn("mandatory Q0 check", reasons)
+        self.assertIn("authority expiry", reasons)
+
+    def test_none_count_fields_do_not_prove_preservation(self):
+        records = cluster_fault_gate_journal()
+        refusal = next(r for r in records if r.get("event") == "publication_refused")
+        refusal["manifest_records_before"] = None
+        refusal["manifest_records_after"] = None
+        refusal["record_count_before"] = None
+        refusal["record_count_after"] = None
+        result = self.reconcile(records)
+        self.assertEqual(result["verdict"], oracle.INVALID, result)
+        self.assertIn("typed count-preservation", " | ".join(result["reasons"]))
+
+    def test_expiry_without_typed_code_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        refusal = next(r for r in records if r.get("event") == "publication_refused")
+        refusal["refusal_code"] = None
+        self.assertNotEqual(self.reconcile(records)["verdict"], oracle.PASS)
+
+    def test_f1_coverage_without_baseline_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        records[:] = [r for r in records
+                       if not (r.get("scenario") == GATE_S1
+                               and r.get("event") == "healthy_baseline")]
+        self.assertEqual(self.reconcile(records)["verdict"], oracle.INVALID)
+
+    def test_f3_coverage_without_q1_outage_result_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        records[:] = [r for r in records
+                       if not (r.get("scenario") == GATE_S2
+                               and r.get("event") == "q1_commits_without_q2_quorum")]
+        self.assertEqual(self.reconcile(records)["verdict"], oracle.INVALID)
+
+    def test_coverage_fail_result_does_not_count(self):
+        records = cluster_fault_gate_journal()
+        coverage = next(r for r in records
+                        if r.get("event") == "coverage" and r.get("case") == "F1")
+        coverage["result"] = oracle.FAIL
+        self.assertEqual(self.reconcile(records)["verdict"], oracle.INVALID)
+
+    def test_citation_without_case_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        records.insert(0, gate_record(
+            "reused_evidence", GATE_S1,
+            path="benchmarks/evidence/c05-q2-consumer/oracle.json",
+        ))
+        result = self.reconcile(records)
+        self.assertEqual(result["verdict"], oracle.INVALID)
+
+    def test_expiry_missing_count_field_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        refusal = next(r for r in records if r.get("event") == "publication_refused")
+        del refusal["record_count_after"]
+        self.assertEqual(self.reconcile(records)["verdict"], oracle.INVALID)
+
+    def capture(self):
+        return oracle.load(oracle.EVIDENCE_ROOT /
+                           "c07-cluster-fault-gate/case-bound-final/fault-gate.jsonl")
+
+    def test_raw_q0_clients_must_run_inside_outage(self):
+        for kind in ("publisher", "recipient", "after_restore"):
+            with self.subTest(kind=kind):
+                rows = self.capture()
+                q0 = [r for r in rows if r.get("scenario") == GATE_S2 and
+                      (r.get("consumer") == "q0" or r.get("durable_class") == "q0")]
+                if kind == "after_restore":
+                    rows = [r for r in rows if r not in q0] + q0
+                else:
+                    victim = next(r for r in q0 if r["event"] == (
+                        "publication_committed" if kind == "publisher" else "consumer_result"))
+                    rows.remove(victim)
+                self.assertIn("mandatory Q0 check", self.reasons(rows))
+
+    def test_expiry_invalid_observations(self):
+        for key, value in (("elapsed_ns", 1), ("returncode", 0), ("stdout", "COMMITTED_LOCAL"),
+                           ("record_count_after", True), ("record_count_before", -1),
+                           ("order", None)):
+            with self.subTest(key=key):
+                rows = self.capture()
+                refusal = next(r for r in rows if r["event"] == "publication_refused")
+                window = next(r for r in rows if r["event"] == "authority_expiry_window")
+                if key == "order":
+                    rows.remove(window)
+                    rows.append(window)
+                else:
+                    (window if key == "elapsed_ns" else refusal)[key] = value
+                self.assertRegex(self.reasons(rows), "authority expiry|typed count-preservation")
+
+    def test_unrelated_pass_does_not_replace_case_witness(self):
+        rows = self.capture()
+        cite = next(r for r in rows if r.get("case") == "F4")
+        cite["path"] = "benchmarks/evidence/c05-q2-consumer/oracle.json"
+        self.assertIn("not an allowed case-specific source", self.reasons(rows))
+
+    def test_passing_subscenario_markers_alone_are_not_raw_evidence(self):
+        for case, sources in oracle._CASE_SOURCES.items():
+            for path, source_id in sources:
+                with self.subTest(case=case, source=source_id):
+                    rows = [{"event": "scenario_started", "scenario": source_id},
+                            {"event": "consumer_scenario", "name": source_id, "verdict": "PASS"},
+                            {"event": "scenario_conclusion", "scenario": source_id, "verdict": "PASS"}]
+                    self.assertFalse(oracle._gate_case_witness(case, source_id, rows))
+
+    def test_native_test_id_cannot_be_substituted(self):
+        rows = self.capture()
+        cite = next(r for r in rows if r.get("case") == "F10")
+        cite["scenario_id"] = "some_other_native_test"
+        self.assertIn("F10", self.reasons(rows))
+
+    def test_c04_premajority_requires_barrier_not_only_conclusion(self):
+        rows = [json.loads(line) for line in (oracle.EVIDENCE_ROOT / "c04-q2-publish/q2-publish.jsonl").read_text().splitlines()]
+        self.assertFalse(oracle._gate_case_witness("F4", 12, [
+            r for r in rows if r["event"] != "premajority_barrier"]))
+
+    def test_f2_missing_failure_is_invalid(self):
+        records = [r for r in cluster_fault_gate_journal()
+                   if not (r.get("scenario") == "ack-catchup-after-single-follower-loss"
+                           and r.get("event") == "follower_unavailable")]
+        self.assertEqual(self.reconcile(records)["verdict"], oracle.INVALID)
+
+    def test_f2_wrong_live_voters_are_invalid(self):
+        records = cluster_fault_gate_journal()
+        failure = next(r for r in records
+                       if r.get("scenario") == "ack-catchup-after-single-follower-loss"
+                       and r.get("event") == "follower_unavailable")
+        failure["live"] = [1, 3]
+        self.assertEqual(self.reconcile(records)["verdict"], oracle.INVALID)
+
+    def test_f2_fabricated_ack_without_live_witnesses_is_invalid(self):
+        records = [r for r in cluster_fault_gate_journal()
+                   if not (r.get("scenario") == "ack-catchup-after-single-follower-loss"
+                           and r.get("event") == "voter_state"
+                           and r.get("node") in (1, 2))]
+        self.assertNotEqual(self.reconcile(records)["verdict"], oracle.PASS)
+
+    def test_f2_missing_catchup_is_invalid(self):
+        records = [r for r in cluster_fault_gate_journal()
+                   if not (r.get("scenario") == "ack-catchup-after-single-follower-loss"
+                           and r.get("event") == "f2_catchup_observed")]
+        self.assertEqual(self.reconcile(records)["verdict"], oracle.INVALID)
+
+    def test_f2_ack_mutations_are_not_raw_proof(self):
+        for mutation in ("wrongoffset", "missingstdout", "afterrestart"):
+            with self.subTest(mutation=mutation):
+                records = cluster_fault_gate_journal()
+                scenario = "ack-catchup-after-single-follower-loss"
+                ack_index = self.index_of(records, "consumer_result", scenario)
+                ack = records[ack_index]
+                if mutation == "wrongoffset":
+                    ack["stdout"] = '{"outcome":"ack_committed","offset":99,"message_id":600,"generation":1}'
+                elif mutation == "missingstdout":
+                    ack.pop("stdout")
+                else:
+                    restart_index = self.index_of(
+                        records, "voter_restarted_on_original_storage", scenario)
+                    records.insert(restart_index + 1, records.pop(ack_index))
+                self.assertNotEqual(self.reconcile(records)["verdict"], oracle.PASS)
+
+    def test_f3_summary_without_exit_observations_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        records = [r for r in records if not (
+            r.get("scenario") == GATE_S2
+            and r.get("event") in ("broker_killed", "voter_stop_observed")
+        )]
+        self.assertEqual(self.reconcile(records)["verdict"], oracle.INVALID)
+
+    def test_f3_cursor_must_not_use_a_future_ack(self):
+        records = cluster_fault_gate_journal()
+        outage = next(r for r in records
+                      if r.get("scenario") == GATE_S2
+                      and r.get("phase") == "post_quorum_loss_attempt")
+        outage["progress"]["1"]["cursor"] = 1
+        result = self.reconcile(records)
+        self.assertEqual(result["verdict"], oracle.FAIL, result)
+        reasons = " | ".join(result["reasons"])
+        self.assertIn("advanced to 1 during the outage", reasons)
+        self.assertIn("outran the completed prefix 0", reasons)
+
+    def test_f3_as_of_cursor_observation_is_required(self):
+        records = [r for r in cluster_fault_gate_journal()
+                   if not (r.get("scenario") == GATE_S2
+                           and r.get("phase") == "post_quorum_loss_attempt")]
+        result = self.reconcile(records)
+        self.assertEqual(result["verdict"], oracle.INVALID, result)
+        self.assertIn("as-of cursor observation during the minority interval",
+                      " | ".join(result["reasons"]))
+
+    def test_f4_f5_barrier_kill_order_is_required(self):
+        for case, source_id, barrier in (
+            ("F4", 12, "premajority_barrier"),
+            ("F5", 14, "postmajority_barrier"),
+        ):
+            rows = [
+                {"event": "scenario_started", "scenario": source_id},
+                {"event": "publication_committed", "scenario": source_id,
+                 "message_id": 7, "offset": 3},
+                {"event": barrier, "scenario": source_id, "message_id": 7, "node": 1},
+                {"event": "broker_killed", "scenario": source_id, "node": 1,
+                 "signal": "SIGKILL"},
+                {"event": "scenario_conclusion", "scenario": source_id,
+                 "verdict": oracle.PASS},
+            ]
+            self.assertFalse(oracle._gate_case_witness(case, source_id, rows))
+
+    def test_f7_inflated_elapsed_without_attempt_clock_is_invalid(self):
+        records = cluster_fault_gate_journal()
+        for record in records:
+            if record.get("scenario") == GATE_S4 and record.get("event") == "authority_expiry_window":
+                record.update(observed_at_ns=100, elapsed_ns=200_000_000,
+                              lease_ns=200_000_000, lease_ms=200)
+            if record.get("scenario") == GATE_S4 and record.get("event") == "dlq_authority_installed":
+                record.update(observed_at_ns=100, lease_ms=200, ownership_epoch=7)
+        self.assertNotEqual(self.reconcile(records)["verdict"], oracle.PASS)
 
 
 if __name__ == "__main__":
