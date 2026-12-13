@@ -85,7 +85,11 @@ seeds. The 48-side replay audit reports 38 PASS and 10 expected pressure-invalid
 outcomes, with raw journals unchanged. Publication/consumer ACK and durability remain
 PARTIAL because no external per-ACK fsync/quorum proof exists; the original D-02
 measurement-time source bytes are UNVERIFIED and the RF1 topology confound is
-explicit. D-03 has not started.
+explicit. D-03 has a candidate verdict at
+[D03-VERDICT.md](D03-VERDICT.md): **`RESEARCH_MVP_COMPLETE`** for the architecture-16
+research envelope, with competitive value **INCONCLUSIVE independently**, tested receipt
+advantage **FAIL**, and nonproduction confirmed. The candidate is not committed, not
+integrated and has no CI claim; independent read-only review is pending.
 
 ## Work package ownership rule
 

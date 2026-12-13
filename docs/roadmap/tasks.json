@@ -1400,13 +1400,20 @@
       "depends_on": [
         "D-02"
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "architecture": "14",
       "proof": "Pass/fail/inconclusive with limitations, no invented data",
       "paths": [
         "docs/roadmap/"
       ],
-      "evidence": null
+      "evidence": {
+        "candidate": true,
+        "artifact": "docs/roadmap/D03-VERDICT.md",
+        "repository_head": "5dcf4d9765c1bb5afdb6f66d7ce9951b71928895",
+        "verification": "Candidate only: independent read-only review pending; not committed, not integrated and no CI is claimed. The verdict audits the committed A-07/B-07/C-03..C-07/D-01/D-02 evidence with existing checksum/index/oracle tooling and does not rerun a campaign or change broker behaviour.",
+        "observed_result": "Overall status RESEARCH_MVP_COMPLETE for the architecture-16 A/B/C/D research envelope; competitive value INCONCLUSIVE independently. Separate verdicts: correctness PASS (scoped); reproducibility PARTIAL; tested receipt advantage FAIL; overall/equal durable ACK INCONCLUSIVE; VAL-01 NOT_RUN; nonproduction CONFIRMED. H1 idle density PASS (host-scoped); H2 Q0 delivery/fan-out PASS for mechanics; H3 Q1/Q2 durability PASS (process-kill scope) with C-06 full_c06 NOT_RUN and C-07 F10 shard-only; H4 functional separation PASS, full scheduler isolation NOT_RUN and observed contention not causal proof; H5 tested receipt advantage FAIL, overall/equal durable INCONCLUSIVE, VAL-01 NOT_RUN; H6 predictable latency FAIL, scoped delivery stability PASS. Exact numbers, counterevidence, source links and NOT_RUN facts are in the artifact.",
+        "limitations": "D-02 original measurement generator and Python harness source bytes remain UNVERIFIED; C-06 full_c06 is NOT_RUN; C-07 F10 is a reused shard-level native artifact, not a two-route proof; physical power loss, independent failure domains, H1/50k scaling, full CONTROL/BULK isolation and production security/SLO are NOT_RUN. No CI was run for this candidate."
+      }
     },
     {
       "id": "P-01",
