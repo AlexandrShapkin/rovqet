@@ -310,7 +310,7 @@ def generator_command(profile, endpoint, seed, output, warmup_secs, steady_secs,
         "--warmup-secs", str(warmup_secs),
         "--steady-secs", str(steady_secs),
         "--drain-ms", str(drain_ms),
-        "--max-inflight", "128",
+        "--max-inflight", str(profile.get("max_inflight", 128)),
     ]
     q0 = profile.get("q0", {})
     if lane_rate(profile, "q0") > 0:

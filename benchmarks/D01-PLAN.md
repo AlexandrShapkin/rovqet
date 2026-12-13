@@ -141,6 +141,10 @@ observed generator/consumer limits, before the final 36-run matrix:
   workload clock starts. Shed and unknown are counted separately.
 - P6 changed from the idle-plus-P1 composition to the focused 2,000-session
   idle/active contrast described above.
+- The first longer P4 confirmation exposed a 2.7 s generator-side scheduling stall:
+  30 Q1 offers filled a 12-slot per-publisher queue and were shed, which then caused
+  SequenceGap rejections. The long profiles use a bounded `max_inflight=2048`
+  generator queue; this is a load-generator bound, not a broker or durability change.
 
 Retained invalid/pre-final raw artifacts and why they are not in the final matrix:
 

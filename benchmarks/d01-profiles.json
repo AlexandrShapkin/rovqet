@@ -335,7 +335,8 @@
       },
       "drain_ms": 12000,
       "warmup_secs": 5.0,
-      "steady_secs": 25.0
+      "steady_secs": 25.0,
+      "max_inflight": 2048
     },
     "Q0-moderate-long": {
       "description": "Q0-moderate clients/payload, controlled longer sustainable-region confirmation",
@@ -355,7 +356,8 @@
       },
       "drain_ms": 5000,
       "warmup_secs": 5.0,
-      "steady_secs": 25.0
+      "steady_secs": 25.0,
+      "max_inflight": 2048
     }
   }
 }
