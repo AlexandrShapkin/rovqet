@@ -72,7 +72,8 @@ not part of D-01; A-07 owns overflow behavior.
 | P5b | full scheduler CONTROL/BULK topic isolation | **NOT_RUN** | — | — | — | — |
 | P6-idle | 2,000 real idle sessions | one broker | — | 8 s hold | — | 3 / 42,43,44 |
 | P6-active | same 2,000 idle plus focused 1p→2s Q0 active | one broker | 1 s | 3 s | 2 s | 3 / 42,43,44 |
-| P4-long | same P4 lanes, controlled sustainable-region confirmation | three-broker | 5 s | 25 s | 12 s | 3 / 42,43,44 |
+| P4-long | same P4 lanes, longer negative/shortfall probe | three-broker | 5 s | 25 s | 12 s | 3 / 42,43,44 |
+| P4-long-conservative | P4 lanes with Q0 reduced to 500 msg/s | three-broker | 5 s | 25 s | 12 s | 3 / 42,43,44 |
 | Q0-moderate-long | same Q0-moderate clients, 2,000 msg/s | three-broker | 5 s | 25 s | 5 s | 3 / 42,43,44 |
 
 P1/P2/P3 and P4 use identical lane rates, payload, warm-up, steady and drain windows,
