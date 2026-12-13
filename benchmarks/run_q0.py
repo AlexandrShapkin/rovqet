@@ -33,6 +33,22 @@ def read_text(path):
         return None
 
 
+def process_io(pid, proc_root=Path("/proc")):
+    """Cumulative /proc/<pid>/io counters; missing counters stay UNAVAILABLE."""
+    path = proc_root / str(pid) / "io"
+    try:
+        values = {}
+        for line in path.read_text().splitlines():
+            key, value = line.split(":", 1)
+            if key.strip() in ("rchar", "wchar", "syscr", "syscw", "read_bytes", "write_bytes"):
+                values[key.strip()] = int(value.strip())
+        if not values:
+            return {"status": "UNAVAILABLE", "reason": "io counters absent"}
+        return values
+    except (OSError, ValueError):
+        return {"status": "UNAVAILABLE", "reason": "process io inaccessible"}
+
+
 def process_sample(pid, proc_root=Path("/proc")):
     """RSS/current FDs and cumulative CPU; stat comm may contain parentheses."""
     try:
@@ -42,7 +58,7 @@ def process_sample(pid, proc_root=Path("/proc")):
         rss_bytes = int(fields[21]) * PAGE
         fds = len(list((proc_root / str(pid) / "fd").iterdir()))
         return {"pid": pid, "rss_bytes": rss_bytes, "cpu_seconds": cpu_ticks / HZ,
-                "fd_count": fds}
+                "fd_count": fds, "io": process_io(pid, proc_root)}
     except (OSError, ValueError, IndexError):
         return {"pid": pid, "status": "UNAVAILABLE", "reason": "process exited or proc inaccessible"}
 
@@ -100,16 +116,72 @@ def git_info():
     return {"git_sha": git("rev-parse", "HEAD"), "working_tree_dirty": bool(git("status", "--porcelain"))}
 
 
+def filesystem_info(path):
+    """Mount type and statvfs facts; a tmpfs is never a persistent-disk claim."""
+    path = Path(path)
+    result = {"path": str(path), "fstype": "UNAVAILABLE", "statvfs": "UNAVAILABLE"}
+    try:
+        found = subprocess.run(
+            ["findmnt", "-no", "FSTYPE", "--target", str(path)],
+            capture_output=True, text=True, timeout=5,
+        )
+        if found.returncode == 0 and found.stdout.strip():
+            result["fstype"] = found.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        stats = os.statvfs(path)
+        result["statvfs"] = {
+            "block_size": stats.f_frsize,
+            "blocks_total": stats.f_blocks,
+            "blocks_free": stats.f_bfree,
+            "blocks_available": stats.f_bavail,
+        }
+    except OSError:
+        pass
+    result["persistent_disk_claim"] = (
+        "YES" if result["fstype"] not in ("UNAVAILABLE", "tmpfs", "ramfs") else "NO"
+    )
+    if result["fstype"] == "tmpfs":
+        result["note"] = "tmpfs is disposable memory-backed storage; do not call it persistent disk evidence"
+    return result
+
+
 class ResourceSampler:
     def __init__(self, path, interval=0.1):
         self.path = path
         self.interval = interval
-        self.broker_pid = None
-        self.generator_pid = None
+        # Named processes let the D-01 runner sample several voters without
+        # weakening the existing broker/generator fields.
+        self.processes = {}
+        self.process_lock = threading.Lock()
         self.stop_event = threading.Event()
         self.started = time.monotonic_ns()
         self.thread = threading.Thread(target=self.run, daemon=True)
         self.error = None
+
+    @property
+    def broker_pid(self):
+        return self.processes.get("broker")
+
+    @broker_pid.setter
+    def broker_pid(self, pid):
+        self.set_process("broker", pid)
+
+    @property
+    def generator_pid(self):
+        return self.processes.get("generator")
+
+    @generator_pid.setter
+    def generator_pid(self, pid):
+        self.set_process("generator", pid)
+
+    def set_process(self, name, pid):
+        with self.process_lock:
+            if pid is None:
+                self.processes.pop(name, None)
+            else:
+                self.processes[name] = pid
 
     def start(self):
         self.thread.start()
@@ -130,10 +202,10 @@ class ResourceSampler:
                 while True:
                     record = {"time_mono_ns": time.monotonic_ns() - self.started,
                               "network": network_sample()}
-                    if self.broker_pid is not None:
-                        record["broker"] = process_sample(self.broker_pid)
-                    if self.generator_pid is not None:
-                        record["generator"] = process_sample(self.generator_pid)
+                    with self.process_lock:
+                        processes = list(self.processes.items())
+                    for name, pid in processes:
+                        record[name] = process_sample(pid)
                     output.write(json.dumps(record, separators=(",", ":")) + "\n")
                     count += 1
                     if count % 10 == 0:
@@ -147,7 +219,10 @@ class ResourceSampler:
 def summarize_resources(path):
     records = [json.loads(line) for line in path.read_text().splitlines()]
     summary = {}
-    for kind in ("broker", "generator"):
+    discovered = {key for record in records for key in record
+                  if key not in ("time_mono_ns", "network")}
+    kinds = ["broker", "generator"] + sorted(discovered - {"broker", "generator"})
+    for kind in kinds:
         samples = [(r["time_mono_ns"], r[kind]) for r in records
                    if kind in r and "cpu_seconds" in r[kind]]
         if not samples:
@@ -167,6 +242,18 @@ def summarize_resources(path):
             "cpu_percent_mean": 100 * (samples[-1][1]["cpu_seconds"] - samples[0][1]["cpu_seconds"]) / elapsed if elapsed > 0 else None,
             "cpu_percent_peak_interval": max(cpus) if cpus else None,
         }
+        io_samples = [(time_ns, sample["io"]) for time_ns, sample in samples
+                      if isinstance(sample.get("io"), dict) and "rchar" in sample["io"]]
+        if io_samples:
+            first, last = io_samples[0][1], io_samples[-1][1]
+            summary[kind]["io"] = {
+                key + "_delta": last[key] - first[key] for key in
+                ("rchar", "wchar", "syscr", "syscw", "read_bytes", "write_bytes")
+                if key in first and key in last
+            }
+            summary[kind]["io"]["scope"] = "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        else:
+            summary[kind]["io"] = {"status": "UNAVAILABLE"}
     if records:
         a, b = records[0]["network"], records[-1]["network"]
         summary["network"] = {"scope": "loopback network-namespace counters; sockstat memory may include host activity", "interface": "lo"}

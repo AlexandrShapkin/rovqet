@@ -1,0 +1,295 @@
+{
+  "schema_version": 2,
+  "notes": "Predeclared D-01 exploratory profiles. Not production/H1/PERF/VAL-01 qualification. Warm-up is excluded from measured counters but remains in raw evidence. P5 pressure points are pressure evidence only, never a sustainable sample. Full scheduler CONTROL/BULK isolation remains NOT_RUN.",
+  "warmup_secs": 1.0,
+  "steady_secs": 3.0,
+  "drain_ms": 2000,
+  "repetitions": 3,
+  "seed": 42,
+  "profiles": {
+    "P1": {
+      "description": "Q0 only, matched isolated lane; three-broker topology with idle Q2 voters",
+      "topology": "three-broker",
+      "evidence_class": "exploratory",
+      "q0": {
+        "publishers": 1,
+        "subscribers": 2,
+        "rate": 1000,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 2000
+    },
+    "P2": {
+      "description": "Q1 only, matched isolated lane; three-broker topology with idle Q0 and Q2",
+      "topology": "three-broker",
+      "evidence_class": "exploratory",
+      "q0": {
+        "rate": 0
+      },
+      "q1": {
+        "publishers": 1,
+        "rate": 200,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 3000
+    },
+    "P3": {
+      "description": "Q2 only, three voters with separate durable dirs",
+      "topology": "three-broker",
+      "evidence_class": "exploratory",
+      "q0": {
+        "rate": 0
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "publishers": 1,
+        "rate": 100,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "drain_ms": 3000
+    },
+    "P4": {
+      "description": "Q0 + Q1 + Q2 concurrently on the matched P1/P2/P3 lane settings",
+      "topology": "three-broker",
+      "evidence_class": "exploratory",
+      "q0": {
+        "publishers": 1,
+        "subscribers": 2,
+        "rate": 1000,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "publishers": 1,
+        "rate": 200,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "q2": {
+        "publishers": 1,
+        "rate": 100,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "drain_ms": 3000
+    },
+    "Q0-low": {
+      "description": "Q0 safe low point; same 10 publishers and 2 subscribers as the Q0 rate curve",
+      "topology": "three-broker",
+      "evidence_class": "exploratory-rate-point",
+      "q0": {
+        "publishers": 10,
+        "subscribers": 2,
+        "rate": 1000,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 2000
+    },
+    "Q0-moderate": {
+      "description": "Q0 moderate point; same 10 publishers and 2 subscribers as the Q0 rate curve",
+      "topology": "three-broker",
+      "evidence_class": "exploratory-rate-point",
+      "q0": {
+        "publishers": 10,
+        "subscribers": 2,
+        "rate": 5000,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 2000
+    },
+    "Q0-overload": {
+      "description": "Q0 bounded overload pressure point; same 10 publishers and 2 subscribers",
+      "topology": "three-broker",
+      "evidence_class": "pressure_only",
+      "q0_allow_pressure": true,
+      "warmup_secs": 0.5,
+      "steady_secs": 1.0,
+      "q0": {
+        "publishers": 10,
+        "subscribers": 2,
+        "rate": 20000,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 2000
+    },
+    "P5-baseline": {
+      "description": "Protected wire PUB_ACK baseline under ordinary Q0 data pressure",
+      "topology": "three-broker",
+      "evidence_class": "baseline",
+      "q0": {
+        "publishers": 10,
+        "subscribers": 1,
+        "rate": 500,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 2000,
+      "label": "The Q0 PUB_ACK reply is the measured protected wire response. This is not a scheduler CONTROL/BULK measurement."
+    },
+    "P5-pressure-low": {
+      "description": "Protected wire PUB_ACK, same clients/payload, first pressure point",
+      "topology": "three-broker",
+      "evidence_class": "pressure_only",
+      "q0": {
+        "publishers": 10,
+        "subscribers": 1,
+        "rate": 2500,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 2000,
+      "label": "Pressure evidence only; not a sustainable sample and not scheduler class isolation.",
+      "q0_allow_pressure": true
+    },
+    "P5-pressure-high": {
+      "description": "Protected wire PUB_ACK, same clients/payload, second pressure point",
+      "topology": "three-broker",
+      "evidence_class": "pressure_only",
+      "q0": {
+        "publishers": 10,
+        "subscribers": 1,
+        "rate": 5000,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 2000,
+      "label": "Pressure evidence only; not a sustainable sample and not scheduler class isolation.",
+      "q0_allow_pressure": true
+    },
+    "P5-scheduler-isolation": {
+      "description": "Full scheduler CONTROL/BULK topic isolation",
+      "status": "NOT_RUN",
+      "reason": "No supported server configuration assigns CONTROL or BULK priority to a topic; client hints are not trusted and Q1/Q2 carry no priority. The protected wire ACK points do not substitute for a scheduler class route."
+    },
+    "P6": {
+      "description": "Focused comparable active-client contrast",
+      "compose": [
+        "P6-idle",
+        "P6-active"
+      ],
+      "notes": "The predeclared P6 contrast uses a safe 2,000-session idle-only point and an otherwise identical 2,000-session run with a focused active Q0 subset. It does not rerun the A07 10k idle profile and must not be merged with A07 into one density/active capacity claim."
+    },
+    "P6-idle": {
+      "description": "Safe 2,000-session idle baseline",
+      "topology": "single-broker",
+      "evidence_class": "active-client-contrast",
+      "idle_connections": 2000,
+      "idle_secs": 8.0,
+      "q0": {
+        "rate": 0
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 1000
+    },
+    "P6-active": {
+      "description": "Same 2,000-session idle baseline with a focused active Q0 subset",
+      "topology": "single-broker",
+      "evidence_class": "active-client-contrast",
+      "idle_connections": 2000,
+      "idle_secs": 8.0,
+      "q0": {
+        "publishers": 1,
+        "subscribers": 2,
+        "rate": 1000,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      },
+      "drain_ms": 2000
+    }
+  }
+}

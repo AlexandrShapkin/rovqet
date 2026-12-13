@@ -166,6 +166,45 @@ are not executed Q1/Q2 comparisons. Separate store directories, replica counts,
 fsync/commit and consumer-ACK semantics need validation when corresponding Rovqet
 functionality exists. No durable equivalence is claimed here.
 
+## D-01 mixed-QoS envelope
+
+The bounded exploratory D-01 profiles and their validity criteria are predeclared in
+[D01-PLAN.md](D01-PLAN.md) and [d01-profiles.json](d01-profiles.json). The runner
+starts real broker/voter processes and a real-SDK generator, then replays the raw
+class-specific event log against persisted Q1 WAL identities/digests, Q2 voter
+states, and durable cursors:
+
+```sh
+cargo build --release --locked -p rovqet-server -p rovqet-testkit -p rovqet-sdk --bins --examples
+python3 benchmarks/run_d01.py --profiles P1,P2,P3,P4 --output benchmarks/results/d01-new
+```
+
+`P5-baseline`, `P5-pressure-low` and `P5-pressure-high` keep the same 10 publishers,
+1 subscriber and 256-byte payload while varying only the offered rate. They measure
+the actual protected wire `PUB_ACK` reply under ordinary Q0 data pressure. Pressure
+points are pressure evidence only, never sustainable samples. Full scheduler
+`CONTROL`/`BULK` topic isolation remains `NOT_RUN`: the development broker has no
+supported topic-class route, and client hints are not trusted.
+
+`Q0-low`, `Q0-moderate` and `Q0-overload` provide safe low, moderate and bounded
+overload points with the same 10 publishers and 2 subscribers. `Q0-overload` is
+count-reconciled pressure evidence only.
+
+`P6-idle` and `P6-active` are a focused comparable active-client contrast: the same
+2,000 real idle sessions, with and without a concurrent 1p→2s Q0 active lane. This
+does not rerun the A-07 10k idle profile and does not create a combined 10k density
+claim.
+
+`resources.jsonl` retains per-process `/proc/<pid>/io` alongside RSS, CPU and FD
+samples for each broker/voter and generator. The runner also records the
+filesystem/mount and statvfs facts for the output, Q1 and Q2 directories, Q1 segment
+count/bytes plus MANIFEST presence, and SHA-256 hashes of every binary used. A
+tmpfs/ramfs path is explicitly not a persistent-disk claim. Q1 evidence is a live SDK
+read of the current owner's file-backed WAL, not an offline post-crash replay.
+Fsync/quorum latency, replication wire bytes and exclusive kernel socket memory remain
+`UNAVAILABLE`; CPU means include setup/drain and are not steady-state claims; a
+Q1−Q0 or Q2−Q1 latency difference is never attributed solely to fsync or replication.
+
 Official references: [server release](https://github.com/nats-io/nats-server/releases/tag/v2.11.10),
 [configuration](https://docs.nats.io/reference/config/),
 [Core publish](https://docs.nats.io/using-nats/developer/sending), and

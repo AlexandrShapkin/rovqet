@@ -5,6 +5,8 @@
 //! expected delivery. Unknown outcomes remain unresolved rather than definite loss.
 #![forbid(unsafe_code)]
 
+pub mod d01;
+
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};
