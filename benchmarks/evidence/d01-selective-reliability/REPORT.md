@@ -1,9 +1,11 @@
 # D-01 selective-reliability envelope — exploratory evidence
 
-Status: **executed exploratory measurement, independent review pending**. This is not
-H1/PERF/VAL-01 certification and does not claim production SLO, sustained capacity or
-physical failure independence. The full scheduler `CONTROL`/`BULK` topic isolation is
-`NOT_RUN`; the P5 points below are protected-wire pressure evidence only.
+Status: **D-01 DONE (exploratory)**. Independent evaluator review passed on
+`c0da687`; standard GitHub `fast` workflow run `49129438111` on `c0ccff1` succeeded
+in all jobs. This is not H1/PERF/VAL-01 certification and does not claim production
+SLO, sustained capacity or physical failure independence. The full scheduler
+`CONTROL`/`BULK` topic isolation is `NOT_RUN`; the P5 points below are protected-wire
+pressure evidence only.
 
 ## Provenance
 

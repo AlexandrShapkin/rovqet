@@ -68,6 +68,14 @@ completes the safe 10,000-session idle smoke plus bounded controlled-rate points
 Maximum sustainable rate, production PERF/H1/VAL-01 and density/SLO claims remain
 explicitly unfinished. A generated plan is not a test result.
 
+D-01 is **DONE** as an exploratory selective-reliability envelope: the
+[36-run matrix and focused 25 s confirmation](../../benchmarks/evidence/d01-selective-reliability/REPORT.md)
+kept q0/q1/q2 semantics separate, exercised matched three-broker isolated and mixed
+lanes, retained pressure and invalid artifacts, and made no unsupported sustained or
+production claim. P5 full scheduler CONTROL/BULK isolation remains NOT_RUN. The
+2,000-session P6 contrast and three-seed repetitions are exploratory, not a 10k
+density or statistical-confidence result.
+
 ## Work package ownership rule
 
 A work package describes input contracts, implementation steps, files, tests, and done conditions. If a narrow unforeseen design gap blocks it, update the precise architecture chapter and test and then implement; do not reopen the project-wide design from scratch.

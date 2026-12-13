@@ -1,12 +1,14 @@
 # D-01 selective-reliability envelope — predeclared plan
 
-Status: the exploratory 36-run matrix, pressure points and focused active-client
-contrast were executed; the retained bundle is
-`benchmarks/evidence/d01-selective-reliability/REPORT.md`. A focused longer
-sustainable-region confirmation is predeclared below and is reported separately in
-that bundle. This is not production/H1/PERF/VAL-01 qualification and does not claim a
-production SLO, capacity boundary or physical failure independence. D-01 remains
-`IN_PROGRESS` pending independent read-only review.
+Status: **D-01 DONE (exploratory)**. The 36-run matrix, pressure points, focused
+active-client contrast and focused 25 s confirmation were executed; independent
+evaluator review passed on `c0da687`, and standard GitHub `fast` CI run
+`49129438111` on `c0ccff1` succeeded in all jobs. The retained bundle is
+`benchmarks/evidence/d01-selective-reliability/REPORT.md`. This is not
+production/H1/PERF/VAL-01 qualification and does not claim a production SLO,
+capacity boundary or physical failure independence. Full scheduler CONTROL/BULK
+isolation remains `NOT_RUN`; the 2,000-session P6 contrast and three-seed repetitions
+are exploratory, not a 10k density or statistical-confidence result.
 
 D-01 asks for measured mixed QoS, p99, CPU/RAM/kernel/egress and an honest comparison
 of the Q0, Q1 and Q2 reliability envelopes. This plan was predeclared so the matrix

@@ -59,5 +59,7 @@ inputs, oracle summaries and run metadata for final conclusions. The
 full exact distributions are re-derivable from each run's `generator/summary.json` in
 the archive and the source-indexed raw runs.
 
-Task ledger state: D-01 is **IN_PROGRESS** pending independent read-only review. This
-bundle does not mark the roadmap task DONE.
+Task ledger state: D-01 is **DONE (exploratory)**. Independent evaluator review passed
+on `c0da687`; standard GitHub `fast` workflow run
+`49129438111` on `c0ccff1` succeeded in all jobs. This closure does not convert the
+measurements into a production SLO, capacity boundary or H1/PERF/VAL-01 claim.
