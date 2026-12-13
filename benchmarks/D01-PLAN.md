@@ -236,5 +236,10 @@ receive a delivery.
 
 Each run directory keeps the full raw event JSONL, resource samples, exact latency
 distributions, generator/run configuration, persisted-evidence snapshot and oracle
-report. Compact evidence can reuse `export_q0.py`: it hashes every raw source file,
-retains exact distributions, refuses truncated JSONL and never averages percentiles.
+report. Compact evidence reuses `export_q0.py`: it hashes every raw source file,
+refuses truncated JSONL and never averages percentiles. The bundle's
+`resources.jsonl.gz` contains complete combined resource samples for all final runs;
+the size-bounded `latency-distributions.jsonl.gz` is a representative exact histogram
+export, while every run's full exact distribution remains re-derivable from its
+`generator/summary.json` in the raw archive and source-indexed raw files. WAL files,
+binaries, metadata fixtures and per-run source resource files stay local.

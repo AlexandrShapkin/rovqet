@@ -196,7 +196,10 @@ does not rerun the A-07 10k idle profile and does not create a combined 10k dens
 claim.
 
 `resources.jsonl` retains per-process `/proc/<pid>/io` alongside RSS, CPU and FD
-samples for each broker/voter and generator. The runner also records the
+samples for each broker/voter and generator. The D-01 bundle's `resources.jsonl.gz`
+contains the complete combined samples for all final runs; its
+`latency-distributions.jsonl.gz` is a representative exact histogram export, while
+full exact distributions remain re-derivable from each run's oracle summary. The runner also records the
 filesystem/mount and statvfs facts for the output, Q1 and Q2 directories, Q1 segment
 count/bytes plus MANIFEST presence, and SHA-256 hashes of every binary used. A
 tmpfs/ramfs path is explicitly not a persistent-disk claim. Q1 evidence is a live SDK

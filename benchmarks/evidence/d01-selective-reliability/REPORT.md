@@ -31,8 +31,9 @@ physical failure independence. The full scheduler `CONTROL`/`BULK` topic isolati
   bundle is this directory; `source-index.json` hashes every raw source file.
 - `raw-generator-evidence.tar.xz` commits the generator JSONL, persisted inputs,
   oracle summaries and run metadata for the 42 final runs. Raw WAL files, binaries,
-  metadata fixtures and full `resources.jsonl` samples are **not** in the archive and
-  remain local only under `benchmarks/results/`.
+  metadata fixtures and per-run source `resources.jsonl` files are **not** in that
+  archive; the bundle instead contains the complete combined `resources.jsonl.gz` for
+  all 42 runs. Raw run directories remain local under `benchmarks/results/`.
 
 ## Method
 
@@ -191,9 +192,16 @@ network or fsync attribution. Q1 live replay is not offline post-crash recovery.
 - `raw-generator-evidence.tar.xz`, `raw-generator-evidence.sha256`,
   `raw-generator-evidence-index.{json,md}`: compact archive of all final generator
   JSONL, persisted inputs, oracle summaries and run metadata. Not included: WAL files,
-  binaries, metadata fixtures and full resource samples; those raw paths remain local.
-- `latency-distributions.jsonl.gz`, `resources.jsonl.gz`,
-  `representative-events.jsonl.gz`: compact exact evidence.
+  binaries, metadata fixtures and per-run source `resources.jsonl` files. The complete
+  combined resource samples are in the bundle's `resources.jsonl.gz`.
+- `resources.jsonl.gz`: complete combined resource samples for all 42 final runs.
+- `latency-distributions.jsonl.gz`: representative exact histogram export (9 records)
+  retained by the size-bounded exporter. Full exact distributions for every run are
+  re-derivable from its `generator/summary.json` in the raw archive and from the
+  source-indexed raw run files; `results.json` marks omitted distributions with
+  `raw_source` references.
+- `representative-events.jsonl.gz`: one representative raw event stream; all final
+  generator event streams are in the raw archive.
 - `graphs/` and `graphs/sustained/`: observation-derived SVGs and plotted values.
 - `sustained/`: one-second binned longer-confirmation analysis and verdicts.
 - `SHA256SUMS`: hashes of this compact bundle.

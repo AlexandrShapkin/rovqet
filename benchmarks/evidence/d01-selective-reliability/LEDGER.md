@@ -50,10 +50,14 @@ These are under ignored `benchmarks/results/` and are not used for final claims:
 - `d01-d7448f1-long-invalid`: first longer P4 attempt with a 2.7 s generator
   scheduling stall, 30 Q1 client sheds and SequenceGap rejections.
 
-Raw WAL files, binaries, metadata fixtures and full `resources.jsonl` samples remain
-local only. The committed `raw-generator-evidence.tar.xz` contains the final runs'
-generator JSONL, persisted inputs, oracle summaries and run metadata for final
-conclusions.
+Raw WAL files, binaries, metadata fixtures and per-run source `resources.jsonl`
+files remain local only. The bundle's `resources.jsonl.gz` contains the complete
+combined resource samples for all 42 final runs. The committed
+`raw-generator-evidence.tar.xz` contains the final runs' generator JSONL, persisted
+inputs, oracle summaries and run metadata for final conclusions. The
+`latency-distributions.jsonl.gz` file is a representative exact histogram export;
+full exact distributions are re-derivable from each run's `generator/summary.json` in
+the archive and the source-indexed raw runs.
 
 Task ledger state: D-01 is **IN_PROGRESS** pending independent read-only review. This
 bundle does not mark the roadmap task DONE.
