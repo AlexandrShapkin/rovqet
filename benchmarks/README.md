@@ -168,22 +168,26 @@ functionality exists. No durable equivalence is claimed here.
 
 ## D-02 semantically constrained comparison harness
 
-The initial D-02 harness is predeclared in [D02-PLAN.md](D02-PLAN.md) and
-[d02-profiles.json](d02-profiles.json). N1–N5 use the same host, sequential alternating
-side order, three repetitions and 5 s warm-up / 25 s measured / 12 s drain windows.
-N1–N3 reuse the proven `run_q0.py` Core runner. N4/N5 use the minimal async-nats 0.39
-JetStream adapter and the existing D-01 runner for the Rovqet durable side. A short
-smoke-only `M1` shape runs Core Q0 and JetStream Q1 together.
+Revision 2 of the D-02 harness is predeclared in [D02-PLAN.md](D02-PLAN.md) and
+[d02-profiles.json](d02-profiles.json). The main matrix is N1-low, N1-moderate,
+N1-fanout, N1-overload, N1-slow and N4-mixed, with three seeds and 5 s warm-up / 25 s
+measured / 12 s drain (N1-overload uses its declared shorter pressure window). N1 uses
+the proven `run_q0.py` Core runner. N4-mixed runs Q0 500/s + Q1 50/s RF1 + Q2 10/s RF3
+concurrently on one real three-process NATS cluster and the analogous Rovqet P4 lanes.
+The earlier N2/N3/N5/M1 smoke definitions are retained as historical only.
 
 ```sh
 cargo build --release --locked -p rovqet-testkit --bins
-python3 benchmarks/run_d02.py --shapes N1,N4,N5 \
-  --output benchmarks/results/d02-initial \
+python3 benchmarks/run_d02.py --shapes N1-low,N1-moderate,N1-fanout,N1-overload,N1-slow,N4-mixed \
+  --repetitions 3 --output benchmarks/results/d02-main \
   --nats-server /tmp/rovqet-nats-server-2.11.10 --verify-release
 ```
 
-This initial harness executes no main matrix by default and makes no D-02 completion
-claim. JetStream stores must be on a checked persistent mount; each node's effective
+The executed revision-2 main matrix is retained in
+[evidence/d02-semantic-comparison/REPORT.md](evidence/d02-semantic-comparison/REPORT.md).
+The earlier initial smoke remains in [evidence/d02-initial-smoke/REPORT.md](evidence/d02-initial-smoke/REPORT.md).
+This is exploratory research, not D-03 or a production/H1/PERF/VAL-01 claim. JetStream
+stores must be on a checked persistent mount; each node's effective
 `store_dir` from `/jsz?config=true` is recorded, and a tmpfs/ramfs/overlay/unknown
 store fails closed. The existing `nats/jetstream-*.conf` files remain future templates
 and are not used as evidence; their `/tmp` paths are commonly tmpfs on this host.

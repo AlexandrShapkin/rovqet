@@ -8,6 +8,7 @@
 pub mod d01;
 pub mod d02;
 pub mod journal;
+pub mod validity;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -123,6 +124,11 @@ pub enum Event {
     },
     Error {
         message: String,
+        at_ns: u64,
+    },
+    /// Optional end marker. New generators emit it; historical JSONL without it
+    /// remains replayable, but no event may follow a marker that is present.
+    RunEnd {
         at_ns: u64,
     },
 }
@@ -252,6 +258,7 @@ pub struct Oracle {
     messages: BTreeMap<u64, Message>,
     last: HashMap<(usize, usize), u64>,
     totals: Summary,
+    ended: bool,
 }
 impl Oracle {
     pub fn new(
@@ -276,6 +283,7 @@ impl Oracle {
             verify_order,
             messages: BTreeMap::new(),
             last: HashMap::new(),
+            ended: false,
             totals: Summary {
                 offered: 0,
                 sent: 0,
@@ -318,6 +326,9 @@ impl Oracle {
         })
     }
     pub fn observe(&mut self, event: &Event) -> Result<(), String> {
+        if self.ended {
+            return Err("Q0 event after run_end".into());
+        }
         match event {
             Event::Offered {
                 id,
@@ -382,7 +393,7 @@ impl Oracle {
                         Outcome::Unknown => self.totals.unknown += 1,
                         Outcome::ClientDropped => self.totals.client_dropped += 1,
                     }
-                    if matches!(outcome, Outcome::Admitted | Outcome::Rejected) {
+                    if *outcome == Outcome::Admitted {
                         let latency = at_ns
                             .checked_sub(m.sent.unwrap())
                             .ok_or("outcome predates send")?;
@@ -470,6 +481,9 @@ impl Oracle {
             }
             Event::Error { .. } => {
                 self.totals.errors += 1;
+            }
+            Event::RunEnd { .. } => {
+                self.ended = true;
             }
         }
         Ok(())
@@ -791,7 +805,7 @@ mod tests {
             (2, 1)
         );
         assert_eq!(result.expired_or_intentionally_dropped, None);
-        assert_eq!(result.ack_latency.count, 2);
+        assert_eq!(result.ack_latency.count, 1);
         assert_eq!(result.e2e_latency.count, 2);
         assert!(!result.incomplete);
     }
@@ -927,5 +941,23 @@ mod tests {
         assert!(writer.record(&offered(2, true)).is_err());
         assert_eq!(std::fs::read_to_string(&path).unwrap().lines().count(), 1);
         std::fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn q0_event_after_run_end_is_rejected() {
+        let mut oracle = Oracle::new(1, 1, false).unwrap();
+        oracle
+            .observe(&Event::RunEnd { at_ns: 10 })
+            .expect("run end");
+        assert!(
+            oracle
+                .observe(&Event::Offered {
+                    id: 0,
+                    publisher: 0,
+                    at_ns: 11,
+                    measured: true,
+                    digest: "0".repeat(64),
+                })
+                .is_err()
+        );
     }
 }

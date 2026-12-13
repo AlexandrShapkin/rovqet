@@ -314,7 +314,7 @@ def stop_process(process, signal_first=False):
 def command_for(profile, endpoint, seed, output, testkit):
     command = [str(testkit), "--endpoint", endpoint, "--seed", str(seed), "--output", str(output)]
     for name, value in profile.items():
-        if name.startswith("broker_"):
+        if name.startswith("broker_") or name in ("q0_allow_pressure",):
             continue
         flag = "--" + name.replace("_", "-")
         command += [flag, str(value).lower() if isinstance(value, bool) else str(value)]
@@ -343,23 +343,89 @@ def connection_budget(profile, env):
     return envelope, None
 
 
-def saturation_reasons(profile, result):
-    """Conservative generator-validity guard, independent of broker delivery success."""
-    rate = profile.get("rate", 0)
-    if not rate or profile.get("idle_connections", 0):
-        return []  # Burst client shedding is explicit, but is not a sustained-rate claim.
-    measurement, oracle = result.get("measurement", {}), result.get("oracle", {})
-    offered = oracle.get("offered", 0)
-    duration = measurement.get("offer_secs", 0)
-    actual = max(0, offered - 1) / duration if duration > 0 else 0
+def schedule_validity(profile, result):
+    """Exact predeclared schedule guard; pressure is a separate observed category."""
+    rate = int(profile.get("rate", 0) or 0)
+    measurement = result.get("measurement", {}) or {}
+    oracle = result.get("oracle", {}) or {}
+    warmup = int(profile.get("warmup_messages", 0) or 0)
+    measured_requested = int(profile.get("messages", 0) or 0)
+    steady_secs = measured_requested / rate if rate > 0 else 0.0
+    threshold_ns = max(5_000_000, int(steady_secs * 1e9 * 0.10))
+    measured = measurement.get("measured_offers")
+    first_ns = measurement.get("first_measured_offer_ns")
+    last_ns = measurement.get("last_measured_offer_ns")
+    max_lateness = int(measurement.get("max_measured_offer_lateness_ns", 0) or 0)
+    max_id = measurement.get("max_measured_lateness_offer_id")
+    late = int(measurement.get("late_measured_offers_over_1ms", 0) or 0)
     reasons = []
-    if actual < rate * 0.9:
-        reasons.append(f"generator offered {actual:.3f}/s below 90% of requested {rate}/s")
-    if measurement.get("max_offer_lateness_ns", 0) > max(5_000_000, duration * 1e8):
-        reasons.append("generator max offer lateness exceeds max(5ms, 10% of offer duration)")
-    if oracle.get("client_dropped", 0):
-        reasons.append("bounded generator publisher queue shed sustained-rate offers")
-    return reasons
+    schedule_valid = True
+    actual = None
+    span_secs = None
+    if rate > 0 and not profile.get("idle_connections", 0):
+        if measured is None or first_ns is None or last_ns is None or last_ns <= first_ns:
+            schedule_valid = False
+            reasons.append("measured offer timestamps unavailable; schedule cannot be validated")
+        else:
+            measured = int(measured)
+            span_secs = (int(last_ns) - int(first_ns)) / 1e9
+            actual = (measured - 1) / span_secs if measured > 1 and span_secs > 0 else None
+            if actual is None or actual < rate * 0.98:
+                schedule_valid = False
+                reasons.append(
+                    f"actual measured offer rate {actual if actual is not None else 'UNAVAILABLE'} "
+                    f"is below 98% of requested {rate}/s"
+                )
+            if max_lateness > threshold_ns:
+                schedule_valid = False
+                reasons.append(
+                    f"max measured offer lateness {max_lateness} ns exceeds threshold {threshold_ns} ns "
+                    f"(offer id {max_id})"
+                )
+    pressure = []
+    for key, label in (
+        ("client_dropped", "client-shed offers"),
+        ("rejected", "rejected outcomes"),
+        ("unknown", "unknown outcomes"),
+        ("missing_admitted", "missing admitted copies"),
+        ("unconfirmed_unreceived", "missing unconfirmed copies"),
+        ("duplicates", "duplicate deliveries"),
+        ("corrupt", "corrupt deliveries"),
+        ("unexpected", "unexpected deliveries"),
+    ):
+        value = int(oracle.get(key, 0) or 0)
+        if value > 0:
+            pressure.append(f"{value} {label}")
+    if oracle.get("incomplete"):
+        pressure.append("incomplete outcomes")
+    allow = bool(profile.get("q0_allow_pressure"))
+    return {
+        "applicable": bool(rate > 0 and not profile.get("idle_connections", 0)),
+        "requested_rate": rate,
+        "measured_window_secs": steady_secs,
+        "measured_offers": int(measured or 0),
+        "first_measured_offer_ns": first_ns,
+        "last_measured_offer_ns": last_ns,
+        "offer_span_secs": span_secs,
+        "actual_offered_per_sec": actual,
+        "min_offered_rate_ratio": 0.98,
+        "max_offer_lateness_ns": max_lateness,
+        "max_lateness_offer_id": max_id,
+        "lateness_threshold_ns": threshold_ns,
+        "late_offers": late,
+        "schedule_valid": schedule_valid,
+        "pressure_observed": bool(pressure),
+        "pressure_reasons": pressure,
+        "validity_reasons": reasons + pressure,
+        "allow_pressure": allow,
+        "valid": schedule_valid and (allow or not pressure),
+    }
+
+
+def saturation_reasons(profile, result):
+    """Backward-compatible reason list derived from the exact schedule guard."""
+    validity = schedule_validity(profile, result)
+    return [] if validity["valid"] else validity["validity_reasons"]
 
 
 def validate_artifacts(output, profile):
@@ -368,8 +434,10 @@ def validate_artifacts(output, profile):
     if not summary_path.is_file():
         raise ValueError("missing generator summary")
     result = json.loads(summary_path.read_text())
-    if not isinstance(result, dict) or result.get("valid") is not True:
-        raise ValueError("generator summary must explicitly declare valid=true")
+    if not isinstance(result, dict) or not isinstance(result.get("valid"), bool):
+        raise ValueError("generator summary must explicitly declare a boolean valid")
+    if result.get("valid") is not True and not profile.get("q0_allow_pressure"):
+        raise ValueError("generator summary must declare valid=true for a sustained profile")
     for key in ("oracle", "config", "measurement"):
         if not isinstance(result.get(key), dict):
             raise ValueError(f"generator summary missing {key} object")
@@ -494,13 +562,19 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
             try:
                 metadata["generator_result"] = json.loads(generator_summary.read_text())
                 validate_artifacts(output, profile)
-                metadata["generator_saturation_reasons"] = saturation_reasons(profile, metadata["generator_result"])
-                if metadata["generator_saturation_reasons"]:
+                validity = schedule_validity(profile, metadata["generator_result"])
+                metadata["validity"] = validity
+                metadata["generator_saturation_reasons"] = [] if validity["valid"] else validity["validity_reasons"]
+                if not validity["schedule_valid"]:
                     metadata["status"] = "INVALID"
+                elif validity["pressure_observed"] and not validity["allow_pressure"]:
+                    metadata["status"] = "INVALID"
+                elif validity["pressure_observed"]:
+                    metadata["status"] = "PRESSURE_ONLY"
                 if not (output / "generator/events.jsonl").is_file():
                     metadata["status"] = "INVALID"
                     metadata["events_error"] = "missing independent JSONL event evidence"
-                if metadata["generator_result"].get("valid") is False:
+                if metadata["generator_result"].get("valid") is False and metadata["status"] != "PRESSURE_ONLY":
                     metadata["status"] = "INVALID"
             except (OSError, ValueError, TypeError, AttributeError) as exc:
                 metadata["status"] = "INVALID"

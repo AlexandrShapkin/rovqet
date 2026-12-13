@@ -747,6 +747,8 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
                         for lane, values in run["generator_result"].get("lanes", {}).items()
                     }
                     (generator_output / "summary.json").write_text(summary_path.read_text())
+                    if run["generator_result"].get("valid") is not True:
+                        run["status"] = "INVALID"
                 if run.get("status") != "INVALID":
                     run["status"] = "COMPLETE"
         elif run.get("status") != "INVALID" and run.get("idle_exit") == 0:
@@ -784,8 +786,17 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
         if idle_process is not None and idle_process.poll() is None:
             idle_process.kill()
             idle_process.wait(timeout=10)
-        for broker in brokers.values():
-            broker.stop()
+        process_exits = []
+        for node, broker in brokers.items():
+            code = broker.stop()
+            process_exits.append({
+                "node": str(node),
+                "pid": broker.process.pid if broker.process is not None else None,
+                "command": broker.command,
+                "signal": "SIGINT",
+                "returncode": code,
+            })
+        run["process_exits"] = process_exits
         run["finished_utc"] = dt.datetime.now(dt.timezone.utc).isoformat()
         (output / "run.json").write_text(json.dumps(run, indent=2) + "\n")
     return run

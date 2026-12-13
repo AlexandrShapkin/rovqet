@@ -1,6 +1,7 @@
 //! Independent Q0 load/oracle process. Offers are scheduled independently of ACKs.
 use futures_util::StreamExt;
 use rovqet_sdk::{Client, ClientConfig, ClientError, PublishOptions};
+use rovqet_testkit::validity::evaluate as evaluate_validity;
 use rovqet_testkit::{Event, EventLog, Oracle, Outcome, digest, payload, payload_identity};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -577,6 +578,12 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
     }
     let run_start = Instant::now();
     let mut measured_start = None;
+    let mut measured_offers = 0u64;
+    let mut first_measured_offer_ns = None;
+    let mut last_measured_offer_ns = None;
+    let mut max_measured_lateness = 0u64;
+    let mut max_measured_lateness_id = None;
+    let mut late_measured_offers = 0u64;
     let mut max_lateness = 0u64;
     let mut late_offers = 0u64;
     let mut payload_preparation_ns = 0u64;
@@ -598,6 +605,19 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
         if lateness > 1_000_000 {
             late_offers += 1;
         }
+        let at_ns = events.now();
+        if id >= c.warmup_messages {
+            measured_offers += 1;
+            first_measured_offer_ns.get_or_insert(at_ns);
+            last_measured_offer_ns = Some(at_ns);
+            if lateness > max_measured_lateness {
+                max_measured_lateness = lateness;
+                max_measured_lateness_id = Some(id as u64);
+            }
+            if lateness > 1_000_000 {
+                late_measured_offers += 1;
+            }
+        }
         let publisher = id % c.publishers;
         let preparation = Instant::now();
         let body = payload(c.seed, id as u64, publisher, c.payload_bytes);
@@ -606,7 +626,7 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
         events.emit(Event::Offered {
             id: id as u64,
             publisher,
-            at_ns: events.now(),
+            at_ns,
             measured: id >= c.warmup_messages,
             digest: body_digest,
         });
@@ -656,6 +676,12 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
             events.error(format!("subscriber task: {e}"));
         }
     }
+    let run_end_ns = events.now();
+    events.emit(Event::RunEnd { at_ns: run_end_ns });
+    let measured_span_secs = match (first_measured_offer_ns, last_measured_offer_ns) {
+        (Some(first), Some(last)) if last > first => Some((last - first) as f64 / 1e9),
+        _ => None,
+    };
     json!({"mode":"load","established_connections":actual_publishers+actual_subscribers,"authenticated_publishers":actual_publishers,"authenticated_subscribers":actual_subscribers,
         "connection_attempts":attempts,"connection_failures":attempts-actual_publishers-actual_subscribers,"not_attempted":c.publishers+c.subscribers-attempts,"connection_establishment_secs":setup_secs,
         "connections_per_sec":(actual_publishers+actual_subscribers) as f64/setup_secs,
@@ -664,7 +690,14 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
         "delivery_digest_ns":delivery_digest_ns.load(Ordering::Relaxed),
         "payload_generation_and_digest_ns":payload_preparation_ns,
         "late_offers_over_1ms":late_offers,"max_offer_lateness_ns":max_lateness,
-        "timing":"single monotonic origin within independent generator process; E2E from Sent to subscriber receipt; no cross-host clock subtraction"})
+        "measured_offers":measured_offers,
+        "first_measured_offer_ns":first_measured_offer_ns,
+        "last_measured_offer_ns":last_measured_offer_ns,
+        "measured_offer_span_secs":measured_span_secs,
+        "max_measured_offer_lateness_ns":max_measured_lateness,
+        "max_measured_lateness_offer_id":max_measured_lateness_id,
+        "late_measured_offers_over_1ms":late_measured_offers,
+        "timing":"single monotonic origin within independent generator process; delivery E2E uses Offered->receipt, publication ACK uses Sent->terminal"})
 }
 #[tokio::main(flavor = "multi_thread", worker_threads = 4)]
 async fn main() {
@@ -802,6 +835,63 @@ async fn run() -> Result<bool, String> {
                 .unwrap_or(0)
                 == 0);
     let count = |key: &str| serialized.get(key).and_then(|v| v.as_u64()).unwrap_or(0) as f64;
+    let mut pressure_reasons = Vec::new();
+    for (key, label) in [
+        ("client_dropped", "client-shed offers"),
+        ("rejected", "rejected outcomes"),
+        ("unknown", "unknown outcomes"),
+        ("missing_admitted", "missing admitted copies"),
+        ("unconfirmed_unreceived", "missing unconfirmed copies"),
+        ("duplicates", "duplicate deliveries"),
+        ("corrupt", "corrupt deliveries"),
+        ("unexpected", "unexpected deliveries"),
+    ] {
+        let value = count(key) as u64;
+        if value > 0 {
+            pressure_reasons.push(format!("{value} {label}"));
+        }
+    }
+    if serialized
+        .get("incomplete")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false)
+    {
+        pressure_reasons.push("incomplete outcomes".into());
+    }
+    let measurement_offers = measurement
+        .get("measured_offers")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
+    let first_offer_ns = measurement
+        .get("first_measured_offer_ns")
+        .and_then(|v| v.as_u64());
+    let last_offer_ns = measurement
+        .get("last_measured_offer_ns")
+        .and_then(|v| v.as_u64());
+    let max_measured_lateness_ns = measurement
+        .get("max_measured_offer_lateness_ns")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
+    let max_lateness_id = measurement
+        .get("max_measured_lateness_offer_id")
+        .and_then(|v| v.as_u64());
+    let late_measured = measurement
+        .get("late_measured_offers_over_1ms")
+        .and_then(|v| v.as_u64())
+        .unwrap_or(0);
+    let validity = evaluate_validity(
+        config.rate,
+        config.messages as f64 / config.rate.max(1) as f64,
+        measurement_offers,
+        first_offer_ns,
+        last_offer_ns,
+        max_measured_lateness_ns,
+        max_lateness_id,
+        late_measured,
+        pressure_reasons,
+        false,
+    );
+    let valid = valid && validity.valid;
     let rate = |key: &str, seconds: &str| {
         measurement
             .get(seconds)
@@ -818,7 +908,7 @@ async fn run() -> Result<bool, String> {
         "active_admitted_per_sec":active_measured_secs.filter(|s|*s>0.0).map(|s|count("admitted")/s),
         "active_window":"first measured offer through last measured offer/ACK/delivery, excludes empty final drain; counters still include every rejected/client-dropped/unknown outcome","delivery_rate_window":"measurement start through settlement and configured final drain; includes waiting for missing work",
         "unique_deliveries_per_sec":rate("unique_delivered","delivery_observation_secs")});
-    let result = json!({"instrumentation":instrumentation,"config":config,"oracle":summary,"measurement":measurement,"throughput":throughput,"valid":valid,
+    let result = json!({"instrumentation":instrumentation,"config":config,"oracle":summary,"measurement":measurement,"throughput":throughput,"validity":validity,"valid":valid,
         "event_queue_overflow":failed.load(Ordering::Relaxed),"error_events_or_invalid_records":errors.load(Ordering::Relaxed),
         "publication_semantics":if config.backend == "nats" {"NATS Core publish returns local client enqueue, recorded published_unconfirmed. No per-publication admission ACK. Setup/settlement uses an independent temporary-subject echo barrier, not per-publication admission or recipient receipt. Control echoes are outside workload events; server aggregate counters include them. ack_latency is empty. unconfirmed_unreceived is not definite broker loss. Client subscriber queue64 drops without Rovqet flow credits; Core has no TTL."} else {"Rovqet ADMITTED is volatile bounded broker admission; no durability or recipient receipt guarantee."},
         "elapsed_secs":origin.elapsed().as_secs_f64(),"status":if valid{"COMPLETE"}else{"INVALID"},

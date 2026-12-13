@@ -67,6 +67,9 @@ def run_bounded(command, timeout, env=None):
             return value.decode() if isinstance(value, bytes) else (value or "")
         return {"command": [str(value) for value in command], "returncode": None,
                 "stdout": text(error.stdout), "stderr": text(error.stderr), "timed_out": True}
+    except OSError as error:
+        return {"command": [str(value) for value in command], "returncode": None,
+                "stdout": "", "stderr": f"UNAVAILABLE: {error}", "timed_out": False}
 
 
 def mount_type(path):
@@ -407,25 +410,44 @@ def build_cluster(output, binary, replicas, verify_network=False):
 
 
 def stop_cluster(cluster, kill=False):
+    records = []
     for node in cluster["nodes"]:
         process = cluster["processes"][node["name"]]
-        if kill:
-            process.kill()
-        else:
-            process.terminate()
+        code = process.kill() if kill else process.terminate()
+        records.append({
+            "node": node["name"],
+            "pid": process.process.pid,
+            "command": process.command,
+            "signal": "SIGKILL" if kill else "SIGTERM",
+            "returncode": code,
+        })
     for node in cluster["nodes"]:
         cluster["processes"][node["name"]].close()
+    return records
 
 
 def restart_cluster(cluster, binary, kill=True):
     pre_store = [cluster["effective"][node["name"]]["effective_store_dir"] for node in cluster["nodes"]]
     pre_pids = [cluster["processes"][node["name"]].process.pid for node in cluster["nodes"]]
+    pre_exits = []
     if kill:
         for node in cluster["nodes"]:
-            cluster["processes"][node["name"]].kill()
+            process = cluster["processes"][node["name"]]
+            code = process.kill()
+            pre_exits.append({
+                "node": node["name"], "pid": process.process.pid,
+                "command": process.command, "signal": "SIGKILL",
+                "returncode": code,
+            })
     else:
         for node in cluster["nodes"]:
-            cluster["processes"][node["name"]].terminate()
+            process = cluster["processes"][node["name"]]
+            code = process.terminate()
+            pre_exits.append({
+                "node": node["name"], "pid": process.process.pid,
+                "command": process.command, "signal": "SIGTERM",
+                "returncode": code,
+            })
     # Reopen fresh process/log handles on the same configuration and store paths.
     for node in cluster["nodes"]:
         old = cluster["processes"][node["name"]]
@@ -470,6 +492,7 @@ def restart_cluster(cluster, binary, kill=True):
         "post_sync_always": post_sync,
         "pre_pids": pre_pids,
         "post_pids": post_pids,
+        "pre_exits": pre_exits,
     }
 
 
@@ -484,6 +507,24 @@ def wait_check(command, output, timeout=30, attempts=30):
     raise RuntimeError(f"d02-check did not produce evidence: {detail}")
 
 
+def validate_named_resources(path, names):
+    try:
+        rows = [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
+    except (OSError, ValueError) as error:
+        return {"valid": False, "reason": f"resource JSONL invalid: {error}"}
+    missing = []
+    for name in names:
+        live = any(
+            isinstance(row.get(name), dict)
+            and all(isinstance(row[name].get(key), (int, float)) and row[name][key] >= 0
+                    for key in ("rss_bytes", "cpu_seconds", "fd_count"))
+            for row in rows
+        )
+        if not live:
+            missing.append(name)
+    return {"valid": not missing, "missing": missing, "samples": len(rows)}
+
+
 def run_check(binary, endpoint, output, lane, stream, consumer, timeout=30):
     command = [str(binary), "d02-check", "--endpoint", endpoint, "--output", str(output),
                "--lane", lane, "--stream", stream, "--consumer", consumer]
@@ -494,10 +535,10 @@ def derive_core_profile(shape, warmup, steady, drain):
     q0 = shape["q0"]
     warmup_messages = math.ceil(warmup * q0["rate"])
     measured_messages = math.ceil(steady * q0["rate"])
-    return {
+    profile = {
         "publishers": q0["publishers"],
         "subscribers": q0["subscribers"],
-        "messages": warmup_messages + measured_messages,
+        "messages": measured_messages,
         "rate": q0["rate"],
         "payload_bytes": q0["payload_bytes"],
         "warmup_messages": warmup_messages,
@@ -505,6 +546,12 @@ def derive_core_profile(shape, warmup, steady, drain):
         "check_order": q0.get("check_order", False),
         "broker_max_connections": 1024,
     }
+    if q0.get("slow_subscribers", 0):
+        profile["slow_subscribers"] = q0["slow_subscribers"]
+        profile["slow_ms"] = q0.get("slow_ms", 20)
+    if shape.get("q0_allow_pressure"):
+        profile["q0_allow_pressure"] = True
+    return profile
 
 
 def run_core_side(shape, side, seed, output, warmup, steady, drain, args, manifest):
@@ -525,6 +572,7 @@ def run_core_side(shape, side, seed, output, warmup, steady, drain, args, manife
         "schema": SCHEMA,
         "shape": manifest["shape"],
         "side": side,
+        "evidence_class": shape.get("evidence_class", "exploratory"),
         "backend": backend,
         "seed": seed,
         "status": result.get("status"),
@@ -586,6 +634,9 @@ def run_rovqet_durable(shape, seed, output, warmup, steady, drain, args):
         "run_json": str(output / "run.json"),
         "profile": profile,
         "server_binary_sha256": sha256_file(args.broker),
+        "d01_generator_sha256": sha256_file(args.d01_generator),
+        "testkit_sha256": sha256_file(args.testkit),
+        "profile_sha256": hashlib.sha256(json.dumps(profile, sort_keys=True).encode()).hexdigest(),
         "semantics": rovqet_semantics(shape),
         "wall_seconds": None,
     }
@@ -648,6 +699,46 @@ def pair_summary(shape, rovqet_run, nats_run):
         }
     left = read_json(Path(rovqet_run["run_json"]).parent / "summary.json")
     right = read_json(Path(nats_run["run_json"]).parent / "summary.json")
+    if shape.get("jetstream_lanes"):
+        labels = [right.get("comparability"), right.get("second_comparability")]
+        right_ok = all(label and label.get("metric_delivery") == "MATCHED" for label in labels)
+        lane_names = [lane["lane"] for lane in shape["jetstream_lanes"]]
+        left_ok = rovqet_run.get("status") == "COMPLETE"
+        for lane in lane_names:
+            values = left.get("lanes", {}).get(lane, {})
+            if (values.get("missing_measured_deliveries", 1) != 0
+                    or values.get("duplicate_deliveries", 1) != 0
+                    or values.get("corrupt_deliveries", 1) != 0):
+                left_ok = False
+        q0_left = left.get("lanes", {}).get("q0", {})
+        q0_right = right.get("lanes", {}).get("q0", {})
+        q0_ok = (
+            shape.get("q0", {}).get("rate", 0) == 0
+            or (q0_left.get("missing_measured_deliveries", 1) == 0
+                and q0_right.get("missing_measured_deliveries", 1) == 0)
+        )
+        delivery = "MATCHED" if left_ok and right_ok and q0_ok else "NOT_COMPARABLE"
+        reasons = []
+        for label in labels:
+            reasons.extend((label or {}).get("reasons") or [])
+        if not q0_ok:
+            reasons.append("mixed Core Q0 delivery is incomplete")
+        def combine(key):
+            values = [(label or {}).get(key, "NOT_COMPARABLE") for label in labels]
+            if all(value == "MATCHED" for value in values):
+                return "MATCHED"
+            if all(value == "PARTIAL" for value in values):
+                return "PARTIAL"
+            return "NOT_COMPARABLE"
+        return {
+            "profile": shape["name"],
+            "metric_delivery": delivery,
+            "publication_ack": combine("publication_ack"),
+            "consumer_ack": combine("consumer_ack"),
+            "replication_factor": combine("replication_factor"),
+            "durability": combine("durability"),
+            "reasons": reasons,
+        }
     lane = "q1" if shape["replicas"] == 1 else "q2"
     left_lane = left.get("lanes", {}).get(lane, {})
     right_labels = right.get("comparability") or {}
@@ -660,18 +751,6 @@ def pair_summary(shape, rovqet_run, nats_run):
     right_delivery = nats_run.get("status") == "COMPLETE" and right_labels.get("metric_delivery") == "MATCHED"
     delivery = "MATCHED" if left_delivery and right_delivery else "NOT_COMPARABLE"
     reasons = list(right_labels.get("reasons") or [])
-    if shape["kind"] == "mixed":
-        q0_left = left.get("lanes", {}).get("q0", {})
-        q0_right = right.get("lanes", {}).get("q0", {})
-        q0_ok = (
-            q0_left.get("missing_measured_deliveries", 1) == 0
-            and q0_right.get("missing_measured_deliveries", 1) == 0
-        )
-        if not q0_ok:
-            delivery = "NOT_COMPARABLE"
-            reasons.append("mixed Core Q0 delivery is incomplete")
-        else:
-            reasons.append("mixed Core Q0 and durable delivery are reported separately")
     return {
         "profile": shape["name"],
         "metric_delivery": delivery,
@@ -682,11 +761,40 @@ def pair_summary(shape, rovqet_run, nats_run):
         "reasons": reasons,
     }
 
-
 def json_shape(shape, name):
     data = json.loads(json.dumps(shape))
     data["name"] = name
     return data
+
+
+def shape_lanes(shape):
+    if shape.get("jetstream_lanes"):
+        return shape["jetstream_lanes"]
+    if shape["kind"] == "jetstream":
+        lane = "q1" if shape["replicas"] == 1 else "q2"
+        return [{"lane": lane, "replicas": shape["replicas"], "durable": shape[lane]}]
+    raise ValueError(f"shape {shape.get('name')} has no JetStream lanes")
+
+
+def lane_names(shape, lane):
+    prefix = f"d02-{shape['name'].lower()}"
+    return {
+        "stream": f"{prefix}-{lane['lane']}",
+        "consumer": f"{prefix}-consumer-{lane['lane']}",
+        "subject_base": f"d02.{shape['name'].lower()}",
+    }
+
+
+def add_lane_flags(command, lane, prefix=""):
+    durable = lane["durable"]
+    command += [
+        f"--{prefix}durable-topic", str(durable.get("topic", "durable")),
+        f"--{prefix}durable-publishers", str(durable.get("publishers", 1)),
+        f"--{prefix}durable-rate", str(durable["rate"]),
+        f"--{prefix}durable-payload-bytes", str(durable.get("payload_bytes", 256)),
+        f"--{prefix}durable-group-id", str(durable.get("group_id", 9001)),
+    ]
+    return command
 
 
 def run_jetstream_side(shape, side, seed, output, warmup, steady, drain, args, manifest):
@@ -694,59 +802,121 @@ def run_jetstream_side(shape, side, seed, output, warmup, steady, drain, args, m
     cluster_dir = output / "nats"
     cluster_dir.mkdir()
     nats = None
-    nats = build_cluster(cluster_dir, args.nats_server, shape["replicas"], args.verify_release)
-    endpoint = f"127.0.0.1:{nats['nodes'][0]['client']}"
-    lane = "q1" if shape["replicas"] == 1 else "q2"
-    lane_config = shape["q1"] if lane == "q1" else shape["q2"]
-    stream = f"d02-{shape['name'].lower()}-{lane}"
-    consumer = f"d02-{shape['name'].lower()}-consumer-{lane}"
-    subject_base = f"d02.{shape['name'].lower()}"
-    generator_dir = output / "generator"
-    command = [
-        str(args.d02_generator), "d02-load",
-        "--endpoint", endpoint,
-        "--output", str(generator_dir),
-        "--seed", str(seed),
-        "--warmup-secs", str(warmup),
-        "--steady-secs", str(steady),
-        "--drain-ms", str(drain),
-        "--max-inflight", str(shape.get("max_inflight", 2048)),
-        "--backend", "nats-jetstream",
-        "--lane", lane,
-        "--replicas", str(shape["replicas"]),
-        "--evidence-class", shape.get("evidence_class", "exploratory"),
-        "--durable-topic", str(lane_config.get("topic", "durable")),
-        "--durable-publishers", str(lane_config.get("publishers", 1)),
-        "--durable-rate", str(lane_config["rate"]),
-        "--durable-payload-bytes", str(lane_config.get("payload_bytes", 256)),
-        "--durable-group-id", str(lane_config.get("group_id", 9001)),
-        "--subject-base", subject_base,
-        "--stream-base", f"d02-{shape['name'].lower()}",
-        "--consumer-base", f"d02-{shape['name'].lower()}-consumer",
-    ]
-    q0 = shape.get("q0", {})
-    if q0.get("rate", 0) > 0:
-        command += [
-            "--q0-topic", str(q0.get("topic", "demo")),
-            "--q0-publishers", str(q0["publishers"]),
-            "--q0-subscribers", str(q0["subscribers"]),
-            "--q0-rate", str(q0["rate"]),
-            "--q0-payload-bytes", str(q0["payload_bytes"]),
-        ]
-    generator_dir.mkdir()
-    generator = run_bounded(command, args.timeout, dict(os.environ))
-    pre_path = output / "pre_restart.json"
-    post_path = output / "post_restart.json"
+    sampler = None
+    lanes = shape_lanes(shape)
+    lane_names_map = {lane["lane"]: lane_names(shape, lane) for lane in lanes}
     try:
+        nats = build_cluster(cluster_dir, args.nats_server, max(lane["replicas"] for lane in lanes),
+                             args.verify_release)
+        endpoint = f"127.0.0.1:{nats['nodes'][0]['client']}"
+        generator_dir = output / "generator"
+        generator_dir.mkdir()
+        command = [
+            str(args.d02_generator), "d02-load",
+            "--endpoint", endpoint,
+            "--output", str(generator_dir),
+            "--seed", str(seed),
+            "--warmup-secs", str(warmup),
+            "--steady-secs", str(steady),
+            "--drain-ms", str(drain),
+            "--max-inflight", str(shape.get("max_inflight", 2048)),
+            "--backend", "nats-jetstream",
+            "--lane", lanes[0]["lane"],
+            "--replicas", str(lanes[0]["replicas"]),
+            "--evidence-class", shape.get("evidence_class", "exploratory"),
+            "--subject-base", lane_names_map[lanes[0]["lane"]]["subject_base"],
+            "--stream-base", f"d02-{shape['name'].lower()}",
+            "--consumer-base", f"d02-{shape['name'].lower()}-consumer",
+        ]
+        add_lane_flags(command, lanes[0])
+        if len(lanes) > 1:
+            second = lanes[1]
+            names = lane_names_map[second["lane"]]
+            command += [
+                "--second-lane", second["lane"],
+                "--second-replicas", str(second["replicas"]),
+                "--second-subject-base", names["subject_base"],
+                "--second-stream-base", f"d02-{shape['name'].lower()}",
+                "--second-consumer-base", f"d02-{shape['name'].lower()}-consumer",
+            ]
+            add_lane_flags(command, second, "second-")
+        q0 = shape.get("q0", {})
+        if q0.get("rate", 0) > 0:
+            command += [
+                "--q0-topic", str(q0.get("topic", "demo")),
+                "--q0-publishers", str(q0["publishers"]),
+                "--q0-subscribers", str(q0["subscribers"]),
+                "--q0-rate", str(q0["rate"]),
+                "--q0-payload-bytes", str(q0["payload_bytes"]),
+            ]
+
+        sampler = Q0.ResourceSampler(output / "resources.jsonl", args.sample_interval)
+        for node in nats["nodes"]:
+            sampler.set_process("broker" if node["name"] == nats["nodes"][0]["name"]
+                                else f"voter-{node['name'][-1]}",
+                                nats["processes"][node["name"]].process.pid)
+        sampler.start()
+        gen_stdout = (output / "generator.stdout").open("x")
+        gen_stderr = (output / "generator.stderr").open("x")
+        process = subprocess.Popen(
+            command, stdout=gen_stdout, stderr=gen_stderr, text=True,
+            env=dict(os.environ),
+        )
+        sampler.set_process("generator", process.pid)
+        timed_out = False
+        try:
+            process.wait(timeout=args.timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            process.kill()
+            process.wait(timeout=10)
+        gen_stdout.close()
+        gen_stderr.close()
+        generator = {
+            "command": [str(value) for value in command],
+            "returncode": process.returncode,
+            "stdout": (output / "generator.stdout").read_text(),
+            "stderr": (output / "generator.stderr").read_text(),
+            "timed_out": timed_out,
+        }
         if generator["returncode"] != 0:
             raise RuntimeError(f"d02-load failed: {generator['stderr'][-2000:]}")
-        run_check(args.d02_generator, endpoint, pre_path, lane, stream, consumer, args.timeout)
+        checks = {}
+        for lane in lanes:
+            names = lane_names_map[lane["lane"]]
+            pre_path = output / f"pre_restart_{lane['lane']}.json"
+            run_check(args.d02_generator, endpoint, pre_path, lane["lane"],
+                      names["stream"], names["consumer"], args.timeout)
+            checks[lane["lane"]] = {"pre": pre_path}
         restart = restart_cluster(nats, args.nats_server, kill=True)
-        run_check(args.d02_generator, endpoint, post_path, lane, stream, consumer, args.timeout)
+        for node in nats["nodes"]:
+            sampler.set_process("broker" if node["name"] == nats["nodes"][0]["name"]
+                                else f"voter-{node['name'][-1]}",
+                                nats["processes"][node["name"]].process.pid)
+        for lane in lanes:
+            names = lane_names_map[lane["lane"]]
+            post_path = output / f"post_restart_{lane['lane']}.json"
+            run_check(args.d02_generator, endpoint, post_path, lane["lane"],
+                      names["stream"], names["consumer"], args.timeout)
+            checks[lane["lane"]]["post"] = post_path
+        sampler.stop()
+        sampler = None
+        expected_processes = ["broker"] + [
+            f"voter-{node['name'][-1]}" for node in nats["nodes"][1:]
+        ] + ["generator"]
+        resource_evidence = validate_named_resources(
+            output / "resources.jsonl", expected_processes
+        )
+        if not resource_evidence["valid"]:
+            raise RuntimeError(
+                f"missing live resource samples: {resource_evidence.get('missing')}"
+            )
+        resources = Q0.summarize_resources(output / "resources.jsonl")
+        exit_pre = restart.get("pre_exits", [])
         evidence = {
             "schema": "rovqet-d02-evidence-v1",
-            "pre_restart": json.loads(pre_path.read_text()),
-            "post_restart": json.loads(post_path.read_text()),
+            "primary_pre_restart": json.loads(checks[lanes[0]["lane"]]["pre"].read_text()),
+            "primary_post_restart": json.loads(checks[lanes[0]["lane"]]["post"].read_text()),
             "restart": restart,
             "provenance": {
                 "schema": "rovqet-d02-provenance-v1",
@@ -763,11 +933,16 @@ def run_jetstream_side(shape, side, seed, output, warmup, steady, drain, args, m
                 "nodes": list(nats["effective"].values()),
             },
         }
+        if len(lanes) > 1:
+            second = lanes[1]["lane"]
+            evidence["second_pre_restart"] = json.loads(checks[second]["pre"].read_text())
+            evidence["second_post_restart"] = json.loads(checks[second]["post"].read_text())
         (output / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
         replay = run_bounded([str(args.d02_generator), "d02-replay", "--run", str(output)],
                              args.timeout)
         summary = json.loads((output / "summary.json").read_text()) if (output / "summary.json").is_file() else {}
-        status = "COMPLETE" if generator["returncode"] == 0 and replay["returncode"] == 0 and summary.get("valid") is True else "INVALID"
+        status = "COMPLETE" if generator["returncode"] == 0 and replay["returncode"] == 0 and summary.get("valid") is True and resource_evidence["valid"] else "INVALID"
+        stop_exits = stop_cluster(nats, kill=False)
         run = {
             "schema": SCHEMA,
             "shape": shape["name"],
@@ -780,32 +955,46 @@ def run_jetstream_side(shape, side, seed, output, warmup, steady, drain, args, m
             "replay": replay,
             "summary": summary,
             "restart": restart,
+            "process_exits": {"pre_restart": exit_pre, "final_stop": stop_exits},
+            "resources": resources,
+            "resource_evidence": resource_evidence,
             "provenance": evidence["provenance"],
+            "generator_sha256": sha256_file(args.d02_generator),
+            "generator_config_sha256": sha256_file(generator_dir / "run.json"),
             "server_version": manifest["provenance"]["binary"]["version"],
             "server_binary_sha256": manifest["provenance"]["binary"]["sha256"],
-            "semantics": summary.get("comparability"),
-            "pre_restart": str(pre_path),
-            "post_restart": str(post_path),
+            "semantics": {
+                "primary": summary.get("comparability"),
+                "second": summary.get("second_comparability"),
+            },
+            "checks": {lane: {kind: str(path) for kind, path in values.items()}
+                       for lane, values in checks.items()},
         }
     except Exception as error:
         run = {
             "schema": SCHEMA, "shape": shape["name"], "side": "nats",
             "backend": "nats-jetstream", "seed": seed, "status": "INVALID",
-            "error": f"{type(error).__name__}: {error}", "generator": generator,
+            "error": f"{type(error).__name__}: {error}",
             "provenance": manifest["provenance"],
         }
     finally:
+        if sampler is not None:
+            try:
+                sampler.stop()
+            except Exception as stop_error:
+                run["sampler_error"] = str(stop_error)
+                run["status"] = "INVALID"
         if nats is not None:
-            stop_cluster(nats, kill=False)
+            run["close_exits"] = stop_cluster(nats, kill=False)
     (output / "d02-side.json").write_text(json.dumps(run, indent=2) + "\n")
     return run
-
 
 def run_rovqet_mixed(shape, seed, output, warmup, steady, drain, args):
     profiles = json.loads(D01_PROFILE_FILE.read_text())["profiles"]
     profile = json.loads(json.dumps(profiles[shape["rovqet_profile"]]))
+    has_q2 = shape.get("q2", {}).get("rate", 0) > 0
     profile.update({
-        "topology": "single-broker",
+        "topology": "three-broker" if has_q2 or shape.get("replicas") == 3 else "single-broker",
         "description": shape["description"],
         "q0": {key: shape["q0"][key] for key in
                ("publishers", "subscribers", "rate", "payload_bytes")},
@@ -813,7 +1002,11 @@ def run_rovqet_mixed(shape, seed, output, warmup, steady, drain, args):
                ("publishers", "rate", "payload_bytes", "topic", "tenant_id", "topic_id",
                 "partition_id", "incarnation", "ownership_epoch", "producer_base",
                 "producer_epoch", "group_id", "max_messages", "max_bytes")},
-        "q2": {"rate": 0},
+        "q2": ({key: shape["q2"][key] for key in (
+            "publishers", "rate", "payload_bytes", "topic", "tenant_id", "topic_id",
+            "partition_id", "incarnation", "ownership_epoch", "producer_base",
+            "producer_epoch", "group_id", "max_messages", "max_bytes")}
+            if has_q2 else {"rate": 0}),
         "warmup_secs": warmup,
         "steady_secs": steady,
     })
@@ -824,7 +1017,10 @@ def run_rovqet_mixed(shape, seed, output, warmup, steady, drain, args):
         "backend": "rovqet-sdk", "seed": seed, "status": result.get("status"),
         "run_json": str(output / "run.json"), "profile": profile,
         "server_binary_sha256": sha256_file(args.broker),
-        "semantics": "Mixed Core Q0 plus Q1; see D01 summary for lane-specific outcomes.",
+        "d01_generator_sha256": sha256_file(args.d01_generator),
+        "testkit_sha256": sha256_file(args.testkit),
+        "profile_sha256": hashlib.sha256(json.dumps(profile, sort_keys=True).encode()).hexdigest(),
+        "semantics": "Mixed Core Q0 plus Q1/Q2; see D01 summary for lane-specific outcomes.",
     }
     (output / "d02-side.json").write_text(json.dumps(run, indent=2) + "\n")
     return run
@@ -871,11 +1067,17 @@ def main():
         **Q0.git_info(),
         "environment": Q0.environment(),
         "profile_file": str(PROFILE_FILE.resolve()),
+        "profile_sha256": sha256_file(PROFILE_FILE),
+        "toolchain": {
+            "rustc": run_bounded(["rustc", "-Vv"], 10),
+            "cargo": run_bounded(["cargo", "-V"], 10),
+        },
         "provenance": provenance,
         "runs": [],
         "pairs": [],
+        "main_shapes": document.get("main_shapes", []),
         "notes": [
-            "Initial D-02 harness; no main N1-N5 campaign claim",
+            "Predeclared D-02 revision 2 matrix; the selected shape set determines main vs historical smoke",
             "Core publication is PublishedUnconfirmed; JetStream PubAck is Stored, not a Rovqet durable commit",
             "Consumer double-ACK is server-confirmed, not per-ACK fsync proof",
             "Post-SIGKILL restart on the same store is a bounded progress observation",
@@ -886,6 +1088,9 @@ def main():
     drain = args.drain_ms if args.drain_ms is not None else document["drain_ms"]
     for name in chosen:
         shape = json_shape(shapes[name], name)
+        shape_warmup = args.warmup_secs if args.warmup_secs is not None else shape.get("warmup_secs", warmup)
+        shape_steady = args.steady_secs if args.steady_secs is not None else shape.get("steady_secs", steady)
+        shape_drain = args.drain_ms if args.drain_ms is not None else shape.get("drain_ms", drain)
         manifest = {"shape": name, "provenance": provenance, "runs": [], "pairs": []}
         for repeat in range(args.repetitions):
             seed = args.seed + repeat
@@ -895,20 +1100,22 @@ def main():
                 run_dir = args.output / f"{name}-r{repeat + 1}-{side}"
                 started = time.monotonic()
                 if shape["kind"] == "core":
-                    run = run_core_side(shape, side, seed, run_dir, warmup, steady, drain,
-                                        args, manifest)
+                    run = run_core_side(shape, side, seed, run_dir, shape_warmup,
+                                        shape_steady, shape_drain, args, manifest)
                 elif shape["kind"] == "jetstream":
                     if side == "rovqet":
-                        run = run_rovqet_durable(shape, seed, run_dir, warmup, steady, drain, args)
+                        run = run_rovqet_durable(shape, seed, run_dir, shape_warmup,
+                                                 shape_steady, shape_drain, args)
                     else:
-                        run = run_jetstream_side(shape, side, seed, run_dir, warmup, steady,
-                                                 drain, args, manifest)
+                        run = run_jetstream_side(shape, side, seed, run_dir, shape_warmup,
+                                                 shape_steady, shape_drain, args, manifest)
                 else:
                     if side == "rovqet":
-                        run = run_rovqet_mixed(shape, seed, run_dir, warmup, steady, drain, args)
+                        run = run_rovqet_mixed(shape, seed, run_dir, shape_warmup,
+                                               shape_steady, shape_drain, args)
                     else:
-                        run = run_jetstream_side(shape, side, seed, run_dir, warmup, steady,
-                                                 drain, args, manifest)
+                        run = run_jetstream_side(shape, side, seed, run_dir, shape_warmup,
+                                                 shape_steady, shape_drain, args, manifest)
                 run["wall_seconds"] = time.monotonic() - started
                 run["started_utc"] = utc_now()
                 manifests["runs"].append(run)

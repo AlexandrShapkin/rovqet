@@ -9,8 +9,8 @@
 use futures_util::StreamExt;
 use rovqet_testkit::d01::{DurableLaneConfig, Lane, LaneConfig};
 use rovqet_testkit::d02::{
-    D02AckKind, D02Check, D02ClusterCheck, D02ConsumerCheck, D02Event, D02Peer, D02RunConfig,
-    D02StoredMessage, D02StreamCheck, load_events,
+    D02AckKind, D02Check, D02ClusterCheck, D02ConsumerCheck, D02DurableLane, D02Event, D02Peer,
+    D02RunConfig, D02StoredMessage, D02StreamCheck, load_events,
 };
 use rovqet_testkit::journal::JsonlLog;
 use rovqet_testkit::{digest, payload, payload_identity};
@@ -79,7 +79,11 @@ fn usage() -> &'static str {
      --backend NAME --lane q1|q2 --replicas 1|3 --evidence-class NAME\n  \
      --q0-topic NAME --q0-publishers N --q0-subscribers N --q0-rate N --q0-payload-bytes N\n  \
      --durable-topic NAME --durable-publishers N --durable-rate N --durable-payload-bytes N\n  \
-     --durable-group-id N --subject-base NAME --stream-base NAME --consumer-base NAME"
+     --durable-group-id N --subject-base NAME --stream-base NAME --consumer-base NAME
+       optional second stream: --second-lane q1|q2 --second-replicas N
+       --second-subject-base NAME --second-stream-base NAME --second-consumer-base NAME
+       --second-durable-topic NAME --second-durable-publishers N --second-durable-rate N
+       --second-durable-payload-bytes N --second-durable-group-id N"
 }
 
 fn parse_values(args: &[String]) -> Result<HashMap<String, String>, String> {
@@ -112,6 +116,14 @@ fn take<T: std::str::FromStr>(
         .transpose()
 }
 
+fn parse_lane(value: &str) -> Result<Lane, String> {
+    match value {
+        "q1" => Ok(Lane::Q1),
+        "q2" => Ok(Lane::Q2),
+        other => Err(format!("invalid lane {other}; expected q1 or q2")),
+    }
+}
+
 fn parse_load(args: &[String]) -> Result<LoadConfig, String> {
     let mut values = parse_values(args)?;
     let endpoint: SocketAddr = values
@@ -126,12 +138,7 @@ fn parse_load(args: &[String]) -> Result<LoadConfig, String> {
         .remove("--output")
         .map(PathBuf::from)
         .ok_or("missing --output")?;
-    let lane = match values.remove("--lane").as_deref() {
-        Some("q1") => Lane::Q1,
-        Some("q2") => Lane::Q2,
-        Some(other) => return Err(format!("invalid --lane {other}; expected q1 or q2")),
-        None => return Err("missing --lane".into()),
-    };
+    let lane = parse_lane(values.remove("--lane").as_deref().ok_or("missing --lane")?)?;
     let mut run = D02RunConfig {
         seed: 42,
         warmup_secs: 1.0,
@@ -159,6 +166,7 @@ fn parse_load(args: &[String]) -> Result<LoadConfig, String> {
         consumer_base: "d02".into(),
         replicas: 1,
         evidence_class: "exploratory".into(),
+        second: None,
     };
     macro_rules! field {
         ($flag:literal, $target:expr) => {
@@ -188,6 +196,43 @@ fn parse_load(args: &[String]) -> Result<LoadConfig, String> {
     field!("--subject-base", run.subject_base);
     field!("--stream-base", run.stream_base);
     field!("--consumer-base", run.consumer_base);
+    if let Some(second_lane) = values.remove("--second-lane") {
+        let lane = parse_lane(&second_lane)?;
+        let mut second = D02DurableLane {
+            lane,
+            config: DurableLaneConfig {
+                publishers: 1,
+                rate: 0,
+                payload_bytes: 256,
+                topic: "durable".into(),
+                ..DurableLaneConfig::default()
+            },
+            replicas: 1,
+            subject_base: format!("{}.second", run.subject_base),
+            stream_base: format!("{}-second", run.stream_base),
+            consumer_base: format!("{}-second", run.consumer_base),
+        };
+        macro_rules! second_field {
+            ($flag:literal, $target:expr) => {
+                if let Some(value) = take(&mut values, $flag)? {
+                    $target = value;
+                }
+            };
+        }
+        second_field!("--second-replicas", second.replicas);
+        second_field!("--second-subject-base", second.subject_base);
+        second_field!("--second-stream-base", second.stream_base);
+        second_field!("--second-consumer-base", second.consumer_base);
+        second_field!("--second-durable-topic", second.config.topic);
+        second_field!("--second-durable-publishers", second.config.publishers);
+        second_field!("--second-durable-rate", second.config.rate);
+        second_field!(
+            "--second-durable-payload-bytes",
+            second.config.payload_bytes
+        );
+        second_field!("--second-durable-group-id", second.config.group_id);
+        run.second = Some(second);
+    }
     if !values.is_empty() {
         return Err(format!(
             "unknown flags: {:?}",
@@ -244,23 +289,16 @@ async fn connect(endpoint: SocketAddr) -> Result<async_nats::Client, String> {
 async fn create_stream_and_consumer(
     client: &async_nats::Client,
     run: &D02RunConfig,
-) -> Result<
-    (
-        async_nats::jetstream::Context,
-        async_nats::jetstream::consumer::PullConsumer,
-        String,
-        String,
-    ),
-    String,
-> {
+    lane: &D02DurableLane,
+) -> Result<async_nats::jetstream::Context, String> {
     let js = async_nats::jetstream::new(client.clone());
-    let stream_name = run.stream_name();
-    let consumer_name = run.consumer_name();
-    let subject = run.subject();
-    let total = run.total_messages(run.durable.rate).max(1);
+    let stream_name = lane.stream_name();
+    let consumer_name = lane.consumer_name();
+    let subject = lane.subject();
+    let total = run.total_messages(lane.config.rate).max(1);
     let max_messages = (total + 1024).min(i64::MAX as u64) as i64;
     let max_bytes =
-        ((total + 1024) * (run.durable.payload_bytes as u64 + 256)).min(i64::MAX as u64) as i64;
+        ((total + 1024) * (lane.config.payload_bytes as u64 + 256)).min(i64::MAX as u64) as i64;
     let stream_config = async_nats::jetstream::stream::Config {
         name: stream_name.clone(),
         subjects: vec![subject.clone()],
@@ -268,7 +306,7 @@ async fn create_stream_and_consumer(
         max_messages,
         max_bytes,
         storage: async_nats::jetstream::stream::StorageType::File,
-        num_replicas: run.replicas,
+        num_replicas: lane.replicas,
         discard: async_nats::jetstream::stream::DiscardPolicy::New,
         duplicate_window: Duration::from_secs(120),
         max_age: Duration::from_secs(3600),
@@ -312,7 +350,27 @@ async fn create_stream_and_consumer(
         .create_consumer(consumer_config)
         .await
         .map_err(|error| format!("create consumer {consumer_name}: {error}"))?;
-    Ok((js, consumer, stream_name, consumer_name))
+    for attempt in 0..120 {
+        match stream.consumer_info(&consumer_name).await {
+            Ok(_) => break,
+            Err(error) if attempt < 119 => {
+                let text = error.to_string();
+                if text.contains("503")
+                    || text.contains("no responders")
+                    || text.contains("timeout")
+                {
+                    tokio::time::sleep(Duration::from_millis(250)).await;
+                    continue;
+                }
+                return Err(format!("consumer {consumer_name} readiness: {error}"));
+            }
+            Err(error) => {
+                return Err(format!("consumer {consumer_name} readiness: {error}"));
+            }
+        }
+    }
+    let _ = consumer;
+    Ok(js)
 }
 
 async fn run_q0_subscriber(
@@ -362,7 +420,7 @@ async fn run_q0_subscriber(
 
 async fn run_durable_consumer(
     client: async_nats::Client,
-    run: D02RunConfig,
+    lane: D02DurableLane,
     events: Events,
     mut stop: watch::Receiver<bool>,
     total: u64,
@@ -370,18 +428,18 @@ async fn run_durable_consumer(
     progress: Arc<AtomicBool>,
 ) {
     let js = async_nats::jetstream::new(client);
-    let stream = match js.get_stream(run.stream_name()).await {
+    let stream = match js.get_stream(lane.stream_name()).await {
         Ok(stream) => stream,
         Err(error) => {
-            events.error(Some(run.lane), format!("get stream: {error}"));
+            events.error(Some(lane.lane), format!("get stream: {error}"));
             return;
         }
     };
     let consumer: async_nats::jetstream::consumer::PullConsumer =
-        match stream.get_consumer(&run.consumer_name()).await {
+        match stream.get_consumer(&lane.consumer_name()).await {
             Ok(consumer) => consumer,
             Err(error) => {
-                events.error(Some(run.lane), format!("get consumer: {error}"));
+                events.error(Some(lane.lane), format!("get consumer: {error}"));
                 return;
             }
         };
@@ -401,7 +459,15 @@ async fn run_durable_consumer(
         let mut batch = match batch {
             Ok(batch) => batch,
             Err(error) => {
-                events.error(Some(run.lane), format!("fetch: {error}"));
+                let text = error.to_string();
+                if text.contains("503")
+                    || text.contains("no responders")
+                    || text.contains("timeout")
+                {
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                    continue;
+                }
+                events.error(Some(lane.lane), format!("fetch: {error}"));
                 break;
             }
         };
@@ -409,14 +475,22 @@ async fn run_durable_consumer(
             let message = match message {
                 Ok(message) => message,
                 Err(error) => {
-                    events.error(Some(run.lane), format!("message: {error}"));
+                    let text = error.to_string();
+                    if text.contains("503")
+                        || text.contains("no responders")
+                        || text.contains("timeout")
+                    {
+                        tokio::time::sleep(Duration::from_millis(100)).await;
+                        continue;
+                    }
+                    events.error(Some(lane.lane), format!("message: {error}"));
                     return;
                 }
             };
             let info = match message.info() {
                 Ok(info) => info,
                 Err(error) => {
-                    events.error(Some(run.lane), format!("message info: {error}"));
+                    events.error(Some(lane.lane), format!("message info: {error}"));
                     return;
                 }
             };
@@ -425,14 +499,14 @@ async fn run_durable_consumer(
                 Ok(identity) => identity,
                 Err(error) => {
                     events.error(
-                        Some(run.lane),
+                        Some(lane.lane),
                         format!("invalid delivered payload: {error}"),
                     );
                     return;
                 }
             };
             events.emit(D02Event::Delivery {
-                lane: run.lane,
+                lane: lane.lane,
                 id,
                 subscriber: 0,
                 measured: id >= warmup,
@@ -443,7 +517,7 @@ async fn run_durable_consumer(
             match message.double_ack().await {
                 Ok(()) => {
                     events.emit(D02Event::ConsumerAck {
-                        lane: run.lane,
+                        lane: lane.lane,
                         id,
                         subscriber: 0,
                         at_ns: events.now(),
@@ -453,7 +527,7 @@ async fn run_durable_consumer(
                     acked += 1;
                 }
                 Err(error) => {
-                    events.error(Some(run.lane), format!("double ack: {error}"));
+                    events.error(Some(lane.lane), format!("double ack: {error}"));
                     return;
                 }
             }
@@ -540,6 +614,7 @@ async fn publish_worker(
 async fn schedule_lane(
     config: D02RunConfig,
     lane: Lane,
+    durable: Option<D02DurableLane>,
     events: Events,
     queues: Vec<mpsc::Sender<Job>>,
 ) -> Result<(), String> {
@@ -549,18 +624,25 @@ async fn schedule_lane(
             config.q0.publishers,
             config.q0.payload_bytes,
         ),
-        Lane::Q1 | Lane::Q2 => (
-            config.durable.rate,
-            config.durable.publishers,
-            config.durable.payload_bytes,
-        ),
+        Lane::Q1 | Lane::Q2 => {
+            let durable = durable.ok_or_else(|| format!("missing {} lane", lane.as_str()))?;
+            (
+                durable.config.rate,
+                durable.config.publishers,
+                durable.config.payload_bytes,
+            )
+        }
     };
     let warmup = config.warmup_messages(rate);
     let total = config.total_messages(rate);
-    let start = events.origin;
+    let base_ns = Instant::now()
+        .duration_since(events.origin)
+        .as_nanos()
+        .min(u64::MAX as u128) as u64;
     for index in 0..total {
-        let scheduled_ns = ((index as u128 * 1_000_000_000) / rate.max(1) as u128) as u64;
-        let scheduled = start + Duration::from_nanos(scheduled_ns);
+        let schedule_offset = ((index as u128 * 1_000_000_000) / rate.max(1) as u128) as u64;
+        let scheduled_ns = base_ns.saturating_add(schedule_offset);
+        let scheduled = events.origin + Duration::from_nanos(scheduled_ns);
         tokio::time::sleep_until(scheduled.into()).await;
         let publisher = index as usize % publishers;
         let sequence = index / publishers as u64;
@@ -608,10 +690,18 @@ async fn run_load(load: LoadConfig) -> Result<bool, String> {
     });
 
     let client = connect(load.endpoint).await?;
+    let durable_lanes = load.run.durable_lanes();
     let mut js = None;
-    if load.run.durable.rate > 0 {
-        let (context, _consumer, _, _) = create_stream_and_consumer(&client, &load.run).await?;
-        js = Some(context);
+    if !durable_lanes.is_empty() {
+        let mut context = None;
+        for lane in &durable_lanes {
+            let created = create_stream_and_consumer(&client, &load.run, lane).await?;
+            if context.is_none() {
+                context = Some(created);
+            }
+        }
+        js = context;
+        tokio::time::sleep(Duration::from_secs(1)).await;
     }
 
     let (stop_tx, stop_rx) = watch::channel(false);
@@ -620,15 +710,19 @@ async fn run_load(load: LoadConfig) -> Result<bool, String> {
     let mut consumers_set = JoinSet::new();
     let mut queue_senders: BTreeMap<Lane, Vec<mpsc::Sender<Job>>> = BTreeMap::new();
     let mut setup_error = None;
-    let durable_progress = Arc::new(AtomicBool::new(false));
+    let mut durable_progress: BTreeMap<Lane, Arc<AtomicBool>> = BTreeMap::new();
 
     for lane in [Lane::Q0, Lane::Q1, Lane::Q2] {
-        if matches!(lane, Lane::Q1 | Lane::Q2) && lane != load.run.lane {
-            continue;
-        }
-        let (rate, publishers, _) = match lane {
-            Lane::Q0 => (load.run.q0.rate, load.run.q0.publishers, 0),
-            Lane::Q1 | Lane::Q2 => (load.run.durable.rate, load.run.durable.publishers, 0),
+        let durable = durable_lanes
+            .iter()
+            .find(|entry| entry.lane == lane)
+            .cloned();
+        let (rate, publishers) = match lane {
+            Lane::Q0 => (load.run.q0.rate, load.run.q0.publishers),
+            Lane::Q1 | Lane::Q2 => durable
+                .as_ref()
+                .map(|entry| (entry.config.rate, entry.config.publishers))
+                .unwrap_or((0, 0)),
         };
         if rate == 0 {
             continue;
@@ -660,19 +754,20 @@ async fn run_load(load: LoadConfig) -> Result<bool, String> {
                 }
             }
             Lane::Q1 | Lane::Q2 => {
-                let total = load.run.total_messages(rate);
-                let warmup = load.run.warmup_messages(rate);
+                let durable = durable.expect("durable lane selected");
+                let total = load.run.total_messages(durable.config.rate);
+                let warmup = load.run.warmup_messages(durable.config.rate);
                 let js = js.clone().expect("JetStream context");
-                let subject = load.run.subject();
+                let subject = durable.subject();
                 let consumer_client = client.clone();
                 let consumer_events = events.clone();
                 let stop = stop_rx.clone();
-                let run = load.run.clone();
-                let progress = durable_progress.clone();
+                let progress = Arc::new(AtomicBool::new(false));
+                durable_progress.insert(lane, progress.clone());
                 consumers_set.spawn(async move {
                     run_durable_consumer(
                         consumer_client,
-                        run,
+                        durable.clone(),
                         consumer_events,
                         stop,
                         total,
@@ -703,8 +798,12 @@ async fn run_load(load: LoadConfig) -> Result<bool, String> {
             continue;
         };
         let config = load.run.clone();
+        let durable = durable_lanes
+            .iter()
+            .find(|entry| entry.lane == lane)
+            .cloned();
         let events = events.clone();
-        schedulers.spawn(async move { schedule_lane(config, lane, events, queues).await });
+        schedulers.spawn(async move { schedule_lane(config, lane, durable, events, queues).await });
     }
 
     while let Some(result) = schedulers.join_next().await {
@@ -720,17 +819,14 @@ async fn run_load(load: LoadConfig) -> Result<bool, String> {
         }
     }
     tokio::time::sleep(Duration::from_millis(load.run.drain_ms)).await;
-    if load.run.durable.rate > 0 {
+    for (lane, progress) in &durable_progress {
         let deadline =
             tokio::time::Instant::now() + Duration::from_millis(load.run.drain_ms + 10_000);
-        while !durable_progress.load(Ordering::Relaxed) && tokio::time::Instant::now() < deadline {
+        while !progress.load(Ordering::Relaxed) && tokio::time::Instant::now() < deadline {
             tokio::time::sleep(Duration::from_millis(10)).await;
         }
-        if !durable_progress.load(Ordering::Relaxed) {
-            events.error(
-                Some(load.run.lane),
-                "durable consumer settlement deadline exceeded",
-            );
+        if !progress.load(Ordering::Relaxed) {
+            events.error(Some(*lane), "durable consumer settlement deadline exceeded");
             setup_error = Some("durable consumer settlement deadline".into());
         }
     }

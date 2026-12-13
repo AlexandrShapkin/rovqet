@@ -30,17 +30,46 @@ class NatsRunnerTests(unittest.TestCase):
         self.assertEqual(a[a.index("--seed") + 1], "42")
         self.assertNotIn("--broker-max-connections", a)
 
-    def test_saturation_distinguishes_overload_burst_and_valid_rate(self):
-        result = {"measurement": {"offer_secs": 0.999, "max_offer_lateness_ns": 2_000_000},
-                  "oracle": {"offered": 1000, "client_dropped": 0}}
-        self.assertEqual(RUNNER.saturation_reasons({"rate": 1000}, result), [])
-        result["measurement"]["offer_secs"] = 2
-        self.assertIn("below 90%", RUNNER.saturation_reasons({"rate": 1000}, result)[0])
-        result["measurement"].update(offer_secs=0.999, max_offer_lateness_ns=200_000_000)
-        self.assertIn("lateness", RUNNER.saturation_reasons({"rate": 1000}, result)[0])
-        result["oracle"]["client_dropped"] = 1
-        self.assertTrue(any("shed" in reason for reason in RUNNER.saturation_reasons({"rate": 1000}, result)))
-        self.assertEqual(RUNNER.saturation_reasons({"rate": 0}, result), [])
+    def test_saturation_uses_measured_timestamps_and_exact_thresholds(self):
+        profile = {"rate": 1000, "warmup_messages": 0, "messages": 25_000}
+        result = {
+            "measurement": {
+                "measured_offers": 25_000,
+                "first_measured_offer_ns": 0,
+                "last_measured_offer_ns": 24_900_000_000,
+                "max_measured_offer_lateness_ns": 2_000_000,
+                "late_measured_offers_over_1ms": 1,
+            },
+            "oracle": {"client_dropped": 0, "missing_admitted": 0},
+        }
+        validity = RUNNER.schedule_validity(profile, result)
+        self.assertTrue(validity["schedule_valid"], validity)
+        self.assertEqual(validity["lateness_threshold_ns"], 2_500_000_000)
+        self.assertGreater(validity["actual_offered_per_sec"], 999.0)
+        self.assertEqual(RUNNER.saturation_reasons(profile, result), [])
+
+        result["measurement"]["last_measured_offer_ns"] = 26_000_000_000
+        validity = RUNNER.schedule_validity(profile, result)
+        self.assertFalse(validity["schedule_valid"])
+        self.assertTrue(any("98%" in reason for reason in validity["validity_reasons"]))
+
+        result["measurement"]["last_measured_offer_ns"] = 24_900_000_000
+        result["measurement"]["max_measured_offer_lateness_ns"] = 2_500_000_001
+        result["measurement"]["max_measured_lateness_offer_id"] = 7
+        validity = RUNNER.schedule_validity(profile, result)
+        self.assertFalse(validity["schedule_valid"])
+        self.assertEqual(validity["max_lateness_offer_id"], 7)
+
+        result["measurement"]["max_measured_offer_lateness_ns"] = 0
+        result["oracle"]["missing_admitted"] = 1
+        validity = RUNNER.schedule_validity(profile, result)
+        self.assertTrue(validity["schedule_valid"])
+        self.assertTrue(validity["pressure_observed"])
+        self.assertFalse(validity["valid"])
+
+        self.assertEqual(
+            RUNNER.saturation_reasons({"rate": 0}, {"oracle": {"client_dropped": 0}}), []
+        )
 
     def test_pinned_version_and_exact_bounded_configuration(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -87,7 +116,7 @@ while True: time.sleep(0.1)
             with self.assertRaisesRegex(ValueError, "missing generator summary"):
                 RUNNER.validate_artifacts(root, {})
             summary.write_text('{}')
-            with self.assertRaisesRegex(ValueError, "valid=true"):
+            with self.assertRaisesRegex(ValueError, "boolean valid"):
                 RUNNER.validate_artifacts(root, {})
             summary.write_text(json.dumps({"valid": True, "oracle": {}, "config": {}, "measurement": {}}))
             with self.assertRaisesRegex(ValueError, "event evidence"):

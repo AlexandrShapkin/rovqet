@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 use super::LatencyDistribution;
+use crate::validity::{GenerationValidity, evaluate as evaluate_validity};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::File;
@@ -402,7 +403,11 @@ pub struct LaneReport {
     pub late_offers: u64,
     pub ack_latency: LatencyDistribution,
     pub e2e_latency: LatencyDistribution,
+    pub send_to_receipt_latency: LatencyDistribution,
     pub consumer_ack_latency: LatencyDistribution,
+    pub ack_clock_span: String,
+    pub e2e_clock_span: String,
+    pub validity: GenerationValidity,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -480,9 +485,11 @@ struct LaneAccum {
     first_measured_offer: Option<u64>,
     last_measured_offer: Option<u64>,
     max_offer_lateness: u64,
+    max_lateness_offer_id: Option<u64>,
     late_offers: u64,
     ack_latency: LatencyDistribution,
     e2e_latency: LatencyDistribution,
+    send_to_receipt_latency: LatencyDistribution,
     consumer_ack_latency: LatencyDistribution,
     cursor: Option<PersistedCursor>,
 }
@@ -567,6 +574,9 @@ pub fn reconcile(events: &[D01Event], persisted: &Persisted) -> Result<D01Report
     let mut ended = false;
 
     for event in events {
+        if ended {
+            return Err("D-01 event after run_end".into());
+        }
         match event {
             D01Event::RunStart { config: run, .. } => {
                 if config.is_some() {
@@ -640,7 +650,10 @@ pub fn reconcile(events: &[D01Event], persisted: &Persisted) -> Result<D01Report
                     return Err("offer precedes its own schedule on the generator clock".into());
                 }
                 let lateness = at_ns - scheduled_ns;
-                accum.max_offer_lateness = accum.max_offer_lateness.max(lateness);
+                if lateness > accum.max_offer_lateness {
+                    accum.max_offer_lateness = lateness;
+                    accum.max_lateness_offer_id = Some(*id);
+                }
                 if lateness > 1_000_000 {
                     accum.late_offers += 1;
                 }
@@ -888,7 +901,8 @@ pub fn reconcile(events: &[D01Event], persisted: &Persisted) -> Result<D01Report
                 accum.delivered += 1;
                 if *measured {
                     accum.delivered_measured += 1;
-                    accum.e2e_latency.record(*at_ns - sent);
+                    accum.e2e_latency.record(*at_ns - offer.offer_at);
+                    accum.send_to_receipt_latency.record(*at_ns - sent);
                 } else {
                     accum.delivered_warmup += 1;
                 }
@@ -1015,6 +1029,7 @@ pub fn reconcile(events: &[D01Event], persisted: &Persisted) -> Result<D01Report
             lane,
             subscribers,
             rate,
+            config.steady_secs,
             lane == Lane::Q0 && config.q0_allow_pressure,
             accum,
         )?;
@@ -1022,9 +1037,10 @@ pub fn reconcile(events: &[D01Event], persisted: &Persisted) -> Result<D01Report
     }
 
     let persisted_report = validate_persisted(&config, persisted)?;
+    let valid = reports.values().all(|lane| lane.validity.valid);
     Ok(D01Report {
         schema: "rovqet-d01-oracle-v1",
-        valid: true,
+        valid,
         config,
         lanes: reports,
         persisted: persisted_report,
@@ -1062,7 +1078,11 @@ fn empty_report(accum: &LaneAccum) -> LaneReport {
         late_offers: accum.late_offers,
         ack_latency: accum.ack_latency.clone().finalized(),
         e2e_latency: accum.e2e_latency.clone().finalized(),
+        send_to_receipt_latency: accum.send_to_receipt_latency.clone().finalized(),
         consumer_ack_latency: accum.consumer_ack_latency.clone().finalized(),
+        ack_clock_span: "send -> successful terminal ACK only".into(),
+        e2e_clock_span: "offer -> first valid receipt; send -> receipt retained separately".into(),
+        validity: evaluate_validity(0, 0.0, 0, None, None, 0, None, 0, vec![], false),
     }
 }
 
@@ -1070,6 +1090,7 @@ fn finalize_lane(
     lane: Lane,
     subscribers: usize,
     rate: u64,
+    steady_secs: f64,
     allow_pressure: bool,
     accum: LaneAccum,
 ) -> Result<LaneReport, String> {
@@ -1258,23 +1279,6 @@ fn finalize_lane(
             0.0
         }
     });
-    if rate > 0 {
-        let actual = offered_per_sec.unwrap_or(0.0);
-        if actual < rate as f64 * 0.9 {
-            return Err(format!(
-                "{} generator offered {actual:.3}/s below 90% of requested {rate}/s",
-                lane.as_str()
-            ));
-        }
-        if accum.max_offer_lateness > 5_000_000.max((span.unwrap_or(0.0) * 1e8) as u64) {
-            return Err(format!(
-                "{} generator max offer lateness {} exceeds the validity bound",
-                lane.as_str(),
-                accum.max_offer_lateness
-            ));
-        }
-    }
-
     let expected_deliveries = if lane == Lane::Q0 {
         admitted_measured * subscribers as u64
     } else {
@@ -1285,6 +1289,38 @@ fn finalize_lane(
     } else {
         accum.committed_warmup
     };
+    let mut pressure_reasons = Vec::new();
+    if accum.shed_measured > 0 {
+        pressure_reasons.push("measured client-shed offers".into());
+    }
+    if rejected_measured > 0 {
+        pressure_reasons.push(format!("{rejected_measured} measured rejected outcomes"));
+    }
+    if unknown_measured > 0 {
+        pressure_reasons.push(format!("{unknown_measured} measured unknown outcomes"));
+    }
+    let missing_measured = expected_deliveries.saturating_sub(accum.delivered_measured);
+    if missing_measured > 0 {
+        pressure_reasons.push(format!("{missing_measured} missing measured deliveries"));
+    }
+    if accum.duplicate_deliveries > 0
+        || accum.corrupt_deliveries > 0
+        || accum.unexpected_deliveries > 0
+    {
+        pressure_reasons.push("duplicate/corrupt/unexpected delivery evidence".into());
+    }
+    let validity = evaluate_validity(
+        rate,
+        steady_secs,
+        accum.offered_measured,
+        accum.first_measured_offer,
+        accum.last_measured_offer,
+        accum.max_offer_lateness,
+        accum.max_lateness_offer_id,
+        accum.late_offers,
+        pressure_reasons,
+        allow_pressure,
+    );
     Ok(LaneReport {
         offered: accum.offered_total,
         offered_measured: accum.offered_measured,
@@ -1315,7 +1351,11 @@ fn finalize_lane(
         late_offers: accum.late_offers,
         ack_latency: accum.ack_latency.finalized(),
         e2e_latency: accum.e2e_latency.finalized(),
+        send_to_receipt_latency: accum.send_to_receipt_latency.finalized(),
         consumer_ack_latency: accum.consumer_ack_latency.finalized(),
+        ack_clock_span: "send -> successful terminal ACK only".into(),
+        e2e_clock_span: "offer -> first valid receipt; send -> receipt retained separately".into(),
+        validity,
     })
 }
 
@@ -1794,6 +1834,17 @@ mod tests {
         assert_eq!(report.lanes["q1"].committed_local, 10);
         assert_eq!(report.lanes["q2"].committed_quorum, 10);
         validate_durable_records(&events, &persisted).expect("durable records");
+    }
+
+    #[test]
+    fn event_after_run_end_is_rejected() {
+        let mut events = good_events(&base_config());
+        events.push(D01Event::Error {
+            lane: None,
+            at_ns: u64::MAX,
+            message: "late event".into(),
+        });
+        assert!(reconcile(&events, &Persisted::default()).is_err());
     }
 
     #[test]

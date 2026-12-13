@@ -1,10 +1,12 @@
 # D-02 semantically constrained comparisons — predeclared plan
 
-Status: **INITIAL HARNESS / SMOKE ONLY.** This document predeclares the D-02
-comparison shapes and semantics before any main matrix is executed. It records the
-currently observed provenance and the exact source/configuration anchors checked for
-pinned NATS Server 2.11.10. It does not execute or claim the 25 s main campaign, does
-not start D-03, does not add public ingress or production optimization, and does not
+Status: **MAIN MATRIX PREDECLARED (REVISION 2).** This document predeclares the
+D-02 main comparison shapes and semantics. Revision 2 replaces the initial smoke
+shape names with the required N1-low/N1-moderate/N1-fanout/N1-overload/N1-slow and
+N4-mixed main matrix, and records the harness corrections made after independent
+review. The earlier `N2`, `N3`, `N5` and `M1` shapes are retained only as historical
+initial-smoke definitions and are not part of the main matrix. This plan does not
+start D-03, does not add public ingress or production optimization, and does not
 change historical D-01/R0-03 evidence.
 
 Prior evidence is **Core only**. The future-only JetStream templates under
@@ -67,32 +69,40 @@ Current observed provenance on this host:
   also validated the configuration. This is the runtime configuration check; it is
   not per-ACK fsync proof.
 
-## 3. Predeclared shapes N1–N5
+## 3. Predeclared main shapes (revision 2)
 
-All main shapes use 5 s warm-up, 25 s measured steady window, 12 s bounded drain,
-three repetitions with seeds 42/43/44, and same-host sequential execution. For each
-repetition the two sides run one after the other; the side order alternates by
-repetition (Rovqet→NATS, NATS→Rovqet, Rovqet→NATS) so a systematic drift is visible.
-Both sides use the same payload bytes, publisher/subscriber counts, offered rate,
-warm-up/steady/drain windows and seed. Files, processes and data directories are
-fresh per repetition.
+All sustained main shapes use 5 s warm-up, 25 s measured steady window and 12 s
+bounded drain, three repetitions with seeds 42/43/44, same-host sequential execution,
+and alternating side order by repetition. N1-overload uses the explicitly declared
+shorter 0.5 s/1 s/2 s pressure window; N1-slow uses the sustained 5 s/25 s/12 s window
+but is a pressure-policy observation, not a sustained sample.
 
-| ID | Shape | Rovqet side | NATS side | Semantic class of the paired metric |
+| ID | Shape | Rovqet side | NATS side | Semantic class |
 | --- | --- | --- | --- | --- |
-| N1 | 1 publisher → 1 subscriber, 1,000 msg/s, 256 B | Q0 `A-basic`, existing proven `run_q0.py` | Core `A-basic`, existing proven `run_q0.py --backend nats` | Application delivery is MATCHED; publication/ACK is NOT_COMPARABLE. |
-| N2 | 1 publisher → 1,000 subscribers, 20 msg/s, 256 B | Q0 `B-fanout` | Core `B-fanout` | Physical fan-out delivery is MATCHED; publication/ACK is NOT_COMPARABLE. |
-| N3 | 100 publishers → 10 subscribers, 1,000 msg/s, 1,024 B | Q0 `C-many-to-many` | Core `C-many-to-many` | Application delivery is MATCHED; publication/ACK is NOT_COMPARABLE. |
-| N4 | 10 producers → 1 durable group, 50 msg/s, 256 B | Q1 `P2` lane | JetStream file stream, RF=1, explicit durable pull consumer, `sync_interval: always` | Delivery is MATCHED only when the consumer completes; publication/ACK and consumer ACK are PARTIAL at best. |
-| N5 | 4 producers → 1 durable group, 10 msg/s, 256 B | Q2 `P3` lane, three voters | JetStream file stream, RF=3, explicit durable pull consumer, `sync_interval: always` | Delivery is MATCHED only when the consumer completes; publication/ACK and consumer ACK are PARTIAL at best. |
+| N1-low | 10 publishers → 2 subscribers, 1,000 msg/s, 256 B | Q0 | Core | Application delivery may be MATCHED; publication ACK NOT_COMPARABLE. |
+| N1-moderate | same clients, 2,000 msg/s, 256 B | Q0 | Core | Application delivery may be MATCHED; publication ACK NOT_COMPARABLE. |
+| N1-fanout | 1 publisher → 1,000 subscribers, 20 msg/s, 256 B | Q0 | Core | Physical fan-out delivery may be MATCHED; publication ACK NOT_COMPARABLE. |
+| N1-overload | same 10p→2s clients, 20,000 msg/s, 256 B, 0.5 s/1 s/2 s | Q0 | Core | Pressure-only; schedule validity and pressure are reported separately. |
+| N1-slow | 1 publisher → 2 subscribers (one 20 ms slow), 500 msg/s, 256 B | Q0 | Core | Pressure-policy observation; not an equivalent drop-credit claim. |
+| N4-mixed | Q0 500/s + Q1 50/s RF1 + Q2 10/s RF3 concurrently, 4p/2s Q0, 10p Q1, 4p Q2, 256 B | D-01 `P4-long-conservative` three-broker lanes | one real three-process NATS cluster with an RF1 Q1 stream and an RF3 Q2 stream, explicit durable consumers, `sync_interval: always` | Delivery may be MATCHED; publication/consumer ACK and durability remain PARTIAL at best. |
 
-A separate smoke-only shape `M1` may run Core Q0 together with one JetStream durable
-lane on the same NATS cluster and the corresponding Rovqet mixed lane. `M1` is not a
-main N1–N5 result and cannot be used as a capacity or durability claim.
+`N4-mixed` is one concurrent workload on one NATS cluster. The RF1 and RF3 streams,
+consumers, cluster placement and post-SIGKILL recovery are independently checked and
+reported. The analogous Rovqet lanes are Q0 + Q1 + Q2 on the same three-broker
+topology.
 
-`N1`–`N3` reuse the existing proven Core/Q0 runner rather than a new duplicate Core
-implementation. `N4`/`N5` use the minimal async-nats 0.39 JetStream adapter added for
-D-02; the Rovqet side reuses the D-01 profiles and runner with the predeclared 25 s
-overrides.
+Historical smoke-only definitions (`N2`, `N3`, `N5`, `M1`) remain in
+`d02-profiles.json` with `historical_smoke_only=true` and are never selected by the
+main matrix. Their prior evidence is not rewritten.
+
+### Predeclared fallback rule
+
+No result-dependent profile substitution is permitted. If a sustained main run is
+schedule-invalid, unsettled or pressure-invalid, it is retained as `INVALID` or
+`PRESSURE_ONLY` with its raw evidence; the matrix does not choose a slower/faster
+winner or rerun until a preferred outcome appears. N1-overload and N1-slow are
+pressure-only by declaration. N4-mixed is fixed at 500/50/10; any shortfall is
+reported, not replaced by a different rate.
 
 ## 4. Semantic categories (never folded into one success counter)
 
@@ -141,10 +151,17 @@ A run is `COMPLETE` only when all applicable rules hold; otherwise it is `INVALI
 
 1. Generator exits 0; the bounded JSONL queue never overflows; no `error` event; no
    unresolved offer.
-2. For a measured sustained shape, actual offered rate is at least 90% of requested,
-   maximum offer lateness is at most `max(5 ms, 10% of the offer window)`, and the
-   generator sheds no measured offer. A pressure/smoke shortfall is retained as
-   pressure evidence, never silently treated as capacity.
+2. Schedule guard, applied independently per lane on measured offers only:
+   `actual_offered_per_sec = (measured_offers - 1) / (last_measured_offer_ns -
+   first_measured_offer_ns)`. The exact predeclared thresholds are:
+   (a) actual rate at least **98%** of requested;
+   (b) maximum measured offer lateness at most `max(5 ms, 10% of the measured steady
+   window)`, with the maximum-offer ID and timestamp reported;
+   (c) at least two measured offers and both measured timestamps present.
+   A pressure observation (shed, rejected, unknown, missing copy/ACK, duplicate,
+   corrupt, unexpected or incomplete) is a separate flag. It invalidates a sustained
+   run but remains visible as pressure evidence; pressure-only shapes are labelled
+   `PRESSURE_ONLY`, never folded into a valid sustained result.
 3. Every measured offer has exactly one terminal outcome and accounting closes
    independently: offers = terminal outcomes + client-shed.
 4. Core: every expected measured application copy is received exactly once per
@@ -253,7 +270,7 @@ Consequences recorded in the plan:
   consumer-state persistence is asynchronous. `CONSUMER_ACK_CONFIRMED` is therefore
   not `CONSUMER_ACK_COMMITTED`; post-restart ack-floor reconciliation is mandatory.
 
-## 8. Executed initial smoke (not the main matrix)
+## 8. Executed initial smoke and revision-2 main matrix
 
 The initial harness smoke is retained in
 [evidence/d02-initial-smoke/REPORT.md](evidence/d02-initial-smoke/REPORT.md). It ran all
@@ -265,6 +282,14 @@ placement, effective `sync_always`, persistent stores and post-SIGKILL ack-floor
 progress were observed. That smoke does not execute or claim the 5 s/25 s/12 s,
 three-seed main matrix.
 
+The revision-2 main matrix is retained in
+[evidence/d02-semantic-comparison/REPORT.md](evidence/d02-semantic-comparison/REPORT.md).
+It ran N1-low/moderate/fanout/overload/slow and N4-mixed with three seeds. Sustained
+N1 delivery was MATCHED, N1 pressure shapes were retained as pressure-only, and N4
+mixed delivery was MATCHED with publication/consumer/durability PARTIAL and actual
+RF1/RF3 placement plus post-SIGKILL identities/ack-floor progress observed. Pre-fix
+invalid runs are retained separately; the main matrix did not choose winners.
+
 ## 9. Required outputs
 
 Each run keeps: exact command/config, binary and source hashes, per-node effective
@@ -275,7 +300,29 @@ report must state the observed provenance, the semantic label for each paired me
 the actual RF/placement, post-restart progress and every `PARTIAL`/`NOT_COMPARABLE`
 reason.
 
-## 10. Execution order
+## 10. Revision history / harness corrections
+
+Revision 2 records the following pre-main corrections requested by independent
+review; the historical initial smoke report remains unchanged:
+
+- Added a single predeclared schedule-validity guard with exact 98% rate and
+  `max(5 ms, 10% measured-window)` lateness thresholds, measured-only timestamps,
+  maximum-lateness offer ID, and a separate pressure-policy flag. The Python Core
+  runner and Rust D-01/D-02 oracle use the same thresholds.
+- ACK latency samples now include successful terminal ACKs only; Core local enqueue
+  is not an ACK sample. Delivery E2E uses offer → receipt; send → receipt remains a
+  separate field. Consumer ACK uses receipt → confirmed/committed ACK only.
+- Events after a run-end marker are rejected by the Core, D-01 and D-02 journals.
+- D-02 samples every NATS node and the generator with the existing Linux sampler and
+  refuses a run when any expected live process sample is missing.
+- D-02 records pre-restart SIGKILL and final-stop process exit codes, full binary
+  hashes, build metadata, toolchain/config hashes and node configuration hashes.
+- N1 was expanded to low/moderate/fanout/overload/slow; N4 is now the true concurrent
+  Q0/Q1/Q2 mixed shape with one three-process cluster carrying both RF1 and RF3
+  streams. N2/N3/N5/M1 are historical smoke definitions only.
+- The earlier M1 smoke-only evidence remains historical and is not relabelled.
+
+## 11. Execution order
 
 1. Initial harness unit/negative fixtures.
 2. Pinned provenance/config validation independently of API success.

@@ -1,0 +1,854 @@
+{
+  "schema": "rovqet-d02-v1",
+  "git_sha": "3a0b293d089b06c57a094c1b26c105813809c97d",
+  "working_tree_dirty": true,
+  "environment": {
+    "utc": "2026-12-13T17:56:36.573863+00:00",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "kernel": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i3-9100F CPU @ 3.60GHz",
+    "logical_cpus": 4
+  },
+  "profile_file": "/home/shapkin_as/Projects/rovqet/benchmarks/d02-profiles.json",
+  "profile_sha256": "e81214d46c90ea402193a9c9a9e446cac1835dc24c4ab6c8b60b124ec541418e",
+  "toolchain": {
+    "rustc": {
+      "command": [
+        "rustc",
+        "-Vv"
+      ],
+      "returncode": null,
+      "stdout": "",
+      "stderr": "UNAVAILABLE: [Errno 2] No such file or directory: 'rustc'",
+      "timed_out": false
+    },
+    "cargo": {
+      "command": [
+        "cargo",
+        "-V"
+      ],
+      "returncode": null,
+      "stdout": "",
+      "stderr": "UNAVAILABLE: [Errno 2] No such file or directory: 'cargo'",
+      "timed_out": false
+    }
+  },
+  "provenance": {
+    "binary": {
+      "path": "/tmp/rovqet-nats-server-2.11.10",
+      "sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "version": "nats-server: v2.11.10",
+      "build_info": "/tmp/rovqet-nats-server-2.11.10: go1.24.7\n\tpath\tgithub.com/nats-io/nats-server/v2\n\tmod\tgithub.com/nats-io/nats-server/v2\t(devel)\t\n\tdep\tgithub.com/antithesishq/antithesis-sdk-go\tv0.4.3-default-no-op\th1:+OSa/t11TFhqfrX0EOSqQBDJ0YlpmK0rDSiB19dg9M0=\n\tdep\tgithub.com/klauspost/compress\tv1.18.0\th1:c/Cqfb0r+Yi+JtIEq73FWXVkRonBlf0CRNYc8Zttxdo=\n\tdep\tgithub.com/minio/highwayhash\tv1.0.3\th1:kbnuUMoHYyVl7szWjSxJnxw11k2U709jqFPPmIUyD6Q=\n\tdep\tgithub.com/nats-io/jwt/v2\tv2.8.0\th1:K7uzyz50+yGZDO5o772eRE7atlcSEENpL7P+b74JV1g=\n\tdep\tgithub.com/nats-io/nkeys\tv0.4.11\th1:q44qGV008kYd9W1b1nEBkNzvnWxtRSQ7A8BoqRrcfa0=\n\tdep\tgithub.com/nats-io/nuid\tv1.0.1\th1:5iA8DT8V7q8WK2EScv2padNa/rTESc1KdnPw4TC2paw=\n\tdep\tgo.uber.org/automaxprocs\tv1.6.0\th1:O3y2/QNTOdbF+e/dpXNNW7Rx2hZ4sTIPyybbxyNqTUs=\n\tdep\tgolang.org/x/crypto\tv0.42.0\th1:chiH31gIWm57EkTXpwnqf8qeuMUi0yekh6mT2AvFlqI=\n\tdep\tgolang.org/x/sys\tv0.36.0\th1:KVRy2GtZBrk1cBYA7MKu5bEZFxQk4NIDV6RLVcC8o0k=\n\tdep\tgolang.org/x/time\tv0.13.0\th1:eUlYslOIt32DgYD6utsuUeHs4d7AsEYLuIAdg7FlYgI=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=14e2916d9695ed91577bbc3352130aec5d28d253\n\tbuild\tvcs.time=2025-09-30T15:04:56Z\n\tbuild\tvcs.modified=false",
+      "size_bytes": 16680585
+    },
+    "release_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+    "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+    "source_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+    "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+    "remote_verification": {
+      "release_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "release_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "source_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "source_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7"
+    }
+  },
+  "main_shapes": [
+    "N1-low",
+    "N1-moderate",
+    "N1-fanout",
+    "N1-overload",
+    "N1-slow",
+    "N4-mixed"
+  ],
+  "notes": [
+    "Predeclared D-02 revision 2 matrix; the selected shape set determines main vs historical smoke",
+    "Core publication is PublishedUnconfirmed; JetStream PubAck is Stored, not a Rovqet durable commit",
+    "Consumer double-ACK is server-confirmed, not per-ACK fsync proof",
+    "Post-SIGKILL restart on the same store is a bounded progress observation"
+  ],
+  "pairs": [
+    {
+      "profile": "N1-low",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N1-low",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 2,
+      "seed": 43
+    },
+    {
+      "profile": "N1-low",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 3,
+      "seed": 44
+    },
+    {
+      "profile": "N1-moderate",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N1-moderate",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 2,
+      "seed": 43
+    },
+    {
+      "profile": "N1-moderate",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 3,
+      "seed": 44
+    },
+    {
+      "profile": "N1-fanout",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N1-fanout",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 2,
+      "seed": 43
+    },
+    {
+      "profile": "N1-fanout",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 3,
+      "seed": 44
+    },
+    {
+      "profile": "N1-overload",
+      "metric_delivery": "NOT_COMPARABLE",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N1-overload",
+      "metric_delivery": "NOT_COMPARABLE",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 2,
+      "seed": 43
+    },
+    {
+      "profile": "N1-overload",
+      "metric_delivery": "NOT_COMPARABLE",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 3,
+      "seed": 44
+    },
+    {
+      "profile": "N1-slow",
+      "metric_delivery": "NOT_COMPARABLE",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N1-slow",
+      "metric_delivery": "NOT_COMPARABLE",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 2,
+      "seed": 43
+    },
+    {
+      "profile": "N1-slow",
+      "metric_delivery": "NOT_COMPARABLE",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 3,
+      "seed": 44
+    },
+    {
+      "profile": "N4-mixed",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof",
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N4-mixed",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof",
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ],
+      "repetition": 2,
+      "seed": 43
+    },
+    {
+      "profile": "N4-mixed",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof",
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ],
+      "repetition": 3,
+      "seed": 44
+    }
+  ],
+  "runs": [
+    {
+      "shape": "N1-low",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 42.267658062046394,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-low",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 42.25690117711201,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-low",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 43,
+      "status": "COMPLETE",
+      "wall_seconds": 42.26133072806988,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-low",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 43,
+      "status": "COMPLETE",
+      "wall_seconds": 42.26145363796968,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-low",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 42.264026784105226,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-low",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 42.252465811907314,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-moderate",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 42.464577408041805,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-moderate",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 42.44612537208013,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-moderate",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 43,
+      "status": "COMPLETE",
+      "wall_seconds": 42.436906225048006,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-moderate",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 43,
+      "status": "COMPLETE",
+      "wall_seconds": 42.48531614406966,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-moderate",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 42.48377066501416,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-moderate",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 42.4367126210127,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-fanout",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 44.10144657094497,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-fanout",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 47.411937369033694,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-fanout",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 43,
+      "status": "COMPLETE",
+      "wall_seconds": 47.309486054000445,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-fanout",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 43,
+      "status": "COMPLETE",
+      "wall_seconds": 44.834254923975095,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-fanout",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 44.139654451049864,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-fanout",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 47.452989881974645,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "sustained"
+    },
+    {
+      "shape": "N1-overload",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 42,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 3.706641071010381,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-overload",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 3.7792143949773163,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-overload",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 43,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 3.7745507969520986,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-overload",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 43,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 3.687256403034553,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-overload",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 44,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 3.688672501943074,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-overload",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 3.820898056961596,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-slow",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 42,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 42.14692006900441,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-slow",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 42,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 42.16151006100699,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-slow",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 43,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 42.161677010008134,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-slow",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 43,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 42.17219297203701,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-slow",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 44,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 42.15131071198266,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N1-slow",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 44,
+      "status": "PRESSURE_ONLY",
+      "wall_seconds": 42.15889155608602,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": "pressure_only"
+    },
+    {
+      "shape": "N4-mixed",
+      "side": "rovqet",
+      "backend": "rovqet-sdk",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 43.69948602397926,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": null
+    },
+    {
+      "shape": "N4-mixed",
+      "side": "nats",
+      "backend": "nats-jetstream",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 58.70788409607485,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": "9d980338936a517d2f2a8eb80439c6c2fa3baccc2250c2c24f427ac35471c405",
+      "generator_config_sha256": "bd441f3187d3e4a4d2f447def2a9fbb9ab12952aac739bce85f5cd20fb69f78e",
+      "resource_evidence": {
+        "valid": true,
+        "missing": [],
+        "samples": 560
+      },
+      "evidence_class": null
+    },
+    {
+      "shape": "N4-mixed",
+      "side": "nats",
+      "backend": "nats-jetstream",
+      "seed": 43,
+      "status": "COMPLETE",
+      "wall_seconds": 58.59418756398372,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": "9d980338936a517d2f2a8eb80439c6c2fa3baccc2250c2c24f427ac35471c405",
+      "generator_config_sha256": "0f1669529605ce7102f26dbd3a379b153df6d8b116b2ed69caca0f6ce132112b",
+      "resource_evidence": {
+        "valid": true,
+        "missing": [],
+        "samples": 560
+      },
+      "evidence_class": null
+    },
+    {
+      "shape": "N4-mixed",
+      "side": "rovqet",
+      "backend": "rovqet-sdk",
+      "seed": 43,
+      "status": "COMPLETE",
+      "wall_seconds": 43.76460316195153,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": null
+    },
+    {
+      "shape": "N4-mixed",
+      "side": "rovqet",
+      "backend": "rovqet-sdk",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 45.0479685299797,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator_sha256": null,
+      "generator_config_sha256": null,
+      "resource_evidence": null,
+      "evidence_class": null
+    },
+    {
+      "shape": "N4-mixed",
+      "side": "nats",
+      "backend": "nats-jetstream",
+      "seed": 44,
+      "status": "COMPLETE",
+      "wall_seconds": 60.10620734398253,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "generator_sha256": "9d980338936a517d2f2a8eb80439c6c2fa3baccc2250c2c24f427ac35471c405",
+      "generator_config_sha256": "f37c32b50f781e842a7b255b23cd444ee5e909fe9863acbad184b525813dd725",
+      "resource_evidence": {
+        "valid": true,
+        "missing": [],
+        "samples": 568
+      },
+      "evidence_class": null
+    }
+  ]
+}

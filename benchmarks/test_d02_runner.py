@@ -26,27 +26,32 @@ class D02RunnerTests(unittest.TestCase):
         self.assertEqual(document["drain_ms"], 12000)
         self.assertEqual(document["repetitions"], 3)
         shapes = document["shapes"]
-        for name in ("N1", "N2", "N3", "N4", "N5"):
+        for name in ("N1-low", "N1-moderate", "N1-fanout", "N1-overload", "N1-slow", "N4-mixed"):
             self.assertIn(name, shapes)
-        self.assertEqual(shapes["N1"]["kind"], "core")
-        self.assertEqual(shapes["N2"]["q0"]["subscribers"], 1000)
-        self.assertEqual(shapes["N3"]["q0"]["payload_bytes"], 1024)
-        self.assertEqual(shapes["N4"]["replicas"], 1)
-        self.assertEqual(shapes["N5"]["replicas"], 3)
-        self.assertEqual(shapes["N4"]["q1"]["rate"], 50)
-        self.assertEqual(shapes["N5"]["q2"]["rate"], 10)
-        self.assertEqual(shapes["M1"]["evidence_class"], "smoke_only")
+            self.assertIn(name, document["main_shapes"])
+        self.assertEqual(shapes["N1-low"]["q0"]["rate"], 1000)
+        self.assertEqual(shapes["N1-moderate"]["q0"]["rate"], 2000)
+        self.assertEqual(shapes["N1-fanout"]["q0"]["subscribers"], 1000)
+        self.assertEqual(shapes["N1-overload"]["evidence_class"], "pressure_only")
+        self.assertEqual(shapes["N1-slow"]["q0"]["slow_ms"], 20)
+        self.assertEqual(shapes["N4-mixed"]["q0"]["rate"], 500)
+        self.assertEqual(shapes["N4-mixed"]["q1"]["rate"], 50)
+        self.assertEqual(shapes["N4-mixed"]["q2"]["rate"], 10)
+        self.assertEqual([lane["replicas"] for lane in shapes["N4-mixed"]["jetstream_lanes"]], [1, 3])
+        for name in ("N2", "N3", "N5", "M1"):
+            self.assertTrue(shapes[name]["historical_smoke_only"])
+            self.assertTrue(shapes[name]["not_in_main_matrix"])
 
     def test_core_profile_matches_d01_ceil_and_windows(self):
         shapes = json.loads(RUNNER.PROFILE_FILE.read_text())["shapes"]
-        profile = RUNNER.derive_core_profile(shapes["N1"], 5.0, 25.0, 12000)
+        profile = RUNNER.derive_core_profile(shapes["N1-low"], 5.0, 25.0, 12000)
         self.assertEqual(profile["warmup_messages"], 5000)
-        self.assertEqual(profile["messages"], 30000)
+        self.assertEqual(profile["messages"], 25000)
         self.assertEqual(profile["drain_ms"], 12000)
         self.assertEqual(profile["rate"], 1000)
-        fanout = RUNNER.derive_core_profile(shapes["N2"], 5.0, 25.0, 12000)
+        fanout = RUNNER.derive_core_profile(shapes["N1-fanout"], 5.0, 25.0, 12000)
         self.assertEqual(fanout["warmup_messages"], 100)
-        self.assertEqual(fanout["messages"], 600)
+        self.assertEqual(fanout["messages"], 500)
         self.assertEqual(fanout["subscribers"], 1000)
 
     def test_memory_or_overlay_store_is_refused(self):
