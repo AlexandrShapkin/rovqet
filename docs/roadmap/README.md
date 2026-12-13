@@ -88,8 +88,11 @@ measurement-time source bytes are UNVERIFIED and the RF1 topology confound is
 explicit. D-03 has a candidate verdict at
 [D03-VERDICT.md](D03-VERDICT.md): **`RESEARCH_MVP_COMPLETE`** for the architecture-16
 research envelope, with competitive value **INCONCLUSIVE independently**, tested receipt
-advantage **FAIL**, and nonproduction confirmed. The candidate is not committed, not
-integrated and has no CI claim; independent read-only review is pending.
+advantage **FAIL**, and nonproduction confirmed. The verdict is committed at `a17a487`;
+exact-head fast run
+[49176155737](https://github.com/AlexandrShapkin/rovqet/actions/runs/49176155737)
+succeeded in all seven jobs. D-03 is **DONE**; the verdict remains exploratory and makes
+no production claim.
 
 ## Work package ownership rule
 

@@ -1400,19 +1400,22 @@
       "depends_on": [
         "D-02"
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "architecture": "14",
       "proof": "Pass/fail/inconclusive with limitations, no invented data",
       "paths": [
         "docs/roadmap/"
       ],
       "evidence": {
-        "candidate": true,
+        "commit": "a17a48768d72a64eff06cd67513d9b711eda9157",
         "artifact": "docs/roadmap/D03-VERDICT.md",
         "repository_head": "5dcf4d9765c1bb5afdb6f66d7ce9951b71928895",
-        "verification": "Candidate only: independent read-only review pending; not committed, not integrated and no CI is claimed. The verdict audits the committed A-07/B-07/C-03..C-07/D-01/D-02 evidence with existing checksum/index/oracle tooling and does not rerun a campaign or change broker behaviour.",
+        "verification": "PASS: the independent read-only rework is applied and the candidate report/README/ledger were pushed at a17a487. Exact-head fast workflow run 49176155737 succeeded in all seven jobs (docs, rust, d02-harness, q1-q2-wire, q2-publish, q1-q2-isolation, c07-fault-gate). The verdict audits the committed A-07/B-07/C-03..C-07/D-01/D-02 evidence with existing checksum/index/oracle tooling and does not rerun a campaign or change broker behaviour. The B-07 numeric ledger cleanup is the separate commit fca30d7, sourced from benchmarks/evidence/q1-durability-5c4f92d/measurements.json.",
         "observed_result": "Overall status RESEARCH_MVP_COMPLETE for the architecture-16 A/B/C/D research envelope; competitive value INCONCLUSIVE independently. Separate verdicts: correctness PASS (scoped); reproducibility PARTIAL; tested receipt advantage FAIL; overall/equal durable ACK INCONCLUSIVE; VAL-01 NOT_RUN; nonproduction CONFIRMED. H1 idle density PASS (host-scoped); H2 Q0 delivery/fan-out PASS for mechanics; H3 Q1/Q2 durability PASS (process-kill scope) with C-06 full_c06 NOT_RUN and C-07 F10 shard-only; H4 functional separation PASS, full scheduler isolation NOT_RUN and observed contention not causal proof; H5 tested receipt advantage FAIL, overall/equal durable INCONCLUSIVE, VAL-01 NOT_RUN; H6 predictable latency FAIL, scoped delivery stability PASS. Exact numbers, counterevidence, source links and NOT_RUN facts are in the artifact.",
-        "limitations": "D-02 original measurement generator and Python harness source bytes remain UNVERIFIED; C-06 full_c06 is NOT_RUN; C-07 F10 is a reused shard-level native artifact, not a two-route proof; physical power loss, independent failure domains, H1/50k scaling, full CONTROL/BULK isolation and production security/SLO are NOT_RUN. No CI was run for this candidate."
+        "limitations": "D-02 original measurement generator and Python harness source bytes remain UNVERIFIED; C-06 full_c06 is NOT_RUN; C-07 F10 is a reused shard-level native artifact, not a two-route proof; physical power loss, independent failure domains, H1/50k scaling, full CONTROL/BULK isolation and production security/SLO are NOT_RUN. This DONE transition records the validated candidate SHA; the follow-up docs commit carries the ledger change and must pass its own exact-head CI.",
+        "ci_run": "https://github.com/AlexandrShapkin/rovqet/actions/runs/49176155737",
+        "ci_commit": "a17a48768d72a64eff06cd67513d9b711eda9157",
+        "ci_jobs": "docs, rust, d02-harness, q1-q2-wire, q2-publish, q1-q2-isolation, c07-fault-gate: success"
       }
     },
     {
