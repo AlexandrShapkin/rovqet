@@ -1387,7 +1387,10 @@
           "benchmarks/evidence/d02-nats-comparison/isolated-vs-mixed.json",
           "benchmarks/D02-PLAN.md"
         ],
-        "limitations": "Durability and publication/consumer ACK remain PARTIAL; no external per-ACK fsync/quorum proof. Original D-02 measurement-time source bytes are UNVERIFIED (binary hashes retained); D-01/testkit source bytes are reproduced by clean builds. RF1 isolated topology is a single-replica stream on a three-process cluster with idle-Q2-voter Rovqet context. Rovqet RF1 r2 retains a multi-second p99 tail. One host, three seeds; no CI-dispatched benchmark campaign or production/H1/PERF/VAL-01 claim."
+        "limitations": "Durability and publication/consumer ACK remain PARTIAL; no external per-ACK fsync/quorum proof. Original D-02 measurement-time source bytes are UNVERIFIED (binary hashes retained); D-01/testkit source bytes are reproduced by clean builds. RF1 isolated topology is a single-replica stream on a three-process cluster with idle-Q2-voter Rovqet context. Rovqet RF1 r2 retains a multi-second p99 tail. One host, three seeds; no CI-dispatched benchmark campaign or production/H1/PERF/VAL-01 claim.",
+        "ci_run": "https://github.com/AlexandrShapkin/rovqet/actions/runs/49156364345",
+        "ci_commit": "11be84cb73c221a4310fae98b6944b06060ec488",
+        "ci_jobs": "docs, rust, d02-harness, q1-q2-wire, q2-publish, q1-q2-isolation, c07-fault-gate: success"
       }
     },
     {

@@ -291,7 +291,10 @@ completed both sides.
 A new `d02-harness` job in `.github/workflows/fast.yml` runs the docs rubric, format,
 workspace check, testkit tests, Python fixtures, canonical manifest/oracle/checksum
 verification, diff check, pinned NATS install, release smoke build, and bounded
-isolated RF1/RF3 smokes. YAML parses locally; no GitHub CI run was dispatched.
+isolated RF1/RF3 smokes. GitHub `fast` run
+[49156364345](https://github.com/AlexandrShapkin/rovqet/actions/runs/49156364345) on
+`11be84cb73c221a4310fae98b6944b06060ec488` succeeded in all jobs: docs, rust,
+d02-harness, q1-q2-wire, q2-publish, q1-q2-isolation and c07-fault-gate.
 
 ## Archive and reproduction
 
