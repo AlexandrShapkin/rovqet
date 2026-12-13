@@ -147,6 +147,25 @@ consumer ACK `PARTIAL`, actual RF `MATCHED`. The RF1 Rovqet r2 offer→receipt a
 tails above one second, and the NATS RF1 r3 ACK tail, are retained as latency
 observations; no stable-latency claim is made.
 
+### Isolated resource samples (representative RF1 r1)
+
+Exact per-run resource files and `/proc` samples are in the archive. CPU means cover
+sampled process lifetime (including setup/drain), not steady state.
+
+| Side | Process | RSS min–max MB | CPU mean % | CPU peak interval % | FD max | Loopback RX/TX MB | Namespace socket-mem max MB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Rovqet | broker | 9.72–10.82 | 11.73 | 48.71 | 28 | 3.92 / 3.92 | 1.45 |
+| Rovqet | Q1 generator | 3.97–28.54 | 3.87 | 19.37 | 21 | shared | shared |
+| Rovqet | voter-2 | 9.50 | 0.76 | 9.91 | 14 | shared | shared |
+| Rovqet | voter-3 | 9.02 | 0.78 | 9.88 | 13 | shared | shared |
+| NATS | node-1 | 16.83–23.43 | 0.63 | 89.28 | 18 | 13.49 / 13.49 | 0.41 |
+| NATS | Q1 generator | 4.38–44.76 | 3.65 | 38.63 | 11 | shared | shared |
+| NATS | node-2 | 16.18–21.03 | 0.25 | 29.58 | 17 | shared | shared |
+| NATS | node-3 | 17.10–22.24 | 0.43 | 49.63 | 19 | shared | shared |
+
+All six isolated NATS runs had `resource_evidence.valid=true` with 532–550 samples.
+Loopback and socket-memory counters are namespace aggregates, not broker-exclusive.
+
 ### Isolated-vs-mixed p99
 
 `isolated-vs-mixed.json` contains every per-rep lane comparison. Key observations:
