@@ -627,39 +627,41 @@ async fn publish_worker(
             id: job.id,
             at_ns: events.now(),
         });
-        diag_publish(
-            &events,
-            lane,
-            job.id,
-            job.publisher as u64,
-            1,
-            Phase::Begin,
-            None,
-            None,
-        );
         let (outcome, offset, incarnation, detail) = match lane {
-            Lane::Q0 => match client
-                .publish(
-                    &topic,
-                    &job.payload,
-                    PublishOptions {
-                        qos: QoS::Q0,
-                        priority: Priority::Telemetry,
-                        ttl: Duration::from_secs(2),
-                        key: job.id.to_be_bytes().to_vec(),
-                    },
-                )
-                .await
-            {
-                Ok(PublishOutcome::Admitted) => (AckKind::Admitted, None, None, None),
-                Ok(_) => (
-                    AckKind::Unknown,
+            Lane::Q0 => {
+                diag_publish(
+                    &events,
+                    lane,
+                    job.id,
+                    job.publisher as u64,
+                    1,
+                    Phase::Begin,
                     None,
                     None,
-                    Some("unexpected Q0 outcome".into()),
-                ),
-                Err(error) => classify_error(error),
-            },
+                );
+                match client
+                    .publish(
+                        &topic,
+                        &job.payload,
+                        PublishOptions {
+                            qos: QoS::Q0,
+                            priority: Priority::Telemetry,
+                            ttl: Duration::from_secs(2),
+                            key: job.id.to_be_bytes().to_vec(),
+                        },
+                    )
+                    .await
+                {
+                    Ok(PublishOutcome::Admitted) => (AckKind::Admitted, None, None, None),
+                    Ok(_) => (
+                        AckKind::Unknown,
+                        None,
+                        None,
+                        Some("unexpected Q0 outcome".into()),
+                    ),
+                    Err(error) => classify_error(error),
+                }
+            }
             Lane::Q1 => {
                 let durable = durable.as_ref().expect("Q1 durable config");
                 let mut attempts = 0;
