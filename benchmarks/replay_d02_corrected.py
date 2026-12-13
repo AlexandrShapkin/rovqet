@@ -31,9 +31,19 @@ def read_json(path):
 def git_state(root):
     sha = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
                          capture_output=True, text=True)
-    dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain"],
-                           capture_output=True, text=True)
-    return sha.stdout.strip(), bool(dirty.stdout.strip())
+    dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain",
+                            "--untracked-files=no"], capture_output=True, text=True)
+    source_dirty = subprocess.run(
+        ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no",
+         "--", "crates", "benchmarks/run_d02.py", "benchmarks/replay_d02_corrected.py",
+         "benchmarks/merge_d02_evidence.py", "benchmarks/verify_d02_evidence.py",
+         "benchmarks/summarize_d02.py", "benchmarks/d02-profiles.json"],
+        capture_output=True, text=True,
+    )
+    untracked = subprocess.run(["git", "-C", str(root), "status", "--porcelain"],
+                               capture_output=True, text=True)
+    return (sha.stdout.strip(), bool(source_dirty.stdout.strip()),
+            bool(untracked.stdout.strip()))
 
 
 def replay_one(run_dir, generator, root):
@@ -79,14 +89,15 @@ def replay_one(run_dir, generator, root):
             "new_ack_p99_ns": ((values.get("ack_latency") or {}).get("p99_ns")),
         }
     side = read_json(run_dir / "d02-side.json")
-    head, dirty = git_state(root)
+    head, dirty, untracked = git_state(root)
     correction = {
         "schema": "rovqet-d02-replay-correction-v1",
         "run": run_dir.name,
         "source_manifest_git_sha": (read_json(run_dir.parent / "manifest.json").get("git_sha")
                                    if (run_dir.parent / "manifest.json").is_file() else None),
         "replay_git_sha": head,
-        "replay_working_tree_dirty": dirty,
+        "replay_source_dirty": dirty,
+        "replay_untracked_paths_present": untracked,
         "replay_binary_sha256": sha256(generator),
         "original_measurement_generator_sha256": side.get("generator_sha256"),
         "raw_hashes_before": before,
