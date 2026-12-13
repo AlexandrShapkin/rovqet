@@ -530,65 +530,111 @@ async fn publish_worker(
             },
             Lane::Q1 => {
                 let durable = durable.as_ref().expect("Q1 durable config");
-                match client
-                    .publish_q1(
-                        &durable.topic,
-                        &job.payload,
-                        Q1PublishOptions {
-                            producer_id: durable.producer_base as u128 + job.publisher as u128,
-                            producer_epoch: durable.producer_epoch,
-                            sequence: job.sequence,
-                            message_id: (1_000_000 + job.id) as u128,
-                            partition_id: durable.partition_id,
-                            log_incarnation: durable.incarnation as u128,
-                            ownership_epoch: durable.ownership_epoch,
-                            ttl: Duration::from_secs(30),
-                        },
-                    )
-                    .await
-                {
-                    Ok(PublishOutcome::CommittedLocal(offset)) => (
-                        AckKind::CommittedLocal,
-                        Some(offset.sequence),
-                        Some(offset.log_incarnation as u64),
-                        None,
-                    ),
-                    Ok(_) => (
-                        AckKind::Unknown,
-                        None,
-                        None,
-                        Some("unexpected Q1 outcome".into()),
-                    ),
-                    Err(error) => classify_error(error),
+                let mut attempts = 0;
+                loop {
+                    let result = client
+                        .publish_q1(
+                            &durable.topic,
+                            &job.payload,
+                            Q1PublishOptions {
+                                producer_id: durable.producer_base as u128 + job.publisher as u128,
+                                producer_epoch: durable.producer_epoch,
+                                sequence: job.sequence,
+                                message_id: (1_000_000 + job.id) as u128,
+                                partition_id: durable.partition_id,
+                                log_incarnation: durable.incarnation as u128,
+                                ownership_epoch: durable.ownership_epoch,
+                                ttl: Duration::from_secs(30),
+                            },
+                        )
+                        .await;
+                    match result {
+                        Ok(PublishOutcome::CommittedLocal(offset)) => {
+                            break (
+                                AckKind::CommittedLocal,
+                                Some(offset.sequence),
+                                Some(offset.log_incarnation as u64),
+                                None,
+                            );
+                        }
+                        Ok(_) => {
+                            break (
+                                AckKind::Unknown,
+                                None,
+                                None,
+                                Some("unexpected Q1 outcome".into()),
+                            );
+                        }
+                        Err(error @ ClientError::Remote { .. }) => break classify_error(error),
+                        Err(error) if attempts < 3 => {
+                            attempts += 1;
+                            match connect(endpoint).await {
+                                Ok(reconnected) => client = reconnected,
+                                Err(connect_error) => {
+                                    break (
+                                        AckKind::Unknown,
+                                        None,
+                                        None,
+                                        Some(format!("reconnect after {error:?}: {connect_error}")),
+                                    );
+                                }
+                            }
+                            tokio::time::sleep(Duration::from_millis(10)).await;
+                        }
+                        Err(error) => break classify_error(error),
+                    }
                 }
             }
             Lane::Q2 => {
                 let durable = durable.as_ref().expect("Q2 durable config");
-                let options = Q2PublishOptions {
-                    partition: lane_partition(durable),
-                    incarnation: durable.incarnation as u128,
-                    ownership_epoch: durable.ownership_epoch,
-                    producer_id: durable.producer_base as u128 + job.publisher as u128,
-                    producer_epoch: durable.producer_epoch,
-                    sequence: job.sequence,
-                    message_id: (2_000_000 + job.id) as u128,
-                    payload: job.payload.clone(),
-                    ttl_ms: 30_000,
-                };
-                match client.publish_q2(&durable.topic, options).await {
-                    Ok(PublishOutcome::CommittedQuorum(offset)) => (
-                        AckKind::CommittedQuorum,
-                        Some(offset.sequence),
-                        Some(offset.log_incarnation as u64),
-                        None,
-                    ),
-                    Ok(_) => (
-                        AckKind::Unknown,
-                        None,
-                        None,
-                        Some("unexpected Q2 outcome".into()),
-                    ),
-                    Err(error) => classify_error(error),
+                let mut attempts = 0;
+                loop {
+                    let options = Q2PublishOptions {
+                        partition: lane_partition(durable),
+                        incarnation: durable.incarnation as u128,
+                        ownership_epoch: durable.ownership_epoch,
+                        producer_id: durable.producer_base as u128 + job.publisher as u128,
+                        producer_epoch: durable.producer_epoch,
+                        sequence: job.sequence,
+                        message_id: (2_000_000 + job.id) as u128,
+                        payload: job.payload.clone(),
+                        ttl_ms: 30_000,
+                    };
+                    match client.publish_q2(&durable.topic, options).await {
+                        Ok(PublishOutcome::CommittedQuorum(offset)) => {
+                            break (
+                                AckKind::CommittedQuorum,
+                                Some(offset.sequence),
+                                Some(offset.log_incarnation as u64),
+                                None,
+                            );
+                        }
+                        Ok(_) => {
+                            break (
+                                AckKind::Unknown,
+                                None,
+                                None,
+                                Some("unexpected Q2 outcome".into()),
+                            );
+                        }
+                        Err(error @ ClientError::Remote { .. }) => break classify_error(error),
+                        Err(error) if attempts < 3 => {
+                            attempts += 1;
+                            match connect(endpoint).await {
+                                Ok(reconnected) => client = reconnected,
+                                Err(connect_error) => {
+                                    break (
+                                        AckKind::Unknown,
+                                        None,
+                                        None,
+                                        Some(format!("reconnect after {error:?}: {connect_error}")),
+                                    );
+                                }
+                            }
+                            tokio::time::sleep(Duration::from_millis(10)).await;
+                        }
+                        Err(error) => break classify_error(error),
+                    }
                 }
             }
         };

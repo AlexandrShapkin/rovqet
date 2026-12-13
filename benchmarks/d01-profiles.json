@@ -33,8 +33,8 @@
         "rate": 0
       },
       "q1": {
-        "publishers": 1,
-        "rate": 200,
+        "publishers": 10,
+        "rate": 100,
         "payload_bytes": 256,
         "topic": "durable",
         "tenant_id": 1,
@@ -51,7 +51,7 @@
       "q2": {
         "rate": 0
       },
-      "drain_ms": 3000
+      "drain_ms": 5000
     },
     "P3": {
       "description": "Q2 only, three voters with separate durable dirs",
@@ -64,8 +64,8 @@
         "rate": 0
       },
       "q2": {
-        "publishers": 1,
-        "rate": 100,
+        "publishers": 4,
+        "rate": 10,
         "payload_bytes": 256,
         "topic": "durable-q2",
         "tenant_id": 1,
@@ -92,8 +92,8 @@
         "payload_bytes": 256
       },
       "q1": {
-        "publishers": 1,
-        "rate": 200,
+        "publishers": 10,
+        "rate": 100,
         "payload_bytes": 256,
         "topic": "durable",
         "tenant_id": 1,
@@ -108,8 +108,8 @@
         "max_bytes": 65536
       },
       "q2": {
-        "publishers": 1,
-        "rate": 100,
+        "publishers": 4,
+        "rate": 10,
         "payload_bytes": 256,
         "topic": "durable-q2",
         "tenant_id": 1,
@@ -123,7 +123,7 @@
         "max_messages": 64,
         "max_bytes": 65536
       },
-      "drain_ms": 3000
+      "drain_ms": 5000
     },
     "Q0-low": {
       "description": "Q0 safe low point; same 10 publishers and 2 subscribers as the Q0 rate curve",

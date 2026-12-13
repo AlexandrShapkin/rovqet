@@ -577,6 +577,10 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
             node1.wait_for("Q2 authority: epoch=", timeout=45)
             if lane_rate(profile, "q1") > 0:
                 node1.wait_for("Q1 authority: epoch=", timeout=45)
+            # A Q2 group may know its committed authority before an election has
+            # produced a leader. Settle the startup election before the workload clock
+            # starts; this is topology setup, not a measurement window.
+            time.sleep(1.0)
             node_dirs[1] = q2_root / "node1"
             run["brokers"] = {str(node): broker.command for node, broker in brokers.items()}
         else:
@@ -693,11 +697,15 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
                         cursor = json.loads(cursor_result["stdout"].strip().splitlines()[-1])
                 persisted["q1"] = {
                     "records": records,
-                    "cursor": {
-                        "group_id": profile["q1"].get("group_id", 9001),
-                        "generation": cursor.get("generation") if cursor else generation,
-                        "next": cursor.get("next") if cursor else None,
-                    },
+                    "cursor": (
+                        {
+                            "group_id": profile["q1"].get("group_id", 9001),
+                            "generation": cursor.get("generation"),
+                            "next": cursor.get("next"),
+                        }
+                        if cursor is not None
+                        else None
+                    ),
                     "wal_records": q1_manifest_records(q1_dir),
                 }
             except Exception as error:
