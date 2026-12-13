@@ -1,10 +1,12 @@
 # D-03 — evidence-backed MVP verdict
 
-**Status: candidate verdict, uncommitted, independent read-only review pending.**
-Written against `origin/main` `5dcf4d9765c1bb5afdb6f66d7ce9951b71928895`
-(2026-12-13). This document audits already committed evidence; it does not rerun a
-benchmark or fault campaign, change broker behaviour, or claim CI for itself. No
-production SLO, H1/PERF/VAL-01, security or operational certification is made.
+**Status: integrated; D-03 is DONE against candidate commit `a17a487`.**
+Exact-head fast run
+[49176155737](https://github.com/AlexandrShapkin/rovqet/actions/runs/49176155737)
+succeeded in all seven jobs. This document audits already committed evidence; it does not
+rerun a benchmark or fault campaign, change broker behaviour, or claim production
+readiness. No production SLO, H1/PERF/VAL-01, security or operational certification is
+made.
 
 **Overall research-MVP status: `RESEARCH_MVP_COMPLETE`.** The architecture-16 A/B/C/D
 research gates have executed evidence and no audited artifact shows a nondeferrable
@@ -389,9 +391,9 @@ backlog.
    The prior ledger summary said 790 µs/1.28 ms publish and 66/125 µs fsync, while
    [`measurements.json`](../../benchmarks/evidence/q1-durability-5c4f92d/measurements.json)
    and the [B-07 report](../../benchmarks/evidence/q1-durability-5c4f92d/REPORT.md)
-   record 883 µs/1.45 ms publish, 794/1.235 ms ACK and 56/163 µs fsync. This candidate
-   corrects the ledger to the artifact values. This is a documentation inconsistency,
-   not a durability failure.
+   record 883 µs/1.45 ms publish, 794/1.235 ms ACK and 56/163 µs fsync. This D-03 work
+   corrects the ledger in the separate B-07 commit. This is a documentation
+   inconsistency, not a durability failure.
 
 ## 5. Unverified and NOT_RUN facts
 
@@ -417,8 +419,8 @@ changed.
 
 ```sh
 git status --porcelain=v1
-# initial state before this candidate: ?? .serena/ only; .serena data untouched
-# this candidate adds D03-VERDICT.md and edits README/tasks only
+# initial state before this D-03 work: ?? .serena/ only; .serena data untouched
+# this D-03 work adds D03-VERDICT.md and edits README/tasks only
 
 cargo fmt --all -- --check
 # exit 0
@@ -470,9 +472,10 @@ git diff --check
 # exit 0 after documentation edits (see final handoff)
 ```
 
-Recorded CI URLs in the ledger were not re-verified by this audit and no CI was
-dispatched for this candidate. The presence of a CI URL in a task entry is a recorded
-claim, not evidence produced here.
+Recorded CI URLs in earlier evidence entries were not re-verified by this local audit. The
+D-03 candidate itself was verified externally: run `49176155737` on `a17a487` succeeded
+in all seven jobs, and the D-03 ledger records that run. The follow-up ledger/README
+commit must pass its own exact-head CI. No benchmark campaign was rerun.
 
 ## 7. Final verdict
 
