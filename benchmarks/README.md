@@ -209,15 +209,25 @@ Per-run tables and observation-derived SVG plots are generated with:
 
 ```sh
 python3 benchmarks/summarize_d01.py --results-root benchmarks/results \
-  --prefix d01-bffb133- --output benchmarks/evidence/d01-selective-reliability
+  --prefix d01-bffb133-core --prefix d01-bffb133-q0 \
+  --prefix d01-bffb133-p5 --prefix d01-bffb133-p6 \
+  --prefix d01-a93ec43-long-confirm \
+  --output benchmarks/evidence/d01-selective-reliability
 python3 benchmarks/plot_d01.py --results-root benchmarks/results \
   --output benchmarks/evidence/d01-selective-reliability/graphs
+python3 benchmarks/analyze_d01_sustained.py --results-root benchmarks/results \
+  --prefix 'd01-a93ec43-long-confirm/*' \
+  --output benchmarks/evidence/d01-selective-reliability/sustained
+python3 benchmarks/plot_d01_sustained.py \
+  --analysis benchmarks/evidence/d01-selective-reliability/sustained/sustained-analysis.json \
+  --output benchmarks/evidence/d01-selective-reliability/graphs/sustained
 ```
 
 The executed exploratory bundle is
-[evidence/d01-selective-reliability/REPORT.md](evidence/d01-selective-reliability/REPORT.md). It keeps pressure
-points separate from safe points and does not mark D-01 DONE pending independent
-review.
+[evidence/d01-selective-reliability/REPORT.md](evidence/d01-selective-reliability/REPORT.md).
+It keeps pressure and negative points separate from safe points, commits the compact
+generator JSONL/persisted/oracle archive, and does not mark D-01 DONE pending
+independent review.
 
 Official references: [server release](https://github.com/nats-io/nats-server/releases/tag/v2.11.10),
 [configuration](https://docs.nats.io/reference/config/),

@@ -36,17 +36,17 @@ def load_run(run_dir: Path) -> dict:
             record = json.loads(line)
             kind = record.get("event")
             if kind == "offer":
-                offers[record["id"]] = record
+                offers[(record["lane"], record["id"])] = record
             elif kind == "sent":
-                sent[record["id"]] = record
+                sent[(record["lane"], record["id"])] = record
             elif kind == "ack":
-                acks[record["id"]] = record
+                acks[(record["lane"], record["id"])] = record
             elif kind == "delivery":
-                key = (record["id"], record["subscriber"])
+                key = (record["lane"], record["id"], record["subscriber"])
                 deliveries[key] = record
-                deliveries_by_id.setdefault(record["id"], []).append(record)
+                deliveries_by_id.setdefault((record["lane"], record["id"]), []).append(record)
             elif kind == "consumer_ack":
-                consumer_acks[record["id"]] = record
+                consumer_acks[(record["lane"], record["id"])] = record
     measured = [offer for offer in offers.values() if offer.get("measured")]
     first = min((offer["scheduled_ns"] for offer in measured), default=0)
     steady = float(config.get("steady_secs", 0))
@@ -58,7 +58,8 @@ def load_run(run_dir: Path) -> dict:
         subscribers = int(lane_cfg.get("subscribers", 1)) if lane == "q0" else 1
         if rate <= 0:
             continue
-        lane_offers = [offer for offer in offers.values() if offer.get("lane") == lane and offer.get("measured")]
+        lane_offers = [offer for (offer_lane, _), offer in offers.items()
+                       if offer_lane == lane and offer.get("measured")]
         bin_of = {}
         for offer in lane_offers:
             index = int((offer["scheduled_ns"] - first) / 1_000_000_000)
@@ -74,33 +75,35 @@ def load_run(run_dir: Path) -> dict:
             row = rows[bin_of[offer["id"]]]
             row["offered"] += 1
             message_id = offer["id"]
-            if message_id in sent:
+            key = (lane, message_id)
+            if key in sent:
                 row["sent"] += 1
-            ack = acks.get(message_id)
+            ack = acks.get(key)
             if ack:
                 outcome = ack.get("outcome")
                 if outcome == TERMINAL[lane]:
                     row["admitted" if lane == "q0" else "committed"] += 1
-                    if message_id in sent:
-                        row["ack_latencies_ns"].append(ack["at_ns"] - sent[message_id]["at_ns"])
+                    if key in sent:
+                        row["ack_latencies_ns"].append(ack["at_ns"] - sent[key]["at_ns"])
                 elif outcome == "rejected":
                     row["rejected"] += 1
                 elif outcome == "unknown":
                     row["unknown"] += 1
-            copies = [delivery for delivery in deliveries_by_id.get(message_id, [])
+            copies = [delivery for delivery in deliveries_by_id.get(key, [])
                       if delivery.get("measured")]
             row["delivered_copies"] += len(copies)
-            if message_id in consumer_acks:
+            if key in consumer_acks:
                 row["consumer_acked"] += 1
-                delivery = next(iter(deliveries_by_id.get(message_id, [])), None)
+                delivery = next(iter(deliveries_by_id.get(key, [])), None)
                 if delivery:
                     row["consumer_ack_latencies_ns"].append(
-                        consumer_acks[message_id]["at_ns"] - delivery["at_ns"])
+                        consumer_acks[key]["at_ns"] - delivery["at_ns"])
         # Shed events are terminal for an offer; they never have a send/ACK.
-        for message_id, offer in offers.items():
-            if offer.get("lane") != lane or not offer.get("measured"):
+        for (offer_lane, message_id), offer in offers.items():
+            if offer_lane != lane or not offer.get("measured"):
                 continue
-            if message_id not in sent and message_id not in acks:
+            key = (lane, message_id)
+            if key not in sent and key not in acks:
                 rows[bin_of[message_id]]["shed"] += 1
         cumulative = {"offered": 0, "sent": 0, "admitted": 0, "committed": 0,
                       "rejected": 0, "unknown": 0, "shed": 0,
@@ -129,8 +132,22 @@ def load_run(run_dir: Path) -> dict:
         first_max = max((row["outstanding"] for row in rows[:half]), default=0)
         second_max = max((row["outstanding"] for row in rows[half:]), default=0)
         tolerance = max(1, round(rate * 0.1))
+        summary_lane = (summary.get("lanes") or {}).get(lane, {})
+        summary_ack = summary_lane.get("ack_latency") or {}
+        summary_cack = summary_lane.get("consumer_ack_latency") or {}
+        ack_p99_ms = ((summary_ack.get("p99_ns") or 0) / 1e6
+                      if summary_ack.get("p99_ns") else None)
+        cack_p99_ms = ((summary_cack.get("p99_ns") or 0) / 1e6
+                       if summary_cack.get("p99_ns") else None)
         lane_result = {
             "rate": rate,
+            "ack_p99_ms": ack_p99_ms,
+            "consumer_ack_p99_ms": cack_p99_ms,
+            "latency_tail_spike": (
+                (lane == "q0" and (ack_p99_ms or 0) > 50)
+                or (lane != "q0" and ((ack_p99_ms or 0) > 100
+                                       or (cack_p99_ms or 0) > 100))
+            ),
             "subscribers": subscribers,
             "measured_offered": total_offered,
             "measured_committed": total_committed,
@@ -172,6 +189,9 @@ def resource_summary(run_dir: Path) -> dict:
             continue
         rss = [sample["rss_bytes"] for sample in samples]
         fds = [sample["fd_count"] for sample in samples]
+        tail = samples[len(samples) // 2:]
+        tail_rss = [sample["rss_bytes"] for sample in tail]
+        tail_fds = [sample["fd_count"] for sample in tail]
         timed = [(row["time_mono_ns"], row[name]["cpu_seconds"]) for row in records
                  if isinstance(row.get(name), dict) and "cpu_seconds" in row[name]]
         cpu_mean = None
@@ -179,15 +199,25 @@ def resource_summary(run_dir: Path) -> dict:
             cpu_mean = 100 * (timed[-1][1] - timed[0][1]) / ((timed[-1][0] - timed[0][0]) / 1e9)
         rss_ratio = max(rss) / max(1, min(rss))
         fd_growth = max(fds) - min(fds)
+        tail_rss_ratio = max(tail_rss) / max(1, min(tail_rss))
+        tail_fd_max = max(tail_fds)
+        tail_fd_growth = tail_fds[-1] - tail_fds[0]
         result[name] = {
             "samples": len(samples),
             "rss_min_bytes": min(rss), "rss_max_bytes": max(rss),
             "rss_first_bytes": rss[0], "rss_last_bytes": rss[-1],
             "rss_max_min_ratio": rss_ratio,
             "fd_min": min(fds), "fd_max": max(fds), "fd_growth": fd_growth,
+            "tail_rss_min_bytes": min(tail_rss), "tail_rss_max_bytes": max(tail_rss),
+            "tail_rss_max_min_ratio": tail_rss_ratio,
+            "tail_fd_first": tail_fds[0], "tail_fd_last": tail_fds[-1],
+            "tail_fd_max": tail_fd_max, "tail_fd_net_growth": tail_fd_growth,
             "cpu_percent_mean": cpu_mean,
-            "no_runaway_rss": rss_ratio <= 1.5,
-            "no_runaway_fds": fd_growth <= 16,
+            # Startup allocations are excluded from the stability check; the tail is
+            # the last half of the sampled process lifetime.
+            "no_runaway_rss": tail_rss_ratio <= 1.5,
+            "no_runaway_fds": (tail_fd_growth <= 16
+                               and tail_fd_max <= max(64, tail_fds[0] * 2)),
         }
     return result
 
@@ -215,8 +245,14 @@ def main():
             for lane in analysis["lanes"].values()
         )
         analysis["resource_stable"] = resource_ok
-        analysis["sustained_interval"] = (
+        analysis["sustained_delivery_interval"] = (
             analysis["status"] == "COMPLETE" and lane_ok and resource_ok
+        )
+        analysis["stable_latency"] = not any(
+            lane.get("latency_tail_spike") for lane in analysis["lanes"].values()
+        )
+        analysis["sustained_interval"] = (
+            analysis["sustained_delivery_interval"] and analysis["stable_latency"]
         )
         runs.append(analysis)
     (args.output / "sustained-analysis.json").write_text(json.dumps(runs, indent=2) + "\n")
@@ -225,19 +261,27 @@ def main():
         "",
         "Per-run verdicts are limited to the measured interval and workload. No percentile is averaged.",
         "",
-        "| run | lane | offered | committed | delivered | acked | rejected/unknown/shed | final outstanding | second-half max | sustained |",
-        "| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- |",
+        "| run | lane | offered | committed | delivered | acked | ack p99 ms | cack p99 ms | rejected/unknown/shed | final outstanding | second-half max | latency spike | delivery sustained | unqualified sustained |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- | --- | --- |",
     ]
     for run in runs:
         for lane, values in run["lanes"].items():
             lines.append(
                 f"| {run['run']} | {lane} | {values['measured_offered']} | {values['measured_committed']} | "
                 f"{values['measured_delivered_copies']} | {values['measured_consumer_acked']} | "
+                f"{'' if values['ack_p99_ms'] is None else f'{values['ack_p99_ms']:.3f}'} | "
+                f"{'' if values['consumer_ack_p99_ms'] is None else f'{values['consumer_ack_p99_ms']:.3f}'} | "
                 f"{values['rejected']}/{values['unknown']}/{values['shed']} | {values['final_outstanding']} | "
-                f"{values['second_half_max_outstanding']} | {run['sustained_interval']} |"
+                f"{values['second_half_max_outstanding']} | {values['latency_tail_spike']} | "
+                f"{run['sustained_delivery_interval']} | {run['sustained_interval']} |"
             )
     (args.output / "sustained-analysis.md").write_text("\n".join(lines) + "\n")
-    print(json.dumps({"runs": len(runs), "all_sustained": all(r["sustained_interval"] for r in runs)}))
+    print(json.dumps({
+        "runs": len(runs),
+        "all_delivery_sustained": all(r["sustained_delivery_interval"] for r in runs),
+        "all_stable_latency": all(r["stable_latency"] for r in runs),
+        "all_unqualified_sustained": all(r["sustained_interval"] for r in runs),
+    }))
 
 
 if __name__ == "__main__":

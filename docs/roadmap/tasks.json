@@ -1350,10 +1350,11 @@
         "benchmarks/"
       ],
       "evidence": {
-        "commit": "bffb1331c9a4e69aefcd3f7d7e935c6a3d2a94ff",
-        "verification": "pending independent read-only review; 36 final measurement runs COMPLETE, 36 independent replays PASS, negative fixtures PASS, 3 seeds",
+        "commit": "bffb1331c9a4e69aefcd3f7d7e935c6a3d2a94ff (36-run matrix); a93ec4308e44a1ae3a1681e6a1c405cf287362b7 (longer confirmation)",
+        "verification": "pending independent read-only review; 42 final measurement runs COMPLETE, 42 independent replays PASS, negative fixtures PASS, 3 deterministic seeds, longer confirmation analyzed in 1 s bins",
         "bundle": "benchmarks/evidence/d01-selective-reliability/REPORT.md",
-        "notes": "P5 full scheduler CONTROL/BULK isolation NOT_RUN; P5 pressure points and Q0-overload are pressure evidence only; A07 10k idle not rerun; P6 is a separate 2,000-session idle/active contrast."
+        "long_confirmation": "Q0-moderate-long: 25 s at 2,000 msg/s, delivery/backlog sustained; P4-long-conservative: 25 s at Q0 500/s, Q1 50/s, Q2 10/s, delivery/backlog sustained but r3 has a multi-second durable p99 spike, so no stable-latency or capacity claim.",
+        "notes": "P5 full scheduler CONTROL/BULK isolation NOT_RUN; P5 pressure points, Q0-overload and the P4-long 1,000 msg/s negative are pressure/shortfall evidence only; A07 10k idle not rerun; P6 is a separate 2,000-session idle/active contrast. Raw WAL/binaries/full resource samples remain local only."
       }
     },
     {

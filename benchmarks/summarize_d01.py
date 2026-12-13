@@ -26,18 +26,21 @@ def number(value, digits=3):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results-root", type=Path, required=True)
-    parser.add_argument("--prefix", default="d01-bffb133-")
+    parser.add_argument("--prefix", action="append", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    runs = load_runs(args.results_root, args.prefix)
+    runs = []
+    for prefix in args.prefix:
+        runs.extend(load_runs(args.results_root, prefix))
     summary = []
     lines = [
         "# D-01 per-run observations",
         "",
         "Generated from raw run.json files. No percentile is averaged across runs.",
+        "The last column is the run-time oracle safe-profile flag; it does not override the later unqualified latency/backlog analysis.",
         "",
-        "| run | status | lane | offered measured | ack p99 ms | consumer ack p99 ms | delivered / expected | missing measured | missing warm-up | rejected | unknown | shed | sustainable |",
+        "| run | status | lane | offered measured | ack p99 ms | consumer ack p99 ms | delivered / expected | missing measured | missing warm-up | rejected | unknown | shed | oracle safe-profile |",
         "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for run_name, run in runs:

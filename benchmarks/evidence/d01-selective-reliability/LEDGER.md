@@ -1,7 +1,11 @@
 # D-01 run ledger
 
-Source revision `bffb1331c9a4e69aefcd3f7d7e935c6a3d2a94ff`.
-All rows below are from the final `benchmarks/results/d01-bffb133-*` directories.
+Final bundle: `benchmarks/evidence/d01-selective-reliability/`.
+Matrix source revision `bffb1331c9a4e69aefcd3f7d7e935c6a3d2a94ff`.
+Longer-confirmation profile source revision `a93ec4308e44a1ae3a1681e6a1c405cf287362b7`.
+The release binaries are the same base binaries for both phases.
+
+## Final matrix and pressure runs
 
 | Profile | Runs | Status | Purpose |
 | --- | --- | --- | --- |
@@ -18,15 +22,38 @@ All rows below are from the final `benchmarks/results/d01-bffb133-*` directories
 | P6-idle | P6-idle-r1..r3 | COMPLETE | 2,000 real idle sessions |
 | P6-active | P6-active-r1..r3 | COMPLETE | Same 2,000 idle plus focused Q0 active lane |
 
+## Focused longer confirmation
+
+| Profile | Runs | Status | Measured interval | Verdict |
+| --- | --- | --- | --- | --- |
+| Q0-moderate-long | r1..r3 | COMPLETE | 5 s warm-up + 25 s at 2,000 msg/s | Delivery/backlog sustained; ACK p99 1.0–1.2 ms |
+| P4-long-conservative | r1..r3 | COMPLETE | 5 s warm-up + 25 s; Q0 500/s, Q1 50/s, Q2 10/s | Delivery/backlog sustained; no stable-latency claim because r3 has a multi-second durable p99 spike |
+
 `P5-scheduler-isolation` is `NOT_RUN` (no supported broker CONTROL/BULK topic route).
 `P6` is a documented composition of `P6-idle` and `P6-active`, not a single combined
-capacity run.
+capacity run. The 2,000-session P6 contrast replaced the earlier idle-plus-P1
+composition because the earlier form was not a same-run active-client contrast and
+would have rerun the A-07 idle profile. It is not a 10k density claim.
 
-Historical invalid/pre-final directories are retained under
-`benchmarks/results/` and are not part of the final ledger above:
-`d01-617beaa-core`, `d01-71f0575-q0-original-5000`,
-`d01-pre-final-core-71f0575`, `d01-pre-final-core-f8d43cd`,
-`d01-pre-final-q0-dirty`.
+## Retained invalid/pre-final raw artifacts
+
+These are under ignored `benchmarks/results/` and are not used for final claims:
+
+- `d01-617beaa-core`: early core runs with insufficient durable concurrency.
+- `d01-71f0575-q0-original-5000`: Q0 5,000/s moderate point with missing admitted
+  copies; final moderate point is 2,000/s.
+- `d01-pre-final-core-71f0575`, `d01-pre-final-core-f8d43cd`,
+  `d01-pre-final-q0-dirty`: pre-final harness/profile revisions.
+- `d01-ebc6faf-long-1000-not-sustained`: longer P4 at 1,000 Q0 msg/s; r2/r3 invalid
+  with rare Q0 missing admitted copies. This is why the conservative P4-long point
+  uses 500 Q0 msg/s.
+- `d01-d7448f1-long-invalid`: first longer P4 attempt with a 2.7 s generator
+  scheduling stall, 30 Q1 client sheds and SequenceGap rejections.
+
+Raw WAL files, binaries, metadata fixtures and full `resources.jsonl` samples remain
+local only. The committed `raw-generator-evidence.tar.xz` contains the final runs'
+generator JSONL, persisted inputs, oracle summaries and run metadata for final
+conclusions.
 
 Task ledger state: D-01 is **IN_PROGRESS** pending independent read-only review. This
 bundle does not mark the roadmap task DONE.

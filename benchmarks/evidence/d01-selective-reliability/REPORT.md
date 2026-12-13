@@ -7,10 +7,17 @@ physical failure independence. The full scheduler `CONTROL`/`BULK` topic isolati
 
 ## Provenance
 
-- Tracked source revision: `bffb1331c9a4e69aefcd3f7d7e935c6a3d2a94ff`.
-- The manifest records `working_tree_dirty=true`; only untracked auxiliary files
+- 36-run exploratory matrix source revision:
+  `bffb1331c9a4e69aefcd3f7d7e935c6a3d2a94ff`.
+- Focused longer-confirmation profile source revision:
+  `a93ec4308e44a1ae3a1681e6a1c405cf287362b7`. The release binaries are the same base
+  binaries as the matrix (see hashes below).
+- The run manifests record `working_tree_dirty=true`; only untracked auxiliary files
   (`.serena/` and later report/plot helpers) were present. The measured Rust source is
-  the committed revision above.
+  the committed revisions above.
+- Small-n caveat: three deterministic repetitions per point are an exploratory check,
+  not a confidence interval or production tail-latency estimate. The 2,000-session P6
+  contrast is not a 10k-density claim.
 - Binary SHA-256 hashes recorded by the runner:
   - broker `79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05`
   - generator `7e70f3ab8d2f7e041b65d64f5959c568f1e81ea1ea546acd954749b791abde9a`
@@ -19,8 +26,13 @@ physical failure independence. The full scheduler `CONTROL`/`BULK` topic isolati
   - idle generator `3ff4b9ac04090c86eef25973360b9f57c80702da6dd8666beb72ed2298665754`
 - Host: Intel Core i3-9100F, 4 logical CPUs, Linux `7.0.0-44-generic`, glibc 2.43.
   Final data directories report `fstype=ext4`, `persistent_disk_claim=YES`.
-- Raw run directories remain under `benchmarks/results/d01-bffb133-*`. The compact
+- Final raw run directories remain under `benchmarks/results/d01-bffb133-*` (matrix)
+  and `benchmarks/results/d01-a93ec43-long-confirm` (longer confirmation). The compact
   bundle is this directory; `source-index.json` hashes every raw source file.
+- `raw-generator-evidence.tar.xz` commits the generator JSONL, persisted inputs,
+  oracle summaries and run metadata for the 42 final runs. Raw WAL files, binaries,
+  metadata fixtures and full `resources.jsonl` samples are **not** in the archive and
+  remain local only under `benchmarks/results/`.
 
 ## Method
 
@@ -111,6 +123,37 @@ All six runs connected/authenticated 2000/2000 sessions with zero connection fai
 The active subset is a focused comparable contrast, not a 10k density claim. CPU is
 lifetime-inclusive, not steady-state.
 
+## Focused longer sustainable-region confirmation
+
+Predeclared profiles: 5 s warm-up, 25 s measured steady window, bounded drain, seeds
+42/43/44. `Q0-moderate-long` uses the Q0-moderate clients/payload at 2,000 msg/s.
+`P4-long-conservative` uses the P4 Q1/Q2 lanes with Q0 reduced to 500 msg/s after the
+1,000 msg/s mixed window showed rare Q0 loss. Analysis is one-second binned
+offered/sent/committed/delivered/consumer-ACK, with backlog and tail resources.
+
+| Run | Measured interval | Offered / committed | Delivered / ACKed | Rejected/unknown/shed | Final backlog | Verdict |
+| --- | --- | ---: | ---: | --- | ---: | --- |
+| Q0-moderate-long r1–r3 | 25 s at 2,000 msg/s | 50,000 / 50,000 each | 100,000 copies / — | 0/0/0 | 0 | Delivery/backlog sustained; ack p99 1.207/1.053/1.037 ms |
+| P4-long-conservative r1–r3 | 25 s; Q0 500/s, Q1 50/s, Q2 10/s | Q0 12,500; Q1 1,250; Q2 250 each | Q0 25,000 copies; Q1 1,250; Q2 250 | 0/0/0 | 0 | Delivery/backlog sustained; no unqualified latency claim |
+
+P4-long-conservative r3 has a real durable tail spike: Q1 PUB_ACK p99 1,782.924 ms,
+Q2 PUB_ACK p99 1,520.563 ms and Q2 consumer-ACK p99 867.256 ms, while delivery and
+backlog still complete. r1/r2 durable p99 values are Q1 18.267/16.692 ms and Q2
+46.014/41.142 ms. Therefore the report claims sustained delivery/backlog for the
+measured interval/workload, but **not** a stable-latency or capacity boundary for P4.
+The Q0-moderate-long ACK p99 is 1.0–1.2 ms with zero measured backlog.
+
+The earlier 1,000 msg/s P4-long attempt is retained as a negative observation:
+`benchmarks/results/d01-ebc6faf-long-1000-not-sustained` — r2/r3 had Q0 missing
+admitted copies (49,995/50,000 and 49,645/50,000 delivered expected copies) and are
+invalid. The first queue-stall attempt is retained at
+`benchmarks/results/d01-d7448f1-long-invalid` (30 Q1 client sheds and SequenceGap
+rejections). The conservative profile uses a bounded `max_inflight=2048` generator
+queue; this is a load-generator bound, not a broker change.
+
+Files: `sustained/sustained-analysis.{json,md}`, `graphs/sustained/*.svg`.
+Sustained statements are limited to the measured interval and workload above.
+
 ## Invalid and NOT_RUN retention
 
 - `benchmarks/results/d01-617beaa-core`: earlier core runs with insufficient durable
@@ -121,6 +164,12 @@ lifetime-inclusive, not steady-state.
 - `benchmarks/results/d01-pre-final-core-71f0575`,
   `d01-pre-final-core-f8d43cd`, `d01-pre-final-q0-dirty`: pre-final harness revisions;
   not used in this report.
+- `benchmarks/results/d01-ebc6faf-long-1000-not-sustained`: longer P4 at 1,000 Q0
+  msg/s; r2/r3 invalid with rare Q0 missing admitted copies. Retained as a negative
+  shortfall observation; the conservative P4-long point uses 500 Q0 msg/s.
+- `benchmarks/results/d01-d7448f1-long-invalid`: first longer P4 attempt with a
+  2.7 s generator scheduling stall, 30 Q1 client sheds and SequenceGap rejections.
+  Retained as a generator-limit observation, not a broker result.
 - `P5-scheduler-isolation`: `NOT_RUN` because no supported broker topic-class route
   exists.
 - `P6` aggregate: composition of `P6-idle`/`P6-active`; the two points were executed
@@ -137,9 +186,14 @@ network or fsync attribution. Q1 live replay is not offline post-crash recovery.
 ## Artifacts
 
 - `run-table.md`, `run-summary.json`: every per-run value used here.
-- `results.json`: exporter output with all run statuses, exact histograms and retention.
+- `results.json`: exporter output for the 42 final runs with statuses and retention.
 - `source-index.json`: SHA-256/size of every raw source file.
+- `raw-generator-evidence.tar.xz`, `raw-generator-evidence.sha256`,
+  `raw-generator-evidence-index.{json,md}`: compact archive of all final generator
+  JSONL, persisted inputs, oracle summaries and run metadata. Not included: WAL files,
+  binaries, metadata fixtures and full resource samples; those raw paths remain local.
 - `latency-distributions.jsonl.gz`, `resources.jsonl.gz`,
   `representative-events.jsonl.gz`: compact exact evidence.
-- `graphs/`: observation-derived SVGs and `plotted-values.json`.
+- `graphs/` and `graphs/sustained/`: observation-derived SVGs and plotted values.
+- `sustained/`: one-second binned longer-confirmation analysis and verdicts.
 - `SHA256SUMS`: hashes of this compact bundle.
