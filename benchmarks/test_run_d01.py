@@ -66,6 +66,7 @@ class D01RunnerTests(unittest.TestCase):
             self.assertNotIn("status", profiles[name])
         self.assertTrue(profiles["Q0-overload"]["q0_allow_pressure"])
         self.assertEqual(profiles["Q0-overload"]["evidence_class"], "pressure_only")
+        self.assertEqual(profiles["Q0-moderate"]["q0"]["rate"], 2000)
 
     def test_matched_generator_command_uses_identical_lane_settings(self):
         profiles = json.loads(D01.PROFILE_FILE.read_text())["profiles"]
