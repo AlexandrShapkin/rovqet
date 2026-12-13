@@ -610,7 +610,10 @@ def d01_args(args):
 def run_rovqet_durable(shape, seed, output, warmup, steady, drain, args):
     profiles = json.loads(D01_PROFILE_FILE.read_text())["profiles"]
     profile = json.loads(json.dumps(profiles[shape["rovqet_profile"]]))
-    profile["topology"] = "single-broker" if shape["replicas"] == 1 else "three-broker"
+    profile["topology"] = shape.get(
+        "rovqet_topology",
+        "single-broker" if shape["replicas"] == 1 else "three-broker",
+    )
     if shape["replicas"] == 1:
         profile["q2"] = {"rate": 0}
         profile["q1"]["max_messages"] = shape["q1"]["max_messages"]
@@ -806,7 +809,8 @@ def run_jetstream_side(shape, side, seed, output, warmup, steady, drain, args, m
     lanes = shape_lanes(shape)
     lane_names_map = {lane["lane"]: lane_names(shape, lane) for lane in lanes}
     try:
-        nats = build_cluster(cluster_dir, args.nats_server, max(lane["replicas"] for lane in lanes),
+        cluster_nodes = int(shape.get("cluster_nodes", max(lane["replicas"] for lane in lanes)))
+        nats = build_cluster(cluster_dir, args.nats_server, cluster_nodes,
                              args.verify_release)
         endpoint = f"127.0.0.1:{nats['nodes'][0]['client']}"
         generator_dir = output / "generator"

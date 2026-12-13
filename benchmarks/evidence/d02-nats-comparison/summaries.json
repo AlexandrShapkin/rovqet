@@ -6824,5 +6824,4963 @@
         }
       ]
     }
+  },
+  "N4-isolated-rf1-r1-rovqet": {
+    "status": "COMPLETE",
+    "valid": true,
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q1": {
+        "offered": 1500,
+        "offered_measured": 1250,
+        "sent": 1500,
+        "admitted": 0,
+        "committed_local": 1500,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 1500,
+        "delivered_measured": 1250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 1500,
+        "validity": {
+          "requested_rate": 50,
+          "measured_offers": 1250,
+          "first_measured_offer_ns": 5000564849,
+          "last_measured_offer_ns": 29981148503,
+          "offer_span_secs": 24.980583654,
+          "actual_offered_per_sec": 49.9988317847011,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1180119,
+          "max_lateness_offer_id": 357,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 245,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 1250,
+            "p50_ns": 5570273,
+            "p95_ns": 6087694,
+            "p99_ns": 7755379,
+            "p999_ns": 11832435,
+            "max_ns": 13311582
+          },
+          "send_to_receipt": {
+            "count": 1250,
+            "p50_ns": 5738693,
+            "p95_ns": 6252750,
+            "p99_ns": 7958099,
+            "p999_ns": 12019251,
+            "max_ns": 13049499
+          },
+          "offer_to_receipt": {
+            "count": 1250,
+            "p50_ns": 5762684,
+            "p95_ns": 6280321,
+            "p99_ns": 7981639,
+            "p999_ns": 12042910,
+            "max_ns": 13070534
+          },
+          "consumer_ack": {
+            "count": 1250,
+            "p50_ns": 5360486,
+            "p95_ns": 6281608,
+            "p99_ns": 10147935,
+            "p999_ns": 11384714,
+            "max_ns": 12617303
+          }
+        }
+      },
+      "q2": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 409,
+        "sampled_seconds": 42.119508221,
+        "rss_min_bytes": 9719808,
+        "rss_max_bytes": 10817536,
+        "fd_max": 28,
+        "cpu_seconds_delta": 4.94,
+        "cpu_percent_mean": 11.728532000136244,
+        "cpu_percent_peak_interval": 48.711016865468494,
+        "io": {
+          "rchar_delta": 1416949,
+          "wchar_delta": 1467676,
+          "syscr_delta": 5733,
+          "syscw_delta": 12828,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 25735168,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 407,
+        "sampled_seconds": 41.91377949,
+        "rss_min_bytes": 3969024,
+        "rss_max_bytes": 28536832,
+        "fd_max": 21,
+        "cpu_seconds_delta": 1.62,
+        "cpu_percent_mean": 3.8650773557333515,
+        "cpu_percent_peak_interval": 19.372427311383635,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 1115886,
+          "syscr_delta": 0,
+          "syscw_delta": 3367,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 1093632,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 409,
+        "sampled_seconds": 42.119508221,
+        "rss_min_bytes": 9498624,
+        "rss_max_bytes": 9498624,
+        "fd_max": 14,
+        "cpu_seconds_delta": 0.32,
+        "cpu_percent_mean": 0.7597429635715784,
+        "cpu_percent_peak_interval": 9.906266608165549,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 119172,
+          "syscr_delta": 0,
+          "syscw_delta": 1687,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 0,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 409,
+        "sampled_seconds": 42.119508221,
+        "rss_min_bytes": 9023488,
+        "rss_max_bytes": 9023488,
+        "fd_max": 13,
+        "cpu_seconds_delta": 0.33,
+        "cpu_percent_mean": 0.7834849311831903,
+        "cpu_percent_peak_interval": 9.878557752696086,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 119236,
+          "syscr_delta": 0,
+          "syscw_delta": 1695,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 0,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 3920469,
+        "tx_bytes_delta": 3920469,
+        "tcp_socket_memory_max_bytes": 1454080,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "process_exits": [
+      {
+        "node": "2",
+        "pid": 1886088,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:53761",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "2",
+          "--cluster-listen",
+          "127.0.0.1:37529",
+          "--cluster-peer",
+          "1=127.0.0.1:39893",
+          "--cluster-peer",
+          "3=127.0.0.1:53489",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-rovqet/q2/node2",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:44783",
+          "--q2-peer",
+          "1=127.0.0.1:59659",
+          "--q2-peer",
+          "2=127.0.0.1:44783",
+          "--q2-peer",
+          "3=127.0.0.1:50083",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "3",
+        "pid": 1886090,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:58165",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "3",
+          "--cluster-listen",
+          "127.0.0.1:53489",
+          "--cluster-peer",
+          "1=127.0.0.1:39893",
+          "--cluster-peer",
+          "2=127.0.0.1:37529",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-rovqet/q2/node3",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:50083",
+          "--q2-peer",
+          "1=127.0.0.1:59659",
+          "--q2-peer",
+          "2=127.0.0.1:44783",
+          "--q2-peer",
+          "3=127.0.0.1:50083",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "1",
+        "pid": 1886092,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:41813",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "1",
+          "--cluster-listen",
+          "127.0.0.1:39893",
+          "--cluster-peer",
+          "2=127.0.0.1:37529",
+          "--cluster-peer",
+          "3=127.0.0.1:53489",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-rovqet/q2/node1",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:59659",
+          "--q2-peer",
+          "1=127.0.0.1:59659",
+          "--q2-peer",
+          "2=127.0.0.1:44783",
+          "--q2-peer",
+          "3=127.0.0.1:50083",
+          "--q2-bootstrap",
+          "true",
+          "--q1-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-rovqet/q1",
+          "--q1-topic",
+          "durable",
+          "--q1-tenant-id",
+          "1",
+          "--q1-topic-id",
+          "3",
+          "--q1-partition-id",
+          "0",
+          "--q1-incarnation",
+          "42",
+          "--q1-owner-epoch",
+          "7",
+          "--q1-initialize-new-log",
+          "true"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      }
+    ],
+    "binary_hashes": {
+      "broker": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator": "e75d24dd561338b09cec1b10b0ade9fbad9efb4a69187c23de3a1afa20ba90ed",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+      "idle_generator": "d85d4be8745d6dad762fbae1c4084b4ef2c36c2b87f94a38ff5816f403c069f8"
+    }
+  },
+  "N4-isolated-rf1-r1-nats": {
+    "status": true,
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ]
+    },
+    "second_comparability": null,
+    "evidence": {
+      "stream_name": "d02-n4-isolated-rf1-q1",
+      "consumer_name": "d02-n4-isolated-rf1-consumer-q1",
+      "expected_replicas": 1,
+      "actual_replicas": 1,
+      "cluster_members": 1,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node1/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node2/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node3/store/jetstream"
+      ],
+      "pre_last_sequence": 1500,
+      "pre_ack_floor": 1500,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 1500,
+      "post_ack_floor": 1500,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": true,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "second_evidence": null,
+    "lanes": {
+      "q1": {
+        "offered": 1500,
+        "offered_measured": 1250,
+        "sent": 1500,
+        "published_unconfirmed": 0,
+        "stored": 1500,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 1500,
+        "delivered_measured": 1250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked_confirmed": 1500,
+        "validity": {
+          "requested_rate": 50,
+          "measured_offers": 1250,
+          "first_measured_offer_ns": 6019159080,
+          "last_measured_offer_ns": 30998660583,
+          "offer_span_secs": 24.979501503,
+          "actual_offered_per_sec": 50.00099781214597,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 2363082,
+          "max_lateness_offer_id": 188,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 420,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 1500,
+            "p50_ns": 2383399,
+            "p95_ns": 2771877,
+            "p99_ns": 3560400,
+            "p999_ns": 7033195,
+            "max_ns": 7234859
+          },
+          "send_to_receipt": {
+            "count": 1250,
+            "p50_ns": 2462967,
+            "p95_ns": 2800251,
+            "p99_ns": 3431333,
+            "p999_ns": 6971410,
+            "max_ns": 7268766
+          },
+          "offer_to_receipt": {
+            "count": 1250,
+            "p50_ns": 2496182,
+            "p95_ns": 2833266,
+            "p99_ns": 3467793,
+            "p999_ns": 7004839,
+            "max_ns": 7285053
+          },
+          "consumer_ack": {
+            "count": 1250,
+            "p50_ns": 829390,
+            "p95_ns": 951929,
+            "p99_ns": 1013623,
+            "p999_ns": 2855394,
+            "max_ns": 3914416
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 539,
+        "sampled_seconds": 55.502270333,
+        "rss_min_bytes": 16834560,
+        "rss_max_bytes": 23425024,
+        "fd_max": 18,
+        "cpu_seconds_delta": 0.35,
+        "cpu_percent_mean": 0.6306048345411565,
+        "cpu_percent_peak_interval": 89.27938324373615,
+        "io": {
+          "rchar_delta": 1007544,
+          "wchar_delta": 1881668,
+          "syscr_delta": 6203,
+          "syscw_delta": 4634,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -32768,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 418,
+        "sampled_seconds": 42.987510368,
+        "rss_min_bytes": 4378624,
+        "rss_max_bytes": 44761088,
+        "fd_max": 11,
+        "cpu_seconds_delta": 1.57,
+        "cpu_percent_mean": 3.652223602994956,
+        "cpu_percent_peak_interval": 38.626205317459174,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 2202861,
+          "syscr_delta": 0,
+          "syscw_delta": 7723,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 1040384,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 539,
+        "sampled_seconds": 55.502270333,
+        "rss_min_bytes": 16179200,
+        "rss_max_bytes": 21028864,
+        "fd_max": 17,
+        "cpu_seconds_delta": 0.13999999999999999,
+        "cpu_percent_mean": 0.25224193381646254,
+        "cpu_percent_peak_interval": 29.575240105847442,
+        "io": {
+          "rchar_delta": 526804,
+          "wchar_delta": -20408,
+          "syscr_delta": 3200,
+          "syscw_delta": 121,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -61440,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 539,
+        "sampled_seconds": 55.502270333,
+        "rss_min_bytes": 17096704,
+        "rss_max_bytes": 22241280,
+        "fd_max": 19,
+        "cpu_seconds_delta": 0.24,
+        "cpu_percent_mean": 0.4324147436853644,
+        "cpu_percent_peak_interval": 49.62829006282425,
+        "io": {
+          "rchar_delta": 1914396,
+          "wchar_delta": 803012,
+          "syscr_delta": 3241,
+          "syscw_delta": 1683,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -61440,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 13492494,
+        "tx_bytes_delta": 13492494,
+        "tcp_socket_memory_max_bytes": 405504,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "resource_evidence": {
+      "valid": true,
+      "missing": [],
+      "samples": 540
+    },
+    "process_exits": {
+      "pre_restart": [
+        {
+          "node": "d02-n1",
+          "pid": 1886374,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1886376,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1886383,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        }
+      ],
+      "final_stop": [
+        {
+          "node": "d02-n1",
+          "pid": 1886637,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1886639,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1886642,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        }
+      ]
+    },
+    "provenance": {
+      "schema": "rovqet-d02-provenance-v1",
+      "server_version": "nats-server: v2.11.10",
+      "server_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "release_archive_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "source_archive_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+      "config_sha256": "e37c54ab31b22bec293261010eaedffe9f39c83e34bde87389efd672ea3d7193",
+      "nodes": [
+        {
+          "node": "d02-n1",
+          "config_sha256": "94926bf9d5897bc07aef20beb62faa2a547c5ec3997da0c7fa746bb395c60f9f",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node1/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7725312,
+            "blocks_available": 6410496
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node1/nats.conf"
+          ],
+          "pid": 1886374
+        },
+        {
+          "node": "d02-n2",
+          "config_sha256": "a77d6205a734110cb2329c4673be6535dadd6eb9c4613c773c5b27957e58aa04",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node2/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7725312,
+            "blocks_available": 6410496
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node2/nats.conf"
+          ],
+          "pid": 1886376
+        },
+        {
+          "node": "d02-n3",
+          "config_sha256": "3eca6ce86520f948fcc943e729ce302324af7e50dc529efff56d1e59d33e253d",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node3/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7725312,
+            "blocks_available": 6410496
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r1-nats/nats/node3/nats.conf"
+          ],
+          "pid": 1886383
+        }
+      ]
+    }
+  },
+  "N4-isolated-rf1-r2-nats": {
+    "status": true,
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ]
+    },
+    "second_comparability": null,
+    "evidence": {
+      "stream_name": "d02-n4-isolated-rf1-q1",
+      "consumer_name": "d02-n4-isolated-rf1-consumer-q1",
+      "expected_replicas": 1,
+      "actual_replicas": 1,
+      "cluster_members": 1,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node1/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node2/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node3/store/jetstream"
+      ],
+      "pre_last_sequence": 1500,
+      "pre_ack_floor": 1500,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 1500,
+      "post_ack_floor": 1500,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": true,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "second_evidence": null,
+    "lanes": {
+      "q1": {
+        "offered": 1500,
+        "offered_measured": 1250,
+        "sent": 1500,
+        "published_unconfirmed": 0,
+        "stored": 1500,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 1500,
+        "delivered_measured": 1250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked_confirmed": 1500,
+        "validity": {
+          "requested_rate": 50,
+          "measured_offers": 1250,
+          "first_measured_offer_ns": 6017808951,
+          "last_measured_offer_ns": 30998384736,
+          "offer_span_secs": 24.980575785,
+          "actual_offered_per_sec": 49.99884753457055,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1599782,
+          "max_lateness_offer_id": 783,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 918,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 1500,
+            "p50_ns": 2395214,
+            "p95_ns": 2824867,
+            "p99_ns": 3653792,
+            "p999_ns": 9685708,
+            "max_ns": 11923929
+          },
+          "send_to_receipt": {
+            "count": 1250,
+            "p50_ns": 2466862,
+            "p95_ns": 2861725,
+            "p99_ns": 3903118,
+            "p999_ns": 6425279,
+            "max_ns": 11786847
+          },
+          "offer_to_receipt": {
+            "count": 1250,
+            "p50_ns": 2500515,
+            "p95_ns": 2894685,
+            "p99_ns": 3938007,
+            "p999_ns": 6457351,
+            "max_ns": 11820855
+          },
+          "consumer_ack": {
+            "count": 1250,
+            "p50_ns": 846374,
+            "p95_ns": 965349,
+            "p99_ns": 1205992,
+            "p999_ns": 2680224,
+            "max_ns": 3189460
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 541,
+        "sampled_seconds": 55.591299525,
+        "rss_min_bytes": 16572416,
+        "rss_max_bytes": 23318528,
+        "fd_max": 19,
+        "cpu_seconds_delta": 0.36,
+        "cpu_percent_mean": 0.6475833504091845,
+        "cpu_percent_peak_interval": 89.33506038519036,
+        "io": {
+          "rchar_delta": 1022420,
+          "wchar_delta": 1905418,
+          "syscr_delta": 6303,
+          "syscw_delta": 4689,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -81920,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 418,
+        "sampled_seconds": 43.006400796,
+        "rss_min_bytes": 4325376,
+        "rss_max_bytes": 44670976,
+        "fd_max": 11,
+        "cpu_seconds_delta": 1.64,
+        "cpu_percent_mean": 3.813385844073088,
+        "cpu_percent_peak_interval": 28.559871615380324,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 2202901,
+          "syscr_delta": 0,
+          "syscw_delta": 7728,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 1044480,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 541,
+        "sampled_seconds": 55.591299525,
+        "rss_min_bytes": 16834560,
+        "rss_max_bytes": 22507520,
+        "fd_max": 19,
+        "cpu_seconds_delta": 0.23,
+        "cpu_percent_mean": 0.41373380720586783,
+        "cpu_percent_peak_interval": 49.63058910288355,
+        "io": {
+          "rchar_delta": 1926276,
+          "wchar_delta": 826938,
+          "syscr_delta": 3334,
+          "syscw_delta": 1715,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -73728,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 541,
+        "sampled_seconds": 55.591299525,
+        "rss_min_bytes": 16310272,
+        "rss_max_bytes": 20897792,
+        "fd_max": 18,
+        "cpu_seconds_delta": 0.15,
+        "cpu_percent_mean": 0.26982639600382685,
+        "cpu_percent_peak_interval": 39.704471282306805,
+        "io": {
+          "rchar_delta": 539561,
+          "wchar_delta": 9337,
+          "syscr_delta": 3277,
+          "syscw_delta": 132,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -81920,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 13386138,
+        "tx_bytes_delta": 13386138,
+        "tcp_socket_memory_max_bytes": 405504,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "resource_evidence": {
+      "valid": true,
+      "missing": [],
+      "samples": 541
+    },
+    "process_exits": {
+      "pre_restart": [
+        {
+          "node": "d02-n1",
+          "pid": 1886747,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1886749,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1886756,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        }
+      ],
+      "final_stop": [
+        {
+          "node": "d02-n1",
+          "pid": 1886898,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1886900,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1886905,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        }
+      ]
+    },
+    "provenance": {
+      "schema": "rovqet-d02-provenance-v1",
+      "server_version": "nats-server: v2.11.10",
+      "server_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "release_archive_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "source_archive_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+      "config_sha256": "4e758cfed0a6f76362bdce0b656f8386a8140bdb1df5f9b64edd821bb757a8a3",
+      "nodes": [
+        {
+          "node": "d02-n1",
+          "config_sha256": "f93dc333c03dbb9a5467976333afa337fe16c5d2358fea99b580d3797f72ee92",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node1/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7724321,
+            "blocks_available": 6409505
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node1/nats.conf"
+          ],
+          "pid": 1886747
+        },
+        {
+          "node": "d02-n2",
+          "config_sha256": "5005aaa70834e41e90ac7810cb27a1c897aed784ea11647000504114be9b81e4",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node2/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7724321,
+            "blocks_available": 6409505
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node2/nats.conf"
+          ],
+          "pid": 1886749
+        },
+        {
+          "node": "d02-n3",
+          "config_sha256": "198bdc5756a1b93d0f0cf38f8f31aceb626423b27e2f840e0ce38f5a7b183327",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node3/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7724321,
+            "blocks_available": 6409505
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-nats/nats/node3/nats.conf"
+          ],
+          "pid": 1886756
+        }
+      ]
+    }
+  },
+  "N4-isolated-rf1-r2-rovqet": {
+    "status": "COMPLETE",
+    "valid": true,
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q1": {
+        "offered": 1500,
+        "offered_measured": 1250,
+        "sent": 1500,
+        "admitted": 0,
+        "committed_local": 1500,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 1500,
+        "delivered_measured": 1250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 1500,
+        "validity": {
+          "requested_rate": 50,
+          "measured_offers": 1250,
+          "first_measured_offer_ns": 5001107620,
+          "last_measured_offer_ns": 29980380241,
+          "offer_span_secs": 24.979272621,
+          "actual_offered_per_sec": 50.001455965133644,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1479682,
+          "max_lateness_offer_id": 361,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 509,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 1250,
+            "p50_ns": 5563000,
+            "p95_ns": 51922539,
+            "p99_ns": 760355175,
+            "p999_ns": 1652488043,
+            "max_ns": 1740759246
+          },
+          "send_to_receipt": {
+            "count": 1250,
+            "p50_ns": 5736552,
+            "p95_ns": 759747900,
+            "p99_ns": 1702987219,
+            "p999_ns": 2202853718,
+            "max_ns": 2232843326
+          },
+          "offer_to_receipt": {
+            "count": 1250,
+            "p50_ns": 5761309,
+            "p95_ns": 1601190044,
+            "p99_ns": 2174731031,
+            "p999_ns": 2283193544,
+            "max_ns": 2290036074
+          },
+          "consumer_ack": {
+            "count": 1250,
+            "p50_ns": 5334935,
+            "p95_ns": 9480235,
+            "p99_ns": 18608374,
+            "p999_ns": 103985952,
+            "max_ns": 939297516
+          }
+        }
+      },
+      "q2": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 410,
+        "sampled_seconds": 42.195319103,
+        "rss_min_bytes": 9490432,
+        "rss_max_bytes": 10932224,
+        "fd_max": 29,
+        "cpu_seconds_delta": 4.8500000000000005,
+        "cpu_percent_mean": 11.494165948030892,
+        "cpu_percent_peak_interval": 38.8102730210533,
+        "io": {
+          "rchar_delta": 1257019,
+          "wchar_delta": 1468444,
+          "syscr_delta": 4979,
+          "syscw_delta": 12845,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 25731072,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 409,
+        "sampled_seconds": 42.092253608,
+        "rss_min_bytes": 3903488,
+        "rss_max_bytes": 28794880,
+        "fd_max": 21,
+        "cpu_seconds_delta": 1.57,
+        "cpu_percent_mean": 3.729902453361651,
+        "cpu_percent_peak_interval": 19.38804636786996,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 1115608,
+          "syscr_delta": 0,
+          "syscw_delta": 3174,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 1101824,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 410,
+        "sampled_seconds": 42.195319103,
+        "rss_min_bytes": 9355264,
+        "rss_max_bytes": 9486336,
+        "fd_max": 13,
+        "cpu_seconds_delta": 0.32,
+        "cpu_percent_mean": 0.7583779594577083,
+        "cpu_percent_peak_interval": 9.849003450746103,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 119901,
+          "syscr_delta": 0,
+          "syscw_delta": 1699,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 0,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 410,
+        "sampled_seconds": 42.195319103,
+        "rss_min_bytes": 9531392,
+        "rss_max_bytes": 9531392,
+        "fd_max": 14,
+        "cpu_seconds_delta": 0.33,
+        "cpu_percent_mean": 0.7820772706907617,
+        "cpu_percent_peak_interval": 9.787153200667762,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 119957,
+          "syscr_delta": 0,
+          "syscw_delta": 1706,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 0,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 3754977,
+        "tx_bytes_delta": 3754977,
+        "tcp_socket_memory_max_bytes": 405504,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "process_exits": [
+      {
+        "node": "2",
+        "pid": 1887042,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:39109",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "2",
+          "--cluster-listen",
+          "127.0.0.1:45733",
+          "--cluster-peer",
+          "1=127.0.0.1:56703",
+          "--cluster-peer",
+          "3=127.0.0.1:42949",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-rovqet/q2/node2",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:41063",
+          "--q2-peer",
+          "1=127.0.0.1:57219",
+          "--q2-peer",
+          "2=127.0.0.1:41063",
+          "--q2-peer",
+          "3=127.0.0.1:39855",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "3",
+        "pid": 1887044,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:51491",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "3",
+          "--cluster-listen",
+          "127.0.0.1:42949",
+          "--cluster-peer",
+          "1=127.0.0.1:56703",
+          "--cluster-peer",
+          "2=127.0.0.1:45733",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-rovqet/q2/node3",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:39855",
+          "--q2-peer",
+          "1=127.0.0.1:57219",
+          "--q2-peer",
+          "2=127.0.0.1:41063",
+          "--q2-peer",
+          "3=127.0.0.1:39855",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "1",
+        "pid": 1887046,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:48503",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "1",
+          "--cluster-listen",
+          "127.0.0.1:56703",
+          "--cluster-peer",
+          "2=127.0.0.1:45733",
+          "--cluster-peer",
+          "3=127.0.0.1:42949",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-rovqet/q2/node1",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:57219",
+          "--q2-peer",
+          "1=127.0.0.1:57219",
+          "--q2-peer",
+          "2=127.0.0.1:41063",
+          "--q2-peer",
+          "3=127.0.0.1:39855",
+          "--q2-bootstrap",
+          "true",
+          "--q1-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r2-rovqet/q1",
+          "--q1-topic",
+          "durable",
+          "--q1-tenant-id",
+          "1",
+          "--q1-topic-id",
+          "3",
+          "--q1-partition-id",
+          "0",
+          "--q1-incarnation",
+          "42",
+          "--q1-owner-epoch",
+          "7",
+          "--q1-initialize-new-log",
+          "true"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      }
+    ],
+    "binary_hashes": {
+      "broker": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator": "e75d24dd561338b09cec1b10b0ade9fbad9efb4a69187c23de3a1afa20ba90ed",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+      "idle_generator": "d85d4be8745d6dad762fbae1c4084b4ef2c36c2b87f94a38ff5816f403c069f8"
+    }
+  },
+  "N4-isolated-rf1-r3-rovqet": {
+    "status": "COMPLETE",
+    "valid": true,
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q1": {
+        "offered": 1500,
+        "offered_measured": 1250,
+        "sent": 1500,
+        "admitted": 0,
+        "committed_local": 1500,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 1500,
+        "delivered_measured": 1250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 1500,
+        "validity": {
+          "requested_rate": 50,
+          "measured_offers": 1250,
+          "first_measured_offer_ns": 5000438936,
+          "last_measured_offer_ns": 29980872969,
+          "offer_span_secs": 24.980434033,
+          "actual_offered_per_sec": 49.999131254085846,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 3265883,
+          "max_lateness_offer_id": 654,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 387,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 1250,
+            "p50_ns": 5508586,
+            "p95_ns": 5973428,
+            "p99_ns": 7908193,
+            "p999_ns": 12587313,
+            "max_ns": 15097603
+          },
+          "send_to_receipt": {
+            "count": 1250,
+            "p50_ns": 5678836,
+            "p95_ns": 6210535,
+            "p99_ns": 11536258,
+            "p999_ns": 91622887,
+            "max_ns": 102210035
+          },
+          "offer_to_receipt": {
+            "count": 1250,
+            "p50_ns": 5702622,
+            "p95_ns": 6234310,
+            "p99_ns": 11560138,
+            "p999_ns": 91671019,
+            "max_ns": 102233637
+          },
+          "consumer_ack": {
+            "count": 1250,
+            "p50_ns": 5288917,
+            "p95_ns": 6069785,
+            "p99_ns": 10082959,
+            "p999_ns": 11258000,
+            "max_ns": 15092364
+          }
+        }
+      },
+      "q2": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 412,
+        "sampled_seconds": 42.351183568,
+        "rss_min_bytes": 9486336,
+        "rss_max_bytes": 10985472,
+        "fd_max": 27,
+        "cpu_seconds_delta": 4.8500000000000005,
+        "cpu_percent_mean": 11.451864130816398,
+        "cpu_percent_peak_interval": 58.71037207668997,
+        "io": {
+          "rchar_delta": 1395972,
+          "wchar_delta": 1469469,
+          "syscr_delta": 5630,
+          "syscw_delta": 12973,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 25735168,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 409,
+        "sampled_seconds": 42.043378633,
+        "rss_min_bytes": 3969024,
+        "rss_max_bytes": 28942336,
+        "fd_max": 21,
+        "cpu_seconds_delta": 1.54,
+        "cpu_percent_mean": 3.6628835504462725,
+        "cpu_percent_peak_interval": 19.385465243411673,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 1114026,
+          "syscr_delta": 0,
+          "syscw_delta": 3108,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 1097728,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 412,
+        "sampled_seconds": 42.351183568,
+        "rss_min_bytes": 9252864,
+        "rss_max_bytes": 9515008,
+        "fd_max": 13,
+        "cpu_seconds_delta": 0.33,
+        "cpu_percent_mean": 0.7791990027153424,
+        "cpu_percent_peak_interval": 9.74186085304625,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 119974,
+          "syscr_delta": 0,
+          "syscw_delta": 1708,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 0,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 412,
+        "sampled_seconds": 42.351183568,
+        "rss_min_bytes": 9113600,
+        "rss_max_bytes": 9244672,
+        "fd_max": 13,
+        "cpu_seconds_delta": 0.31,
+        "cpu_percent_mean": 0.7319748207325943,
+        "cpu_percent_peak_interval": 9.87409375197264,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 120606,
+          "syscr_delta": 0,
+          "syscw_delta": 1708,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 0,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 3838605,
+        "tx_bytes_delta": 3838605,
+        "tcp_socket_memory_max_bytes": 405504,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "process_exits": [
+      {
+        "node": "2",
+        "pid": 1887317,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:39029",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "2",
+          "--cluster-listen",
+          "127.0.0.1:47553",
+          "--cluster-peer",
+          "1=127.0.0.1:33621",
+          "--cluster-peer",
+          "3=127.0.0.1:41421",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-rovqet/q2/node2",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:54243",
+          "--q2-peer",
+          "1=127.0.0.1:57105",
+          "--q2-peer",
+          "2=127.0.0.1:54243",
+          "--q2-peer",
+          "3=127.0.0.1:33953",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "3",
+        "pid": 1887319,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:60803",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "3",
+          "--cluster-listen",
+          "127.0.0.1:41421",
+          "--cluster-peer",
+          "1=127.0.0.1:33621",
+          "--cluster-peer",
+          "2=127.0.0.1:47553",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-rovqet/q2/node3",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:33953",
+          "--q2-peer",
+          "1=127.0.0.1:57105",
+          "--q2-peer",
+          "2=127.0.0.1:54243",
+          "--q2-peer",
+          "3=127.0.0.1:33953",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "1",
+        "pid": 1887321,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:53831",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "1",
+          "--cluster-listen",
+          "127.0.0.1:33621",
+          "--cluster-peer",
+          "2=127.0.0.1:47553",
+          "--cluster-peer",
+          "3=127.0.0.1:41421",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-rovqet/q2/node1",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:57105",
+          "--q2-peer",
+          "1=127.0.0.1:57105",
+          "--q2-peer",
+          "2=127.0.0.1:54243",
+          "--q2-peer",
+          "3=127.0.0.1:33953",
+          "--q2-bootstrap",
+          "true",
+          "--q1-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-rovqet/q1",
+          "--q1-topic",
+          "durable",
+          "--q1-tenant-id",
+          "1",
+          "--q1-topic-id",
+          "3",
+          "--q1-partition-id",
+          "0",
+          "--q1-incarnation",
+          "42",
+          "--q1-owner-epoch",
+          "7",
+          "--q1-initialize-new-log",
+          "true"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      }
+    ],
+    "binary_hashes": {
+      "broker": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator": "e75d24dd561338b09cec1b10b0ade9fbad9efb4a69187c23de3a1afa20ba90ed",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+      "idle_generator": "d85d4be8745d6dad762fbae1c4084b4ef2c36c2b87f94a38ff5816f403c069f8"
+    }
+  },
+  "N4-isolated-rf1-r3-nats": {
+    "status": true,
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ]
+    },
+    "second_comparability": null,
+    "evidence": {
+      "stream_name": "d02-n4-isolated-rf1-q1",
+      "consumer_name": "d02-n4-isolated-rf1-consumer-q1",
+      "expected_replicas": 1,
+      "actual_replicas": 1,
+      "cluster_members": 1,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node1/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node2/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node3/store/jetstream"
+      ],
+      "pre_last_sequence": 1500,
+      "pre_ack_floor": 1500,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 1500,
+      "post_ack_floor": 1500,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": true,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "second_evidence": null,
+    "lanes": {
+      "q1": {
+        "offered": 1500,
+        "offered_measured": 1250,
+        "sent": 1500,
+        "published_unconfirmed": 0,
+        "stored": 1500,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 1500,
+        "delivered_measured": 1250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked_confirmed": 1500,
+        "validity": {
+          "requested_rate": 50,
+          "measured_offers": 1250,
+          "first_measured_offer_ns": 6443480274,
+          "last_measured_offer_ns": 31423723540,
+          "offer_span_secs": 24.980243266,
+          "actual_offered_per_sec": 49.999513083204576,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1618796,
+          "max_lateness_offer_id": 1388,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 871,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 1500,
+            "p50_ns": 2442049,
+            "p95_ns": 16709455,
+            "p99_ns": 923962691,
+            "p999_ns": 1128907266,
+            "max_ns": 1149109064
+          },
+          "send_to_receipt": {
+            "count": 1250,
+            "p50_ns": 2510897,
+            "p95_ns": 2885488,
+            "p99_ns": 3514659,
+            "p999_ns": 7194207,
+            "max_ns": 8185742
+          },
+          "offer_to_receipt": {
+            "count": 1250,
+            "p50_ns": 2543535,
+            "p95_ns": 2917934,
+            "p99_ns": 3546972,
+            "p999_ns": 7226636,
+            "max_ns": 8222203
+          },
+          "consumer_ack": {
+            "count": 1250,
+            "p50_ns": 839284,
+            "p95_ns": 971749,
+            "p99_ns": 1120355,
+            "p999_ns": 2957277,
+            "max_ns": 4199719
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 549,
+        "sampled_seconds": 56.541875731,
+        "rss_min_bytes": 16703488,
+        "rss_max_bytes": 23195648,
+        "fd_max": 18,
+        "cpu_seconds_delta": 0.74,
+        "cpu_percent_mean": 1.308764504949529,
+        "cpu_percent_peak_interval": 97.2815989919603,
+        "io": {
+          "rchar_delta": 1013161,
+          "wchar_delta": 1892829,
+          "syscr_delta": 6353,
+          "syscw_delta": 4772,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -32768,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 422,
+        "sampled_seconds": 43.418363517,
+        "rss_min_bytes": 4198400,
+        "rss_max_bytes": 44699648,
+        "fd_max": 11,
+        "cpu_seconds_delta": 1.5,
+        "cpu_percent_mean": 3.454759411677713,
+        "cpu_percent_peak_interval": 29.08024562920273,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 2157079,
+          "syscr_delta": 0,
+          "syscw_delta": 7415,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 1040384,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 549,
+        "sampled_seconds": 56.541875731,
+        "rss_min_bytes": 17330176,
+        "rss_max_bytes": 22601728,
+        "fd_max": 19,
+        "cpu_seconds_delta": 0.44000000000000006,
+        "cpu_percent_mean": 0.7781843002402606,
+        "cpu_percent_peak_interval": 59.088344835798814,
+        "io": {
+          "rchar_delta": 1916943,
+          "wchar_delta": 810376,
+          "syscr_delta": 3207,
+          "syscw_delta": 1632,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -65536,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 549,
+        "sampled_seconds": 56.541875731,
+        "rss_min_bytes": 16572416,
+        "rss_max_bytes": 21057536,
+        "fd_max": 17,
+        "cpu_seconds_delta": 0.26,
+        "cpu_percent_mean": 0.4598361774146994,
+        "cpu_percent_peak_interval": 39.38195263144646,
+        "io": {
+          "rchar_delta": 530368,
+          "wchar_delta": -1322,
+          "syscr_delta": 3375,
+          "syscw_delta": 276,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -57344,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 13158342,
+        "tx_bytes_delta": 13158342,
+        "tcp_socket_memory_max_bytes": 1454080,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "resource_evidence": {
+      "valid": true,
+      "missing": [],
+      "samples": 550
+    },
+    "process_exits": {
+      "pre_restart": [
+        {
+          "node": "d02-n1",
+          "pid": 1887754,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1887756,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1887761,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        }
+      ],
+      "final_stop": [
+        {
+          "node": "d02-n1",
+          "pid": 1887922,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1887924,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1887928,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        }
+      ]
+    },
+    "provenance": {
+      "schema": "rovqet-d02-provenance-v1",
+      "server_version": "nats-server: v2.11.10",
+      "server_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "release_archive_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "source_archive_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+      "config_sha256": "d68a526cf0ecf0e6e4c02efa5b0285dcf4a6042da9c8a40c91d25d5ee228c65a",
+      "nodes": [
+        {
+          "node": "d02-n1",
+          "config_sha256": "210d4c672aa5d4b701b6235a0a8da4d3a39b025c06d347adc7a19f91f79aa746",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node1/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7721660,
+            "blocks_available": 6406844
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node1/nats.conf"
+          ],
+          "pid": 1887754
+        },
+        {
+          "node": "d02-n2",
+          "config_sha256": "78eb090629cb241074915c82d83a321a888c51fa7542426d4fee63ba64d1ac40",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node2/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7721660,
+            "blocks_available": 6406844
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node2/nats.conf"
+          ],
+          "pid": 1887756
+        },
+        {
+          "node": "d02-n3",
+          "config_sha256": "f250781142471c160f671ec811f9f198607f146158ac2444f1575aa76f2f8850",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node3/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7721660,
+            "blocks_available": 6406844
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf1-r3-nats/nats/node3/nats.conf"
+          ],
+          "pid": 1887761
+        }
+      ]
+    }
+  },
+  "N4-isolated-rf3-r1-rovqet": {
+    "status": "COMPLETE",
+    "valid": true,
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q1": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q2": {
+        "offered": 300,
+        "offered_measured": 250,
+        "sent": 300,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 300,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 300,
+        "delivered_measured": 250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 300,
+        "validity": {
+          "requested_rate": 10,
+          "measured_offers": 250,
+          "first_measured_offer_ns": 5000472859,
+          "last_measured_offer_ns": 29901429434,
+          "offer_span_secs": 24.900956575,
+          "actual_offered_per_sec": 9.99961584809117,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1474227,
+          "max_lateness_offer_id": 166,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 113,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 250,
+            "p50_ns": 28425161,
+            "p95_ns": 38556137,
+            "p99_ns": 42083431,
+            "p999_ns": 43046515,
+            "max_ns": 43046515
+          },
+          "send_to_receipt": {
+            "count": 250,
+            "p50_ns": 31296810,
+            "p95_ns": 42929284,
+            "p99_ns": 47068494,
+            "p999_ns": 48503590,
+            "max_ns": 48503590
+          },
+          "offer_to_receipt": {
+            "count": 250,
+            "p50_ns": 31314394,
+            "p95_ns": 43122286,
+            "p99_ns": 47086034,
+            "p999_ns": 48563753,
+            "max_ns": 48563753
+          },
+          "consumer_ack": {
+            "count": 250,
+            "p50_ns": 29837703,
+            "p95_ns": 45002650,
+            "p99_ns": 52865958,
+            "p999_ns": 59705313,
+            "max_ns": 59705313
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 408,
+        "sampled_seconds": 41.990545269,
+        "rss_min_bytes": 9076736,
+        "rss_max_bytes": 19623936,
+        "fd_max": 21,
+        "cpu_seconds_delta": 12.66,
+        "cpu_percent_mean": 30.14964420894622,
+        "cpu_percent_peak_interval": 96.9210677344315,
+        "io": {
+          "rchar_delta": 1634220,
+          "wchar_delta": 171817593,
+          "syscr_delta": 3907,
+          "syscw_delta": 6588,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 178843648,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 407,
+        "sampled_seconds": 41.883790855,
+        "rss_min_bytes": 3891200,
+        "rss_max_bytes": 28737536,
+        "fd_max": 15,
+        "cpu_seconds_delta": 1.24,
+        "cpu_percent_mean": 2.9605725142999355,
+        "cpu_percent_peak_interval": 19.65251040332661,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 240223,
+          "syscr_delta": 0,
+          "syscw_delta": 3144,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 221184,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 408,
+        "sampled_seconds": 41.990545269,
+        "rss_min_bytes": 9105408,
+        "rss_max_bytes": 17559552,
+        "fd_max": 16,
+        "cpu_seconds_delta": 9.7,
+        "cpu_percent_mean": 23.100438295954053,
+        "cpu_percent_peak_interval": 87.17865970249939,
+        "io": {
+          "rchar_delta": 628508,
+          "wchar_delta": 171810545,
+          "syscr_delta": 1503,
+          "syscw_delta": 5786,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 178843648,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 408,
+        "sampled_seconds": 41.990545269,
+        "rss_min_bytes": 9416704,
+        "rss_max_bytes": 18255872,
+        "fd_max": 15,
+        "cpu_seconds_delta": 9.73,
+        "cpu_percent_mean": 23.171882950477624,
+        "cpu_percent_peak_interval": 77.55378757478506,
+        "io": {
+          "rchar_delta": 628508,
+          "wchar_delta": 171810353,
+          "syscr_delta": 1503,
+          "syscw_delta": 5762,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 178843648,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 5124256,
+        "tx_bytes_delta": 5124256,
+        "tcp_socket_memory_max_bytes": 0,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "process_exits": [
+      {
+        "node": "2",
+        "pid": 1887974,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:33233",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "2",
+          "--cluster-listen",
+          "127.0.0.1:41739",
+          "--cluster-peer",
+          "1=127.0.0.1:36597",
+          "--cluster-peer",
+          "3=127.0.0.1:52695",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-rovqet/q2/node2",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:49481",
+          "--q2-peer",
+          "1=127.0.0.1:50891",
+          "--q2-peer",
+          "2=127.0.0.1:49481",
+          "--q2-peer",
+          "3=127.0.0.1:44569",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "3",
+        "pid": 1887976,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:43957",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "3",
+          "--cluster-listen",
+          "127.0.0.1:52695",
+          "--cluster-peer",
+          "1=127.0.0.1:36597",
+          "--cluster-peer",
+          "2=127.0.0.1:41739",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-rovqet/q2/node3",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:44569",
+          "--q2-peer",
+          "1=127.0.0.1:50891",
+          "--q2-peer",
+          "2=127.0.0.1:49481",
+          "--q2-peer",
+          "3=127.0.0.1:44569",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "1",
+        "pid": 1887978,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:36927",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "1",
+          "--cluster-listen",
+          "127.0.0.1:36597",
+          "--cluster-peer",
+          "2=127.0.0.1:41739",
+          "--cluster-peer",
+          "3=127.0.0.1:52695",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-rovqet/q2/node1",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:50891",
+          "--q2-peer",
+          "1=127.0.0.1:50891",
+          "--q2-peer",
+          "2=127.0.0.1:49481",
+          "--q2-peer",
+          "3=127.0.0.1:44569",
+          "--q2-bootstrap",
+          "true"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      }
+    ],
+    "binary_hashes": {
+      "broker": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator": "e75d24dd561338b09cec1b10b0ade9fbad9efb4a69187c23de3a1afa20ba90ed",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+      "idle_generator": "d85d4be8745d6dad762fbae1c4084b4ef2c36c2b87f94a38ff5816f403c069f8"
+    }
+  },
+  "N4-isolated-rf3-r1-nats": {
+    "status": true,
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ]
+    },
+    "second_comparability": null,
+    "evidence": {
+      "stream_name": "d02-n4-isolated-rf3-q2",
+      "consumer_name": "d02-n4-isolated-rf3-consumer-q2",
+      "expected_replicas": 3,
+      "actual_replicas": 3,
+      "cluster_members": 3,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node1/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node2/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node3/store/jetstream"
+      ],
+      "pre_last_sequence": 300,
+      "pre_ack_floor": 300,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 300,
+      "post_ack_floor": 300,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": true,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "second_evidence": null,
+    "lanes": {
+      "q2": {
+        "offered": 300,
+        "offered_measured": 250,
+        "sent": 300,
+        "published_unconfirmed": 0,
+        "stored": 300,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 300,
+        "delivered_measured": 250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked_confirmed": 300,
+        "validity": {
+          "requested_rate": 10,
+          "measured_offers": 250,
+          "first_measured_offer_ns": 6146319428,
+          "last_measured_offer_ns": 31046778622,
+          "offer_span_secs": 24.900459194,
+          "actual_offered_per_sec": 9.999815588139793,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1969366,
+          "max_lateness_offer_id": 33,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 285,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 300,
+            "p50_ns": 5725448,
+            "p95_ns": 6935028,
+            "p99_ns": 8331470,
+            "p999_ns": 16584289,
+            "max_ns": 16584289
+          },
+          "send_to_receipt": {
+            "count": 250,
+            "p50_ns": 9709819,
+            "p95_ns": 10990949,
+            "p99_ns": 12482486,
+            "p999_ns": 20819422,
+            "max_ns": 20819422
+          },
+          "offer_to_receipt": {
+            "count": 250,
+            "p50_ns": 9748515,
+            "p95_ns": 11028652,
+            "p99_ns": 12516188,
+            "p999_ns": 20856461,
+            "max_ns": 20856461
+          },
+          "consumer_ack": {
+            "count": 250,
+            "p50_ns": 3548078,
+            "p95_ns": 4228062,
+            "p99_ns": 5219414,
+            "p999_ns": 9301980,
+            "max_ns": 9301980
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 535,
+        "sampled_seconds": 55.051339269,
+        "rss_min_bytes": 16703488,
+        "rss_max_bytes": 21815296,
+        "fd_max": 22,
+        "cpu_seconds_delta": 0.35,
+        "cpu_percent_mean": 0.635770182247117,
+        "cpu_percent_peak_interval": 87.44696487325375,
+        "io": {
+          "rchar_delta": 899751,
+          "wchar_delta": 402766,
+          "syscr_delta": 1567,
+          "syscw_delta": 1109,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -57344,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 418,
+        "sampled_seconds": 43.041096378,
+        "rss_min_bytes": 4259840,
+        "rss_max_bytes": 44285952,
+        "fd_max": 11,
+        "cpu_seconds_delta": 0.41,
+        "cpu_percent_mean": 0.9525779650203501,
+        "cpu_percent_peak_interval": 28.594555575649057,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 439714,
+          "syscr_delta": 0,
+          "syscw_delta": 1952,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 208896,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 535,
+        "sampled_seconds": 55.051339269,
+        "rss_min_bytes": 16179200,
+        "rss_max_bytes": 21422080,
+        "fd_max": 21,
+        "cpu_seconds_delta": 0.24000000000000002,
+        "cpu_percent_mean": 0.43595669639802315,
+        "cpu_percent_peak_interval": 48.58164715180765,
+        "io": {
+          "rchar_delta": 896488,
+          "wchar_delta": 191965,
+          "syscr_delta": 999,
+          "syscw_delta": 512,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -12288,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 535,
+        "sampled_seconds": 55.051339269,
+        "rss_min_bytes": 16703488,
+        "rss_max_bytes": 21159936,
+        "fd_max": 21,
+        "cpu_seconds_delta": 0.17,
+        "cpu_percent_mean": 0.3088026599485997,
+        "cpu_percent_peak_interval": 29.148988291084596,
+        "io": {
+          "rchar_delta": 803067,
+          "wchar_delta": 14672,
+          "syscr_delta": 991,
+          "syscw_delta": 190,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -45056,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 4474182,
+        "tx_bytes_delta": 4474182,
+        "tcp_socket_memory_max_bytes": 405504,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "resource_evidence": {
+      "valid": true,
+      "missing": [],
+      "samples": 535
+    },
+    "process_exits": {
+      "pre_restart": [
+        {
+          "node": "d02-n1",
+          "pid": 1888206,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1888208,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1888211,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        }
+      ],
+      "final_stop": [
+        {
+          "node": "d02-n1",
+          "pid": 1888425,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1888427,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1888430,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        }
+      ]
+    },
+    "provenance": {
+      "schema": "rovqet-d02-provenance-v1",
+      "server_version": "nats-server: v2.11.10",
+      "server_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "release_archive_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "source_archive_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+      "config_sha256": "77563bc344cf52b7db092733b184787d62a22f0171b8c97d5f1a68a3b55b2ccf",
+      "nodes": [
+        {
+          "node": "d02-n1",
+          "config_sha256": "cc84ba7aa2d175de7f8dcbc5e703a1c769e586ffd535f4c98bed6a26bb72b520",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node1/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7719606,
+            "blocks_available": 6404790
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node1/nats.conf"
+          ],
+          "pid": 1888206
+        },
+        {
+          "node": "d02-n2",
+          "config_sha256": "908676356a7c8ec9ea73c3c038b90a0eb0799fa24e52b84553203b866485c7ac",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node2/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7719606,
+            "blocks_available": 6404790
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node2/nats.conf"
+          ],
+          "pid": 1888208
+        },
+        {
+          "node": "d02-n3",
+          "config_sha256": "ade25e329001d838a99e5bbb1afd9ff37d665af9829d3d2c6bbcc6a8e9f54a3f",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node3/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7719606,
+            "blocks_available": 6404790
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r1-nats/nats/node3/nats.conf"
+          ],
+          "pid": 1888211
+        }
+      ]
+    }
+  },
+  "N4-isolated-rf3-r2-nats": {
+    "status": true,
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ]
+    },
+    "second_comparability": null,
+    "evidence": {
+      "stream_name": "d02-n4-isolated-rf3-q2",
+      "consumer_name": "d02-n4-isolated-rf3-consumer-q2",
+      "expected_replicas": 3,
+      "actual_replicas": 3,
+      "cluster_members": 3,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node1/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node2/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node3/store/jetstream"
+      ],
+      "pre_last_sequence": 300,
+      "pre_ack_floor": 300,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 300,
+      "post_ack_floor": 300,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": true,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "second_evidence": null,
+    "lanes": {
+      "q2": {
+        "offered": 300,
+        "offered_measured": 250,
+        "sent": 300,
+        "published_unconfirmed": 0,
+        "stored": 300,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 300,
+        "delivered_measured": 250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked_confirmed": 300,
+        "validity": {
+          "requested_rate": 10,
+          "measured_offers": 250,
+          "first_measured_offer_ns": 6152167731,
+          "last_measured_offer_ns": 31051871379,
+          "offer_span_secs": 24.899703648,
+          "actual_offered_per_sec": 10.000119018283987,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1571351,
+          "max_lateness_offer_id": 265,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 181,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 300,
+            "p50_ns": 5723527,
+            "p95_ns": 6894057,
+            "p99_ns": 9299883,
+            "p999_ns": 12442289,
+            "max_ns": 12442289
+          },
+          "send_to_receipt": {
+            "count": 250,
+            "p50_ns": 9953408,
+            "p95_ns": 11736937,
+            "p99_ns": 16001154,
+            "p999_ns": 22377102,
+            "max_ns": 22377102
+          },
+          "offer_to_receipt": {
+            "count": 250,
+            "p50_ns": 9988299,
+            "p95_ns": 11772805,
+            "p99_ns": 16038231,
+            "p999_ns": 22420153,
+            "max_ns": 22420153
+          },
+          "consumer_ack": {
+            "count": 250,
+            "p50_ns": 4007210,
+            "p95_ns": 4680404,
+            "p99_ns": 5690111,
+            "p999_ns": 9193783,
+            "max_ns": 9193783
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 535,
+        "sampled_seconds": 55.113856373,
+        "rss_min_bytes": 16769024,
+        "rss_max_bytes": 21839872,
+        "fd_max": 24,
+        "cpu_seconds_delta": 0.3,
+        "cpu_percent_mean": 0.5443277239931418,
+        "cpu_percent_peak_interval": 77.70572827105252,
+        "io": {
+          "rchar_delta": 901345,
+          "wchar_delta": 400667,
+          "syscr_delta": 1580,
+          "syscw_delta": 1107,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -53248,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 418,
+        "sampled_seconds": 43.00305572,
+        "rss_min_bytes": 4378624,
+        "rss_max_bytes": 44244992,
+        "fd_max": 11,
+        "cpu_seconds_delta": 0.39,
+        "cpu_percent_mean": 0.9069122960455518,
+        "cpu_percent_peak_interval": 19.499353133333994,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 439674,
+          "syscr_delta": 0,
+          "syscw_delta": 1900,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 212992,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 535,
+        "sampled_seconds": 55.113856373,
+        "rss_min_bytes": 16441344,
+        "rss_max_bytes": 21159936,
+        "fd_max": 24,
+        "cpu_seconds_delta": 0.17,
+        "cpu_percent_mean": 0.308452376929447,
+        "cpu_percent_peak_interval": 39.366447030432944,
+        "io": {
+          "rchar_delta": 801571,
+          "wchar_delta": 16035,
+          "syscr_delta": 977,
+          "syscw_delta": 191,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -53248,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 535,
+        "sampled_seconds": 55.113856373,
+        "rss_min_bytes": 16572416,
+        "rss_max_bytes": 21495808,
+        "fd_max": 21,
+        "cpu_seconds_delta": 0.23,
+        "cpu_percent_mean": 0.41731792172807536,
+        "cpu_percent_peak_interval": 58.27929620328938,
+        "io": {
+          "rchar_delta": 894925,
+          "wchar_delta": 191199,
+          "syscr_delta": 988,
+          "syscw_delta": 502,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -16384,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 4726412,
+        "tx_bytes_delta": 4726412,
+        "tcp_socket_memory_max_bytes": 405504,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "resource_evidence": {
+      "valid": true,
+      "missing": [],
+      "samples": 536
+    },
+    "process_exits": {
+      "pre_restart": [
+        {
+          "node": "d02-n1",
+          "pid": 1888512,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1888514,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1888520,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        }
+      ],
+      "final_stop": [
+        {
+          "node": "d02-n1",
+          "pid": 1888730,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1888732,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1888736,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        }
+      ]
+    },
+    "provenance": {
+      "schema": "rovqet-d02-provenance-v1",
+      "server_version": "nats-server: v2.11.10",
+      "server_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "release_archive_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "source_archive_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+      "config_sha256": "1c6feb796fda61f835b93969125f166d12a14e0b1ed4c9e8f51ececd04c20537",
+      "nodes": [
+        {
+          "node": "d02-n1",
+          "config_sha256": "48830d8034f4366dca15f397bb28c8b0e7194af2de9b9d04d90280a2f003c598",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node1/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7718977,
+            "blocks_available": 6404161
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node1/nats.conf"
+          ],
+          "pid": 1888512
+        },
+        {
+          "node": "d02-n2",
+          "config_sha256": "b015ada5898c66a3c9d36d835271ee42ba8769f538628e6b4a858ef76f7fe21c",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node2/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7718977,
+            "blocks_available": 6404161
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node2/nats.conf"
+          ],
+          "pid": 1888514
+        },
+        {
+          "node": "d02-n3",
+          "config_sha256": "a9798f9ea4bbf77dd2de6d6879ca4d024e9dbaf2a6a4b2b376bc3e9c185910f1",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node3/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7718977,
+            "blocks_available": 6404161
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-nats/nats/node3/nats.conf"
+          ],
+          "pid": 1888520
+        }
+      ]
+    }
+  },
+  "N4-isolated-rf3-r2-rovqet": {
+    "status": "COMPLETE",
+    "valid": true,
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q1": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q2": {
+        "offered": 300,
+        "offered_measured": 250,
+        "sent": 300,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 300,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 300,
+        "delivered_measured": 250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 300,
+        "validity": {
+          "requested_rate": 10,
+          "measured_offers": 250,
+          "first_measured_offer_ns": 5000055555,
+          "last_measured_offer_ns": 29900877631,
+          "offer_span_secs": 24.900822076,
+          "actual_offered_per_sec": 9.999669859895592,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1206687,
+          "max_lateness_offer_id": 118,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 45,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 250,
+            "p50_ns": 28427670,
+            "p95_ns": 38701391,
+            "p99_ns": 41143116,
+            "p999_ns": 41574377,
+            "max_ns": 41574377
+          },
+          "send_to_receipt": {
+            "count": 250,
+            "p50_ns": 31358469,
+            "p95_ns": 43615489,
+            "p99_ns": 45567729,
+            "p999_ns": 46130454,
+            "max_ns": 46130454
+          },
+          "offer_to_receipt": {
+            "count": 250,
+            "p50_ns": 31376802,
+            "p95_ns": 43635422,
+            "p99_ns": 45588242,
+            "p999_ns": 46151878,
+            "max_ns": 46151878
+          },
+          "consumer_ack": {
+            "count": 250,
+            "p50_ns": 29645824,
+            "p95_ns": 45482038,
+            "p99_ns": 51833824,
+            "p999_ns": 56659459,
+            "max_ns": 56659459
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 407,
+        "sampled_seconds": 41.935315901,
+        "rss_min_bytes": 9388032,
+        "rss_max_bytes": 19087360,
+        "fd_max": 21,
+        "cpu_seconds_delta": 13.26,
+        "cpu_percent_mean": 31.620126652447127,
+        "cpu_percent_peak_interval": 96.93595902602281,
+        "io": {
+          "rchar_delta": 1634898,
+          "wchar_delta": 171902877,
+          "syscr_delta": 3907,
+          "syscw_delta": 6555,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 178933760,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 407,
+        "sampled_seconds": 41.935315901,
+        "rss_min_bytes": 3772416,
+        "rss_max_bytes": 28209152,
+        "fd_max": 15,
+        "cpu_seconds_delta": 1.3,
+        "cpu_percent_mean": 3.1000124169065812,
+        "cpu_percent_peak_interval": 19.380385433616944,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 239878,
+          "syscr_delta": 0,
+          "syscw_delta": 3099,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 221184,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 407,
+        "sampled_seconds": 41.935315901,
+        "rss_min_bytes": 9134080,
+        "rss_max_bytes": 17653760,
+        "fd_max": 16,
+        "cpu_seconds_delta": 10.21,
+        "cpu_percent_mean": 24.347020597397073,
+        "cpu_percent_peak_interval": 77.55982819722463,
+        "io": {
+          "rchar_delta": 628850,
+          "wchar_delta": 171896581,
+          "syscr_delta": 1503,
+          "syscw_delta": 5768,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 178933760,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 407,
+        "sampled_seconds": 41.935315901,
+        "rss_min_bytes": 9191424,
+        "rss_max_bytes": 16793600,
+        "fd_max": 16,
+        "cpu_seconds_delta": 10.29,
+        "cpu_percent_mean": 24.53779059228363,
+        "cpu_percent_peak_interval": 84.69135290371065,
+        "io": {
+          "rchar_delta": 628850,
+          "wchar_delta": 171896669,
+          "syscr_delta": 1503,
+          "syscw_delta": 5779,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 178933760,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 5122210,
+        "tx_bytes_delta": 5122210,
+        "tcp_socket_memory_max_bytes": 0,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "process_exits": [
+      {
+        "node": "2",
+        "pid": 1888803,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:60205",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "2",
+          "--cluster-listen",
+          "127.0.0.1:38537",
+          "--cluster-peer",
+          "1=127.0.0.1:44777",
+          "--cluster-peer",
+          "3=127.0.0.1:38369",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-rovqet/q2/node2",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:46743",
+          "--q2-peer",
+          "1=127.0.0.1:52115",
+          "--q2-peer",
+          "2=127.0.0.1:46743",
+          "--q2-peer",
+          "3=127.0.0.1:49317",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "3",
+        "pid": 1888805,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:33411",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "3",
+          "--cluster-listen",
+          "127.0.0.1:38369",
+          "--cluster-peer",
+          "1=127.0.0.1:44777",
+          "--cluster-peer",
+          "2=127.0.0.1:38537",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-rovqet/q2/node3",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:49317",
+          "--q2-peer",
+          "1=127.0.0.1:52115",
+          "--q2-peer",
+          "2=127.0.0.1:46743",
+          "--q2-peer",
+          "3=127.0.0.1:49317",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "1",
+        "pid": 1888807,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:48751",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "1",
+          "--cluster-listen",
+          "127.0.0.1:44777",
+          "--cluster-peer",
+          "2=127.0.0.1:38537",
+          "--cluster-peer",
+          "3=127.0.0.1:38369",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r2-rovqet/q2/node1",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:52115",
+          "--q2-peer",
+          "1=127.0.0.1:52115",
+          "--q2-peer",
+          "2=127.0.0.1:46743",
+          "--q2-peer",
+          "3=127.0.0.1:49317",
+          "--q2-bootstrap",
+          "true"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      }
+    ],
+    "binary_hashes": {
+      "broker": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator": "e75d24dd561338b09cec1b10b0ade9fbad9efb4a69187c23de3a1afa20ba90ed",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+      "idle_generator": "d85d4be8745d6dad762fbae1c4084b4ef2c36c2b87f94a38ff5816f403c069f8"
+    }
+  },
+  "N4-isolated-rf3-r3-rovqet": {
+    "status": "COMPLETE",
+    "valid": true,
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q1": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "send_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "offer_to_receipt": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          },
+          "consumer_ack": {
+            "count": 0,
+            "p50_ns": null,
+            "p95_ns": null,
+            "p99_ns": null,
+            "p999_ns": null,
+            "max_ns": null
+          }
+        }
+      },
+      "q2": {
+        "offered": 300,
+        "offered_measured": 250,
+        "sent": 300,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 300,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 300,
+        "delivered_measured": 250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 300,
+        "validity": {
+          "requested_rate": 10,
+          "measured_offers": 250,
+          "first_measured_offer_ns": 5000725383,
+          "last_measured_offer_ns": 29901428858,
+          "offer_span_secs": 24.900703475,
+          "actual_offered_per_sec": 9.999717487901213,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1512450,
+          "max_lateness_offer_id": 244,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 121,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 250,
+            "p50_ns": 28708323,
+            "p95_ns": 39277016,
+            "p99_ns": 44204666,
+            "p999_ns": 61709084,
+            "max_ns": 61709084
+          },
+          "send_to_receipt": {
+            "count": 250,
+            "p50_ns": 31291335,
+            "p95_ns": 43890508,
+            "p99_ns": 46238906,
+            "p999_ns": 67585274,
+            "max_ns": 67585274
+          },
+          "offer_to_receipt": {
+            "count": 250,
+            "p50_ns": 31310223,
+            "p95_ns": 43911378,
+            "p99_ns": 46258260,
+            "p999_ns": 67613198,
+            "max_ns": 67613198
+          },
+          "consumer_ack": {
+            "count": 250,
+            "p50_ns": 30372453,
+            "p95_ns": 44955038,
+            "p99_ns": 51872942,
+            "p999_ns": 110514226,
+            "max_ns": 110514226
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 407,
+        "sampled_seconds": 41.948265083,
+        "rss_min_bytes": 9134080,
+        "rss_max_bytes": 17997824,
+        "fd_max": 21,
+        "cpu_seconds_delta": 13.26,
+        "cpu_percent_mean": 31.610365705860293,
+        "cpu_percent_peak_interval": 96.81113886503735,
+        "io": {
+          "rchar_delta": 1635312,
+          "wchar_delta": 172049615,
+          "syscr_delta": 3907,
+          "syscw_delta": 6562,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 179068928,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 407,
+        "sampled_seconds": 41.948265083,
+        "rss_min_bytes": 3903488,
+        "rss_max_bytes": 28450816,
+        "fd_max": 15,
+        "cpu_seconds_delta": 1.29,
+        "cpu_percent_mean": 3.0752165731945533,
+        "cpu_percent_peak_interval": 19.39842101702523,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 239688,
+          "syscr_delta": 0,
+          "syscw_delta": 3074,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 221184,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 407,
+        "sampled_seconds": 41.948265083,
+        "rss_min_bytes": 9334784,
+        "rss_max_bytes": 18374656,
+        "fd_max": 16,
+        "cpu_seconds_delta": 10.23,
+        "cpu_percent_mean": 24.387182592077735,
+        "cpu_percent_peak_interval": 86.3389529726975,
+        "io": {
+          "rchar_delta": 628926,
+          "wchar_delta": 172042815,
+          "syscr_delta": 1503,
+          "syscw_delta": 5791,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 179068928,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 407,
+        "sampled_seconds": 41.948265083,
+        "rss_min_bytes": 9527296,
+        "rss_max_bytes": 17850368,
+        "fd_max": 16,
+        "cpu_seconds_delta": 10.26,
+        "cpu_percent_mean": 24.458699256570632,
+        "cpu_percent_peak_interval": 77.52009495281398,
+        "io": {
+          "rchar_delta": 628588,
+          "wchar_delta": 172042381,
+          "syscr_delta": 1501,
+          "syscw_delta": 5776,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 179064832,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 5071424,
+        "tx_bytes_delta": 5071424,
+        "tcp_socket_memory_max_bytes": 0,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "process_exits": [
+      {
+        "node": "2",
+        "pid": 1889068,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:48709",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "2",
+          "--cluster-listen",
+          "127.0.0.1:48755",
+          "--cluster-peer",
+          "1=127.0.0.1:44915",
+          "--cluster-peer",
+          "3=127.0.0.1:50737",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-rovqet/q2/node2",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:58131",
+          "--q2-peer",
+          "1=127.0.0.1:47931",
+          "--q2-peer",
+          "2=127.0.0.1:58131",
+          "--q2-peer",
+          "3=127.0.0.1:42841",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "3",
+        "pid": 1889070,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:43837",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "3",
+          "--cluster-listen",
+          "127.0.0.1:50737",
+          "--cluster-peer",
+          "1=127.0.0.1:44915",
+          "--cluster-peer",
+          "2=127.0.0.1:48755",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-rovqet/q2/node3",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:42841",
+          "--q2-peer",
+          "1=127.0.0.1:47931",
+          "--q2-peer",
+          "2=127.0.0.1:58131",
+          "--q2-peer",
+          "3=127.0.0.1:42841",
+          "--q2-bootstrap",
+          "false"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      },
+      {
+        "node": "1",
+        "pid": 1889072,
+        "command": [
+          "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+          "--listen",
+          "127.0.0.1:47611",
+          "--max-connections",
+          "1024",
+          "--metrics-interval-ms",
+          "250",
+          "--cluster-id",
+          "4242",
+          "--node-id",
+          "1",
+          "--cluster-listen",
+          "127.0.0.1:44915",
+          "--cluster-peer",
+          "2=127.0.0.1:48755",
+          "--cluster-peer",
+          "3=127.0.0.1:50737",
+          "--cluster-metadata",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-rovqet/metadata.json",
+          "--q2-data-dir",
+          "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-rovqet/q2/node1",
+          "--q2-topic",
+          "durable-q2",
+          "--q2-tenant-id",
+          "1",
+          "--q2-topic-id",
+          "4",
+          "--q2-partition-id",
+          "0",
+          "--q2-shard-id",
+          "7",
+          "--q2-incarnation",
+          "42",
+          "--q2-raft-listen",
+          "127.0.0.1:47931",
+          "--q2-peer",
+          "1=127.0.0.1:47931",
+          "--q2-peer",
+          "2=127.0.0.1:58131",
+          "--q2-peer",
+          "3=127.0.0.1:42841",
+          "--q2-bootstrap",
+          "true"
+        ],
+        "signal": "SIGINT",
+        "returncode": 0
+      }
+    ],
+    "binary_hashes": {
+      "broker": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "generator": "e75d24dd561338b09cec1b10b0ade9fbad9efb4a69187c23de3a1afa20ba90ed",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+      "idle_generator": "d85d4be8745d6dad762fbae1c4084b4ef2c36c2b87f94a38ff5816f403c069f8"
+    }
+  },
+  "N4-isolated-rf3-r3-nats": {
+    "status": true,
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "post-restart fetch returned a redelivery; ack floor remained complete",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof",
+        "post-restart fetch returned a redelivery; this is recorded, not classified as lost ack progress"
+      ]
+    },
+    "second_comparability": null,
+    "evidence": {
+      "stream_name": "d02-n4-isolated-rf3-q2",
+      "consumer_name": "d02-n4-isolated-rf3-consumer-q2",
+      "expected_replicas": 3,
+      "actual_replicas": 3,
+      "cluster_members": 3,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node1/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node2/store/jetstream",
+        "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node3/store/jetstream"
+      ],
+      "pre_last_sequence": 300,
+      "pre_ack_floor": 300,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 300,
+      "post_ack_floor": 300,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": false,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "second_evidence": null,
+    "lanes": {
+      "q2": {
+        "offered": 300,
+        "offered_measured": 250,
+        "sent": 300,
+        "published_unconfirmed": 0,
+        "stored": 300,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 300,
+        "delivered_measured": 250,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked_confirmed": 300,
+        "validity": {
+          "requested_rate": 10,
+          "measured_offers": 250,
+          "first_measured_offer_ns": 6148219259,
+          "last_measured_offer_ns": 31048198010,
+          "offer_span_secs": 24.899978751,
+          "actual_offered_per_sec": 10.000008533742223,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 2132158,
+          "max_lateness_offer_id": 102,
+          "lateness_threshold_ns": 2500000000,
+          "late_offers": 300,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        },
+        "latency": {
+          "publish_ack": {
+            "count": 300,
+            "p50_ns": 5851393,
+            "p95_ns": 6934160,
+            "p99_ns": 7976334,
+            "p999_ns": 12656392,
+            "max_ns": 12656392
+          },
+          "send_to_receipt": {
+            "count": 250,
+            "p50_ns": 9691503,
+            "p95_ns": 11065867,
+            "p99_ns": 11982434,
+            "p999_ns": 15915105,
+            "max_ns": 15915105
+          },
+          "offer_to_receipt": {
+            "count": 250,
+            "p50_ns": 9727854,
+            "p95_ns": 11117084,
+            "p99_ns": 12019341,
+            "p999_ns": 15950647,
+            "max_ns": 15950647
+          },
+          "consumer_ack": {
+            "count": 250,
+            "p50_ns": 3951736,
+            "p95_ns": 4828930,
+            "p99_ns": 8453433,
+            "p999_ns": 10131037,
+            "max_ns": 10131037
+          }
+        }
+      }
+    },
+    "resources": {
+      "broker": {
+        "samples": 529,
+        "sampled_seconds": 54.710834773,
+        "rss_min_bytes": 17022976,
+        "rss_max_bytes": 21499904,
+        "fd_max": 22,
+        "cpu_seconds_delta": 0.22,
+        "cpu_percent_mean": 0.4021141350023246,
+        "cpu_percent_peak_interval": 97.18124534520055,
+        "io": {
+          "rchar_delta": 763129,
+          "wchar_delta": 145512,
+          "syscr_delta": 707,
+          "syscw_delta": 448,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -53248,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "generator": {
+        "samples": 419,
+        "sampled_seconds": 43.109721148,
+        "rss_min_bytes": 4415488,
+        "rss_max_bytes": 44367872,
+        "fd_max": 11,
+        "cpu_seconds_delta": 0.39,
+        "cpu_percent_mean": 0.9046683430428392,
+        "cpu_percent_peak_interval": 19.3348038611758,
+        "io": {
+          "rchar_delta": 0,
+          "wchar_delta": 439639,
+          "syscr_delta": 0,
+          "syscw_delta": 1863,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": 212992,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-2": {
+        "samples": 529,
+        "sampled_seconds": 54.710834773,
+        "rss_min_bytes": 16703488,
+        "rss_max_bytes": 21045248,
+        "fd_max": 22,
+        "cpu_seconds_delta": 0.17,
+        "cpu_percent_mean": 0.31072455886543265,
+        "cpu_percent_peak_interval": 48.5906226726003,
+        "io": {
+          "rchar_delta": 824780,
+          "wchar_delta": 81972,
+          "syscr_delta": 538,
+          "syscw_delta": 272,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -28672,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "voter-3": {
+        "samples": 529,
+        "sampled_seconds": 54.710834773,
+        "rss_min_bytes": 16834560,
+        "rss_max_bytes": 21557248,
+        "fd_max": 21,
+        "cpu_seconds_delta": 0.14,
+        "cpu_percent_mean": 0.25589081318329754,
+        "cpu_percent_peak_interval": 39.52533120671245,
+        "io": {
+          "rchar_delta": 735871,
+          "wchar_delta": 18749,
+          "syscr_delta": 537,
+          "syscw_delta": 175,
+          "read_bytes_delta": 0,
+          "write_bytes_delta": -53248,
+          "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+        }
+      },
+      "network": {
+        "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+        "interface": "lo",
+        "rx_bytes_delta": 4272851,
+        "tx_bytes_delta": 4272851,
+        "tcp_socket_memory_max_bytes": 0,
+        "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+      }
+    },
+    "resource_evidence": {
+      "valid": true,
+      "missing": [],
+      "samples": 532
+    },
+    "process_exits": {
+      "pre_restart": [
+        {
+          "node": "d02-n1",
+          "pid": 1889266,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1889268,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1889275,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGKILL",
+          "returncode": -9
+        }
+      ],
+      "final_stop": [
+        {
+          "node": "d02-n1",
+          "pid": 1889497,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node1/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n2",
+          "pid": 1889499,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node2/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        },
+        {
+          "node": "d02-n3",
+          "pid": 1889502,
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node3/nats.conf"
+          ],
+          "signal": "SIGTERM",
+          "returncode": 0
+        }
+      ]
+    },
+    "provenance": {
+      "schema": "rovqet-d02-provenance-v1",
+      "server_version": "nats-server: v2.11.10",
+      "server_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "release_archive_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "source_archive_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+      "config_sha256": "7d52c4bf996c241be8b2a9ee29b57eeb08e77559139fe866377ff327408b3062",
+      "nodes": [
+        {
+          "node": "d02-n1",
+          "config_sha256": "be782eb5a2b49a822e6f98a057b3be0c5b62e4b25824a18b31f91e4b551fff41",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node1/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7716265,
+            "blocks_available": 6401449
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node1/nats.conf"
+          ],
+          "pid": 1889266
+        },
+        {
+          "node": "d02-n2",
+          "config_sha256": "01eb223f5de181d28e2d6cfd33485ccac56cf914b0c094b2932490b6b082740b",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node2/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7716265,
+            "blocks_available": 6401449
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node2/nats.conf"
+          ],
+          "pid": 1889268
+        },
+        {
+          "node": "d02-n3",
+          "config_sha256": "0f228289a3e3c46de182e649c21fdcfb930ef08a4eace944fbc8f50eeee4aee0",
+          "sync_always": true,
+          "sync_interval_ns": 120000000000,
+          "effective_store_dir": "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node3/store/jetstream",
+          "store_fstype": "ext4",
+          "store_persistent": true,
+          "statvfs": {
+            "block_size": 4096,
+            "blocks_total": 25656558,
+            "blocks_free": 7716265,
+            "blocks_available": 6401449
+          },
+          "command": [
+            "/tmp/rovqet-nats-server-2.11.10",
+            "-c",
+            "benchmarks/results/d02-isolated-2026-12-13-final/N4-isolated-rf3-r3-nats/nats/node3/nats.conf"
+          ],
+          "pid": 1889275
+        }
+      ]
+    }
   }
 }

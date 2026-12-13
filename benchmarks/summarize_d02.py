@@ -153,55 +153,60 @@ def svg_bars(title, rows, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("--results", type=Path, nargs="+", required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    manifest = read_json(args.results / "manifest.json")
     args.output.mkdir(parents=True, exist_ok=True)
     summaries = {}
     ack_rows = []
     offer_rows = []
-    for run in manifest.get("runs", []):
-        directory = args.results / f"{run['shape']}-r{run['profile'] if 'profile' in run else ''}"
+    all_pairs = []
+    all_runs = []
+    for results in args.results:
+        manifest = read_json(results / "manifest.json")
+        all_pairs.extend(manifest.get("pairs", []))
+        all_runs.extend(manifest.get("runs", []))
+        for run in manifest.get("runs", []):
+            directory = results / f"{run['shape']}-r{run['profile'] if 'profile' in run else ''}"
         # Manifest directory names are shape-rN-side; derive from the recorded shape/run order.
-        candidates = sorted(args.results.glob(f"{run['shape']}-r*-{run['side']}"))
-        if not candidates:
-            continue
-        # The manifest order is deterministic; match by seed and side within the shape.
-        directory = next((candidate for candidate in candidates
-                          if read_json(candidate / "d02-side.json").get("seed") == run.get("seed")), candidates[0])
-        if run.get("backend") in ("nats", "rovqet"):
-            data = compact_core(directory)
-        elif run.get("backend") == "nats-jetstream":
-            data = compact_jetstream(directory)
-        else:
-            data = compact_rovqet_durable(directory)
-        summaries[directory.name] = data
-        seed = run.get("seed")
-        for lane, values in data.get("lanes", {}).items():
-            if lane == "q0":
+            candidates = sorted(results.glob(f"{run['shape']}-r*-{run['side']}"))
+            if not candidates:
                 continue
-            p99 = (values.get("latency", {}).get("publish_ack") or {}).get("p99_ns")
-            if p99:
-                ack_rows.append((f"{run['shape']} r{seed} {lane}", run["side"], p99))
-            e2e = (values.get("latency", {}).get("offer_to_receipt") or {}).get("p99_ns")
-            if e2e:
-                offer_rows.append((f"{run['shape']} r{seed} {lane}", run["side"], e2e))
-        if run.get("backend") in ("nats", "rovqet"):
-            ack = (data.get("latency", {}).get("publish_ack") or {}).get("p99_ns")
-            if ack:
-                ack_rows.append((f"{run['shape']} r{seed}", run["side"], ack))
-            e2e = (data.get("latency", {}).get("offer_to_receipt") or {}).get("p99_ns")
-            if e2e:
-                offer_rows.append((f"{run['shape']} r{seed}", run["side"], e2e))
+            # The manifest order is deterministic; match by seed and side within the shape.
+            directory = next((candidate for candidate in candidates
+                              if read_json(candidate / "d02-side.json").get("seed") == run.get("seed")), candidates[0])
+            if run.get("backend") in ("nats", "rovqet"):
+                data = compact_core(directory)
+            elif run.get("backend") == "nats-jetstream":
+                data = compact_jetstream(directory)
+            else:
+                data = compact_rovqet_durable(directory)
+            summaries[directory.name] = data
+            seed = run.get("seed")
+            for lane, values in data.get("lanes", {}).items():
+                if lane == "q0":
+                    continue
+                p99 = (values.get("latency", {}).get("publish_ack") or {}).get("p99_ns")
+                if p99:
+                    ack_rows.append((f"{run['shape']} r{seed} {lane}", run["side"], p99))
+                e2e = (values.get("latency", {}).get("offer_to_receipt") or {}).get("p99_ns")
+                if e2e:
+                    offer_rows.append((f"{run['shape']} r{seed} {lane}", run["side"], e2e))
+            if run.get("backend") in ("nats", "rovqet"):
+                ack = (data.get("latency", {}).get("publish_ack") or {}).get("p99_ns")
+                if ack:
+                    ack_rows.append((f"{run['shape']} r{seed}", run["side"], ack))
+                e2e = (data.get("latency", {}).get("offer_to_receipt") or {}).get("p99_ns")
+                if e2e:
+                    offer_rows.append((f"{run['shape']} r{seed}", run["side"], e2e))
     (args.output / "summaries.json").write_text(json.dumps(summaries, indent=2) + "\n")
-    (args.output / "pairs.json").write_text(json.dumps(manifest.get("pairs", []), indent=2) + "\n")
+    (args.output / "pairs.json").write_text(json.dumps(all_pairs, indent=2) + "\n")
     graph = args.output / "graphs"
     graph.mkdir(exist_ok=True)
     svg_bars("D-02 successful publish ACK p99 (not a cross-backend equivalence claim)",
              ack_rows, graph / "publish-ack-p99.svg")
     svg_bars("D-02 offer-to-receipt p99", offer_rows, graph / "offer-to-receipt-p99.svg")
-    print(json.dumps({"summaries": len(summaries), "pairs": len(manifest.get("pairs", []))}))
+    print(json.dumps({"summaries": len(summaries), "pairs": len(all_pairs)}))
 
 
 if __name__ == "__main__":

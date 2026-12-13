@@ -1,6 +1,6 @@
 # D-02 semantically constrained comparison — revision 2 main matrix
 
-Status: **MAIN MATRIX EXECUTED, NOT PUSHED, NOT A PRODUCTION/H1/PERF/VAL-01 CLAIM.**
+Status: **REVISION-3 FINAL MATRIX EXECUTED, NOT PUSHED, D-02 NOT DONE.**
 This is exploratory loopback research on one host. Three repetitions per point are a
 deterministic exploratory check, not a confidence interval or statistical-power
 calculation. D-03 has not started; no public ingress or production optimization was
@@ -15,13 +15,21 @@ python3 benchmarks/run_d02.py \
   --repetitions 3 \
   --output benchmarks/results/d02-main-2026-12-13-final \
   --nats-server /tmp/rovqet-nats-server-2.11.10 --verify-release
+
+python3 benchmarks/run_d02.py --shapes N4-isolated-rf1,N4-isolated-rf3 \
+  --repetitions 3 \
+  --output benchmarks/results/d02-isolated-2026-12-13-final \
+  --nats-server /tmp/rovqet-nats-server-2.11.10 --verify-release
 ```
 
 Predeclared windows: 5 s warm-up / 25 s measured / 12 s drain, seeds 42/43/44, same
 host, alternating side order. N1-overload uses the declared 0.5 s/1 s/2 s pressure
 window. N1-slow uses the full sustained window but is pressure-only. N4-mixed is
 Q0 500/s + Q1 50/s RF1 + Q2 10/s RF3 concurrently on one real three-process NATS
-cluster, with the analogous Rovqet Q0/Q1/Q2 lanes.
+cluster, with the analogous Rovqet Q0/Q1/Q2 lanes. N4-isolated-rf1 and
+N4-isolated-rf3 are the isolated 25 s × 3-seed Q1/RF1 and Q2/RF3 finals with the same
+producer counts, rates and payloads as the corresponding mixed lanes; both use three
+NATS processes and a three-process Rovqet context.
 
 ## Provenance
 
@@ -110,6 +118,49 @@ the NATS Q1/Q2 ACK tails in r3 — are retained as observations; they do not sup
 stable-latency or capacity claim. This repeats the provisional nature of the D-01
 conservative mixed-lane p99 spike.
 
+## Isolated Q1/RF1 and Q2/RF3 finals
+
+Both isolated profiles use 5 s warm-up / 25 s measured / 12 s drain, seeds 42/43/44,
+and the corrected scheduler/histograms/resources/restart/replay path. RF1 uses a
+single-replica stream on a three-process NATS cluster; Rovqet Q1 runs in its
+three-broker context with idle Q2 voters. RF3 uses three processes and three voters
+on both sides. The topology confound is explicit: isolated RF1 is not a single-process
+deployment, and the Rovqet Q1 context still carries idle Q2 infrastructure.
+
+| Shape / rep | Side | Actual offered/s | Max lateness ns | Offer→receipt p99 ns | ACK p99 ns | cACK p99 ns | Missing | Actual RF |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| RF1 r1 | Rovqet | 49.999 | 1,180,119 | 7,981,639 | 7,755,379 | 10,147,935 | 0 | 1 |
+| RF1 r1 | NATS | 50.001 | 2,363,082 | 3,467,793 | 3,560,400 | 1,013,623 | 0 | 1 |
+| RF1 r2 | Rovqet | 50.001 | 1,479,682 | 2,174,731,031 | 760,355,175 | 18,608,374 | 0 | 1 |
+| RF1 r2 | NATS | 49.999 | 1,599,782 | 3,938,007 | 3,653,792 | 1,205,992 | 0 | 1 |
+| RF1 r3 | Rovqet | 49.999 | 3,265,883 | 11,560,138 | 7,908,193 | 10,082,959 | 0 | 1 |
+| RF1 r3 | NATS | 50.000 | 1,618,796 | 3,546,972 | 923,962,691 | 1,120,355 | 0 | 1 |
+| RF3 r1 | Rovqet | 10.000 | 1,474,227 | 47,086,034 | 42,083,431 | 52,865,958 | 0 | 3 |
+| RF3 r1 | NATS | 10.000 | 1,969,366 | 12,516,188 | 8,331,470 | 5,219,414 | 0 | 3 |
+| RF3 r2 | Rovqet | 10.000 | 1,206,687 | 45,588,242 | 41,143,116 | 51,833,824 | 0 | 3 |
+| RF3 r2 | NATS | 10.000 | 1,571,351 | 16,038,231 | 9,299,883 | 5,690,111 | 0 | 3 |
+| RF3 r3 | Rovqet | 10.000 | 1,512,450 | 46,258,260 | 44,204,666 | 51,872,942 | 0 | 3 |
+| RF3 r3 | NATS | 10.000 | 2,132,158 | 12,019,341 | 7,976,334 | 8,453,433 | 0 | 3 |
+
+All six isolated pairs are delivery `MATCHED`, publication/durability `PARTIAL`,
+consumer ACK `PARTIAL`, actual RF `MATCHED`. The RF1 Rovqet r2 offer→receipt and ACK
+tails above one second, and the NATS RF1 r3 ACK tail, are retained as latency
+observations; no stable-latency claim is made.
+
+### Isolated-vs-mixed p99
+
+`isolated-vs-mixed.json` contains every per-rep lane comparison. Key observations:
+
+- NATS RF1 isolated offer→receipt p99 is 3.47–3.94 ms versus mixed q1 4.47–4.75 ms.
+- NATS RF3 isolated offer→receipt p99 is 12.02–16.04 ms versus mixed q2 12.61–15.57 ms.
+- Rovqet RF3 isolated offer→receipt p99 is 45.6–47.1 ms versus mixed q2 49.2 ms
+  (r1), 1.89 s (r2) and 6.18 s (r3). The mixed r2/r3 spikes are not reproduced in
+  the isolated RF3 runs.
+- Rovqet RF1 isolated r2 still shows a 2.17 s p99, so isolation alone does not remove
+  the long-tail risk.
+- These are same-lane p99 observations under explicit topology/context confounds, not
+  causal attribution to isolation.
+
 ## Harness corrections retained in this revision
 
 - The pre-main N1-fanout r3 rejection and N4 r1/r2 JetStream 503/consumer-settlement
@@ -118,6 +169,10 @@ conservative mixed-lane p99 spike.
   readiness race; the generator now waits for stream/consumer readiness and retries
   transient 503/no-responder fetch errors. Schedule origin is offset past setup so
   stream creation is not counted as generator lateness.
+- An initial isolated run set had every Rovqet side `INVALID` because disabled-lane
+  validity was included in the overall D-01 report; the enabled-lane-only validity
+  fix was applied and the isolated matrix rerun. The pre-fix statuses are retained in
+  `pre-fix-isolated-invalid-manifest.json`.
 - The initial smoke-only M1 evidence is historical and is not relabelled as a main
   result. It remains in `benchmarks/evidence/d02-initial-smoke/`.
 - `N2`, `N3`, `N5` definitions remain historical smoke-only entries in the profile
@@ -127,30 +182,36 @@ conservative mixed-lane p99 spike.
 
 ```sh
 cargo fmt --all -- --check
-cargo test -p rovqet-testkit --lib --locked
+cargo check --workspace --locked
+cargo test -p rovqet-testkit --locked
 cargo test --workspace --locked
 cargo build --release --locked -p rovqet-testkit --bins
+python3 scripts/check_docs.py
 python3 -m unittest discover -s benchmarks -p 'test_*.py'
+git diff --check
 python3 benchmarks/summarize_d02.py \
   --results benchmarks/results/d02-main-2026-12-13-final \
-  --output benchmarks/evidence/d02-semantic-comparison
+            benchmarks/results/d02-isolated-2026-12-13-final \
+  --output benchmarks/evidence/d02-nats-comparison
 ```
 
 Observed: formatting passed; `rovqet-testkit` library 36 tests passed (including
 schedule-validity, RunEnd rejection, multi-lane evidence and negative fixtures); full
 workspace tests passed; release build passed; 36 Python benchmark tests passed.
-`summarize_d02.py` produced 36 compact run summaries and 18 pairs from the executed
-matrix.
+`summarize_d02.py` produced 48 compact run summaries and 24 pairs from the executed
+main and isolated matrices.
 
 ## Archive and reproduction
 
-`raw-evidence.tar.xz.part-aa` and `raw-evidence.tar.xz.part-ab` contain the complete
-final raw tree (`manifest.json`, per-run JSONL events, exact histograms, resources,
-configs, pre/post restart checks, oracle inputs and outputs). The parts are split only
-because GitHub rejects a single file over 100 MB.
+`raw-evidence.tar.xz.part-aa` and `raw-evidence.tar.xz.part-ab` contain the final
+main and isolated raw trees: per-run JSONL events, exact histograms, resources,
+configs, pre/post restart checks, oracle inputs/outputs and `persisted.json`. Q1/Q2 WAL
+segments, NATS JetStream store files and broker binaries are intentionally excluded;
+they are not replay inputs. The parts are split only because GitHub rejects a single
+file over 100 MB.
 
 ```sh
-cd benchmarks/evidence/d02-semantic-comparison
+cd benchmarks/evidence/d02-nats-comparison
 cat raw-evidence.tar.xz.part-* > /tmp/d02-raw-evidence.tar.xz
 tar -tJf /tmp/d02-raw-evidence.tar.xz | head
 # extract under benchmarks/results and rerun summarize_d02.py for reproduction

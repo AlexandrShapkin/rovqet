@@ -1037,7 +1037,14 @@ pub fn reconcile(events: &[D01Event], persisted: &Persisted) -> Result<D01Report
     }
 
     let persisted_report = validate_persisted(&config, persisted)?;
-    let valid = reports.values().all(|lane| lane.validity.valid);
+    let valid = [Lane::Q0, Lane::Q1, Lane::Q2]
+        .into_iter()
+        .filter(|lane| lane_selected(&config, *lane))
+        .all(|lane| {
+            reports
+                .get(lane.as_str())
+                .is_some_and(|report| report.validity.valid)
+        });
     Ok(D01Report {
         schema: "rovqet-d01-oracle-v1",
         valid,

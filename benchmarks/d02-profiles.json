@@ -8,34 +8,73 @@
   "steady_secs": 25.0,
   "drain_ms": 12000,
   "max_inflight": 2048,
-  "main_shapes": ["N1-low", "N1-moderate", "N1-fanout", "N1-overload", "N1-slow", "N4-mixed"],
+  "main_shapes": [
+    "N1-low",
+    "N1-moderate",
+    "N1-fanout",
+    "N1-overload",
+    "N1-slow",
+    "N4-mixed",
+    "N4-isolated-rf1",
+    "N4-isolated-rf3"
+  ],
   "shapes": {
     "N1-low": {
       "description": "Q0 safe low: 10 publishers to 2 subscribers, 1000 msg/s, 256 B",
       "kind": "core",
       "evidence_class": "sustained",
       "rovqet_profile": "N1-low",
-      "q0": {"publishers": 10, "subscribers": 2, "rate": 1000, "payload_bytes": 256, "check_order": true},
-      "q1": {"rate": 0},
-      "q2": {"rate": 0}
+      "q0": {
+        "publishers": 10,
+        "subscribers": 2,
+        "rate": 1000,
+        "payload_bytes": 256,
+        "check_order": true
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      }
     },
     "N1-moderate": {
       "description": "Q0 moderate: same clients, 2000 msg/s, 256 B",
       "kind": "core",
       "evidence_class": "sustained",
       "rovqet_profile": "N1-moderate",
-      "q0": {"publishers": 10, "subscribers": 2, "rate": 2000, "payload_bytes": 256, "check_order": true},
-      "q1": {"rate": 0},
-      "q2": {"rate": 0}
+      "q0": {
+        "publishers": 10,
+        "subscribers": 2,
+        "rate": 2000,
+        "payload_bytes": 256,
+        "check_order": true
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      }
     },
     "N1-fanout": {
       "description": "Q0 fan-out: 1 publisher to 1000 subscribers, 20 msg/s, 256 B",
       "kind": "core",
       "evidence_class": "sustained",
       "rovqet_profile": "N1-fanout",
-      "q0": {"publishers": 1, "subscribers": 1000, "rate": 20, "payload_bytes": 256, "check_order": true},
-      "q1": {"rate": 0},
-      "q2": {"rate": 0}
+      "q0": {
+        "publishers": 1,
+        "subscribers": 1000,
+        "rate": 20,
+        "payload_bytes": 256,
+        "check_order": true
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      }
     },
     "N1-overload": {
       "description": "Q0 bounded overload pressure: 10 publishers to 2 subscribers, 20000 msg/s, 256 B",
@@ -46,9 +85,19 @@
       "steady_secs": 1.0,
       "drain_ms": 2000,
       "rovqet_profile": "N1-overload",
-      "q0": {"publishers": 10, "subscribers": 2, "rate": 20000, "payload_bytes": 256, "check_order": false},
-      "q1": {"rate": 0},
-      "q2": {"rate": 0}
+      "q0": {
+        "publishers": 10,
+        "subscribers": 2,
+        "rate": 20000,
+        "payload_bytes": 256,
+        "check_order": false
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      }
     },
     "N1-slow": {
       "description": "Q0 slow subscriber pressure: 1 publisher to 2 subscribers (one 20 ms slow), 500 msg/s, 256 B",
@@ -56,9 +105,21 @@
       "evidence_class": "pressure_only",
       "q0_allow_pressure": true,
       "rovqet_profile": "N1-slow",
-      "q0": {"publishers": 1, "subscribers": 2, "rate": 500, "payload_bytes": 256, "check_order": true, "slow_subscribers": 1, "slow_ms": 20},
-      "q1": {"rate": 0},
-      "q2": {"rate": 0}
+      "q0": {
+        "publishers": 1,
+        "subscribers": 2,
+        "rate": 500,
+        "payload_bytes": 256,
+        "check_order": true,
+        "slow_subscribers": 1,
+        "slow_ms": 20
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      }
     },
     "N4-mixed": {
       "description": "Mixed Q0 500/s + Q1 50/s RF1 + Q2 10/s RF3 concurrently on one three-process cluster",
@@ -66,32 +127,86 @@
       "evidence_class": "sustained",
       "rovqet_profile": "P4-long-conservative",
       "replicas": 3,
-      "q0": {"publishers": 4, "subscribers": 2, "rate": 500, "payload_bytes": 256, "check_order": true},
+      "q0": {
+        "publishers": 4,
+        "subscribers": 2,
+        "rate": 500,
+        "payload_bytes": 256,
+        "check_order": true
+      },
       "q1": {
-        "publishers": 10, "rate": 50, "payload_bytes": 256, "topic": "durable",
-        "tenant_id": 1, "topic_id": 3, "partition_id": 0, "incarnation": 42,
-        "ownership_epoch": 7, "producer_base": 100000, "producer_epoch": 0,
-        "group_id": 9001, "max_messages": 32, "max_bytes": 65536
+        "publishers": 10,
+        "rate": 50,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 32,
+        "max_bytes": 65536
       },
       "q2": {
-        "publishers": 4, "rate": 10, "payload_bytes": 256, "topic": "durable-q2",
-        "tenant_id": 1, "topic_id": 4, "partition_id": 0, "incarnation": 42,
-        "ownership_epoch": 5, "producer_base": 200000, "producer_epoch": 0,
-        "group_id": 9002, "max_messages": 32, "max_bytes": 65536
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 32,
+        "max_bytes": 65536
       },
       "jetstream_lanes": [
-        {"lane": "q1", "replicas": 1, "durable": {
-          "publishers": 10, "rate": 50, "payload_bytes": 256, "topic": "durable",
-          "tenant_id": 1, "topic_id": 3, "partition_id": 0, "incarnation": 42,
-          "ownership_epoch": 7, "producer_base": 100000, "producer_epoch": 0,
-          "group_id": 9001, "max_messages": 32, "max_bytes": 65536
-        }},
-        {"lane": "q2", "replicas": 3, "durable": {
-          "publishers": 4, "rate": 10, "payload_bytes": 256, "topic": "durable-q2",
-          "tenant_id": 1, "topic_id": 4, "partition_id": 0, "incarnation": 42,
-          "ownership_epoch": 5, "producer_base": 200000, "producer_epoch": 0,
-          "group_id": 9002, "max_messages": 32, "max_bytes": 65536
-        }}
+        {
+          "lane": "q1",
+          "replicas": 1,
+          "durable": {
+            "publishers": 10,
+            "rate": 50,
+            "payload_bytes": 256,
+            "topic": "durable",
+            "tenant_id": 1,
+            "topic_id": 3,
+            "partition_id": 0,
+            "incarnation": 42,
+            "ownership_epoch": 7,
+            "producer_base": 100000,
+            "producer_epoch": 0,
+            "group_id": 9001,
+            "max_messages": 32,
+            "max_bytes": 65536
+          }
+        },
+        {
+          "lane": "q2",
+          "replicas": 3,
+          "durable": {
+            "publishers": 4,
+            "rate": 10,
+            "payload_bytes": 256,
+            "topic": "durable-q2",
+            "tenant_id": 1,
+            "topic_id": 4,
+            "partition_id": 0,
+            "incarnation": 42,
+            "ownership_epoch": 5,
+            "producer_base": 200000,
+            "producer_epoch": 0,
+            "group_id": 9002,
+            "max_messages": 32,
+            "max_bytes": 65536
+          }
+        }
       ]
     },
     "N2": {
@@ -101,9 +216,19 @@
       "not_in_main_matrix": true,
       "rovqet_profile": "B-fanout",
       "nats_profile": "B-fanout",
-      "q0": {"publishers": 1, "subscribers": 1000, "rate": 20, "payload_bytes": 256, "check_order": true},
-      "q1": {"rate": 0},
-      "q2": {"rate": 0}
+      "q0": {
+        "publishers": 1,
+        "subscribers": 1000,
+        "rate": 20,
+        "payload_bytes": 256,
+        "check_order": true
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      }
     },
     "N3": {
       "description": "HISTORICAL smoke shape; not in the main matrix",
@@ -112,9 +237,19 @@
       "not_in_main_matrix": true,
       "rovqet_profile": "C-many-to-many",
       "nats_profile": "C-many-to-many",
-      "q0": {"publishers": 100, "subscribers": 10, "rate": 1000, "payload_bytes": 1024, "check_order": false},
-      "q1": {"rate": 0},
-      "q2": {"rate": 0}
+      "q0": {
+        "publishers": 100,
+        "subscribers": 10,
+        "rate": 1000,
+        "payload_bytes": 1024,
+        "check_order": false
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "rate": 0
+      }
     },
     "N5": {
       "description": "HISTORICAL initial-smoke RF3 shape; not in the main matrix",
@@ -123,9 +258,28 @@
       "not_in_main_matrix": true,
       "rovqet_profile": "P3",
       "replicas": 3,
-      "q0": {"rate": 0},
-      "q1": {"rate": 0},
-      "q2": {"publishers": 4, "rate": 10, "payload_bytes": 256, "topic": "durable-q2", "tenant_id": 1, "topic_id": 4, "partition_id": 0, "incarnation": 42, "ownership_epoch": 5, "producer_base": 200000, "producer_epoch": 0, "group_id": 9002, "max_messages": 32, "max_bytes": 65536}
+      "q0": {
+        "rate": 0
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 32,
+        "max_bytes": 65536
+      }
     },
     "M1": {
       "description": "HISTORICAL smoke-only mixed Core+Q1 shape; not in the main matrix",
@@ -135,9 +289,98 @@
       "evidence_class": "smoke_only",
       "rovqet_profile": "P4",
       "replicas": 1,
-      "q0": {"publishers": 2, "subscribers": 1, "rate": 200, "payload_bytes": 256, "check_order": true},
-      "q1": {"publishers": 4, "rate": 20, "payload_bytes": 256, "topic": "durable", "tenant_id": 1, "topic_id": 3, "partition_id": 0, "incarnation": 42, "ownership_epoch": 7, "producer_base": 100000, "producer_epoch": 0, "group_id": 9001, "max_messages": 32, "max_bytes": 65536},
-      "q2": {"rate": 0}
+      "q0": {
+        "publishers": 2,
+        "subscribers": 1,
+        "rate": 200,
+        "payload_bytes": 256,
+        "check_order": true
+      },
+      "q1": {
+        "publishers": 4,
+        "rate": 20,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 32,
+        "max_bytes": 65536
+      },
+      "q2": {
+        "rate": 0
+      }
+    },
+    "N4-isolated-rf1": {
+      "description": "ISOLATED FINAL Q1 RF1: 10 producers to 1 durable group, 50 msg/s, 256 B, on a three-process cluster with only the RF1 stream active",
+      "kind": "jetstream",
+      "evidence_class": "sustained",
+      "rovqet_profile": "P2",
+      "replicas": 1,
+      "cluster_nodes": 3,
+      "rovqet_topology": "three-broker",
+      "q0": {
+        "rate": 0
+      },
+      "q1": {
+        "publishers": 10,
+        "rate": 50,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 32,
+        "max_bytes": 65536
+      },
+      "q2": {
+        "rate": 0
+      }
+    },
+    "N4-isolated-rf3": {
+      "description": "ISOLATED FINAL Q2 RF3: 4 producers to 1 durable group, 10 msg/s, 256 B, on a three-process cluster with only the RF3 stream active",
+      "kind": "jetstream",
+      "evidence_class": "sustained",
+      "rovqet_profile": "P3",
+      "replicas": 3,
+      "cluster_nodes": 3,
+      "rovqet_topology": "three-broker",
+      "q0": {
+        "rate": 0
+      },
+      "q1": {
+        "rate": 0
+      },
+      "q2": {
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 32,
+        "max_bytes": 65536
+      }
     }
-  }
+  },
+  "isolated_shapes": [
+    "N4-isolated-rf1",
+    "N4-isolated-rf3"
+  ]
 }

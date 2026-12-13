@@ -41,6 +41,17 @@ class D02RunnerTests(unittest.TestCase):
         for name in ("N2", "N3", "N5", "M1"):
             self.assertTrue(shapes[name]["historical_smoke_only"])
             self.assertTrue(shapes[name]["not_in_main_matrix"])
+        isolated = document["isolated_shapes"]
+        self.assertEqual(isolated, ["N4-isolated-rf1", "N4-isolated-rf3"])
+        mixed = shapes["N4-mixed"]
+        for name, lane in (("N4-isolated-rf1", "q1"), ("N4-isolated-rf3", "q2")):
+            shape = shapes[name]
+            self.assertEqual(shape["cluster_nodes"], 3)
+            self.assertEqual(shape["rovqet_topology"], "three-broker")
+            for key in ("publishers", "rate", "payload_bytes"):
+                self.assertEqual(shape[lane][key], mixed[lane][key])
+            self.assertEqual(shape["replicas"], 1 if lane == "q1" else 3)
+            self.assertEqual(len(RUNNER.shape_lanes(shape)), 1)
 
     def test_core_profile_matches_d01_ceil_and_windows(self):
         shapes = json.loads(RUNNER.PROFILE_FILE.read_text())["shapes"]

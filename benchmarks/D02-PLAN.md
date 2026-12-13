@@ -1,6 +1,6 @@
 # D-02 semantically constrained comparisons — predeclared plan
 
-Status: **MAIN MATRIX PREDECLARED (REVISION 2).** This document predeclares the
+Status: **MAIN MATRIX PREDECLARED (REVISION 3).** This document predeclares the
 D-02 main comparison shapes and semantics. Revision 2 replaces the initial smoke
 shape names with the required N1-low/N1-moderate/N1-fanout/N1-overload/N1-slow and
 N4-mixed main matrix, and records the harness corrections made after independent
@@ -85,11 +85,22 @@ but is a pressure-policy observation, not a sustained sample.
 | N1-overload | same 10p→2s clients, 20,000 msg/s, 256 B, 0.5 s/1 s/2 s | Q0 | Core | Pressure-only; schedule validity and pressure are reported separately. |
 | N1-slow | 1 publisher → 2 subscribers (one 20 ms slow), 500 msg/s, 256 B | Q0 | Core | Pressure-policy observation; not an equivalent drop-credit claim. |
 | N4-mixed | Q0 500/s + Q1 50/s RF1 + Q2 10/s RF3 concurrently, 4p/2s Q0, 10p Q1, 4p Q2, 256 B | D-01 `P4-long-conservative` three-broker lanes | one real three-process NATS cluster with an RF1 Q1 stream and an RF3 Q2 stream, explicit durable consumers, `sync_interval: always` | Delivery may be MATCHED; publication/consumer ACK and durability remain PARTIAL at best. |
+| N4-isolated-rf1 | Q1 only, 10 producers → 1 durable group, 50 msg/s, 256 B | D-01 `P2` three-broker context with idle Q2 voters | three-process NATS cluster with only the RF1 Q1 stream active, explicit durable consumer | Isolated Q1/RF1 final profile; delivery may be MATCHED, ACK/durability PARTIAL. |
+| N4-isolated-rf3 | Q2 only, 4 producers → 1 durable group, 10 msg/s, 256 B | D-01 `P3` three-voter Q2 | three-process NATS cluster with only the RF3 Q2 stream active, explicit durable consumer | Isolated Q2/RF3 final profile; delivery may be MATCHED, ACK/durability PARTIAL. |
 
 `N4-mixed` is one concurrent workload on one NATS cluster. The RF1 and RF3 streams,
 consumers, cluster placement and post-SIGKILL recovery are independently checked and
 reported. The analogous Rovqet lanes are Q0 + Q1 + Q2 on the same three-broker
 topology.
+
+`N4-isolated-rf1` and `N4-isolated-rf3` are the required final isolated 25 s × 3-seed
+points. They use the same producer counts, rates and payloads as the corresponding
+mixed lanes. Both use three real processes for the NATS cluster and a three-process
+Rovqet context, so process count is matched to mixed. The remaining topology confound
+is explicit: RF1 is a single-replica stream on a three-node cluster (not a single
+process), and the isolated Rovqet Q1 context has idle Q2 voters. Isolated-vs-mixed
+p99 is reported for the same lane, rate and payload; it is an observation, not an
+attribution to isolation alone.
 
 Historical smoke-only definitions (`N2`, `N3`, `N5`, `M1`) remain in
 `d02-profiles.json` with `historical_smoke_only=true` and are never selected by the
@@ -283,7 +294,7 @@ progress were observed. That smoke does not execute or claim the 5 s/25 s/12 s,
 three-seed main matrix.
 
 The revision-2 main matrix is retained in
-[evidence/d02-semantic-comparison/REPORT.md](evidence/d02-semantic-comparison/REPORT.md).
+[evidence/d02-nats-comparison/REPORT.md](evidence/d02-nats-comparison/REPORT.md).
 It ran N1-low/moderate/fanout/overload/slow and N4-mixed with three seeds. Sustained
 N1 delivery was MATCHED, N1 pressure shapes were retained as pressure-only, and N4
 mixed delivery was MATCHED with publication/consumer/durability PARTIAL and actual
@@ -322,7 +333,18 @@ review; the historical initial smoke report remains unchanged:
   streams. N2/N3/N5/M1 are historical smoke definitions only.
 - The earlier M1 smoke-only evidence remains historical and is not relabelled.
 
-## 11. Execution order
+## 11. Revision 3 isolated final profiles
+
+Revision 3 adds the two final isolated profiles before collection:
+`N4-isolated-rf1` (Q1 10p/50/s/256 B, RF1, three real processes and three Rovqet
+contexts) and `N4-isolated-rf3` (Q2 4p/10/s/256 B, RF3, three real processes and
+three Rovqet voters). Both use 5 s warm-up, 25 s measured, 12 s drain and seeds
+42/43/44. They reuse the corrected scheduler, exact histograms, Linux sampler,
+post-SIGKILL restart and replay checks. The isolated-vs-mixed comparison uses the
+same lane p99 (offer→receipt, successful publication ACK, receipt→consumer ACK) and
+discloses the RF1 single-replica-on-three-process topology and idle-Q2-voter context.
+
+## 12. Execution order
 
 1. Initial harness unit/negative fixtures.
 2. Pinned provenance/config validation independently of API success.

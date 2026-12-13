@@ -174,17 +174,22 @@ N1-fanout, N1-overload, N1-slow and N4-mixed, with three seeds and 5 s warm-up /
 measured / 12 s drain (N1-overload uses its declared shorter pressure window). N1 uses
 the proven `run_q0.py` Core runner. N4-mixed runs Q0 500/s + Q1 50/s RF1 + Q2 10/s RF3
 concurrently on one real three-process NATS cluster and the analogous Rovqet P4 lanes.
-The earlier N2/N3/N5/M1 smoke definitions are retained as historical only.
+Revision 3 also runs isolated `N4-isolated-rf1` and `N4-isolated-rf3` at the same
+25 s × 3 seeds and same lane rates/clients/payloads, with the RF1 three-process/idle-Q2
+topology confound disclosed. The earlier N2/N3/N5/M1 smoke definitions are historical.
 
 ```sh
 cargo build --release --locked -p rovqet-testkit --bins
 python3 benchmarks/run_d02.py --shapes N1-low,N1-moderate,N1-fanout,N1-overload,N1-slow,N4-mixed \
   --repetitions 3 --output benchmarks/results/d02-main \
   --nats-server /tmp/rovqet-nats-server-2.11.10 --verify-release
+python3 benchmarks/run_d02.py --shapes N4-isolated-rf1,N4-isolated-rf3 \
+  --repetitions 3 --output benchmarks/results/d02-isolated \
+  --nats-server /tmp/rovqet-nats-server-2.11.10 --verify-release
 ```
 
 The executed revision-2 main matrix is retained in
-[evidence/d02-semantic-comparison/REPORT.md](evidence/d02-semantic-comparison/REPORT.md).
+[evidence/d02-nats-comparison/REPORT.md](evidence/d02-nats-comparison/REPORT.md).
 The earlier initial smoke remains in [evidence/d02-initial-smoke/REPORT.md](evidence/d02-initial-smoke/REPORT.md).
 This is exploratory research, not D-03 or a production/H1/PERF/VAL-01 claim. JetStream
 stores must be on a checked persistent mount; each node's effective

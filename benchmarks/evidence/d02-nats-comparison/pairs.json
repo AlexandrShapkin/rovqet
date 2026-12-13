@@ -262,5 +262,97 @@
     ],
     "repetition": 3,
     "seed": 44
+  },
+  {
+    "profile": "N4-isolated-rf1",
+    "metric_delivery": "MATCHED",
+    "publication_ack": "PARTIAL",
+    "consumer_ack": "PARTIAL",
+    "replication_factor": "MATCHED",
+    "durability": "PARTIAL",
+    "reasons": [
+      "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+      "double-ACK confirms server processing; consumer state persistence is asynchronous",
+      "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+    ],
+    "repetition": 1,
+    "seed": 42
+  },
+  {
+    "profile": "N4-isolated-rf1",
+    "metric_delivery": "MATCHED",
+    "publication_ack": "PARTIAL",
+    "consumer_ack": "PARTIAL",
+    "replication_factor": "MATCHED",
+    "durability": "PARTIAL",
+    "reasons": [
+      "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+      "double-ACK confirms server processing; consumer state persistence is asynchronous",
+      "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+    ],
+    "repetition": 2,
+    "seed": 43
+  },
+  {
+    "profile": "N4-isolated-rf1",
+    "metric_delivery": "MATCHED",
+    "publication_ack": "PARTIAL",
+    "consumer_ack": "PARTIAL",
+    "replication_factor": "MATCHED",
+    "durability": "PARTIAL",
+    "reasons": [
+      "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+      "double-ACK confirms server processing; consumer state persistence is asynchronous",
+      "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+    ],
+    "repetition": 3,
+    "seed": 44
+  },
+  {
+    "profile": "N4-isolated-rf3",
+    "metric_delivery": "MATCHED",
+    "publication_ack": "PARTIAL",
+    "consumer_ack": "PARTIAL",
+    "replication_factor": "MATCHED",
+    "durability": "PARTIAL",
+    "reasons": [
+      "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+      "double-ACK confirms server processing; consumer state persistence is asynchronous",
+      "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+    ],
+    "repetition": 1,
+    "seed": 42
+  },
+  {
+    "profile": "N4-isolated-rf3",
+    "metric_delivery": "MATCHED",
+    "publication_ack": "PARTIAL",
+    "consumer_ack": "PARTIAL",
+    "replication_factor": "MATCHED",
+    "durability": "PARTIAL",
+    "reasons": [
+      "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+      "double-ACK confirms server processing; consumer state persistence is asynchronous",
+      "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+    ],
+    "repetition": 2,
+    "seed": 43
+  },
+  {
+    "profile": "N4-isolated-rf3",
+    "metric_delivery": "MATCHED",
+    "publication_ack": "PARTIAL",
+    "consumer_ack": "PARTIAL",
+    "replication_factor": "MATCHED",
+    "durability": "PARTIAL",
+    "reasons": [
+      "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+      "double-ACK confirms server processing; consumer state persistence is asynchronous",
+      "post-restart fetch returned a redelivery; ack floor remained complete",
+      "SIGKILL/restart survival on the same store is not a per-ACK fsync proof",
+      "post-restart fetch returned a redelivery; this is recorded, not classified as lost ack progress"
+    ],
+    "repetition": 3,
+    "seed": 44
   }
 ]
