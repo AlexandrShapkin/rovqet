@@ -69,7 +69,7 @@ def replay_core(run_dir, testkit, root):
         outcome = "UNEXPECTED_DIVERGENCE"
     elif result.returncode == 0:
         outcome = "PASS"
-    elif "original run was INVALID" in result.stderr and read_json(summary).get("status") == "PRESSURE_ONLY":
+    elif "original run was INVALID" in result.stderr and read_json(run_dir / "run.json").get("status") == "PRESSURE_ONLY":
         outcome = "EXPECTED_INVALID_PRESSURE"
     else:
         outcome = "UNEXPECTED_DIVERGENCE"
@@ -90,6 +90,7 @@ def replay_core(run_dir, testkit, root):
         "stderr": result.stderr.strip(),
         "outcome": outcome,
         "summary_status": read_json(summary).get("status"),
+        "root_run_status": read_json(run_dir / "run.json").get("status"),
         "corrected_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
     }
     (run_dir / "replay-correction.json").write_text(json.dumps(correction, indent=2) + "\n")
