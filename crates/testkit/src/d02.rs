@@ -744,7 +744,9 @@ pub fn reconcile(events: &[D02Event], evidence: &D02Evidence) -> Result<D02Repor
                             ));
                         }
                         accum.stored += 1;
-                        accum.ack_latency.record(*at_ns - sent);
+                        if offer.measured {
+                            accum.ack_latency.record(*at_ns - sent);
+                        }
                     }
                     (_, D02AckKind::Rejected) => accum.rejected += 1,
                     (_, D02AckKind::Unknown) => accum.unknown += 1,
@@ -1679,6 +1681,11 @@ mod tests {
         assert_eq!(report.comparability.consumer_ack, "PARTIAL");
         assert_eq!(report.comparability.durability, "PARTIAL");
         assert_eq!(report.comparability.replication_factor, "MATCHED");
+        let q1 = report.lanes.get("q1").unwrap();
+        assert_eq!(q1.offered_measured, 20);
+        assert_eq!(q1.ack_latency.count, 20);
+        assert_eq!(q1.e2e_latency.count, 20);
+        assert_eq!(q1.consumer_ack_latency.count, 20);
     }
 
     #[test]
@@ -2034,5 +2041,22 @@ mod tests {
                 .iter()
                 .any(|reason| reason.contains("exceeds threshold"))
         );
+    }
+    #[test]
+    fn puback_histogram_excludes_warmup_and_counts_measured_successes() {
+        let cfg = config();
+        let mut rows = events(&cfg);
+        let warmup_ack = rows
+            .iter()
+            .position(|event| matches!(event, D02Event::Ack { id, .. } if *id == 0))
+            .unwrap();
+        if let D02Event::Ack { at_ns, .. } = &mut rows[warmup_ack] {
+            *at_ns += 5_000_000_000;
+        }
+        let report = reconcile(&rows, &evidence(&cfg)).unwrap();
+        let q1 = report.lanes.get("q1").unwrap();
+        assert_eq!(q1.offered_measured, 20);
+        assert_eq!(q1.ack_latency.count, 20);
+        assert!(q1.ack_latency.max_ns.unwrap() < 1_000_000_000);
     }
 }
