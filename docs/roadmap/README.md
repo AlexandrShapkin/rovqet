@@ -60,10 +60,13 @@ No mandatory issues, PRs, external approval or fixed review chain. Agents work d
 D0 architecture and agent preparation are **DONE** (source fidelity checked and documentation CI passed). R0-01 Rust workspace and A-01 protocol codec are **DONE** with passing Rust CI (22 tests). A-02/A-03 and the Q0 resource, overflow and SDK-credit slices are implemented with
 real socket tests; exact completion evidence is in tasks.json. R0-02 independent load/oracle and R0-03 pinned NATS Core baseline are DONE. The
 [comparative exploratory report](../../benchmarks/evidence/nats-438fa0c/REPORT.md)
-retains semantic differences, invalid runs and per-run distributions. A-07 has
-[measured exploratory evidence](../../benchmarks/evidence/q0-f9221b3/REPORT.md)
-but remains IN_PROGRESS for the safe10k-session and non-generator-limited capacity cases. No measured
-production throughput or density/SLO claim is made. A generated plan is not a test result.
+retains semantic differences, invalid runs and per-run distributions. A-07 is **DONE**:
+the [exploratory workload evidence](../../benchmarks/evidence/q0-f9221b3/REPORT.md)
+covers 1:1, 1:1000, N:N, slow/credit-starved and oversubscription, and the
+[2708c7c density addendum](../../benchmarks/evidence/a07-2708c7c/REPORT.md)
+completes the safe 10,000-session idle smoke plus bounded controlled-rate points.
+Maximum sustainable rate, production PERF/H1/VAL-01 and density/SLO claims remain
+explicitly unfinished. A generated plan is not a test result.
 
 ## Work package ownership rule
 

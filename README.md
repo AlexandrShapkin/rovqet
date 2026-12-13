@@ -121,7 +121,8 @@ quotas apply to global/node, tenant and topic domains at admission and again at
 socket delivery. Defaults are 256 MiB/s and 1,000,000 deliveries/s per domain,
 with a one-second token-bucket burst; per-topic overrides are supported.
 Protected control traffic has its separate bounded reserve. These prototype
-settings await calibration in R0-02/A-07 and are not measured throughput claims.
+settings remain experimental bounds awaiting future capacity calibration and are
+not measured throughput claims.
 
 The overload state is observable through `Broker::overload_state()`: occupancy
 enters PRESSURE at 70% and SHED at 90%; recovery uses 65%/50% thresholds and a
@@ -150,11 +151,14 @@ overload transitions and ingress TTL/unsubscribe/shutdown drops. Outstanding
 usage and active session/subscription counts are exposed for resource tests.
 Successful socket writes do not prove SDK receipt. The independent load/oracle (R0-02) is implemented. Build and run its reusable
 profiles using [benchmark instructions](benchmarks/README.md). The
-[exploratory Q0 evidence](benchmarks/evidence/q0-f9221b3/REPORT.md) records three
-repetitions, real sessions through4,096, all raw histogram distributions and
-explicit limits. A-07 remains IN_PROGRESS:10k sessions exceeded the safety
-budget, and overload runs exposed generator pressure rather than establishing
-maximum sustainable broker throughput.
+[exploratory Q0 evidence](benchmarks/evidence/q0-f9221b3/REPORT.md) records the
+earlier A-F workload matrix through 4,096 real sessions, all raw histogram
+distributions and explicit limits. The
+[A-07 density addendum](benchmarks/evidence/a07-2708c7c/REPORT.md) records three
+10,000-session idle repetitions plus bounded 5,000/s and 10,000/s offered points.
+Maximum sustainable broker throughput and production PERF/H1/VAL-01 remain
+explicitly unfinished; the short controlled windows do not establish a
+sustainable region.
 
 Controlled density experiments may set `--max-connections` explicitly. The default
 remains1,024; limits above it require `--connection-budget-bytes` covering the

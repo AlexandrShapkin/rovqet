@@ -356,7 +356,7 @@
         "A-06",
         "R0-02"
       ],
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "architecture": "14",
       "proof": "Raw Q0 load evidence with process/kernel memory and p99",
       "paths": [
@@ -367,7 +367,7 @@
         "measurement_source_commit": "f9221b3",
         "verification": "Executed all safe A-F profiles with3 repetitions, seeds42/43/44, separate real release broker/generator processes.36 COMPLETE and3 NOT_RUN10k entries; all36 completed JSONL traces independently replayed and all oracle aggregates matched. Basic1p1s delivered1000/1000, fanout1p1000s delivered20000/20000,100p10s delivered10000/10000 per repetition. Real idle sweep128/512/1024/2000/4096 authenticated sessions with no failed attempts. Corrected runs had zero duplicates, corruption, scoped inversions or unknown outcomes. Slow/credit-starved and overload cases explicitly account for missing admitted copies, broker drops/TTL, rejects and generator queue shedding.",
         "test_command": "CARGO_HOME=/tmp/rovqet-cargo cargo build --release --locked -p rovqet-server -p rovqet-testkit; python3 benchmarks/run_q0.py --output benchmarks/results/q0-f9221b3 --repetitions 3; target/release/rovqet-testkit replay --run <each36 COMPLETE generator dir>; python3 benchmarks/export_q0.py --source benchmarks/results/q0-f9221b3 --output benchmarks/evidence/q0-f9221b3",
-        "observed_result": "36 valid exploratory collections,3 NOT_RUN10k due conservative13,803,520,000-byte connection envelope exceeding75%available memory. Maximum tested4096 real authenticated sessions; peak broker RSS35.32-35.63MiB and4106FDs. Baseline physical rates~1000/s1:1 and~20000/s1:1000; all percentile distributions retained rather than averaged.81 Rust tests and10 Python tests PASS; independent SDK process smoke and archived/live trace replays PASS.",
+        "observed_result": "36 valid exploratory collections,3 NOT_RUN10k due conservative13,803,520,000-byte connection envelope exceeding75%available memory. Maximum tested4096 real authenticated sessions; peak broker RSS35.32-35.63MiB and4106FDs. Baseline physical rates~1000/s1:1 and~20000/s1:1000; all percentile distributions retained rather than averaged.81 Rust tests and10 Python tests PASS; independent SDK process smoke and archived/live trace replays PASS. Historical:f9221b3 record; the10k NOT_RUN is superseded only for the2708c7c host state by density_10k_2026_12_13.",
         "artifacts": [
           "benchmarks/evidence/q0-f9221b3/REPORT.md",
           "benchmarks/evidence/q0-f9221b3/results.json",
@@ -375,13 +375,35 @@
           "benchmarks/evidence/q0-f9221b3/latency-distributions.jsonl.gz",
           "benchmarks/evidence/q0-f9221b3/resources.jsonl.gz"
         ],
-        "limitations": "A-07 remains incomplete: safe10k-session environment is unavailable; generator peak~392%CPU/four-worker runtime and offer lateness~96ms limit overload capacity interpretation. No maximum sustainable broker rate or production PERF/H1/VAL-01 PASS. Kernel socket/network counters are namespace aggregates; exclusive broker kernel-memory/ingress and cgroup quotas UNAVAILABLE. Short exploratory repetitions, not soak. Full rawevents retained locally ignored with SHA256 index, representative full trace committed.",
+        "limitations": "Contract met on host state2708c7c: the safe10k-session smoke now COMPLETEs and the prior A-F workload evidence still covers1:1,1:1000,N:N,slow/credit-starved,oversubscription and burst cases. Maximum sustainable broker rate and production PERF/H1/VAL-01 remain explicitly unfinished and unclaimed; the controlled5k/s and10k/s points are one-second exploratory windows, not a capacity curve, and their non-monotonic shedding is reported rather than smoothed. Kernel socket/network counters are namespace aggregates; exclusive broker kernel-memory/ingress and cgroup quotas UNAVAILABLE. Short exploratory repetitions, not soak. Full raw events retained locally ignored with SHA256 index; representative trace and exact distributions committed.",
         "correctness_finding": "Initial E-slow run on942f4ef INVALID with52 inversions. Narrow f9221b3 gate-scan FIFO fix plus deterministic transport regression; complete matrix rerun after fix. Original failure evidence retained before-fix/.",
         "comparative_followup": {
           "source_commit": "438fa0c",
           "artifact": "benchmarks/evidence/nats-438fa0c/REPORT.md",
-          "result": "Repeated matched-config Core/Q0 subset,69 successful replays across66 COMPLETE+3 generator-limited Rovqet runs;3 NATS overload evidence failures retained INVALID. Controlled5k/s and10k/s offer schedules maintained, but Rovqet quota/drop results and differing Core buffering prevent a general service-capacity claim. Current safe idle maxima2000 Rovqet/1024 NATS, not actual capacity limits. Prior4096 evidence preserved.10k remains NOT_RUN; A-07 remains IN_PROGRESS."
-        }
+          "result": "Repeated matched-config Core/Q0 subset,69 successful replays across66 COMPLETE+3 generator-limited Rovqet runs;3 NATS overload evidence failures retained INVALID. Controlled5k/s and10k/s offer schedules maintained, but Rovqet quota/drop results and differing Core buffering prevent a general service-capacity claim. Current safe idle maxima2000 Rovqet/1024 NATS, not actual capacity limits. Prior4096 evidence preserved. Historical: the10k NOT_RUN recorded there is retained unchanged and is superseded only for the2708c7c host state by density_10k_2026_12_13."
+        },
+        "density_10k_2026_12_13": {
+          "source_commit": "2708c7c8bf5f368324badc9a4fe404e51062848c",
+          "artifact": "benchmarks/evidence/a07-2708c7c/REPORT.md",
+          "safety_admission": "Existing guard:10000*1,380,352=13,803,520,000-byte envelope must fit75% of MemAvailable. Archived run-start MemAvailable24,638,578,688-24,739,328,000 bytes; review exact-minimum24,638,500,288 bytes (78,400 below archived r3 sample, different sampling instant). 75% is18,478,875,216-18,554,496,000 bytes > envelope under either figure; no cgroup memory limit present. No envelope, cap, listener or safety rule changed.",
+          "result": "3/3 COMPLETE, seeds42/43/44. Actual authenticated10,000/10,000 with0 failed attempts each; setup3,868-4,093 conn/s; hold3s; broker peak RSS105.81-106.30MiB; peak FDs10,010; broker mean CPU31.7-33.4% (100ms peak interval151.6-192.9%); generator mean CPU35.8-36.7%. Kernel TCP socket memory700,416-1,748,992 bytes (0.67-1.67MiB) sampled max is a namespace aggregate, not broker-exclusive. All3 traces independently replayed PASS; no duplicates/corruption/unknown/ordering violations."
+        },
+        "controlled_rate_2026_12_13": {
+          "source_commit": "2708c7c8bf5f368324badc9a4fe404e51062848c",
+          "artifact": "benchmarks/evidence/a07-2708c7c/REPORT.md",
+          "result": "6/6 COMPLETE, seeds42/43/44, valid generator and no saturation reason. Metrics distinguished: runner saturation guard uses (n-1)/offer_secs, archived throughput.offered_per_sec uses n/offer_secs, and delivered ratios use delivered/offered. At requested5,000/s: archived offered5,003.665-5,003.912/s, saturation metric5,002.7-5,002.9/s, admitted5,000/5,000, rejected0, client-shed0, delivered3,311-3,887/5,000 (66.22-77.74%), all missing1,113-1,689 broker DROP_NEWEST, active delivery goodput3,287.17-3,804.63/s (delivered/active_measured_secs1.0072-1.0218s), full observation/drain rate1,103.44-1,294.77/s; E2E p9968.478-76.373ms, ACK p991.325-1.420ms. At requested10,000/s: archived offered9,990.134-10,009.841/s, saturation metric9,989.1-10,008.8/s, admitted10,000/10,000, rejected0, client-shed0, delivered9,973-10,000/10,000 (99.73-100.00%),0-27 broker DROP_NEWEST, active delivery goodput9,895.31-10,003.87/s (active_measured_secs0.9996-1.0079s), full observation/drain rate3,323.03-3,332.30/s; E2E p991.933-12.856ms, ACK p990.507-0.640ms. The two points are non-monotonic and each is only three ~1s trials; no sustainable region, maximum rate or capacity boundary is inferred and the broker was not optimized."
+        },
+        "latest_verification": "On2708c7c: cargo fmt exit0; cargo test --workspace --locked417 passed/0 failed/0 ignored across57 test binaries;22 Python benchmark tests OK; release broker/testkit built with--locked; 9/9 new generator JSONL traces independently replayed and matched every oracle aggregate. Full raw run dirs retained in ignored benchmarks/results/a07-2708c7c; benchmarks/evidence/a07-2708c7c has REPORT.md, results.json, source-index.json, all45 exact latency distributions, resources and representative idle events with SHA256SUMS.",
+        "latest_test_command": "CARGO_HOME=/tmp/rovqet-cargo cargo build --release --locked -p rovqet-server -p rovqet-testkit; python3 benchmarks/run_q0.py --profiles D-idle-10000 --repetitions 3 --seed 42 --output /tmp/opencode/a07-20261213/d-idle-10000 --timeout 300; python3 benchmarks/run_q0.py --profiles F-controlled-5000,F-controlled-10000 --repetitions 3 --seed 42 --output /tmp/opencode/a07-20261213/f-controlled --timeout 300; target/release/rovqet-testkit replay --run <each generator dir>; CARGO_HOME=/tmp/rovqet-cargo cargo test --workspace --locked; python3 -m unittest discover -s benchmarks -p 'test_*.py'; python3 benchmarks/export_q0.py --source benchmarks/results/a07-2708c7c --output benchmarks/evidence/a07-2708c7c --representative D-idle-10000-r1",
+        "latest_artifacts": [
+          "benchmarks/evidence/a07-2708c7c/REPORT.md",
+          "benchmarks/evidence/a07-2708c7c/results.json",
+          "benchmarks/evidence/a07-2708c7c/source-index.json",
+          "benchmarks/evidence/a07-2708c7c/latency-distributions.jsonl.gz",
+          "benchmarks/evidence/a07-2708c7c/resources.jsonl.gz",
+          "benchmarks/evidence/a07-2708c7c/representative-events.jsonl.gz",
+          "benchmarks/evidence/a07-2708c7c/SHA256SUMS"
+        ]
       }
     },
     {
