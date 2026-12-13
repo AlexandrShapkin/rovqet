@@ -1,6 +1,6 @@
 # D-02 semantically constrained comparison — revision 4 corrected matrix
 
-Status: **REVISION-4 CORRECTED MATRIX EXECUTED, NOT PUSHED, D-02 NOT DONE.**
+Status: **REVISION-4 CORRECTED MATRIX; D-02 DONE (EXPLORATORY).**
 This is exploratory loopback research on one host. Three repetitions per point are a
 deterministic exploratory check, not a confidence interval or statistical-power
 calculation. D-03 has not started; no public ingress or production optimization was

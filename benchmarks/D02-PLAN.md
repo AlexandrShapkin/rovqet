@@ -1,6 +1,6 @@
 # D-02 semantically constrained comparisons — predeclared plan
 
-Status: **MAIN AND ISOLATED MATRIX EXECUTED (REVISION 4).** This document predeclares the
+Status: **D-02 DONE (EXPLORATORY, REVISION 4).** This document predeclares the
 D-02 main comparison shapes and semantics. Revision 2 replaces the initial smoke
 shape names with the required N1-low/N1-moderate/N1-fanout/N1-overload/N1-slow and
 N4-mixed main matrix, and records the harness corrections made after independent
@@ -368,5 +368,6 @@ pressure-invalid.
    SIGKILL/restart and stored digest/ack-floor reconciliation.
 5. Mixed Core + JetStream smoke.
 6. The three-seed 25 s main and isolated matrices were executed and retained at
-   `benchmarks/evidence/d02-nats-comparison/`; D-02 remains pending read-only review
-   and is not marked DONE. No D-03 or production claim is made.
+   `benchmarks/evidence/d02-nats-comparison/`; D-02 is marked DONE (exploratory) after
+   the evaluator rework and clean-source replay audit. No D-03 or production claim is
+   made.

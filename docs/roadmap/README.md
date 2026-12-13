@@ -76,6 +76,17 @@ production claim. P5 full scheduler CONTROL/BULK isolation remains NOT_RUN. The
 2,000-session P6 contrast and three-seed repetitions are exploratory, not a 10k
 density or statistical-confidence result.
 
+D-02 is **DONE** as an exploratory semantically constrained comparison: the
+[canonical evidence bundle](../../benchmarks/evidence/d02-nats-comparison/REPORT.md)
+keeps Core `PublishedUnconfirmed`, JetStream `STORED_ACK`, Rovqet `COMMITTED_LOCAL`/
+`COMMITTED_QUORUM` and confirmed consumer ACK separate. It covers N1
+low/moderate/fanout/overload/slow, N4-mixed and isolated RF1/RF3 finals at 25 s × 3
+seeds. The 48-side replay audit reports 38 PASS and 10 expected pressure-invalid
+outcomes, with raw journals unchanged. Publication/consumer ACK and durability remain
+PARTIAL because no external per-ACK fsync/quorum proof exists; the original D-02
+measurement-time source bytes are UNVERIFIED and the RF1 topology confound is
+explicit. D-03 has not started.
+
 ## Work package ownership rule
 
 A work package describes input contracts, implementation steps, files, tests, and done conditions. If a narrow unforeseen design gap blocks it, update the precise architecture chapter and test and then implement; do not reopen the project-wide design from scratch.

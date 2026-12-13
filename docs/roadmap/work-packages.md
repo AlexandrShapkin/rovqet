@@ -122,7 +122,7 @@ start C-07; the remaining migration/fault matrix is still unproven.
 
 **D-01 — Resource/scheduling measurement** (depends A-07,B-07,C-07). Measure process+socket RAM per connection, CPU, Q0/Q1/Q2 p99, physical fan-out, fsync/quorum overhead and CONTROL isolation under mixed load. Proof: exact reproducible profile, raw histograms.
 
-**D-02 — Semantically constrained comparisons** (depends D-01,R0-03). NATS Core and JetStream versus Rovqet with matched ACK/durability/RF/TLS/recipients where possible. If no equivalent baseline, state semantic delta. Proof: honesty checker covers offered/admitted/committed/delivered and rejects/drops.
+**D-02 — Semantically constrained comparisons** (depends D-01,R0-03). **DONE (exploratory).** NATS Core and JetStream versus Rovqet with matched ACK/durability/RF/TLS/recipients where possible. If no equivalent baseline, state semantic delta. Proof: honesty checker covers offered/admitted/committed/delivered and rejects/drops. Evidence: `benchmarks/evidence/d02-nats-comparison/REPORT.md`; 48-side replay coverage 38 PASS and 10 expected pressure-invalid; publication/consumer ACK and durability remain PARTIAL.
 
 **D-03 — MVP verdict** (depends D-02). Summarize whether design demonstrates differentiated value, observed limitations, likely bottlenecks and next constraints. Explicit 'concept failed/inconclusive' is acceptable scientific outcome. Do not declare production SLO certification.
 
