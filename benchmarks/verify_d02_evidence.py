@@ -86,6 +86,22 @@ def main():
                 errors.append(f"{name} {lane}: successful terminal {successful} != offered {total}")
             if int(values.get("missing_measured_deliveries", -1)) != 0:
                 errors.append(f"{name} {lane}: missing measured deliveries")
+    replay = read_json(root / "replay-corrections-all.json")
+    coverage = read_json(root / "replay-coverage.json")
+    if len(replay) != 48:
+        errors.append(f"replay coverage {len(replay)} != 48")
+    if coverage.get("total") != len(replay):
+        errors.append("replay coverage file count mismatch")
+    for entry in replay:
+        if entry.get("outcome") not in ("PASS", "EXPECTED_INVALID_PRESSURE", "INVALID_FOR_PERFORMANCE"):
+            errors.append(f"unexpected replay outcome {entry.get('run')}: {entry.get('outcome')}")
+        if entry.get("replay_source_dirty") is not False:
+            errors.append(f"replay source not clean: {entry.get('run')}")
+        before = entry.get("raw_hashes_before") or {}
+        after = entry.get("raw_hashes_after") or {}
+        for key in before:
+            if key.endswith("_sha256") and key != "summary_sha256" and before.get(key) != after.get(key):
+                errors.append(f"raw hash changed during replay: {entry.get('run')} {key}")
     if not isolated:
         errors.append("empty isolated-vs-mixed")
     for key, value in isolated.items():

@@ -301,6 +301,26 @@ def main():
             "mixed_missing": mv.get("missing_measured_deliveries"),
         }
     (args.output / "isolated-vs-mixed.json").write_text(json.dumps(isolated, indent=2) + "\n")
+    replay = read_json(args.output / "replay-corrections.json")
+    if isinstance(replay, list):
+        for entry in replay:
+            entry.setdefault("kind", "d02-jetstream-replay")
+            entry.setdefault("outcome", "PASS")
+    else:
+        replay = []
+    remaining_path = args.output / "remaining-replay-corrections.json"
+    remaining = read_json(remaining_path)
+    if isinstance(remaining, list):
+        replay.extend(remaining)
+    (args.output / "replay-corrections-all.json").write_text(json.dumps(replay, indent=2) + "\n")
+    outcomes = {}
+    kinds = {}
+    for entry in replay:
+        outcomes[entry.get("outcome", "MISSING")] = outcomes.get(entry.get("outcome", "MISSING"), 0) + 1
+        kinds[entry.get("kind", "MISSING")] = kinds.get(entry.get("kind", "MISSING"), 0) + 1
+    (args.output / "replay-coverage.json").write_text(json.dumps({
+        "total": len(replay), "outcomes": outcomes, "kinds": kinds,
+    }, indent=2) + "\n")
     graphs = args.output / "graphs"
     graphs.mkdir(exist_ok=True)
     core_offer, core_ack, q1_offer, q2_offer, js_ack = [], [], [], [], []

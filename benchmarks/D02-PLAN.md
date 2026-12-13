@@ -1,6 +1,6 @@
 # D-02 semantically constrained comparisons — predeclared plan
 
-Status: **MAIN MATRIX PREDECLARED (REVISION 3).** This document predeclares the
+Status: **MAIN AND ISOLATED MATRIX EXECUTED (REVISION 4).** This document predeclares the
 D-02 main comparison shapes and semantics. Revision 2 replaces the initial smoke
 shape names with the required N1-low/N1-moderate/N1-fanout/N1-overload/N1-slow and
 N4-mixed main matrix, and records the harness corrections made after independent
@@ -353,7 +353,11 @@ changed. All nine canonical final JetStream runs were replayed offline with the 
 binary; original oracle outputs are retained as `summary.measurement.json`, corrected
 outputs as `summary.json`, and per-run `replay-correction.json` records the original
 measurement binary and the corrected replay binary/revision. The canonical evidence is
-under `benchmarks/evidence/d02-nats-comparison/`.
+under `benchmarks/evidence/d02-nats-comparison/`. The other 39 sides were replayed
+from clean committed source: 30 Core/Q0 sides (29 PASS, 10 expected pressure-invalid)
+and 9 Rovqet D-01 sides (all PASS), preserving original measurement summaries and
+replay provenance. Aggregate 48-side replay coverage is 38 PASS and 10 expected
+pressure-invalid.
 
 ## 13. Execution order
 
@@ -363,5 +367,6 @@ under `benchmarks/evidence/d02-nats-comparison/`.
 4. Bounded JetStream RF1 and RF3 smoke on checked persistent storage, with explicit
    SIGKILL/restart and stored digest/ack-floor reconciliation.
 5. Mixed Core + JetStream smoke.
-6. Only after independent review of the harness and smoke evidence: the three-seed
-   25 s N1–N5 matrix. This plan does not execute or claim that matrix yet.
+6. The three-seed 25 s main and isolated matrices were executed and retained at
+   `benchmarks/evidence/d02-nats-comparison/`; D-02 remains pending read-only review
+   and is not marked DONE. No D-03 or production claim is made.

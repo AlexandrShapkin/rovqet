@@ -1,4 +1,4 @@
-# D-02 semantically constrained comparison — revision 2 main matrix
+# D-02 semantically constrained comparison — revision 4 corrected matrix
 
 Status: **REVISION-4 CORRECTED MATRIX EXECUTED, NOT PUSHED, D-02 NOT DONE.**
 This is exploratory loopback research on one host. Three repetitions per point are a
@@ -203,10 +203,11 @@ The detailed per-artifact pin table and UNVERIFIED labels are in
   SHA-256; this is **PROVEN**.
 - The Rovqet broker execution SHA-256 `79f1689f…` was reproduced by a clean release
   build at the later commits; broker source bytes are **PROVEN** for that binary.
-- Original D-01/D-02/testkit execution binaries were `e75d24dd…`/`13ccf76c…`/
-  `d85d4be8…`. Clean builds at `47c3daa` and `c4186d1` produced different hashes, so
-  the exact uncommitted harness source bytes at measurement time are **UNVERIFIED**.
-  The execution binary hashes remain recorded in the source manifests.
+- Original D-01 (`e75d24dd…`) and testkit (`d85d4be8…`) execution binaries were
+  reproduced exactly by clean builds at `f997f54`/`8424135`; their compiled source
+  bytes are **PROVEN**. The original D-02 binary (`13ccf76c…`) was not reproduced by
+  later clean builds, so its measurement-time source bytes remain **UNVERIFIED**.
+  Execution binary hashes remain recorded in the source manifests.
 - Python harness source bytes at execution were dirty and not captured;
   **UNVERIFIED**. This does not affect raw journals or the corrected replay inputs.
 
@@ -226,6 +227,17 @@ Corrected replay (offline, no live rerun):
 - Every Q1 corrected PubAck count is 1250 measured successful offers (old 1500 with
   250 warmup); every Q2 count is 250 (old 300 with 50 warmup). Counts reconcile for
   all nine runs.
+- The remaining 39 sides were replayed from clean committed source
+  `e5ebc90fa115feb35366c6f255f380afc4bfd7bf`: 30 Core/Q0 sides and 9 Rovqet D-01
+  durable/mixed sides. Outcomes: 29 PASS and 10 `EXPECTED_INVALID_PRESSURE`; no
+  unexpected divergence. The ten pressure cases were N1-overload/N1-slow sides whose
+  raw JSONL replayed consistently but whose original performance status is
+  invalid-for-performance by declaration. Q0 replay uses testkit `d85d4be8…`; D-01
+  replay uses `e75d24dd…`. D-01 original summaries are preserved as
+  `summary.measurement.json`; corrected outputs are `summary.json`.
+- Aggregate replay coverage is 48 sides: 38 PASS and 10 expected pressure-invalid;
+  raw event/persisted hashes were unchanged for every replay. See
+  `replay-coverage.json` and `replay-corrections-all.json`.
 - Representative p99 corrections: mixed Q1 r3 `1747.424 ms -> 4.391 ms`; isolated RF1
   r3 `923.963 ms -> 3.384 ms`; mixed Q2 r3 `924.834 ms -> 9.880 ms`; mixed Q2 r1
   `8.433 ms -> 7.770 ms`. All tables/graphs below use corrected replay outputs.
@@ -272,8 +284,8 @@ python3 benchmarks/verify_d02_evidence.py
 Observed: formatting passed; `rovqet-testkit` library 37 tests passed (including the
 warmup PubAck parity fixture, schedule validity, RunEnd rejection, multi-lane evidence
 and negative fixtures); full workspace tests passed; release build passed; 36 Python
-benchmark tests passed; `verify_d02_evidence.py` passed 48 runs / 24 pairs / 48
-summaries / 18 checksums. The local bounded CI-shaped RF1/RF3 smoke (0.2 s/0.5 s) also
+benchmark tests passed; `verify_d02_evidence.py` passed with 48 runs / 24 pairs / 48
+summaries and all listed checksums valid. The local bounded CI-shaped RF1/RF3 smoke (0.2 s/0.5 s) also
 completed both sides.
 
 A new `d02-harness` job in `.github/workflows/fast.yml` runs the docs rubric, format,
