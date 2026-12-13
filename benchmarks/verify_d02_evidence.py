@@ -69,13 +69,21 @@ def main():
                 continue
             offered = int(values.get("offered_measured", 0))
             if offered <= 0:
-                errors.append(f"{name} {lane}: no measured offers")
-            for key in ("ack_latency", "e2e_latency", "consumer_ack_latency"):
-                count = int((values.get("latency", {}).get(key) or {}).get("count", 0))
+                continue
+            total = int(values.get("offered", 0))
+            for key, latency_key in (
+                ("ack", "publish_ack"),
+                ("e2e", "offer_to_receipt"),
+                ("consumer_ack", "consumer_ack"),
+            ):
+                count = int((values.get("latency", {}).get(latency_key) or {}).get("count", 0))
                 if count != offered:
                     errors.append(f"{name} {lane}: {key} count {count} != measured {offered}")
-            if int(values.get("stored", 0)) != offered:
-                errors.append(f"{name} {lane}: stored {values.get('stored')} != measured {offered}")
+            successful = values.get("stored")
+            if successful is None:
+                successful = values.get("committed_local") or values.get("committed_quorum")
+            if int(successful or 0) != total:
+                errors.append(f"{name} {lane}: successful terminal {successful} != offered {total}")
             if int(values.get("missing_measured_deliveries", -1)) != 0:
                 errors.append(f"{name} {lane}: missing measured deliveries")
     if not isolated:

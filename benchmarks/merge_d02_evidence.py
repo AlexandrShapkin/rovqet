@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 
@@ -92,7 +93,8 @@ def compact_jetstream(directory):
         }
     return {
         "status": summary.get("valid"),
-        "config": read_json(directory / "run.json").get("config"),
+        "config": read_json(directory / "generator/run.json").get("config")
+        or read_json(directory / "run.json").get("config"),
         "comparability": summary.get("comparability"),
         "second_comparability": summary.get("second_comparability"),
         "evidence": summary.get("evidence"),
@@ -274,9 +276,11 @@ def main():
     for name, data in summaries.items():
         if not name.startswith("N4-isolated"):
             continue
-        shape = name.split("-r")[0]
-        rep = "r" + name.split("-r")[1].split("-")[0]
-        side = "rovqet" if name.endswith("rovqet") else "nats"
+        match = re.match(r"(.+)-r(\d+)-(rovqet|nats)$", name)
+        if not match:
+            continue
+        shape, rep_number, side = match.groups()
+        rep = f"r{rep_number}"
         lane = "q1" if "rf1" in shape else "q2"
         mixed = summaries.get(f"N4-mixed-{rep}-{side}")
         if not mixed:
@@ -301,9 +305,13 @@ def main():
     graphs.mkdir(exist_ok=True)
     core_offer, core_ack, q1_offer, q2_offer, js_ack = [], [], [], [], []
     for name, data in summaries.items():
-        shape = name.rsplit("-r", 1)[0]
-        rep = "r" + name.rsplit("-r", 1)[1].split("-")[0] if "-r" in name else ""
-        side = "rovqet" if name.endswith("rovqet") else "nats"
+        match = re.match(r"(.+)-r(\d+)-(rovqet|nats)$", name)
+        if match:
+            shape, rep_number, side = match.groups()
+            rep = f"r{rep_number}"
+        else:
+            shape, rep = name, ""
+            side = "rovqet" if name.endswith("rovqet") else "nats"
         if "oracle" in data:
             offer = (data.get("latency", {}).get("offer_to_receipt") or {}).get("p99_ns")
             if offer:

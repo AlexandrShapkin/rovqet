@@ -74,6 +74,42 @@ jobs:
       - name: Replay NATS independent oracle evidence
         run: target/debug/rovqet-testkit replay --run /tmp/rovqet-nats-ci/A-basic-r1/generator
 
+  d02-harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Documentation and rubric checks
+        run: python3 scripts/check_docs.py
+      - name: Formatting and compile
+        run: |
+          cargo fmt --all -- --check
+          cargo check --workspace --locked
+      - name: Testkit and D-02 oracle/negative fixtures
+        run: |
+          cargo test -p rovqet-testkit --locked
+          python3 -m unittest discover -s benchmarks -p 'test_*.py'
+      - name: Canonical evidence manifests, oracle counts and checksums
+        run: python3 benchmarks/verify_d02_evidence.py
+      - name: Whitespace/diff check
+        run: git diff --check
+      - name: Build representative release smoke binaries
+        run: |
+          python3 benchmarks/install_nats.py
+          cargo build --release --locked -p rovqet-server -p rovqet-testkit -p rovqet-sdk --bins --examples
+      - name: Bounded isolated RF1 smoke
+        run: |
+          python3 benchmarks/run_d02.py --shapes N4-isolated-rf1 --repetitions 1             --warmup-secs 0.2 --steady-secs 0.5 --drain-ms 500             --output /tmp/d02-ci-rf1 --nats-server /tmp/rovqet-nats-server-2.11.10
+      - name: Bounded isolated RF3 smoke
+        run: |
+          python3 benchmarks/run_d02.py --shapes N4-isolated-rf3 --repetitions 1             --warmup-secs 0.2 --steady-secs 0.5 --drain-ms 500             --output /tmp/d02-ci-rf3 --nats-server /tmp/rovqet-nats-server-2.11.10
+
   q2-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 10
