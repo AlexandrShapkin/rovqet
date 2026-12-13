@@ -6,6 +6,8 @@
 #![forbid(unsafe_code)]
 
 pub mod d01;
+pub mod d02;
+pub mod journal;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};

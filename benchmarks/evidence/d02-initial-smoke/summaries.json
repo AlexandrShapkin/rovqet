@@ -1,0 +1,572 @@
+{
+  "N1-r1-rovqet": {
+    "status": "COMPLETE",
+    "note": "idle/unsupported summary absent"
+  },
+  "N1-r1-nats": {
+    "status": "COMPLETE",
+    "oracle": {
+      "offered": 3000,
+      "sent": 3000,
+      "published_unconfirmed": 3000,
+      "admitted": 0,
+      "delivered": 3000,
+      "unique_delivered": 3000,
+      "expected_fanout_deliveries": 0,
+      "unconfirmed_expected_fanout": 3000,
+      "unconfirmed_unreceived": null,
+      "missing_admitted": 0,
+      "duplicates": 0,
+      "corrupt": 0,
+      "unknown": 0,
+      "rejected": 0,
+      "client_dropped": 0
+    }
+  },
+  "N2-r1-rovqet": {
+    "status": "COMPLETE",
+    "note": "idle/unsupported summary absent"
+  },
+  "N2-r1-nats": {
+    "status": "COMPLETE",
+    "oracle": {
+      "offered": 60,
+      "sent": 60,
+      "published_unconfirmed": 60,
+      "admitted": 0,
+      "delivered": 60000,
+      "unique_delivered": 60000,
+      "expected_fanout_deliveries": 0,
+      "unconfirmed_expected_fanout": 60000,
+      "unconfirmed_unreceived": null,
+      "missing_admitted": 0,
+      "duplicates": 0,
+      "corrupt": 0,
+      "unknown": 0,
+      "rejected": 0,
+      "client_dropped": 0
+    }
+  },
+  "N3-r1-rovqet": {
+    "status": "COMPLETE",
+    "note": "idle/unsupported summary absent"
+  },
+  "N3-r1-nats": {
+    "status": "COMPLETE",
+    "oracle": {
+      "offered": 3000,
+      "sent": 3000,
+      "published_unconfirmed": 3000,
+      "admitted": 0,
+      "delivered": 30000,
+      "unique_delivered": 30000,
+      "expected_fanout_deliveries": 0,
+      "unconfirmed_expected_fanout": 30000,
+      "unconfirmed_unreceived": null,
+      "missing_admitted": 0,
+      "duplicates": 0,
+      "corrupt": 0,
+      "unknown": 0,
+      "rejected": 0,
+      "client_dropped": 0
+    }
+  },
+  "N4-r1-rovqet": {
+    "status": true,
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0
+      },
+      "q1": {
+        "offered": 150,
+        "offered_measured": 100,
+        "sent": 150,
+        "admitted": 0,
+        "committed_local": 150,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 150,
+        "delivered_measured": 100,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 150,
+        "offered_per_sec": 49.99504150188385,
+        "max_offer_lateness_ns": 1952010
+      },
+      "q2": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0
+      }
+    }
+  },
+  "N4-r1-nats": {
+    "valid": true,
+    "errors": [],
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ]
+    },
+    "evidence": {
+      "stream_name": "d02-n4-q1",
+      "consumer_name": "d02-n4-consumer-q1",
+      "expected_replicas": 1,
+      "actual_replicas": 1,
+      "cluster_members": 1,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-initial-smoke-final/N4-r1-nats/nats/node1/store/jetstream"
+      ],
+      "pre_last_sequence": 150,
+      "pre_ack_floor": 150,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 150,
+      "post_ack_floor": 150,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": true,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "lanes": {
+      "q1": {
+        "offered": 150,
+        "offered_measured": 100,
+        "sent": 150,
+        "published_unconfirmed": 0,
+        "stored": 150,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 150,
+        "delivered_measured": 100,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "consumer_acked_confirmed": 150,
+        "consumer_acked_measured": 100,
+        "offered_per_sec": 50.011416747661585,
+        "max_offer_lateness_ns": 9463787,
+        "late_offers": 146
+      },
+      "q2": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "published_unconfirmed": 0,
+        "stored": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "consumer_acked_confirmed": 0,
+        "consumer_acked_measured": 0,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0,
+        "late_offers": 0
+      }
+    },
+    "latency_p99_ns": {
+      "q1": {
+        "ack": 3077126,
+        "e2e": 3234669,
+        "consumer_ack": 528182
+      },
+      "q2": {
+        "ack": null,
+        "e2e": null,
+        "consumer_ack": null
+      }
+    }
+  },
+  "N5-r1-rovqet": {
+    "status": true,
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0
+      },
+      "q1": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0
+      },
+      "q2": {
+        "offered": 30,
+        "offered_measured": 20,
+        "sent": 30,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 30,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 30,
+        "delivered_measured": 20,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 30,
+        "offered_per_sec": 9.999424812033391,
+        "max_offer_lateness_ns": 1385965
+      }
+    }
+  },
+  "N5-r1-nats": {
+    "valid": true,
+    "errors": [],
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ]
+    },
+    "evidence": {
+      "stream_name": "d02-n5-q2",
+      "consumer_name": "d02-n5-consumer-q2",
+      "expected_replicas": 3,
+      "actual_replicas": 3,
+      "cluster_members": 3,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-initial-smoke-final/N5-r1-nats/nats/node1/store/jetstream",
+        "benchmarks/results/d02-initial-smoke-final/N5-r1-nats/nats/node2/store/jetstream",
+        "benchmarks/results/d02-initial-smoke-final/N5-r1-nats/nats/node3/store/jetstream"
+      ],
+      "pre_last_sequence": 30,
+      "pre_ack_floor": 30,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 30,
+      "post_ack_floor": 30,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": true,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "lanes": {
+      "q1": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "published_unconfirmed": 0,
+        "stored": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "consumer_acked_confirmed": 0,
+        "consumer_acked_measured": 0,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0,
+        "late_offers": 0
+      },
+      "q2": {
+        "offered": 30,
+        "offered_measured": 20,
+        "sent": 30,
+        "published_unconfirmed": 0,
+        "stored": 30,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 30,
+        "delivered_measured": 20,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "consumer_acked_confirmed": 30,
+        "consumer_acked_measured": 20,
+        "offered_per_sec": 9.999119545947812,
+        "max_offer_lateness_ns": 142207722,
+        "late_offers": 24
+      }
+    },
+    "latency_p99_ns": {
+      "q1": {
+        "ack": null,
+        "e2e": null,
+        "consumer_ack": null
+      },
+      "q2": {
+        "ack": 13265159,
+        "e2e": 20933408,
+        "consumer_ack": 5781896
+      }
+    }
+  },
+  "M1-r1-rovqet": {
+    "status": true,
+    "lanes": {
+      "q0": {
+        "offered": 600,
+        "offered_measured": 400,
+        "sent": 600,
+        "admitted": 600,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 600,
+        "delivered_measured": 400,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "offered_per_sec": 199.98763424831563,
+        "max_offer_lateness_ns": 1218290
+      },
+      "q1": {
+        "offered": 60,
+        "offered_measured": 40,
+        "sent": 60,
+        "admitted": 0,
+        "committed_local": 60,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 60,
+        "delivered_measured": 40,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 60,
+        "offered_per_sec": 19.993973693289004,
+        "max_offer_lateness_ns": 1286250
+      },
+      "q2": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "consumer_acked": 0,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0
+      }
+    }
+  },
+  "M1-r1-nats": {
+    "valid": true,
+    "errors": [],
+    "comparability": {
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ]
+    },
+    "evidence": {
+      "stream_name": "d02-m1-q1",
+      "consumer_name": "d02-m1-consumer-q1",
+      "expected_replicas": 1,
+      "actual_replicas": 1,
+      "cluster_members": 1,
+      "all_members_current": true,
+      "all_nodes_sync_always": true,
+      "all_stores_persistent": true,
+      "effective_store_dirs": [
+        "benchmarks/results/d02-initial-smoke-final/M1-r1-nats/nats/node1/store/jetstream"
+      ],
+      "pre_last_sequence": 60,
+      "pre_ack_floor": 60,
+      "pre_ack_pending": 0,
+      "pre_ack_complete": true,
+      "post_last_sequence": 60,
+      "post_ack_floor": 60,
+      "post_ack_pending": 0,
+      "restart_signal": "SIGKILL",
+      "same_store_dirs": true,
+      "same_sync_mode": true,
+      "post_replication_ok": true,
+      "post_fetch_empty": true,
+      "stored_digest_match": true,
+      "post_messages_preserved": true,
+      "post_ack_floor_not_regressed": true
+    },
+    "lanes": {
+      "q0": {
+        "offered": 600,
+        "offered_measured": 400,
+        "sent": 600,
+        "published_unconfirmed": 600,
+        "stored": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 600,
+        "delivered_measured": 400,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "consumer_acked_confirmed": 0,
+        "consumer_acked_measured": 0,
+        "offered_per_sec": 199.95739935169863,
+        "max_offer_lateness_ns": 9416234,
+        "late_offers": 143
+      },
+      "q1": {
+        "offered": 60,
+        "offered_measured": 40,
+        "sent": 60,
+        "published_unconfirmed": 0,
+        "stored": 60,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 60,
+        "delivered_measured": 40,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "consumer_acked_confirmed": 60,
+        "consumer_acked_measured": 40,
+        "offered_per_sec": 20.000074995153007,
+        "max_offer_lateness_ns": 9425753,
+        "late_offers": 14
+      },
+      "q2": {
+        "offered": 0,
+        "offered_measured": 0,
+        "sent": 0,
+        "published_unconfirmed": 0,
+        "stored": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "missing_measured_deliveries": 0,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "consumer_acked_confirmed": 0,
+        "consumer_acked_measured": 0,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0,
+        "late_offers": 0
+      }
+    },
+    "latency_p99_ns": {
+      "q0": {
+        "ack": 57620,
+        "e2e": 626403,
+        "consumer_ack": null
+      },
+      "q1": {
+        "ack": 2591598,
+        "e2e": 2650685,
+        "consumer_ack": 512300
+      },
+      "q2": {
+        "ack": null,
+        "e2e": null,
+        "consumer_ack": null
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "status": "PREDECLARED_INITIAL_HARNESS_SMOKE_ONLY",
+  "notes": "D-02 shapes are not a production/H1/PERF/VAL-01 qualification. The main N1-N5 matrix is not executed by the initial harness/smoke phase. Core N1-N3 reuse the proven run_q0 runner. N4/N5 use the minimal async-nats 0.39 JetStream adapter and a checked persistent store. Same-host sequential execution; side order alternates by repetition.",
+  "repetitions": 3,
+  "seed": 42,
+  "warmup_secs": 5.0,
+  "steady_secs": 25.0,
+  "drain_ms": 12000,
+  "max_inflight": 2048,
+  "shapes": {
+    "N1": {
+      "description": "1 publisher to 1 subscriber, 1000 msg/s, 256 B",
+      "kind": "core",
+      "rovqet_profile": "A-basic",
+      "nats_profile": "A-basic",
+      "q0": {
+        "publishers": 1,
+        "subscribers": 1,
+        "rate": 1000,
+        "payload_bytes": 256,
+        "check_order": true
+      },
+      "q1": {"rate": 0},
+      "q2": {"rate": 0}
+    },
+    "N2": {
+      "description": "1 publisher to 1000 subscribers, 20 msg/s, 256 B",
+      "kind": "core",
+      "rovqet_profile": "B-fanout",
+      "nats_profile": "B-fanout",
+      "q0": {
+        "publishers": 1,
+        "subscribers": 1000,
+        "rate": 20,
+        "payload_bytes": 256,
+        "check_order": true
+      },
+      "q1": {"rate": 0},
+      "q2": {"rate": 0}
+    },
+    "N3": {
+      "description": "100 publishers to 10 subscribers, 1000 msg/s, 1024 B",
+      "kind": "core",
+      "rovqet_profile": "C-many-to-many",
+      "nats_profile": "C-many-to-many",
+      "q0": {
+        "publishers": 100,
+        "subscribers": 10,
+        "rate": 1000,
+        "payload_bytes": 1024,
+        "check_order": false
+      },
+      "q1": {"rate": 0},
+      "q2": {"rate": 0}
+    },
+    "N4": {
+      "description": "10 producers to 1 durable group, 50 msg/s, 256 B; JetStream RF1 explicit durable consumer",
+      "kind": "jetstream",
+      "rovqet_profile": "P2",
+      "replicas": 1,
+      "q0": {"rate": 0},
+      "q1": {
+        "publishers": 10,
+        "rate": 50,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 32,
+        "max_bytes": 65536
+      },
+      "q2": {"rate": 0}
+    },
+    "N5": {
+      "description": "4 producers to 1 durable group, 10 msg/s, 256 B; JetStream RF3 explicit durable consumer",
+      "kind": "jetstream",
+      "rovqet_profile": "P3",
+      "replicas": 3,
+      "q0": {"rate": 0},
+      "q1": {"rate": 0},
+      "q2": {
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 32,
+        "max_bytes": 65536
+      }
+    },
+    "M1": {
+      "description": "SMOKE ONLY: Core Q0 plus JetStream RF1 durable Q1 on one cluster; not a main N1-N5 result",
+      "kind": "mixed",
+      "evidence_class": "smoke_only",
+      "rovqet_profile": "P4",
+      "replicas": 1,
+      "q0": {
+        "publishers": 2,
+        "subscribers": 1,
+        "rate": 200,
+        "payload_bytes": 256,
+        "check_order": true
+      },
+      "q1": {
+        "publishers": 4,
+        "rate": 20,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 32,
+        "max_bytes": 65536
+      },
+      "q2": {"rate": 0}
+    }
+  }
+}

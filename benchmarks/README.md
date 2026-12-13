@@ -166,6 +166,43 @@ are not executed Q1/Q2 comparisons. Separate store directories, replica counts,
 fsync/commit and consumer-ACK semantics need validation when corresponding Rovqet
 functionality exists. No durable equivalence is claimed here.
 
+## D-02 semantically constrained comparison harness
+
+The initial D-02 harness is predeclared in [D02-PLAN.md](D02-PLAN.md) and
+[d02-profiles.json](d02-profiles.json). N1–N5 use the same host, sequential alternating
+side order, three repetitions and 5 s warm-up / 25 s measured / 12 s drain windows.
+N1–N3 reuse the proven `run_q0.py` Core runner. N4/N5 use the minimal async-nats 0.39
+JetStream adapter and the existing D-01 runner for the Rovqet durable side. A short
+smoke-only `M1` shape runs Core Q0 and JetStream Q1 together.
+
+```sh
+cargo build --release --locked -p rovqet-testkit --bins
+python3 benchmarks/run_d02.py --shapes N1,N4,N5 \
+  --output benchmarks/results/d02-initial \
+  --nats-server /tmp/rovqet-nats-server-2.11.10 --verify-release
+```
+
+This initial harness executes no main matrix by default and makes no D-02 completion
+claim. JetStream stores must be on a checked persistent mount; each node's effective
+`store_dir` from `/jsz?config=true` is recorded, and a tmpfs/ramfs/overlay/unknown
+store fails closed. The existing `nats/jetstream-*.conf` files remain future templates
+and are not used as evidence; their `/tmp` paths are commonly tmpfs on this host.
+
+The raw journal records `published_unconfirmed` for Core local enqueue and `stored`
+for JetStream PubAck separately from Rovqet `ADMITTED`/`COMMITTED_LOCAL`/
+`COMMITTED_QUORUM`. A confirmed JetStream consumer ACK is a double-ACK server
+response, not per-ACK consumer-state fsync. `/proc/<pid>/io`, all cluster members being
+current, and SIGKILL survival are supporting observations only. The runner captures a
+bounded same-store SIGKILL/restart, then reconciles actual stream sequences,
+identities/digests, consumer ack floor and pending count. Missing or unproven actual
+RF/sync/store/restart evidence downgrades the comparison to `PARTIAL` or
+`NOT_COMPARABLE`; the delivered-copy metric can remain `MATCHED` independently.
+
+Source/config anchors for the pinned server are listed in D02-PLAN.md §7. The release
+binary hash, exact version, `go version -m`, release/source archive SHA-256 values,
+per-node config hash, effective `sync_always`/`sync_interval` and store mounts are
+recorded in the manifest before API success is trusted.
+
 ## D-01 mixed-QoS envelope
 
 The bounded exploratory D-01 profiles and their validity criteria are predeclared in

@@ -9,12 +9,9 @@
 use super::LatencyDistribution;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::fs::{File, OpenOptions};
-use std::io::{BufRead, BufReader, BufWriter, Read, Write};
+use std::fs::File;
+use std::io::{BufRead, BufReader, Read};
 use std::path::Path;
-use std::sync::{Arc, Mutex, mpsc};
-use std::thread::{self, JoinHandle};
-use std::time::Duration;
 
 const MAX_EVENT_LINE: u64 = 64 * 1024;
 const MAX_EVENT_RECORDS: usize = 2_000_000;
@@ -1616,117 +1613,8 @@ fn check_records(
     Ok(())
 }
 
-// --- Bounded JSONL writer ------------------------------------------------------
-
-enum LogCommand {
-    Event(D01Event),
-    Finish,
-}
-
-#[derive(Clone)]
-pub struct D01Writer {
-    tx: mpsc::SyncSender<LogCommand>,
-    failure: Arc<Mutex<Option<String>>>,
-    closed: Arc<Mutex<bool>>,
-}
-
-impl D01Writer {
-    pub fn record(&self, event: &D01Event) -> Result<(), String> {
-        let closed = self.closed.lock().unwrap();
-        if *closed {
-            return Err("D-01 JSONL log closed".into());
-        }
-        if let Some(error) = self.failure.lock().unwrap().as_ref() {
-            return Err(error.clone());
-        }
-        self.tx
-            .try_send(LogCommand::Event(event.clone()))
-            .map_err(|error| {
-                let message = format!("D-01 JSONL queue saturated or disconnected: {error}");
-                *self.failure.lock().unwrap() = Some(message.clone());
-                message
-            })
-    }
-}
-
-pub struct D01Log {
-    writer: Option<D01Writer>,
-    thread: Option<JoinHandle<Result<(), String>>>,
-}
-
-impl D01Log {
-    pub fn create(path: impl AsRef<Path>, capacity: usize) -> Result<Self, String> {
-        if capacity == 0 {
-            return Err("zero D-01 evidence queue capacity".into());
-        }
-        let file = OpenOptions::new()
-            .create_new(true)
-            .write(true)
-            .open(path)
-            .map_err(|e| e.to_string())?;
-        let (tx, rx) = mpsc::sync_channel::<LogCommand>(capacity);
-        let failure = Arc::new(Mutex::new(None));
-        let thread = thread::spawn(move || {
-            let mut output = BufWriter::with_capacity(256 * 1024, file);
-            let mut count = 0usize;
-            let mut last = std::time::Instant::now();
-            loop {
-                match rx.recv_timeout(Duration::from_millis(100)) {
-                    Ok(LogCommand::Event(event)) => {
-                        serde_json::to_writer(&mut output, &event).map_err(|e| e.to_string())?;
-                        output.write_all(b"\n").map_err(|e| e.to_string())?;
-                        count += 1;
-                    }
-                    Ok(LogCommand::Finish) => break,
-                    Err(mpsc::RecvTimeoutError::Timeout) => {}
-                    Err(mpsc::RecvTimeoutError::Disconnected) => break,
-                }
-                if count >= 4096 || last.elapsed() >= Duration::from_millis(100) {
-                    output.flush().map_err(|e| e.to_string())?;
-                    count = 0;
-                    last = std::time::Instant::now();
-                }
-            }
-            output.flush().map_err(|e| e.to_string())?;
-            output.get_ref().sync_data().map_err(|e| e.to_string())
-        });
-        Ok(Self {
-            writer: Some(D01Writer {
-                tx,
-                failure,
-                closed: Arc::new(Mutex::new(false)),
-            }),
-            thread: Some(thread),
-        })
-    }
-
-    pub fn writer(&self) -> D01Writer {
-        self.writer.as_ref().expect("finished D-01 log").clone()
-    }
-
-    pub fn finish(mut self) -> Result<(), String> {
-        let writer = self.writer.take().unwrap();
-        {
-            let mut closed = writer.closed.lock().unwrap();
-            *closed = true;
-            let _ = writer.tx.send(LogCommand::Finish);
-        }
-        let failure = writer.failure.clone();
-        let result = self
-            .thread
-            .take()
-            .unwrap()
-            .join()
-            .map_err(|_| "D-01 JSONL writer panicked")?;
-        result?;
-        let error = failure.lock().unwrap().clone();
-        if let Some(error) = error {
-            Err(error)
-        } else {
-            Ok(())
-        }
-    }
-}
+pub type D01Writer = crate::journal::JsonlWriter<D01Event>;
+pub type D01Log = crate::journal::JsonlLog<D01Event>;
 
 #[cfg(test)]
 mod tests {

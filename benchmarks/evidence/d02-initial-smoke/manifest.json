@@ -1,0 +1,355 @@
+{
+  "schema": "rovqet-d02-v1",
+  "git_sha": "75826f37627aafb22b083d72fc3751bd515f2415",
+  "working_tree_dirty": true,
+  "environment": {
+    "utc": "2026-12-13T16:49:06.574807+00:00",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "kernel": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i3-9100F CPU @ 3.60GHz",
+    "logical_cpus": 4
+  },
+  "provenance": {
+    "binary": {
+      "path": "/tmp/rovqet-nats-server-2.11.10",
+      "sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "version": "nats-server: v2.11.10",
+      "build_info": "/tmp/rovqet-nats-server-2.11.10: go1.24.7\n\tpath\tgithub.com/nats-io/nats-server/v2\n\tmod\tgithub.com/nats-io/nats-server/v2\t(devel)\t\n\tdep\tgithub.com/antithesishq/antithesis-sdk-go\tv0.4.3-default-no-op\th1:+OSa/t11TFhqfrX0EOSqQBDJ0YlpmK0rDSiB19dg9M0=\n\tdep\tgithub.com/klauspost/compress\tv1.18.0\th1:c/Cqfb0r+Yi+JtIEq73FWXVkRonBlf0CRNYc8Zttxdo=\n\tdep\tgithub.com/minio/highwayhash\tv1.0.3\th1:kbnuUMoHYyVl7szWjSxJnxw11k2U709jqFPPmIUyD6Q=\n\tdep\tgithub.com/nats-io/jwt/v2\tv2.8.0\th1:K7uzyz50+yGZDO5o772eRE7atlcSEENpL7P+b74JV1g=\n\tdep\tgithub.com/nats-io/nkeys\tv0.4.11\th1:q44qGV008kYd9W1b1nEBkNzvnWxtRSQ7A8BoqRrcfa0=\n\tdep\tgithub.com/nats-io/nuid\tv1.0.1\th1:5iA8DT8V7q8WK2EScv2padNa/rTESc1KdnPw4TC2paw=\n\tdep\tgo.uber.org/automaxprocs\tv1.6.0\th1:O3y2/QNTOdbF+e/dpXNNW7Rx2hZ4sTIPyybbxyNqTUs=\n\tdep\tgolang.org/x/crypto\tv0.42.0\th1:chiH31gIWm57EkTXpwnqf8qeuMUi0yekh6mT2AvFlqI=\n\tdep\tgolang.org/x/sys\tv0.36.0\th1:KVRy2GtZBrk1cBYA7MKu5bEZFxQk4NIDV6RLVcC8o0k=\n\tdep\tgolang.org/x/time\tv0.13.0\th1:eUlYslOIt32DgYD6utsuUeHs4d7AsEYLuIAdg7FlYgI=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=14e2916d9695ed91577bbc3352130aec5d28d253\n\tbuild\tvcs.time=2025-09-30T15:04:56Z\n\tbuild\tvcs.modified=false",
+      "size_bytes": 16680585
+    },
+    "release_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+    "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+    "source_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+    "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+    "remote_verification": {
+      "release_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "release_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "source_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "source_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7"
+    }
+  },
+  "notes": [
+    "Initial D-02 harness; no main N1-N5 campaign claim",
+    "Core publication is PublishedUnconfirmed; JetStream PubAck is Stored, not a Rovqet durable commit",
+    "Consumer double-ACK is server-confirmed, not per-ACK fsync proof",
+    "Post-SIGKILL restart on the same store is a bounded progress observation"
+  ],
+  "runs": [
+    {
+      "shape": "N1",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 7.166803467087448,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "semantics": {
+        "metric_delivery": "MATCHED only when both sides COMPLETE and every measured copy is received",
+        "publication_ack": "NOT_COMPARABLE: NATS Core publish is local enqueue; Rovqet Q0 returns PUB_ACK",
+        "consumer_ack": "NOT_COMPARABLE: no durable consumer in N1-N3",
+        "replication_factor": "NOT_COMPARABLE: Core has no replicated stream; Rovqet Q0 has no RF",
+        "durability": "NOT_COMPARABLE: no durable stream in N1-N3"
+      },
+      "nats_config_sha256": null
+    },
+    {
+      "shape": "N1",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 7.09349247510545,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "semantics": {
+        "metric_delivery": "MATCHED only when both sides COMPLETE and every measured copy is received",
+        "publication_ack": "NOT_COMPARABLE: NATS Core publish is local enqueue; Rovqet Q0 returns PUB_ACK",
+        "consumer_ack": "NOT_COMPARABLE: no durable consumer in N1-N3",
+        "replication_factor": "NOT_COMPARABLE: Core has no replicated stream; Rovqet Q0 has no RF",
+        "durability": "NOT_COMPARABLE: no durable stream in N1-N3"
+      },
+      "nats_config_sha256": "b9bb55a718acd4884e9523fd3f48aef7a82d4297c8ab5fc101c2e9cd1cf353c2"
+    },
+    {
+      "shape": "N2",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 8.65263608796522,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "semantics": {
+        "metric_delivery": "MATCHED only when both sides COMPLETE and every measured copy is received",
+        "publication_ack": "NOT_COMPARABLE: NATS Core publish is local enqueue; Rovqet Q0 returns PUB_ACK",
+        "consumer_ack": "NOT_COMPARABLE: no durable consumer in N1-N3",
+        "replication_factor": "NOT_COMPARABLE: Core has no replicated stream; Rovqet Q0 has no RF",
+        "durability": "NOT_COMPARABLE: no durable stream in N1-N3"
+      },
+      "nats_config_sha256": null
+    },
+    {
+      "shape": "N2",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 10.79276145203039,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "semantics": {
+        "metric_delivery": "MATCHED only when both sides COMPLETE and every measured copy is received",
+        "publication_ack": "NOT_COMPARABLE: NATS Core publish is local enqueue; Rovqet Q0 returns PUB_ACK",
+        "consumer_ack": "NOT_COMPARABLE: no durable consumer in N1-N3",
+        "replication_factor": "NOT_COMPARABLE: Core has no replicated stream; Rovqet Q0 has no RF",
+        "durability": "NOT_COMPARABLE: no durable stream in N1-N3"
+      },
+      "nats_config_sha256": "b9bb55a718acd4884e9523fd3f48aef7a82d4297c8ab5fc101c2e9cd1cf353c2"
+    },
+    {
+      "shape": "N3",
+      "side": "rovqet",
+      "backend": "rovqet",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 7.169887642026879,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "semantics": {
+        "metric_delivery": "MATCHED only when both sides COMPLETE and every measured copy is received",
+        "publication_ack": "NOT_COMPARABLE: NATS Core publish is local enqueue; Rovqet Q0 returns PUB_ACK",
+        "consumer_ack": "NOT_COMPARABLE: no durable consumer in N1-N3",
+        "replication_factor": "NOT_COMPARABLE: Core has no replicated stream; Rovqet Q0 has no RF",
+        "durability": "NOT_COMPARABLE: no durable stream in N1-N3"
+      },
+      "nats_config_sha256": null
+    },
+    {
+      "shape": "N3",
+      "side": "nats",
+      "backend": "nats",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 7.4883960069855675,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "semantics": {
+        "metric_delivery": "MATCHED only when both sides COMPLETE and every measured copy is received",
+        "publication_ack": "NOT_COMPARABLE: NATS Core publish is local enqueue; Rovqet Q0 returns PUB_ACK",
+        "consumer_ack": "NOT_COMPARABLE: no durable consumer in N1-N3",
+        "replication_factor": "NOT_COMPARABLE: Core has no replicated stream; Rovqet Q0 has no RF",
+        "durability": "NOT_COMPARABLE: no durable stream in N1-N3"
+      },
+      "nats_config_sha256": "b9bb55a718acd4884e9523fd3f48aef7a82d4297c8ab5fc101c2e9cd1cf353c2"
+    },
+    {
+      "shape": "N4",
+      "side": "rovqet",
+      "backend": "rovqet-sdk",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 6.150588582037017,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "semantics": {
+        "metric_delivery": "MATCHED only when the durable consumer receives every measured copy",
+        "publication_ack": "COMMITTED_LOCAL (Rovqet durable commit)",
+        "consumer_ack": "CONSUMER_ACK_COMMITTED after the documented durable barrier",
+        "replication_factor": "1",
+        "durability": "Rovqet documented local/quorum barrier"
+      },
+      "nats_config_sha256": null
+    },
+    {
+      "shape": "N4",
+      "side": "nats",
+      "backend": "nats-jetstream",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 7.27130640600808,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "semantics": {
+        "metric_delivery": "MATCHED",
+        "publication_ack": "PARTIAL",
+        "consumer_ack": "PARTIAL",
+        "replication_factor": "MATCHED",
+        "durability": "PARTIAL",
+        "reasons": [
+          "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+          "double-ACK confirms server processing; consumer state persistence is asynchronous",
+          "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+        ]
+      },
+      "nats_config_sha256": null
+    },
+    {
+      "shape": "N5",
+      "side": "rovqet",
+      "backend": "rovqet-sdk",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 7.0612030969932675,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "semantics": {
+        "metric_delivery": "MATCHED only when the durable consumer receives every measured copy",
+        "publication_ack": "COMMITTED_QUORUM (Rovqet durable commit)",
+        "consumer_ack": "CONSUMER_ACK_COMMITTED after the documented durable barrier",
+        "replication_factor": "3",
+        "durability": "Rovqet documented local/quorum barrier"
+      },
+      "nats_config_sha256": null
+    },
+    {
+      "shape": "N5",
+      "side": "nats",
+      "backend": "nats-jetstream",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 17.88072901801206,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "semantics": {
+        "metric_delivery": "MATCHED",
+        "publication_ack": "PARTIAL",
+        "consumer_ack": "PARTIAL",
+        "replication_factor": "MATCHED",
+        "durability": "PARTIAL",
+        "reasons": [
+          "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+          "double-ACK confirms server processing; consumer state persistence is asynchronous",
+          "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+        ]
+      },
+      "nats_config_sha256": null
+    },
+    {
+      "shape": "M1",
+      "side": "rovqet",
+      "backend": "rovqet-sdk",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 6.125445995014161,
+      "server_version": null,
+      "server_binary_sha256": "79f1689feecbeeb0eb8340a7dc22d3a1b55a5a8f4bc43dce4b4c1971ac7fcc05",
+      "semantics": "Mixed Core Q0 plus Q1; see D01 summary for lane-specific outcomes.",
+      "nats_config_sha256": null
+    },
+    {
+      "shape": "M1",
+      "side": "nats",
+      "backend": "nats-jetstream",
+      "seed": 42,
+      "status": "COMPLETE",
+      "wall_seconds": 7.093657466000877,
+      "server_version": "nats-server: v2.11.10",
+      "server_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "semantics": {
+        "metric_delivery": "MATCHED",
+        "publication_ack": "PARTIAL",
+        "consumer_ack": "PARTIAL",
+        "replication_factor": "MATCHED",
+        "durability": "PARTIAL",
+        "reasons": [
+          "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+          "double-ACK confirms server processing; consumer state persistence is asynchronous",
+          "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+        ]
+      },
+      "nats_config_sha256": null
+    }
+  ],
+  "pairs": [
+    {
+      "profile": "N1",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N2",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N3",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "NOT_COMPARABLE",
+      "consumer_ack": "NOT_COMPARABLE",
+      "replication_factor": "NOT_COMPARABLE",
+      "durability": "NOT_COMPARABLE",
+      "reasons": [
+        "Core application delivery compared by actual received identities, not client enqueue",
+        "Rovqet Q0 PUB_ACK and NATS Core local enqueue are different publication boundaries"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N4",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "N5",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+      ],
+      "repetition": 1,
+      "seed": 42
+    },
+    {
+      "profile": "M1",
+      "metric_delivery": "MATCHED",
+      "publication_ack": "PARTIAL",
+      "consumer_ack": "PARTIAL",
+      "replication_factor": "MATCHED",
+      "durability": "PARTIAL",
+      "reasons": [
+        "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+        "double-ACK confirms server processing; consumer state persistence is asynchronous",
+        "SIGKILL/restart survival on the same store is not a per-ACK fsync proof",
+        "mixed Core Q0 and durable delivery are reported separately"
+      ],
+      "repetition": 1,
+      "seed": 42
+    }
+  ]
+}
