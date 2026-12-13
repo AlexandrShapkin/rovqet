@@ -67,6 +67,10 @@ class D01RunnerTests(unittest.TestCase):
         self.assertTrue(profiles["Q0-overload"]["q0_allow_pressure"])
         self.assertEqual(profiles["Q0-overload"]["evidence_class"], "pressure_only")
         self.assertEqual(profiles["Q0-moderate"]["q0"]["rate"], 2000)
+        for name in ("P4-long", "Q0-moderate-long"):
+            self.assertEqual(profiles[name]["evidence_class"], "sustained-confirmation")
+            self.assertEqual(profiles[name]["warmup_secs"], 5.0)
+            self.assertEqual(profiles[name]["steady_secs"], 25.0)
 
     def test_matched_generator_command_uses_identical_lane_settings(self):
         profiles = json.loads(D01.PROFILE_FILE.read_text())["profiles"]

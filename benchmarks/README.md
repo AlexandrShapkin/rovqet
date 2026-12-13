@@ -209,13 +209,13 @@ Per-run tables and observation-derived SVG plots are generated with:
 
 ```sh
 python3 benchmarks/summarize_d01.py --results-root benchmarks/results \
-  --prefix d01-bffb133- --output benchmarks/evidence/d01-bffb133
+  --prefix d01-bffb133- --output benchmarks/evidence/d01-selective-reliability
 python3 benchmarks/plot_d01.py --results-root benchmarks/results \
-  --output benchmarks/evidence/d01-bffb133/graphs
+  --output benchmarks/evidence/d01-selective-reliability/graphs
 ```
 
 The executed exploratory bundle is
-[evidence/d01-bffb133/REPORT.md](evidence/d01-bffb133/REPORT.md). It keeps pressure
+[evidence/d01-selective-reliability/REPORT.md](evidence/d01-selective-reliability/REPORT.md). It keeps pressure
 points separate from safe points and does not mark D-01 DONE pending independent
 review.
 
