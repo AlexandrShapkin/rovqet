@@ -52,9 +52,11 @@ def replay_one(run_dir, generator, root):
     if not evidence.is_file() or not events.is_file():
         return None
     old_path = run_dir / "summary.json"
-    old = read_json(old_path)
     preserved = run_dir / "summary.measurement.json"
-    if not preserved.exists():
+    if preserved.exists():
+        old = read_json(preserved)
+    else:
+        old = read_json(old_path)
         preserved.write_text(old_path.read_text())
     before = {"events_sha256": sha256(events), "evidence_sha256": sha256(evidence)}
     result = subprocess.run(
