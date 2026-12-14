@@ -130,7 +130,8 @@ caused it. If durable persistence dominates and no verified safe read-only/proje
 change exists, no optimization is applied.
 
 **Safe limits:** 0/160/640 records, 256 B payload, three voters, one host, loopback, 3
-seeds, fresh directories; no store copying; retain all files/timings/resources/replay
+seeds, fresh directories; the D-01 warm-up guard is raised from 60 s to 120 s solely to
+allow the 64 s/640-record preload; no store copying; retain all files/timings/resources/replay
 inputs. No semantic, ordering or durable-boundary change before independent review.
 
 **Acceptance for any candidate optimization:** matched before/after profiles, same oracle

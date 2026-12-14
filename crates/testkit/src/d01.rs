@@ -152,7 +152,7 @@ impl RunConfig {
     pub fn validate(&self) -> Result<(), String> {
         if !self.warmup_secs.is_finite()
             || self.warmup_secs < 0.0
-            || self.warmup_secs > 60.0
+            || self.warmup_secs > 120.0
             || !self.steady_secs.is_finite()
             || self.steady_secs <= 0.0
             || self.steady_secs > 60.0
