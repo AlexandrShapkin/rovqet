@@ -138,3 +138,24 @@ inputs. No semantic, ordering or durable-boundary change before independent revi
 and independent Q2 histories/ACKs, 3 seeds, resource/timing evidence, targeted Q2
 recovery/fault tests, and no regression in FETCH/PUBLISH correctness. If no material
 avoidable read-only/copy hot path is isolated, record a negative result.
+
+
+## 6. Final narrow competitive rule (predeclared before fresh 25 s comparison)
+
+**Workload:** matched N1-fanout, 5 s warm-up / 25 s measured / 12 s drain, 3 seeds,
+same 60 measured offers, 1,000 subscribers, pinned NATS Core 2.11.10, same host.
+
+**Primary application metric:** matched delivery completeness and same-process
+offer→receipt tail. Publication ACK is not the primary metric because Rovqet `ADMITTED`
+and Core `PublishedUnconfirmed` are not comparable; publication/consumer durability
+stays `INCOMPARABLE`/`PARTIAL` per D-02.
+
+**Decision rule:** report a *tested fanout outcome*, not established superiority.
+Rovqet has a practical fanout advantage only if: (a) both sides deliver exactly the
+expected 60,000 identities in all three seeds; (b) Rovqet offer→receipt p99 is no higher
+than NATS p99 in all three seeds; and (c) Rovqet's median p50 is no higher than NATS's
+median p50. If any seed violates (a), the comparison is INCOMPARABLE. If (b) or (c)
+fails, report no advantage or an adverse/mixed result. A single short run never
+establishes superiority.
+
+No density claim is attempted in this package; 10k/50k density is not rerun.
