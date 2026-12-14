@@ -159,6 +159,123 @@ def values_by_index(events, stage):
             and event.get("stage") == stage and "value" in event}
 
 
+def pair_request(events, begin_event, end_event):
+    """Pairs client-request spans by exact request identity.
+
+    A request id alone is scoped to one publisher connection, so the message identity
+    is part of the key when both events carry it.
+    """
+    begins, ends = {}, {}
+    problems = []
+
+    def key(event):
+        if "message_id" in event:
+            return (event["request_id"], str(event["message_id"]))
+        return (event["request_id"], None)
+
+    for event in events:
+        if event.get("event") == begin_event:
+            identity = key(event)
+            if identity in begins:
+                problems.append(f"duplicate {begin_event} for identity {identity}")
+            begins[identity] = event
+        elif event.get("event") == end_event:
+            identity = key(event)
+            if identity in ends:
+                problems.append(f"duplicate {end_event} for identity {identity}")
+            ends[identity] = event
+    spans = []
+    for identity, begin in begins.items():
+        end = ends.get(identity)
+        if end is None:
+            problems.append(f"unpaired {begin_event} for identity {identity}")
+            continue
+        if end["at_ns"] < begin["at_ns"]:
+            problems.append(f"{end_event} precedes {begin_event} for identity {identity}")
+            continue
+        spans.append((begin, end))
+    return spans, problems
+
+
+def overlap(begin, end, other_begin, other_end):
+    return max(0, min(end, other_end) - max(begin, other_begin))
+
+
+def propose_overlap(events):
+    """Same-process proposal spans and their overlap with storage stages.
+
+    Both sides come from this process's monotonic clock, so containment is an exact
+    observation. It does not attribute cross-process latency or clock differences.
+    """
+    proposals, problems = pair_request(events, "q2_propose_begin", "q2_propose_end")
+    persist, persist_problems = pair_index_spans(events, "q2_state_persist")
+    log_append, log_problems = pair_index_spans(events, "q2_log_append")
+    problems.extend(persist_problems + log_problems)
+    persist_spans = sorted(persist.values())
+    log_spans = sorted(log_append.values())
+    durations, persist_overlap, log_overlap, persist_hits, log_hits = [], [], [], 0, 0
+    for begin, end in proposals:
+        start, finish = begin["at_ns"], end["at_ns"]
+        durations.append(finish - start)
+        persist_total = sum(overlap(start, finish, span[0], span[1]) for span in persist_spans)
+        log_total = sum(overlap(start, finish, span[0], span[1]) for span in log_spans)
+        persist_overlap.append(persist_total)
+        log_overlap.append(log_total)
+        persist_hits += int(persist_total > 0)
+        log_hits += int(log_total > 0)
+    return {
+        "proposals": len(proposals),
+        "duration": distribution(durations),
+        "proposals_overlapping_persist": persist_hits,
+        "proposals_overlapping_log_append": log_hits,
+        "persist_overlap": distribution(persist_overlap),
+        "log_append_overlap": distribution(log_overlap),
+        "problems": problems,
+    }
+
+
+def generator_join(run_dir, events):
+    """Identity joins broker proposal durations to generator send->ACK durations.
+
+    Each duration is computed inside its own process from its own monotonic clock; the
+    two clocks are never subtracted. The ratio is a derived comparison, not a causal or
+    cross-process timestamp claim.
+    """
+    events_path = run_dir / "generator" / "events.jsonl"
+    if not events_path.is_file():
+        return {"status": "UNAVAILABLE", "reason": "generator events absent"}
+    message_of, sent, acks = {}, {}, {}
+    for line in events_path.read_text(encoding="utf-8").splitlines():
+        event = json.loads(line)
+        if event.get("lane") != "q2":
+            continue
+        kind = event.get("event")
+        if kind == "offer" and "message_id" in event:
+            message_of[event["id"]] = event["message_id"]
+        elif kind == "sent":
+            sent[event["id"]] = event["at_ns"]
+        elif kind == "ack" and event.get("outcome") == "committed_quorum":
+            acks[event["id"]] = event["at_ns"]
+    send_ack = {}
+    for identifier, ack_at in acks.items():
+        if identifier in sent and identifier in message_of:
+            send_ack[str(message_of[identifier])] = ack_at - sent[identifier]
+    proposals, _ = pair_request(events, "q2_propose_begin", "q2_propose_end")
+    ratios, matched = [], 0
+    for begin, end in proposals:
+        message = begin.get("message_id")
+        if message in send_ack and send_ack[message] > 0:
+            matched += 1
+            ratios.append((end["at_ns"] - begin["at_ns"]) / send_ack[message])
+    return {
+        "matched_by_message_id": matched,
+        "generator_send_ack": len(send_ack),
+        "broker_propose_to_generator_send_ack_ratio": distribution(ratios),
+        "scope": "durations from independent monotonic clocks; only the ratio is "
+                 "reported, never a cross-process timestamp subtraction",
+    }
+
+
 def analyze_node(node, journal, state_path):
     events = journal["events"]
     result = {
@@ -170,6 +287,7 @@ def analyze_node(node, journal, state_path):
         "stages": {},
         "problems": [],
     }
+    result["propose"] = propose_overlap(events)
     stages = {}
     for base in STAGES:
         if base == "q2_apply":
@@ -349,19 +467,114 @@ def oracle_summary(run_dir, nodes):
     return summary
 
 
+def q1_storage_summary(run_dir):
+    """Q1 append/sync spans by exact producer identity, when a Q1 lane ran.
+
+    Values are same-process spans only. The optional generator join compares durations
+    from independent clocks and never subtracts their timestamps.
+    """
+    paths = list(run_dir.parent.glob(f"diag-*{run_dir.name}-node1.q1.*.jsonl"))
+    if not paths:
+        return {"status": "NOT_RUN", "reason": "no Q1 journal for this run"}
+    events = []
+    truncated = failed = False
+    for line in paths[0].read_text(encoding="utf-8").splitlines():
+        if not line:
+            continue
+        event = json.loads(line)
+        events.append(event)
+        if event.get("event") == "truncated":
+            truncated = True
+        if event.get("event") == "run_end":
+            truncated = truncated or bool(event.get("truncated"))
+            failed = failed or bool(event.get("failed"))
+    identity = ("producer_id", "producer_epoch", "sequence", "message_id")
+    begins = defaultdict(dict)
+    spans = defaultdict(dict)
+    problems = []
+    for event in events:
+        if event.get("event") != "q1_durable_stage":
+            continue
+        stage = event.get("stage", "")
+        for base in ("q1_append", "q1_sync"):
+            if stage == f"{base}_begin" or stage == f"{base}_end":
+                key = tuple(event[field] for field in identity)
+                if stage.endswith("_begin"):
+                    if key in begins[base]:
+                        problems.append(f"duplicate {base}_begin for {key}")
+                    begins[base][key] = event["at_ns"]
+                else:
+                    if key in spans[base]:
+                        problems.append(f"duplicate {base}_end for {key}")
+                    begin = begins[base].get(key)
+                    if begin is None:
+                        problems.append(f"unpaired {base}_end for {key}")
+                        continue
+                    spans[base][key] = event["at_ns"] - begin
+    generator = run_dir / "generator" / "events.jsonl"
+    send_ack, message_of = {}, {}
+    if generator.is_file():
+        sent = {}
+        for line in generator.read_text(encoding="utf-8").splitlines():
+            event = json.loads(line)
+            if event.get("lane") != "q1":
+                continue
+            if event.get("event") == "offer" and "message_id" in event:
+                message_of[event["id"]] = str(event["message_id"])
+            elif event.get("event") == "sent":
+                sent[event["id"]] = event["at_ns"]
+            elif event.get("event") == "ack" and event.get("outcome") == "committed_local":
+                if event["id"] in sent and event["id"] in message_of:
+                    send_ack[message_of[event["id"]]] = event["at_ns"] - sent[event["id"]]
+    matched = 0
+    ratios = []
+    for key, sync in spans["q1_sync"].items():
+        message = key[3]
+        if message in send_ack and send_ack[message] > 0:
+            matched += 1
+            ratios.append((spans["q1_append"].get(key, 0) + sync) / send_ack[message])
+    return {
+        "journal": str(paths[0]),
+        "truncated": truncated,
+        "failed": failed,
+        "messages": len(spans["q1_sync"]),
+        "append": distribution(list(spans["q1_append"].values())),
+        "sync": distribution(list(spans["q1_sync"].values())),
+        "generator_matched": matched,
+        "append_plus_sync_to_generator_send_ack_ratio": distribution(ratios),
+        "problems": problems,
+        "scope": "same-process Q1 worker spans; no WAL server_timestamp latency and no "
+                 "cross-process timestamp subtraction",
+    }
+
+
 def analyze_run(run_dir):
     nodes = load_events(run_dir)
     node_results = []
     for node, journal in sorted(nodes.items()):
         state_path = run_dir / "q2" / f"node{node}" / "state" / "state.json"
         node_results.append(analyze_node(node, journal, state_path))
+    oracle = oracle_summary(run_dir, nodes)
+    diagnostics_valid = bool(node_results) and all(
+        not node["truncated"] and not node["failed"] for node in node_results)
+    oracle_valid = (oracle.get("status") == "COMPLETE"
+                    and oracle.get("voter_complete") is True
+                    and oracle.get("voter_sets_equal") is True)
+    leader = max(nodes.items(), key=lambda item: len(
+        [event for event in item[1]["events"]
+         if event.get("event") == "q2_propose_begin"]), default=None)
+    generator = (generator_join(run_dir, leader[1]["events"])
+                 if leader is not None else {"status": "UNAVAILABLE"})
     summary = {
         "run_directory": str(run_dir),
         "nodes": node_results,
         "resources": resource_summary(run_dir),
-        "oracle": oracle_summary(run_dir, nodes),
-        "valid": bool(node_results) and all(
-            not node["truncated"] and not node["failed"] for node in node_results),
+        "oracle": oracle,
+        "generator_propose_join": generator,
+        "q1_storage": q1_storage_summary(run_dir),
+        "diagnostics_valid": diagnostics_valid,
+        "oracle_valid": oracle_valid,
+        "valid": diagnostics_valid and oracle_valid,
     }
     summary["diagnostic_problems"] = [
         f"node{node['node']}: {problem}" for node in node_results
@@ -393,16 +606,73 @@ def compare(baseline, candidate):
     return rows
 
 
+def pair_runs(side_runs):
+    by_name = defaultdict(dict)
+    for side, runs in side_runs.items():
+        for run in runs:
+            by_name[Path(run["run_directory"]).parent.name][side] = run
+    comparisons = []
+    for name, pair in sorted(by_name.items()):
+        if "baseline" not in pair or "candidate" not in pair:
+            continue
+        baseline, candidate = pair["baseline"], pair["candidate"]
+        by_node = {}
+        for old, new in zip(baseline["nodes"], candidate["nodes"]):
+            stages = {}
+            for stage in ("q2_state_persist", "q2_state_encode", "q2_state_file",
+                          "q2_state_preimage", "q2_state_hash", "q2_state_file_sync",
+                          "q2_state_dir_sync", "q2_apply"):
+                stages[stage] = {
+                    "baseline": {key: old["stages"][stage].get(key) for key in ("p50", "p99")},
+                    "candidate": {key: new["stages"][stage].get(key) for key in ("p50", "p99")},
+                }
+            by_node[str(old["node"])] = stages
+        comparisons.append({
+            "run": name,
+            "baseline_valid": baseline["valid"],
+            "candidate_valid": candidate["valid"],
+            "stages": by_node,
+        })
+    return comparisons
+
+
+def corpus(root):
+    """Analyzes every `<side>/<run>/<profile-run>` directory under one results root."""
+    sides = {}
+    for side in sorted(path for path in root.iterdir() if path.is_dir()):
+        runs = []
+        for run in sorted(path for path in side.iterdir() if path.is_dir()):
+            inner = [path for path in run.iterdir()
+                     if path.is_dir() and (path / "run.json").is_file()]
+            for directory in inner:
+                runs.append(analyze_run(directory))
+        sides[side.name] = runs
+    return {"schema": "rovqet-q2-persistence-corpus-v1", "root": str(root),
+            "sides": sides, "comparisons": pair_runs(sides)}
+
+
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run", type=Path, help="one run directory")
+    parser.add_argument("run", type=Path, nargs="?", help="one run directory")
     parser.add_argument("--summary", type=Path, help="write the compact JSON summary here")
     parser.add_argument("--compare", type=Path, help="baseline summary JSON to compare")
+    parser.add_argument("--corpus-root", type=Path,
+                        help="results root with baseline/candidate/mixed sides")
+    parser.add_argument("--corpus-out", type=Path, help="write the corpus JSON here")
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
+    if args.corpus_root is not None:
+        document = corpus(args.corpus_root)
+        text = json.dumps(document, indent=2) + "\n"
+        if args.corpus_out:
+            args.corpus_out.write_text(text)
+        print(f"corpus runs: {sum(len(runs) for runs in document['sides'].values())}")
+        return 0
+    if args.run is None:
+        raise SystemExit("a run directory or --corpus-root is required")
     summary = analyze_run(args.run)
     if args.compare:
         baseline = json.loads(args.compare.read_text())
