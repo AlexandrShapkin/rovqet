@@ -25,10 +25,20 @@ PROBE = ROOT / "target/debug/examples/cluster_probe"
 CLUSTER = 4242
 
 
+_USED_PORTS: set[int] = set()
+
+
 def free_port() -> int:
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
+    # Reserve distinct ephemeral ports for the whole test process. Binding and
+    # releasing a single port can otherwise hand the same number to two roles.
+    for _ in range(1000):
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
+        if port not in _USED_PORTS:
+            _USED_PORTS.add(port)
+            return port
+    raise RuntimeError("could not allocate distinct loopback ports")
 
 
 def snapshot_file(path: Path, owner: int, lease_ms: int = 600_000) -> None:
