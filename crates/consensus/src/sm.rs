@@ -1372,6 +1372,7 @@ fn write_atomic(
     path: &Path,
     bytes: &[u8],
     target: Target,
+    probe: Option<Probe<'_>>,
 ) -> Result<(), StorageError<ShardNodeId>> {
     use std::io::Write;
     let mut name = path
@@ -1380,20 +1381,40 @@ fn write_atomic(
         .unwrap_or_default();
     name.push_str(".tmp");
     let temporary = path.with_file_name(name);
-    {
-        let mut handle = std::fs::File::create(&temporary)
-            .map_err(|error| storage_error(target.subject(), ErrorVerb::Write, error))?;
-        handle
-            .write_all(bytes)
-            .and_then(|()| handle.sync_all())
-            .map_err(|error| storage_error(target.subject(), ErrorVerb::Write, error))?;
+    if let Some(probe) = probe {
+        probe.stage("q2_state_tmp_write_begin");
     }
+    let mut handle = std::fs::File::create(&temporary)
+        .map_err(|error| storage_error(target.subject(), ErrorVerb::Write, error))?;
+    handle
+        .write_all(bytes)
+        .map_err(|error| storage_error(target.subject(), ErrorVerb::Write, error))?;
+    if let Some(probe) = probe {
+        probe.stage("q2_state_tmp_write_end");
+        probe.value("q2_state_write_bytes", bytes.len() as u64);
+        probe.stage("q2_state_file_sync_begin");
+    }
+    handle
+        .sync_all()
+        .map_err(|error| storage_error(target.subject(), ErrorVerb::Write, error))?;
+    if let Some(probe) = probe {
+        probe.stage("q2_state_file_sync_end");
+        probe.stage("q2_state_rename_begin");
+    }
+    drop(handle);
     std::fs::rename(&temporary, path)
         .map_err(|error| storage_error(target.subject(), ErrorVerb::Write, error))?;
+    if let Some(probe) = probe {
+        probe.stage("q2_state_rename_end");
+        probe.stage("q2_state_dir_sync_begin");
+    }
     let directory = path.parent().unwrap_or_else(|| Path::new("."));
     std::fs::File::open(directory)
         .and_then(|directory| directory.sync_all())
         .map_err(|error| storage_error(target.subject(), ErrorVerb::Write, error))?;
+    if let Some(probe) = probe {
+        probe.stage("q2_state_dir_sync_end");
+    }
     Ok(())
 }
 
@@ -1406,18 +1427,75 @@ struct ShardStateFile {
     checksum: [u8; 32],
 }
 
-fn state_checksum(state: &ShardState) -> Result<[u8; 32], StorageError<ShardNodeId>> {
-    let bytes = to_json(state, Target::State, ErrorVerb::Write)?;
-    Ok(sha256(&bytes))
+/// Opt-in observation of one exact Raft index inside this process.
+///
+/// The probe only ever calls the observer; it never changes the encoded bytes, the
+/// write order or the durability boundary. Stage names are static so formatting cost
+/// never lands inside a measured span.
+#[derive(Clone, Copy)]
+struct Probe<'a> {
+    observer: &'a dyn crate::StageObserver,
+    index: u64,
 }
 
-fn encode_state(state: &ShardState) -> Result<Vec<u8>, StorageError<ShardNodeId>> {
+impl Probe<'_> {
+    fn stage(&self, stage: &str) {
+        self.observer.observe(stage, self.index);
+    }
+
+    /// One exact userspace value: encoded/preimage lengths or a batch entry count.
+    fn value(&self, stage: &str, value: u64) {
+        self.observer.observe_value(stage, self.index, value);
+    }
+}
+
+/// Encodes the persisted `state.json` document for `state`.
+///
+/// The checksum is `sha256` of the JSON encoding of `state` alone, and the file is
+/// the container `{"version":..,"state":<the same encoding>,"checksum":[..]}`. That
+/// makes the checksum preimage an exact byte prefix of the file, but this routine keeps
+/// the historic two-pass form (one pass for the preimage, a second serialization of a
+/// clone) so the diagnostic phase observes the unchanged baseline.
+fn encode_state(
+    state: &ShardState,
+    probe: Option<Probe<'_>>,
+) -> Result<Vec<u8>, StorageError<ShardNodeId>> {
+    if let Some(probe) = probe {
+        probe.stage("q2_state_encode_begin");
+    }
+    if let Some(probe) = probe {
+        probe.stage("q2_state_clone_begin");
+    }
+    let cloned = state.clone();
+    if let Some(probe) = probe {
+        probe.stage("q2_state_clone_end");
+    }
+    if let Some(probe) = probe {
+        probe.stage("q2_state_preimage_begin");
+    }
+    let preimage = to_json(state, Target::State, ErrorVerb::Write)?;
+    if let Some(probe) = probe {
+        probe.stage("q2_state_preimage_end");
+        probe.value("q2_state_preimage_bytes", preimage.len() as u64);
+        probe.stage("q2_state_hash_begin");
+    }
+    let checksum = sha256(&preimage);
+    if let Some(probe) = probe {
+        probe.stage("q2_state_hash_end");
+        probe.stage("q2_state_file_begin");
+    }
     let file = ShardStateFile {
         version: STATE_VERSION,
-        state: state.clone(),
-        checksum: state_checksum(state)?,
+        state: cloned,
+        checksum,
     };
-    to_json(&file, Target::State, ErrorVerb::Write)
+    let bytes = to_json(&file, Target::State, ErrorVerb::Write)?;
+    if let Some(probe) = probe {
+        probe.stage("q2_state_file_end");
+        probe.value("q2_state_encoded_bytes", bytes.len() as u64);
+        probe.stage("q2_state_encode_end");
+    }
+    Ok(bytes)
 }
 
 fn decode_state(bytes: &[u8]) -> Result<ShardState, String> {
@@ -1738,6 +1816,19 @@ impl ShardStateMachine {
         }
     }
 
+    fn observe_value(&self, stage: &'static str, index: u64, value: u64) {
+        if let Some(observer) = &self.observer {
+            observer.observe_value(stage, index, value);
+        }
+    }
+
+    fn probe(&self, index: u64) -> Option<Probe<'_>> {
+        self.observer.as_ref().map(|observer| Probe {
+            observer: &**observer,
+            index,
+        })
+    }
+
     /// Writes the applied state durably: `temp + fsync + rename + directory fsync`.
     fn persist(&self) -> Result<(), StorageError<ShardNodeId>> {
         let index = self
@@ -1746,8 +1837,14 @@ impl ShardStateMachine {
             .map(|log_id| log_id.index)
             .unwrap_or(0);
         self.observe("q2_state_persist_begin", index);
-        let bytes = encode_state(&self.state)?;
-        let result = write_atomic(&self.directory.join(STATE_FILE), &bytes, Target::State);
+        let probe = self.probe(index);
+        let bytes = encode_state(&self.state, probe)?;
+        let result = write_atomic(
+            &self.directory.join(STATE_FILE),
+            &bytes,
+            Target::State,
+            probe,
+        );
         self.observe("q2_state_persist_end", index);
         result
     }
@@ -1774,12 +1871,18 @@ fn publish_snapshot(
     meta: &SnapshotMeta<ShardNodeId, ShardNode>,
     bytes: &[u8],
 ) -> Result<(), StorageError<ShardNodeId>> {
-    write_atomic(&directory.join(SNAPSHOT_FILE), bytes, Target::Snapshot)?;
+    write_atomic(
+        &directory.join(SNAPSHOT_FILE),
+        bytes,
+        Target::Snapshot,
+        None,
+    )?;
     let meta_bytes = to_json(meta, Target::Snapshot, ErrorVerb::Write)?;
     write_atomic(
         &directory.join(SNAPSHOT_META_FILE),
         &meta_bytes,
         Target::Snapshot,
+        None,
     )
 }
 
@@ -1858,6 +1961,7 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
         let first = first_entry.log_id.index;
         self.observe("q2_apply_begin", first);
         let mut responses = Vec::new();
+        let (mut publishes, mut acks, mut other) = (0u64, 0u64, 0u64);
         for entry in std::iter::once(first_entry).chain(iter) {
             let index = entry.log_id.index;
             // Only committed entries reach this method, and the applied result is known
@@ -1866,19 +1970,40 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
             // Exactly one response per applied entry: OpenRaft asserts that the number
             // of results equals the number of entries it handed over.
             match entry.payload {
-                EntryPayload::Blank => responses.push(ShardCommandResponse::Noop { index }),
+                EntryPayload::Blank => {
+                    other += 1;
+                    responses.push(ShardCommandResponse::Noop { index });
+                }
                 EntryPayload::Membership(membership) => {
+                    other += 1;
                     self.state.membership =
                         Some(StoredMembership::new(Some(entry.log_id), membership));
                     responses.push(ShardCommandResponse::Noop { index });
                 }
                 EntryPayload::Normal(command) => {
+                    match &command {
+                        ShardCommand::Publish(_) => publishes += 1,
+                        ShardCommand::GroupAck { .. } => acks += 1,
+                        ShardCommand::Request(_) | ShardCommand::GroupClaim { .. } => other += 1,
+                    }
                     let response =
                         self.state
                             .apply_command_with_limits(index, &command, &self.limits);
                     responses.push(response);
                 }
             }
+        }
+        // Exact batch identity: the persist stages carry its last index, so the class
+        // counts are emitted against the same first index the batch started at.
+        self.observe_value("q2_apply_batch", first, responses.len() as u64);
+        if publishes > 0 {
+            self.observe_value("q2_apply_publish", first, publishes);
+        }
+        if acks > 0 {
+            self.observe_value("q2_apply_ack", first, acks);
+        }
+        if other > 0 {
+            self.observe_value("q2_apply_other", first, other);
         }
         // The batch is durable before any of its responses can be observed.
         self.persist()?;
@@ -3981,7 +4106,7 @@ mod tests {
         state.partitions.get_mut(&key(1, 2, 3)).unwrap().messages[0]
             .payload
             .clear();
-        let bytes = encode_state(&state).expect("encode the mutated state");
+        let bytes = encode_state(&state, None).expect("encode the mutated state");
         drop(machine);
         std::fs::write(directory.path().join(STATE_FILE), bytes).expect("write state");
         match ShardStateMachine::open(directory.path(), identity()) {
@@ -3991,6 +4116,187 @@ mod tests {
                 "unexpected refusal: {error:?}"
             ),
         }
+    }
+
+    /// The historic two-pass encoder, kept as the byte-identity reference: one pass for
+    /// the checksum preimage and a second serialization of a cloned state inside the
+    /// container. Any persistence optimization must reproduce exactly these bytes.
+    fn encode_state_two_pass_reference(state: &ShardState) -> Vec<u8> {
+        let preimage = serde_json::to_vec(state).expect("state checksum preimage");
+        let file = ShardStateFile {
+            version: STATE_VERSION,
+            state: state.clone(),
+            checksum: sha256(&preimage),
+        };
+        serde_json::to_vec(&file).expect("state container")
+    }
+
+    #[derive(Default)]
+    struct StageCapture {
+        events: Mutex<Vec<(String, u64, Option<u64>)>>,
+    }
+
+    impl crate::StageObserver for StageCapture {
+        fn observe(&self, stage: &str, index: u64) {
+            self.events
+                .lock()
+                .expect("stage capture")
+                .push((stage.to_string(), index, None));
+        }
+
+        fn observe_value(&self, stage: &str, index: u64, value: u64) {
+            self.events.lock().expect("stage capture").push((
+                stage.to_string(),
+                index,
+                Some(value),
+            ));
+        }
+    }
+
+    /// A representative committed state: two partitions, two producers, dedup outcomes,
+    /// a sparse/closed consumer cursor with committed ACK outcomes, a membership entry
+    /// and a blank entry. The persisted bytes and the diagnostic stages are both checked.
+    #[tokio::test]
+    async fn state_persistence_is_byte_identical_and_decomposed_into_exact_stages() {
+        let directory = tempfile::tempdir().expect("temp dir");
+        let mut machine = ShardStateMachine::open(directory.path(), identity()).expect("open");
+        let capture = Arc::new(StageCapture::default());
+        machine.set_observer(capture.clone());
+
+        machine
+            .apply(vec![
+                blank_entry(0),
+                membership_entry(1),
+                command_entry(
+                    2,
+                    publish_command(publish(1, 2, 3, 10, 20, 1, 0, 1000, vec![7u8; 256])),
+                ),
+            ])
+            .await
+            .expect("apply first batch");
+        machine
+            .apply(vec![
+                command_entry(
+                    3,
+                    publish_command(publish(1, 2, 3, 10, 20, 1, 1, 1001, vec![8u8; 256])),
+                ),
+                command_entry(
+                    4,
+                    publish_command(publish(1, 2, 3, 10, 20, 1, 2, 1002, vec![9u8; 256])),
+                ),
+                // A committed duplicate: the outcome map keeps the original result.
+                command_entry(
+                    5,
+                    publish_command(publish(1, 2, 3, 10, 20, 1, 1, 1001, vec![8u8; 256])),
+                ),
+                // A second partition and producer keep the maps and vectors non-trivial.
+                command_entry(
+                    6,
+                    publish_command(publish(1, 4, 0, 11, 21, 1, 0, 2000, vec![3u8; 64])),
+                ),
+            ])
+            .await
+            .expect("apply second batch");
+        machine
+            .apply(vec![
+                command_entry(7, group_claim(1)),
+                command_entry(8, group_ack(0)),
+                command_entry(9, group_ack(2)),
+                command_entry(10, group_ack(1)),
+                command_entry(11, command(77, 1, 4, 0, b"request", 5)),
+            ])
+            .await
+            .expect("apply third batch");
+
+        let state = machine.state().clone();
+        let expected = encode_state_two_pass_reference(&state);
+        let written = std::fs::read(directory.path().join(STATE_FILE)).expect("state file");
+        assert_eq!(
+            written, expected,
+            "the persisted bytes must be exactly the two-pass container"
+        );
+        assert_eq!(
+            decode_state(&written).expect("decode the persisted container"),
+            state,
+            "the checksum preimage and container still decode to the same state"
+        );
+        let preimage = serde_json::to_vec(&state).expect("preimage");
+        assert!(
+            written
+                .windows(preimage.len())
+                .any(|window| window == preimage),
+            "the checksum preimage is embedded byte-for-byte in the container"
+        );
+
+        let events = capture.events.lock().expect("captured stages").clone();
+        let names: Vec<&str> = events.iter().map(|(name, _, _)| name.as_str()).collect();
+        for stage in [
+            "q2_state_persist_begin",
+            "q2_state_persist_end",
+            "q2_state_encode_begin",
+            "q2_state_encode_end",
+            "q2_state_preimage_begin",
+            "q2_state_preimage_end",
+            "q2_state_hash_begin",
+            "q2_state_hash_end",
+            "q2_state_file_begin",
+            "q2_state_file_end",
+            "q2_state_tmp_write_begin",
+            "q2_state_tmp_write_end",
+            "q2_state_file_sync_begin",
+            "q2_state_file_sync_end",
+            "q2_state_rename_begin",
+            "q2_state_rename_end",
+            "q2_state_dir_sync_begin",
+            "q2_state_dir_sync_end",
+            "q2_shared_clone_begin",
+            "q2_shared_clone_end",
+        ] {
+            assert_eq!(
+                names.iter().filter(|name| **name == stage).count(),
+                3,
+                "{stage} must be observed once per persisted batch"
+            );
+        }
+        // Exact class counts: the apply batches carry 1, 3 and 0 publications and
+        // 0, 0 and 3 consumer ACKs; no cross-class inference is needed.
+        let values = |label: &str| -> Vec<(u64, u64)> {
+            events
+                .iter()
+                .filter(|(name, _, _)| name == label)
+                .map(|(_, index, value)| (*index, value.expect("class count")))
+                .collect()
+        };
+        assert_eq!(
+            values("q2_apply_batch"),
+            vec![(0, 3), (3, 4), (7, 5)],
+            "batch entry counts are exact per first index"
+        );
+        assert_eq!(values("q2_apply_publish"), vec![(0, 1), (3, 4)]);
+        assert_eq!(values("q2_apply_ack"), vec![(7, 3)]);
+        assert_eq!(values("q2_apply_other"), vec![(0, 2), (7, 2)]);
+        let last = |label: &str| -> u64 {
+            events
+                .iter()
+                .filter(|(name, _, _)| name == label)
+                .filter_map(|(_, _, value)| *value)
+                .last()
+                .expect("byte value")
+        };
+        assert_eq!(last("q2_state_preimage_bytes"), preimage.len() as u64);
+        assert_eq!(last("q2_state_encoded_bytes"), written.len() as u64);
+        assert_eq!(last("q2_state_write_bytes"), written.len() as u64);
+        assert!(
+            written.len() > preimage.len(),
+            "the container adds its wrapper"
+        );
+
+        let recovered = ShardStateMachine::open(directory.path(), identity()).expect("reopen");
+        assert_eq!(
+            recovered.state(),
+            &state,
+            "recovery from the exact persisted bytes returns the same state"
+        );
     }
 
     #[test]

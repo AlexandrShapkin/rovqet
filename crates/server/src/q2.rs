@@ -198,11 +198,21 @@ struct Q2StageObserver {
 }
 
 impl rovqet_consensus::StageObserver for Q2StageObserver {
-    fn observe(&self, stage: &'static str, index: u64) {
+    fn observe(&self, stage: &str, index: u64) {
         self.diag.record(StageEvent::Q2StorageStage {
             at_ns: self.diag.now(),
             stage: stage.into(),
             index,
+            value: None,
+        });
+    }
+
+    fn observe_value(&self, stage: &str, index: u64, value: u64) {
+        self.diag.record(StageEvent::Q2StorageStage {
+            at_ns: self.diag.now(),
+            stage: stage.into(),
+            index,
+            value: Some(value),
         });
     }
 }

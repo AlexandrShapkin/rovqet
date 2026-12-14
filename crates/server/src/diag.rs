@@ -98,6 +98,10 @@ pub enum StageEvent {
         at_ns: u64,
         stage: String,
         index: u64,
+        /// Exact userspace value of the stage: encoded bytes, preimage bytes or an
+        /// apply-batch entry/class count. Absent when the stage carries no value.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        value: Option<u64>,
     },
     Q2SerializeBegin {
         at_ns: u64,

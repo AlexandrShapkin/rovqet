@@ -117,8 +117,16 @@ impl std::error::Error for ShardError {}
 
 /// Opt-in same-process Q2 storage/apply stage observation. The observer runs on the
 /// node's storage/apply path and must not block or mutate durable state.
+///
+/// A stage carries the exact Raft index it belongs to. `observe_value` additionally
+/// carries one exact userspace value (encoded bytes or an entry count); it defaults to
+/// `observe`, so an observer that ignores values still receives every stage.
 pub trait StageObserver: Send + Sync {
-    fn observe(&self, stage: &'static str, index: u64);
+    fn observe(&self, stage: &str, index: u64);
+    fn observe_value(&self, stage: &str, index: u64, value: u64) {
+        let _ = value;
+        self.observe(stage, index);
+    }
 }
 
 /// One running voter of one Q2 shard group.
