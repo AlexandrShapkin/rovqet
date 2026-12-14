@@ -146,6 +146,13 @@ Rules:
   entry is required;
 - no acknowledged state is rolled back. A corrupt DB is never replaced by `state.json`.
 
+A real crash boundary exists where OpenRaft persists the log purge before the follower's
+state-machine install commit. When the log is already empty, the recovery preflight moves
+the purge pointer back to the validated DB prefix and rebuilds a snapshot at that prefix;
+the route remains `STORAGE_UNAVAILABLE` (`recovering`) until the peer install commits the
+full target `LogId`/membership/image. No acknowledged state is dropped and no stale
+FETCH/ACK is served.
+
 The recorded C-03 snapshot/install/purge scenarios are in
 [`c03-fresh-final/`](c03-fresh-final/); the prior binary's v2-marker failure is in
 [`evidence/v2-marker-prior-binary.txt`](evidence/v2-marker-prior-binary.txt).
@@ -191,11 +198,27 @@ and SDK processes:
   write a reached marker and wait; the parent SIGKILLs the leader there. The client never
   reports success, and restart yields one consistent prefix without a duplicate.
 
-Exact journal: [`q2-state-faults/faults.jsonl`](q2-state-faults/faults.jsonl). The
-snapshot-install barriers `install_before_commit` / `install_after_commit` are compiled
-into the fault build, but a **live kill at those two install boundaries is NOT RUN**:
-C-03 scenario 12 exercises snapshot install/catch-up, not a kill at the install commit.
-That remains the exact snapshot-kill gap; it is not claimed as crash proof.
+Exact journal: [`q2-state-faults/faults.jsonl`](q2-state-faults/faults.jsonl).
+
+`scripts/test_q2_snapshot_kill.py` (also in the `q2-publish` CI job) runs a real lagging
+follower with the leader's snapshot and an actual log purge:
+
+- one committed publication plus a consumer group cursor is retained on the follower;
+- the follower is stopped, the leader publishes until its snapshot is published and its
+  log purge passes the follower's **next needed entry**;
+- the follower restarts with `install_before_commit` or `install_after_commit` armed at
+  the store transaction, writes a reached marker, and is SIGKILLed there;
+- after a normal restart it must recover the same installed image, full `LogId`,
+  membership, message identities, group cursor/ACK outcome, and baseline retained
+  messages despite the actual purge.
+
+Both boundaries PASS. The journal is
+[`q2-snapshot-kill/snapshot-kill.jsonl`](q2-snapshot-kill/snapshot-kill.jsonl). A
+`test-only` recovery repair handles the real ordering where OpenRaft persists the log
+purge before the state-machine install commit: when the log is already empty and the
+validated DB prefix is behind the purge, the purge pointer is moved back to the DB
+prefix so Raft can request the peer snapshot. The Q2 route remains `STORAGE_UNAVAILABLE`
+while `recovering`; no stale FETCH/ACK is served. This is not power-loss evidence.
 
 ---
 
@@ -209,18 +232,19 @@ harnesses and the new selector (`legacy`) to prove the default path did not regr
 | Rust 1.85 `cargo check -p rovqet-consensus --locked` | PASS | PASS | local output recorded below |
 | Rust 1.85 `cargo check --workspace --locked` | PASS | PASS | local output recorded below |
 | Consensus unit tests | 50 PASS | 50 PASS (fresh subset 7) | `cargo test -p rovqet-consensus --lib` |
-| C-03 Raft storage | 18/18 PASS | 18/18 PASS | `c03-legacy/`, `c03-fresh-final/` |
-| C-04 publish | 14 scenarios, 11 committed, 11 majority proofs | same | `c04-legacy/`, `c04-fresh-final/` |
-| C-05 consumer | 12/12 PASS, 16 ACKs, 16 majority proofs | same | `c05-legacy/`, `c05-fresh-final/` |
+| C-03 Raft storage | 18/18 PASS | 18/18 PASS | `c03-legacy/`, `c03-fresh-postfix/` |
+| C-04 publish | 14 scenarios, 11 committed, 11 majority proofs | same | `c04-legacy/`, `c04-fresh-postfix/` |
+| C-05 consumer | 12/12 PASS, 16 ACKs, 16 majority proofs | same | `c05-legacy/`, `c05-fresh-postfix/` |
 | C-06 isolation | 4/4 PASS | 4/4 PASS | `c06-legacy/`, `c06-fresh/` |
-| C-07 fault gate | 5/5 PASS, oracle PASS | 5/5 PASS, oracle PASS | `c07-legacy/`, `c07-fresh-wrapper/` |
+| C-07 fault gate | 5/5 PASS, oracle PASS | 5/5 PASS, oracle PASS | `c07-legacy/`, `c07-fresh-postfix/` |
 | Live startup/runtime/kill state faults | n/a | 5/5 PASS | `q2-state-faults/` |
+| Snapshot install kill points | n/a | 2/2 PASS | `q2-snapshot-kill/` |
 | Q2-only down stub | unit PASS | unit PASS | `cargo test -p rovqet-server --bin rovqet a_configured_but_down_service` |
 
 The C-04/C-05/C-06/C-07 harness read paths were extended to observe the fresh schema
 read-only when the v2 marker is present; the legacy `state.json` path is unchanged.
 Those changes are evidence tooling only and are not part of recovery. Every file in this
-revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 374 rows.
+revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 448 rows.
 
 Exact commands (abbreviated; each campaign's own journal is authoritative):
 
@@ -294,6 +318,40 @@ metadata are under `e7-legacy-2/` and `e7-fresh/`; the large raw voter/generator
 files are preserved in `e7-legacy-2-raw.tar.xz` and `e7-fresh-raw.tar.xz` with their
 checksums. The compact per-run stage summaries are under `e7-stage-summaries/`.
 
+### Bounded mixed regression
+
+`benchmarks/e7-mixed-profiles.json` runs the same three-voter broker binary with Q0
+500/s, Q1 50/s and Q2 10/s, 5 s warm-up / 25 s measured / 12 s drain, seeds 42/43/44.
+
+- Both sides: 3/3 `COMPLETE` and generator-valid, with Q0 12,500 measured offers and
+  25,000 deliveries, Q1 1,250 offers/1,250 deliveries/1,500 ACKs, Q2 250 measured
+  offers/250 deliveries/300 ACKs, and zero missing measured deliveries.
+- Q2 ACK p99: legacy 47–952 ms; fresh 28–41 ms. Q1 ACK p99: legacy 20–462 ms; fresh
+  13–73 ms. Q0 ACK p99: legacy 3.4–3.6 ms; fresh 2.8–3.1 ms. These are observed
+  same-host tails, not a scheduler-isolation or production claim.
+- Raw inputs are preserved in `e7-mixed-{legacy,fresh}/` plus the corresponding
+  `-raw.tar.xz`; compact values are in `e7-metrics.json`.
+
+### Bytes, process writes and recovery timing
+
+- Fresh `q2_store_txn_bytes` p50 is ~415 B/txn; legacy `q2_state_write_bytes` p50 is
+  198–728 KB/persist across H0/H160/H640. These are canonical/userspace stage bytes, not
+  physical device writes.
+- Process `/proc/<pid>/io` write-byte deltas (broker + voters, sampled lifetime):
+  H0 fresh ~57 MB vs legacy ~116–128 MB; H160 fresh ~104–109 MB vs legacy ~314–334 MB;
+  H640 fresh ~326 MB vs legacy ~1.20–1.44 GB. OS write counters are not fsync
+  attribution.
+- Deterministic snapshot-install recovery took 0.53 s (`install_before_commit`) and
+  0.61 s (`install_after_commit`) from restart to the leader's applied message count on
+  this host, with full LogId/membership/image and cursor 1 preserved. This is a restart
+  timing, not power-loss recovery.
+
+**Still NOT RUN:** a new RF3 performance pair, P4 scheduler isolation, and production
+operations. C-03's 18 scenarios and C-07's 5 scenarios provide the three-voter fault
+coverage; they are not a performance RF3 result. No RF3 performance or production claim
+is made.
+
+
 **Still NOT RUN:** mixed P4 bounded diagnostics, recovery/snapshot duration, and
 conditional RF3. RF3 was gated on a material win; the observed persistence win is
 material for H0/H160, but the H640 pair is invalid and the mixed/RF3 campaigns were not
@@ -315,5 +373,4 @@ executed. No RF3, mixed, ACK-tail or production claim is made.
 - No WAL support; WAL is rejected.
 - No online or offline legacy migration; existing legacy directories must stay on the
   legacy backend until a separately reviewed offline tool exists.
-- Snapshot install commit kill boundaries, mixed P4, conditional RF3, 1.85 CI gating and
-  production operations are NOT RUN.
+- Mixed P4, conditional RF3, 1.85 CI gating and production operations are NOT RUN.
