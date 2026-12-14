@@ -184,13 +184,13 @@ harnesses and the new selector (`legacy`) to prove the default path did not regr
 | C-04 publish | 14 scenarios, 11 committed, 11 majority proofs | same | `c04-legacy/`, `c04-fresh-final/` |
 | C-05 consumer | 12/12 PASS, 16 ACKs, 16 majority proofs | same | `c05-legacy/`, `c05-fresh-final/` |
 | C-06 isolation | 4/4 PASS | 4/4 PASS | `c06-legacy/`, `c06-fresh/` |
-| C-07 fault gate | 5/5 PASS, oracle PASS | 5/5 PASS, oracle PASS | `c07-legacy/`, `c07-fresh-final/` |
+| C-07 fault gate | 5/5 PASS, oracle PASS | 5/5 PASS, oracle PASS | `c07-legacy/`, `c07-fresh-wrapper/` |
 | Q2-only down stub | unit PASS | unit PASS | `cargo test -p rovqet-server --bin rovqet a_configured_but_down_service` |
 
 The C-04/C-05/C-06/C-07 harness read paths were extended to observe the fresh schema
 read-only when the v2 marker is present; the legacy `state.json` path is unchanged.
 Those changes are evidence tooling only and are not part of recovery. Every file in this
-revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 139 rows.
+revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 141 rows.
 
 Exact commands (abbreviated; each campaign's own journal is authoritative):
 
@@ -208,13 +208,17 @@ C05_EVIDENCE_DIR=.../c05-{legacy,fresh} ROVQET_Q2_STATE_BACKEND={legacy,fresh-sq
   python3 scripts/test_q2_consumer.py
 C06_EVIDENCE_DIR=.../c06-{legacy,fresh} ROVQET_Q2_STATE_BACKEND={legacy,fresh-sqlite} \
   python3 scripts/test_q1_q2_isolation.py
-C07_EVIDENCE_DIR=.../c07-{legacy,fresh} ROVQET_Q2_STATE_BACKEND={legacy,fresh-sqlite} \
-  python3 scripts/test_cluster_fault_gate.py
+C07_EVIDENCE_DIR=.../c07-{legacy,fresh-wrapper} ROVQET_Q2_STATE_BACKEND={legacy,fresh-sqlite} \
+  python3 scripts/test_cluster_fault_gate_fresh.py
 ```
 
 Observed failures during development are retained, not overwritten:
 `c04-fresh-attempt1/`, `c05-fresh-attempt1/`, `c07-fresh-attempt1/`. They are not
 counted as PASS evidence; the corrected runs are the directories cited above.
+`scripts/test_cluster_fault_gate.py` is byte-for-byte unchanged so the retained C-07
+capture provenance still verifies; `scripts/test_cluster_fault_gate_fresh.py` is a
+read-only wrapper that patches only the two state observers and runs the original
+scenario functions.
 
 ### Rust 1.85 result
 
