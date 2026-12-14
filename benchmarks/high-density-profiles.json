@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "notes": "Predeclared high-density idle-session comparison profiles. No application traffic; fixed 5 s hold; 100 ms sampling. See evidence/high-density-nats-comparison/METHODOLOGY.md.",
+  "profiles": {
+    "H-idle-1000": {
+      "idle_connections": 1000,
+      "duration_secs": 5,
+      "broker_max_connections": 1000,
+      "broker_nats_config": "benchmarks/nats/high-density.conf"
+    },
+    "H-idle-4096": {
+      "idle_connections": 4096,
+      "duration_secs": 5,
+      "broker_max_connections": 4096,
+      "broker_nats_config": "benchmarks/nats/high-density.conf"
+    },
+    "H-idle-10000": {
+      "idle_connections": 10000,
+      "duration_secs": 5,
+      "broker_max_connections": 10000,
+      "broker_nats_config": "benchmarks/nats/high-density.conf"
+    }
+  }
+}
