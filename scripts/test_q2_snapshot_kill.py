@@ -129,10 +129,10 @@ def provenance(directory: Path) -> dict:
         connection.close()
 
 
-def run_stage(journal: oracle.Journal, stage: str) -> str:
+def run_stage(journal: oracle.Journal, stage: str, *, drop_pending: bool = False) -> str:
     directory = Path(tempfile.mkdtemp(prefix=f"rovqet-q2-snapshot-{stage}-"))
     try:
-        return run_stage_in(journal, stage, directory)
+        return run_stage_in(journal, stage, directory, drop_pending=drop_pending)
     finally:
         if not os.environ.get("Q2_SNAPSHOT_KILL_KEEP"):
             import shutil
@@ -140,7 +140,9 @@ def run_stage(journal: oracle.Journal, stage: str) -> str:
             shutil.rmtree(directory, ignore_errors=True)
 
 
-def run_stage_in(journal: oracle.Journal, stage: str, directory: Path) -> str:
+def run_stage_in(
+    journal: oracle.Journal, stage: str, directory: Path, *, drop_pending: bool = False
+) -> str:
     if True:
         (directory / "q2").mkdir()
         barrier_dir = directory / "barrier"
@@ -237,6 +239,39 @@ def run_stage_in(journal: oracle.Journal, stage: str, directory: Path) -> str:
             (barrier_dir / "stage").unlink(missing_ok=True)
             journal.append("snapshot_barrier_killed", stage=stage, node=3)
 
+            if drop_pending:
+                # Simulate the residual OpenRaft window where the durable purge is
+                # written before the state-machine receives/persists the image.
+                for name in ("install-pending.image", "install-pending.meta.json"):
+                    (campaign.nodes[3].directory / "state" / name).unlink(
+                        missing_ok=True
+                    )
+                campaign.nodes[3].start(bootstrap=False)
+                campaign.nodes[3].wait_ready()
+                deadline = time.monotonic() + 20.0
+                while time.monotonic() < deadline:
+                    if any("Q2 route unavailable" in line for line in campaign.nodes[3].lines):
+                        break
+                    time.sleep(0.02)
+                assert any(
+                    "Q2 route unavailable" in line for line in campaign.nodes[3].lines
+                ), campaign.nodes[3].lines[-20:]
+                assert not any(
+                    "Q2 route: topic=" in line for line in campaign.nodes[3].lines
+                ), campaign.nodes[3].lines[-20:]
+                assert not any(
+                    "Q2 authority:" in line for line in campaign.nodes[3].lines
+                ), campaign.nodes[3].lines[-20:]
+                journal.append(
+                    "no_pending_fail_closed",
+                    stage=stage,
+                    lines=campaign.nodes[3].lines[-20:],
+                )
+                return (
+                    f"{stage} with no pending image: Q2 route failed closed before "
+                    "consensus; no Q2 authority"
+                )
+
             recovery_start = time.monotonic()
             campaign.nodes[3].start(bootstrap=False)
             campaign.nodes[3].wait_ready()
@@ -298,6 +333,27 @@ def run_stage_in(journal: oracle.Journal, stage: str, directory: Path) -> str:
                 recovery_seconds=recovery_seconds,
                 barrier_to_recovery_seconds=time.monotonic() - barrier_seen,
             )
+
+            # Repeat the restart from the recovered directory. The target image,
+            # membership and cursor must survive a second independent restart.
+            campaign.nodes[3].stop()
+            campaign.nodes[3].start(bootstrap=False)
+            campaign.nodes[3].wait_ready()
+            wait_applied(campaign, 3, len(leader_state["messages"]))
+            repeated = campaign.nodes[3].read_full_state()
+            assert repeated["last_applied"] == recovered_state["last_applied"], (
+                repeated["last_applied"],
+                recovered_state["last_applied"],
+            )
+            assert repeated["partitions"][harness.PARTITION_KEY]["groups"] == leader_groups
+            journal.append(
+                "snapshot_restart_repeated",
+                stage=stage,
+                last_applied=repeated["last_applied"],
+                group_cursor=repeated["partitions"][harness.PARTITION_KEY]["groups"][
+                    str(GROUP)
+                ]["cursor"],
+            )
             return (
                 f"{stage}: killed at install barrier; follower recovered the full "
                 f"LogId/membership/image, {recovered['count']} messages, cursor "
@@ -320,6 +376,11 @@ def main() -> int:
     try:
         print("PASS " + run_stage(journal, "install_before_commit"), flush=True)
         print("PASS " + run_stage(journal, "install_after_commit"), flush=True)
+        print(
+            "PASS "
+            + run_stage(journal, "install_before_commit", drop_pending=True),
+            flush=True,
+        )
     except Exception as error:
         import traceback
 

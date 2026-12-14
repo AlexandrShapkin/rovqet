@@ -117,36 +117,6 @@ impl FileLogStorage {
         has_records || has_purge
     }
 
-    /// Recovery-only repair: move the purge pointer back to a state-machine snapshot
-    /// when the log is already empty. This is used when a follower persisted a purge
-    /// ahead of its state-machine install commit: the acknowledged database prefix is
-    /// preserved, the empty log can no longer replay the gap, and Raft must receive a
-    /// peer snapshot. It never creates entries or lowers acknowledged state.
-    pub fn rewind_empty_purge_for_recovery(
-        &mut self,
-        target: LogId<ShardNodeId>,
-    ) -> Result<(), StorageError<ShardNodeId>> {
-        if !self.index_read().is_empty() {
-            return Err(storage_error(
-                ErrorSubject::Logs,
-                ErrorVerb::Write,
-                invalid_data("cannot rewind a purge while the log still has entries"),
-            ));
-        }
-        if let Some(purged) = self.purged {
-            if target.index > purged.index {
-                return Err(storage_error(
-                    ErrorSubject::Logs,
-                    ErrorVerb::Write,
-                    invalid_data("cannot move a purge forward during recovery"),
-                ));
-            }
-        }
-        self.write_json("purged.json", &Some(target))?;
-        self.purged = Some(target);
-        self.rewrite(Vec::new())
-    }
-
     /// Opens (or creates) the log directory and recovers the durable state.
     ///
     /// Corruption fails closed: a bad magic, a bad checksum, an oversized or truncated

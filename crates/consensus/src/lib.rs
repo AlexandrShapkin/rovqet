@@ -155,8 +155,6 @@ pub struct ShardNode {
     /// Set by the state machine when a durable batch write failed. A fenced voter
     /// never acknowledges again until it is restarted from durable storage.
     fenced: Arc<AtomicBool>,
-    /// True while the local state is behind a purge and a peer snapshot is required.
-    recovering: Arc<AtomicBool>,
 }
 
 impl ShardNode {
@@ -203,7 +201,7 @@ impl ShardNode {
             .map_err(|error| ShardError::Storage(format!("{error:?}")))?;
         if config.state_backend == StateBackend::FreshSqlite {
             machine
-                .reconcile_fresh(&mut log)
+                .reconcile_fresh(&log)
                 .map_err(|error| ShardError::Storage(format!("{error:?}")))?;
         }
         if let Some(observer) = config.diagnostic.clone() {
@@ -211,7 +209,6 @@ impl ShardNode {
             machine.set_observer(observer);
         }
         let fenced = machine.fenced_flag();
-        let recovering = machine.recovery_required_flag();
 
         // Bind before the Raft core starts so a restart that cannot get its port back
         // fails before it has touched the group.
@@ -329,7 +326,6 @@ impl ShardNode {
             server,
             monitor,
             fenced,
-            recovering,
         })
     }
 
@@ -365,11 +361,6 @@ impl ShardNode {
     /// True when a durable apply/commit failed and this voter must not acknowledge.
     pub fn is_fenced(&self) -> bool {
         self.fenced.load(Ordering::Acquire)
-    }
-
-    /// True while the local state is behind the log purge and must not serve Q2.
-    pub fn is_recovering(&self) -> bool {
-        self.recovering.load(Ordering::Acquire)
     }
 
     /// Subscribes to committed state revisions. The value is the current revision at

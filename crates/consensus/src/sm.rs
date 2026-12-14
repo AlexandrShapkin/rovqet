@@ -78,6 +78,10 @@ const STATE_FILE: &str = "state.json";
 const SNAPSHOT_FILE: &str = "snapshot.json";
 /// Durable metadata of the most recently published snapshot.
 const SNAPSHOT_META_FILE: &str = "snapshot-meta.json";
+/// Pending snapshot image written before the install DB transaction. The metadata
+/// file is the commit marker and is written last.
+const PENDING_IMAGE_FILE: &str = "install-pending.image";
+const PENDING_META_FILE: &str = "install-pending.meta.json";
 
 /// Format version of [`ShardStateFile`].
 const STATE_VERSION: u16 = 1;
@@ -1538,6 +1542,86 @@ fn decode_state(bytes: &[u8]) -> Result<ShardState, String> {
     Ok(file.state)
 }
 
+/// Metadata of a snapshot received but not yet committed into the SQLite state.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+struct PendingInstall {
+    meta: SnapshotMeta<ShardNodeId, ShardNode>,
+    image_sha256: [u8; 32],
+    image_size: u64,
+}
+
+fn write_pending(
+    directory: &Path,
+    meta: &SnapshotMeta<ShardNodeId, ShardNode>,
+    bytes: &[u8],
+) -> Result<(), StorageError<ShardNodeId>> {
+    write_atomic(
+        &directory.join(PENDING_IMAGE_FILE),
+        bytes,
+        Target::Snapshot,
+        None,
+    )?;
+    let document = PendingInstall {
+        meta: meta.clone(),
+        image_sha256: sha256(bytes),
+        image_size: bytes.len() as u64,
+    };
+    let encoded = to_json(&document, Target::Snapshot, ErrorVerb::Write)?;
+    write_atomic(
+        &directory.join(PENDING_META_FILE),
+        &encoded,
+        Target::Snapshot,
+        None,
+    )
+}
+
+fn clear_pending(directory: &Path) {
+    let _ = std::fs::remove_file(directory.join(PENDING_META_FILE));
+    let _ = std::fs::remove_file(directory.join(PENDING_IMAGE_FILE));
+}
+
+fn read_pending(
+    directory: &Path,
+    identity: ShardGroupIdentity,
+) -> Result<Option<(SnapshotMeta<ShardNodeId, ShardNode>, Vec<u8>)>, StorageError<ShardNodeId>> {
+    let meta_bytes = match std::fs::read(directory.join(PENDING_META_FILE)) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => {
+            return Err(storage_error(
+                Target::Snapshot.subject(),
+                ErrorVerb::Read,
+                error,
+            ));
+        }
+    };
+    let document: PendingInstall = serde_json::from_slice(&meta_bytes).map_err(|error| {
+        storage_error(
+            Target::Snapshot.subject(),
+            ErrorVerb::Read,
+            invalid(format!("pending snapshot metadata decode: {error}")),
+        )
+    })?;
+    let bytes = std::fs::read(directory.join(PENDING_IMAGE_FILE))
+        .map_err(|error| storage_error(Target::Snapshot.subject(), ErrorVerb::Read, error))?;
+    if document.image_size != bytes.len() as u64 || document.image_sha256 != sha256(&bytes) {
+        return Err(storage_error(
+            Target::Snapshot.subject(),
+            ErrorVerb::Read,
+            invalid("pending snapshot image identity mismatch"),
+        ));
+    }
+    let snapshot = ShardSnapshot::decode(&bytes).map_err(|error| {
+        storage_error(Target::Snapshot.subject(), ErrorVerb::Read, invalid(error))
+    })?;
+    snapshot
+        .validate_for(identity, &document.meta)
+        .map_err(|error| {
+            storage_error(Target::Snapshot.subject(), ErrorVerb::Read, invalid(error))
+        })?;
+    Ok(Some((document.meta, bytes)))
+}
+
 /// The versioned snapshot document, encoded as JSON inside the snapshot cursor.
 ///
 /// The `checksum` covers the document *without* the checksum field, so any mutation of
@@ -1748,9 +1832,6 @@ pub struct ShardStateMachine {
     store: Option<sqlite::SqliteStore>,
     /// Set when a durable write failed; the voter is fenced from further ACKs.
     fenced: Arc<AtomicBool>,
-    /// Set when the durable state is behind the log purge and only a peer snapshot
-    /// can restore the committed prefix. The route must not serve reads or ACKs.
-    recovery_required: Arc<AtomicBool>,
 }
 
 impl ShardStateMachine {
@@ -1865,7 +1946,6 @@ impl ShardStateMachine {
                     backend,
                     store: None,
                     fenced: Arc::new(AtomicBool::new(false)),
-                    recovery_required: Arc::new(AtomicBool::new(false)),
                 })
             }
             StateBackend::FreshSqlite => {
@@ -1880,7 +1960,6 @@ impl ShardStateMachine {
                     backend,
                     store: Some(store),
                     fenced: Arc::new(AtomicBool::new(false)),
-                    recovery_required: Arc::new(AtomicBool::new(false)),
                 })
             }
         }
@@ -1898,7 +1977,7 @@ impl ShardStateMachine {
     /// behind a purge that no validated image covers.
     pub fn reconcile_fresh(
         &mut self,
-        log: &mut crate::log::FileLogStorage,
+        log: &crate::log::FileLogStorage,
     ) -> Result<(), StorageError<ShardNodeId>> {
         if self.backend != StateBackend::FreshSqlite {
             return Ok(());
@@ -1924,16 +2003,22 @@ impl ShardStateMachine {
                 document.validate_for(self.state.identity, &meta).ok()?;
                 Some((meta, bytes))
             });
+        let pending_image = read_pending(&self.directory, self.state.identity)?;
         // A database behind the purge point has lost the compacted entries. A
-        // validated local image that covers the purge may move it forward. If no
-        // such image exists, start in recovery mode: the route stays unavailable,
-        // but Raft can still receive the peer snapshot that covers the purge. This is
-        // the crash boundary where the log purge pointer is durable before the
-        // follower's state-machine install commit.
+        // pending image persisted before the install transaction, or a validated
+        // file/provenance image, must cover the purge before Raft is allowed to start.
+        // If none covers it, fail closed: the purge pointer is never lowered and a
+        // voter with an unproven prefix is never admitted to consensus.
         if let Some(purged) = purged {
             if applied_index < purged.index {
-                let candidate = file_image.as_ref().or(provenance_image.as_ref());
-                if let Some((meta, bytes)) = candidate {
+                for (meta, bytes) in [
+                    pending_image.as_ref(),
+                    file_image.as_ref(),
+                    provenance_image.as_ref(),
+                ]
+                .into_iter()
+                .flatten()
+                {
                     if let Some(target) = meta.last_log_id {
                         if target.index >= purged.index && target.index >= applied_index {
                             self.install_recovered_image(meta.clone(), bytes.clone())?;
@@ -1941,22 +2026,22 @@ impl ShardStateMachine {
                         }
                     }
                 }
-                if let Some(applied) = applied {
-                    // A follower can persist the log purge before its state-machine
-                    // install commit. The log is already empty; preserve the validated
-                    // DB prefix and move the purge back so Raft can request the peer
-                    // snapshot instead of rejecting the node.
-                    log.rewind_empty_purge_for_recovery(applied)?;
-                    self.rebuild_snapshot_from_state()?;
-                } else {
-                    return Err(storage_error(
-                        Target::State.subject(),
-                        ErrorVerb::Read,
-                        invalid("Q2 state is empty behind a purge and has no image"),
-                    ));
-                }
-                self.recovery_required.store(true, Ordering::Release);
-                return Ok(());
+                return Err(storage_error(
+                    Target::State.subject(),
+                    ErrorVerb::Read,
+                    invalid(format!(
+                        "Q2 state at index {applied_index} is behind purge {} and no verified image covers it",
+                        purged.index
+                    )),
+                ));
+            }
+        }
+        if let Some((meta, _)) = pending_image {
+            if meta
+                .last_log_id
+                .is_some_and(|target| target.index <= applied_index)
+            {
+                clear_pending(&self.directory);
             }
         }
 
@@ -2057,8 +2142,8 @@ impl ShardStateMachine {
             store.install(&state, &meta, &bytes)?;
         }
         self.state = state;
-        self.recovery_required.store(false, Ordering::Release);
         publish_snapshot(&self.directory, &meta, &bytes)?;
+        clear_pending(&self.directory);
         self.publish_shared();
         Ok(())
     }
@@ -2128,17 +2213,6 @@ impl ShardStateMachine {
     /// the Raft core.
     pub fn fenced_flag(&self) -> Arc<AtomicBool> {
         self.fenced.clone()
-    }
-
-    /// Shared recovery signal: true while the local state is behind a purge and a
-    /// peer snapshot is required. The route stays unavailable until installation.
-    pub fn recovery_required_flag(&self) -> Arc<AtomicBool> {
-        self.recovery_required.clone()
-    }
-
-    /// True while local state may not be served to the Q2 data plane.
-    pub fn is_recovering(&self) -> bool {
-        self.recovery_required.load(Ordering::Acquire)
     }
 
     /// Rejects the whole batch before the first entry mutates memory when its
@@ -2664,6 +2738,12 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
                 storage_error(Target::State.subject(), ErrorVerb::Read, invalid(error))
             })?;
 
+        if self.backend == StateBackend::FreshSqlite {
+            // Persist the verified full image before the install transaction. A crash
+            // after OpenRaft's durable purge and before the DB commit can then restore
+            // the image at pre-Raft recovery instead of admitting an old state.
+            write_pending(&self.directory, meta, &bytes)?;
+        }
         let new_state = document.to_state(meta.last_log_id);
         match (&mut self.store, self.backend) {
             (Some(store), StateBackend::FreshSqlite) => {
@@ -2681,13 +2761,14 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
             }
         }
         self.state = new_state;
-        self.recovery_required.store(false, Ordering::Release);
         self.publish_shared();
         // Publish the installed image too, so a restart of this node can serve it
         // onwards. On the fresh backend the image is already part of the DB commit;
         // a failed file publication is repaired by the pre-open reconciliation.
         if self.backend == StateBackend::FreshSqlite {
-            let _ = publish_snapshot(&self.directory, meta, &bytes);
+            if publish_snapshot(&self.directory, meta, &bytes).is_ok() {
+                clear_pending(&self.directory);
+            }
         } else {
             publish_snapshot(&self.directory, meta, &bytes)?;
         }
