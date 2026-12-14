@@ -345,8 +345,20 @@ pub struct Client {
     pending_bytes: usize,
     subscriptions: BTreeMap<u64, SubscriptionState>,
     owed_credit: BTreeMap<u64, (u32, u32)>,
+    principal: u64,
 }
 impl Client {
+    /// Server-issued authenticated principal from `AuthOk`; zero until connected.
+    pub fn principal(&self) -> u64 {
+        self.principal
+    }
+
+    /// Whether this client still holds a local stream handle. This is a local
+    /// liveness signal, not a substitute for an authenticated round trip.
+    pub fn is_open(&self) -> bool {
+        self.stream.is_some()
+    }
+
     pub async fn connect(config: ClientConfig) -> Result<Self, ClientError> {
         if !config.endpoint.ip().is_loopback() {
             return Err(ClientError::Protocol(
@@ -376,6 +388,7 @@ impl Client {
             pending_bytes: 0,
             subscriptions: BTreeMap::new(),
             owed_credit: BTreeMap::new(),
+            principal: 0,
         };
         let mut hello = client.request(FrameType::Hello)?;
         hello
@@ -410,7 +423,15 @@ impl Client {
         auth.fields.push(Field::required(f::AUTH_METHOD, [0]));
         auth.fields
             .push(Field::required(f::AUTH_DATA, b"dev".to_vec()));
-        client.exchange(auth, FrameType::AuthOk).await?;
+        let auth_ok = client.exchange(auth, FrameType::AuthOk).await?;
+        client.principal = u64::from_be_bytes(
+            required(&auth_ok, f::PRINCIPAL_ID)?
+                .try_into()
+                .map_err(|_| ClientError::Protocol("invalid principal identity"))?,
+        );
+        if client.principal == 0 {
+            return Err(ClientError::Protocol("server issued an empty principal identity"));
+        }
         Ok(client)
     }
     fn request(&mut self, kind: FrameType) -> Result<Frame, ClientError> {

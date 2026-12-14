@@ -117,6 +117,22 @@ pub enum Event {
         authenticated: bool,
         at_ns: u64,
         elapsed_ns: u64,
+        /// Server-issued authenticated identity when the backend exposes one.
+        #[serde(default)]
+        identity: Option<String>,
+        /// Backend-advertised authentication requirement, when observable.
+        #[serde(default)]
+        auth_required: Option<bool>,
+    },
+    /// Periodic idle-retention evidence. `retained` is the number of sessions
+    /// that still hold an authenticated/live connection at this sample.
+    IdleSessions {
+        backend: String,
+        phase: String,
+        requested: usize,
+        established: usize,
+        retained: usize,
+        at_ns: u64,
     },
     /// Callback notifications are a lower bound: async-nats bounds its callback channel.
     NatsSlowConsumer {
@@ -477,6 +493,7 @@ impl Oracle {
                     self.totals.connection_failures += 1;
                 }
             }
+            Event::IdleSessions { .. } => {}
             Event::NatsSlowConsumer { .. } => {
                 self.totals.nats_slow_consumer_notifications += 1;
             }

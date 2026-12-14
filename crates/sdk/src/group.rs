@@ -688,6 +688,7 @@ mod q2_tests {
             pending_bytes: 0,
             subscriptions: BTreeMap::new(),
             owed_credit: BTreeMap::new(),
+            principal: 0,
         };
         (client, peer)
     }

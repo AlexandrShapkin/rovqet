@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
 import platform
+import re
 import resource
 import selectors
 import signal
@@ -20,6 +22,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = os.sysconf("SC_PAGE_SIZE")
@@ -87,6 +90,83 @@ def network_sample(proc_root=Path("/proc")):
         result["status"] = "UNAVAILABLE"
         result["reason"] = str(exc)
     return result
+
+
+def tcp_table(proc_root=Path("/proc")):
+    """Map socket inode -> (state, local port, remote port) from the network namespace."""
+    table = {}
+    for name in ("tcp", "tcp6"):
+        try:
+            lines = (proc_root / "net" / name).read_text().splitlines()
+        except OSError:
+            continue
+        for line in lines[1:]:
+            fields = line.split()
+            if len(fields) < 10:
+                continue
+            local, remote, state, inode = fields[1], fields[2], fields[3], fields[9]
+            try:
+                table[inode] = (state, int(local.rsplit(":", 1)[1], 16), int(remote.rsplit(":", 1)[1], 16))
+            except (IndexError, ValueError):
+                continue
+    return table
+
+
+def broker_socket_sample(pid, local_port, proc_root=Path("/proc")):
+    """Broker-owned established TCP sockets: PID fds intersect the namespace table."""
+    try:
+        inodes = set()
+        for fd in (proc_root / str(pid) / "fd").iterdir():
+            try:
+                target = os.readlink(fd)
+            except OSError:
+                continue
+            if target.startswith("socket:[") and target.endswith("]"):
+                inodes.add(target[8:-1])
+        table = tcp_table(proc_root)
+        established = 0
+        other = 0
+        remote_ports = set()
+        for inode in inodes:
+            if inode not in table:
+                continue
+            state, port, remote = table[inode]
+            if state == "01" and port == local_port:
+                established += 1
+                remote_ports.add(remote)
+            else:
+                other += 1
+        return {"status": "AVAILABLE", "established": established,
+                "socket_fds": len(inodes), "remote_ports_distinct": len(remote_ports),
+                "other_socket_fds": other,
+                "scope": "broker PID fds intersect /proc/<pid>/net/tcp; not namespace aggregate"}
+    except OSError as exc:
+        return {"status": "UNAVAILABLE", "reason": str(exc)}
+
+
+def nats_connz_sample(url):
+    """Server-side monitoring view: actual connections and authorized user."""
+    try:
+        with urllib.request.urlopen(url, timeout=1.0) as response:
+            payload = json.loads(response.read())
+    except (OSError, ValueError) as exc:
+        return {"status": "UNAVAILABLE", "reason": str(exc)}
+    connections = payload.get("connections") or []
+    users = {}
+    client_ids = set()
+    for connection in connections:
+        if not isinstance(connection, dict):
+            continue
+        user = connection.get("authorized_user")
+        if user is not None:
+            users[str(user)] = users.get(str(user), 0) + 1
+        cid = connection.get("cid")
+        if cid is not None:
+            client_ids.add(str(cid))
+    return {"status": "AVAILABLE", "num_connections": payload.get("num_connections"),
+            "total": payload.get("total"), "authorized_users": users,
+            "distinct_client_ids": len(client_ids),
+            "scope": "pinned NATS server loopback monitoring /connz; server-side identity"}
 
 
 def environment():
@@ -159,6 +239,11 @@ class ResourceSampler:
         self.started = time.monotonic_ns()
         self.thread = threading.Thread(target=self.run, daemon=True)
         self.error = None
+        self.broker_port = None
+        self.monitor_url = None
+        self.socket_every = 5
+        self.connz_every = 10
+        self.socket_count = 0
 
     @property
     def broker_pid(self):
@@ -206,6 +291,15 @@ class ResourceSampler:
                         processes = list(self.processes.items())
                     for name, pid in processes:
                         record[name] = process_sample(pid)
+                    # FD/socket scans are intentionally slower than process samples:
+                    # one scan per second keeps a 10k-session run bounded.
+                    if self.socket_every > 0 and count % self.socket_every == 0:
+                        broker_pid = dict(processes).get("broker")
+                        if broker_pid is not None and self.broker_port is not None:
+                            record["broker_sockets"] = broker_socket_sample(broker_pid, self.broker_port)
+                        if self.monitor_url is not None and self.connz_every > 0 and count % self.connz_every == 0:
+                            record["nats_connz"] = nats_connz_sample(self.monitor_url)
+                        self.socket_count += 1
                     output.write(json.dumps(record, separators=(",", ":")) + "\n")
                     count += 1
                     if count % 10 == 0:
@@ -216,7 +310,7 @@ class ResourceSampler:
             self.error = str(exc)
 
 
-def summarize_resources(path):
+def summarize_resources(path, interval=0.1):
     records = [json.loads(line) for line in path.read_text().splitlines()]
     summary = {}
     discovered = {key for record in records for key in record
@@ -266,6 +360,54 @@ def summarize_resources(path):
                           if "tcp_socket_memory_bytes" in r["network"]]
         summary["network"]["tcp_socket_memory_max_bytes"] = max(socket_samples) if socket_samples else None
         summary["network"]["tcp_socket_memory_status"] = "AVAILABLE_NAMESPACE_AGGREGATE" if socket_samples else "UNAVAILABLE"
+        timestamps = [record["time_mono_ns"] for record in records]
+        gaps = [(b - a) / 1e9 for a, b in zip(timestamps, timestamps[1:])]
+        summary["sampler_timing"] = {
+            "samples": len(timestamps),
+            "span_secs": (timestamps[-1] - timestamps[0]) / 1e9 if len(timestamps) > 1 else 0.0,
+            "interval_secs": interval,
+            "monotonic": all(b > a for a, b in zip(timestamps, timestamps[1:])),
+            "max_gap_secs": max(gaps) if gaps else None,
+            "valid": bool(gaps) and all(b > a for a, b in zip(timestamps, timestamps[1:]))
+                     and max(gaps) <= 3 * interval,
+            "scope": "runner monotonic samples; gaps above three intervals invalidate phase accounting",
+        }
+        broker_sockets = [record["broker_sockets"] for record in records
+                          if isinstance(record.get("broker_sockets"), dict)
+                          and record["broker_sockets"].get("status") == "AVAILABLE"]
+        if broker_sockets:
+            summary["broker_sockets"] = {
+                "samples": len(broker_sockets),
+                "established_min": min(s["established"] for s in broker_sockets),
+                "established_end": broker_sockets[-1]["established"],
+                "established_max": max(s["established"] for s in broker_sockets),
+                "socket_fds_end": broker_sockets[-1]["socket_fds"],
+                "remote_ports_distinct_max": max(s["remote_ports_distinct"] for s in broker_sockets),
+                "scope": broker_sockets[-1]["scope"],
+            }
+        else:
+            summary["broker_sockets"] = {"status": "UNAVAILABLE",
+                                         "reason": "no broker socket samples"}
+        connz = [record["nats_connz"] for record in records
+                 if isinstance(record.get("nats_connz"), dict)
+                 and record["nats_connz"].get("status") == "AVAILABLE"]
+        if connz:
+            users = {}
+            for sample in connz:
+                for user, count in sample.get("authorized_users", {}).items():
+                    users[user] = max(users.get(user, 0), count)
+            summary["nats_connz"] = {
+                "samples": len(connz),
+                "connections_min": min(s["num_connections"] for s in connz),
+                "connections_end": connz[-1]["num_connections"],
+                "connections_max": max(s["num_connections"] for s in connz),
+                "distinct_client_ids_max": max(s["distinct_client_ids"] for s in connz),
+                "authorized_users_max": users,
+                "scope": connz[-1]["scope"],
+            }
+        else:
+            summary["nats_connz"] = {"status": "UNAVAILABLE",
+                                     "reason": "no server monitoring samples"}
     return summary
 
 
@@ -428,6 +570,166 @@ def saturation_reasons(profile, result):
     return [] if validity["valid"] else validity["validity_reasons"]
 
 
+def phase_window_summary(records, kind, start_ns, end_ns, interval):
+    samples = [(r["time_mono_ns"], r[kind]) for r in records
+               if start_ns <= r.get("time_mono_ns", -1) <= end_ns
+               and isinstance(r.get(kind), dict)
+               and all(isinstance(r[kind].get(key), (int, float)) and r[kind][key] >= 0
+                       for key in ("rss_bytes", "cpu_seconds", "fd_count"))]
+    if len(samples) < 2:
+        return {"status": "UNAVAILABLE", "samples": len(samples),
+                "reason": "fewer than two live process samples in phase"}
+    times = [t for t, _ in samples]
+    gaps = [(b - a) / 1e9 for a, b in zip(times, times[1:])]
+    elapsed = (times[-1] - times[0]) / 1e9
+    valid_timing = all(b > a for a, b in zip(times, times[1:])) and max(gaps) <= 3 * interval
+    first, last = samples[0][1], samples[-1][1]
+    return {
+        "status": "AVAILABLE",
+        "samples": len(samples),
+        "window_secs": (end_ns - start_ns) / 1e9,
+        "sampled_secs": elapsed,
+        "max_gap_secs": max(gaps),
+        "valid_timing": valid_timing,
+        "rss_min_bytes": min(s["rss_bytes"] for _, s in samples),
+        "rss_max_bytes": max(s["rss_bytes"] for _, s in samples),
+        "fd_max": max(s["fd_count"] for _, s in samples),
+        "cpu_seconds_delta": last["cpu_seconds"] - first["cpu_seconds"],
+        "cpu_percent_mean": 100 * (last["cpu_seconds"] - first["cpu_seconds"]) / elapsed if elapsed > 0 else None,
+        "scope": "per-process /proc samples; CPU 100% is one logical core",
+    }
+
+
+def idle_idle_phase(resources_path, generator_start_ns, summary, interval):
+    records = [json.loads(line) for line in Path(resources_path).read_text().splitlines()]
+    measurement = summary.get("measurement", summary)
+    setup = float(measurement.get("connection_establishment_secs", 0.0) or 0.0)
+    hold = float(measurement.get("hold_secs", 0.0) or 0.0)
+    drain = float(measurement.get("disconnect_secs", 0.0) or 0.0)
+    start = int(generator_start_ns)
+    setup_end = start + int(setup * 1e9)
+    hold_end = setup_end + int(hold * 1e9)
+    drain_end = hold_end + int(drain * 1e9) + int(max(interval, 0.1) * 1e9)
+    # "setup" covers broker startup plus generator connection establishment, so a
+    # sub-interval connection burst still has process-level evidence. "idle" is the
+    # measured hold only.
+    windows = {"setup": (0, setup_end), "idle": (setup_end, hold_end), "drain": (hold_end, drain_end)}
+    phases = {name: {"broker": phase_window_summary(records, "broker", a, b, interval),
+                     "generator": phase_window_summary(records, "generator", a, b, interval)}
+              for name, (a, b) in windows.items()}
+    # Exclude the closing margin: a sample taken while the generator is already
+    # dropping sessions is not retention evidence.
+    stable_end = max(setup_end, hold_end - 250_000_000)
+    hold_sockets = [r["broker_sockets"] for r in records
+                    if setup_end <= r.get("time_mono_ns", -1) <= stable_end
+                    and isinstance(r.get("broker_sockets"), dict)
+                    and r["broker_sockets"].get("status") == "AVAILABLE"]
+    hold_connz = [r["nats_connz"] for r in records
+                  if setup_end <= r.get("time_mono_ns", -1) <= stable_end
+                  and isinstance(r.get("nats_connz"), dict)
+                  and r["nats_connz"].get("status") == "AVAILABLE"]
+    socket_summary = ({"status": "AVAILABLE", "samples": len(hold_sockets),
+                       "established_min": min(s["established"] for s in hold_sockets),
+                       "established_end": hold_sockets[-1]["established"],
+                       "remote_ports_distinct_min": min(s["remote_ports_distinct"] for s in hold_sockets),
+                       "scope": hold_sockets[-1]["scope"]}
+                      if hold_sockets else {"status": "UNAVAILABLE",
+                                            "reason": "no broker socket samples in hold window"})
+    connz_summary = ({"status": "AVAILABLE", "samples": len(hold_connz),
+                      "connections_min": min(s["num_connections"] for s in hold_connz),
+                      "connections_end": hold_connz[-1]["num_connections"],
+                      "distinct_client_ids_min": min(s["distinct_client_ids"] for s in hold_connz),
+                      "authorized_users": {user: max(s["authorized_users"].get(user, 0) for s in hold_connz)
+                                            for user in {u for s in hold_connz for u in s["authorized_users"]}},
+                      "scope": hold_connz[-1]["scope"]}
+                     if hold_connz else {"status": "UNAVAILABLE",
+                                         "reason": "no server monitoring samples in hold window"})
+    return {"windows": {name: {"start_ns": a, "end_ns": b} for name, (a, b) in windows.items()},
+            "phases": phases, "kernel": {"broker_sockets": socket_summary, "nats_connz": connz_summary}}
+
+
+def validate_idle_evidence(output, profile, summary, phase, backend):
+    requested = int(profile.get("idle_connections", 0))
+    measurement = summary.get("measurement", summary)
+    if measurement.get("mode") != "idle":
+        raise ValueError("generator summary is not an idle-session mode")
+    summary = measurement
+    if int(summary.get("requested_connections", -1)) != requested:
+        raise ValueError("requested connection count disagrees with the profile")
+    established = int(summary.get("established_connections", -1))
+    if established != requested:
+        raise ValueError(f"established {established} != requested {requested}")
+    if int(summary.get("connection_failures", 0)) != 0 or int(summary.get("not_attempted", 0)) != 0:
+        raise ValueError("connection failures or unattempted sessions are present")
+    events_path = output / "generator/events.jsonl"
+    if not events_path.is_file() or events_path.stat().st_size == 0:
+        raise ValueError("missing or empty event journal")
+    raw = events_path.read_bytes()
+    if not raw.endswith(b"\n"):
+        raise ValueError("event journal is truncated (no final newline)")
+    events = []
+    for number, line in enumerate(raw.decode("utf-8", errors="strict").splitlines(), 1):
+        try:
+            events.append(json.loads(line))
+        except ValueError as exc:
+            raise ValueError(f"event journal line {number} is not valid JSON: {exc}") from exc
+    errors = [event for event in events if event.get("event") == "error"]
+    if errors:
+        raise ValueError(f"generator reported {len(errors)} error event(s)")
+    connected = [event for event in events
+                 if event.get("event") == "connection" and event.get("connected")]
+    authenticated = [event for event in connected if event.get("authenticated") is True]
+    if len(connected) != established or len(authenticated) != established:
+        raise ValueError("connection/authentication event count disagrees with established sessions")
+    identities = {event.get("identity") for event in authenticated}
+    if None in identities or len(identities) != (established if backend == "nats" else 1):
+        raise ValueError("server-issued authenticated identity evidence is missing or not per-session")
+    if backend == "nats":
+        if any(event.get("auth_required") is not True for event in authenticated):
+            raise ValueError("NATS sessions did not observe auth_required=true")
+    else:
+        if identities != {"principal:1"}:
+            raise ValueError("Rovqet sessions did not observe the server principal identity")
+    idle = [event for event in events if event.get("event") == "idle_sessions"]
+    starts = [event for event in idle if event.get("phase") == "hold_start"]
+    ends = [event for event in idle if event.get("phase") == "hold_end"]
+    samples = [event for event in idle if event.get("phase") == "hold_sample"]
+    if not starts or not ends or len(samples) < 1:
+        raise ValueError("idle hold retention samples are missing")
+    if any(int(event.get("retained", -1)) != requested for event in starts + ends + samples):
+        raise ValueError("a hold sample did not retain every requested session")
+    if int(summary.get("min_retained_connections", -1)) != requested:
+        raise ValueError("minimum retained sessions is below requested")
+    if int(summary.get("end_retained_connections", -1)) != requested:
+        raise ValueError("end-of-hold retained sessions is below requested")
+    for name in ("setup", "idle"):
+        for kind in ("broker", "generator"):
+            detail = phase["phases"][name][kind]
+            if name == "setup" and detail.get("status") == "UNAVAILABLE":
+                # A very fast setup can be shorter than two sampler intervals; the
+                # hold phase remains mandatory, and the reason is retained.
+                continue
+            if detail.get("status") != "AVAILABLE" or not detail.get("valid_timing"):
+                raise ValueError(f"{name} {kind} sampler timing/accounting is not valid")
+    sockets = phase["kernel"]["broker_sockets"]
+    if sockets.get("status") != "AVAILABLE" or int(sockets.get("established_min", -1)) < requested:
+        raise ValueError("broker-scoped established socket evidence is missing or below requested")
+    if int(sockets.get("remote_ports_distinct_min", -1)) != requested:
+        raise ValueError("broker-scoped distinct peer session count disagrees with requested")
+    if backend == "nats":
+        connz = phase["kernel"]["nats_connz"]
+        if connz.get("status") != "AVAILABLE" or int(connz.get("connections_min", -1)) != requested:
+            raise ValueError("NATS server monitoring connection count disagrees with requested")
+        if int(connz.get("distinct_client_ids_min", -1)) != requested:
+            raise ValueError("NATS server monitoring distinct client identities disagree with requested")
+        if int(connz.get("authorized_users", {}).get("rovqet", -1)) != requested:
+            raise ValueError("NATS server monitoring did not report the authenticated user")
+    return {"backend": backend, "requested": requested, "established": established,
+            "authenticated": len(authenticated), "identities": len(identities),
+            "hold_samples": len(samples), "events": len(events),
+            "broker_sockets": sockets, "nats_connz": phase["kernel"]["nats_connz"]}
+
+
 def validate_artifacts(output, profile):
     """Require independently replayable evidence and live process resource samples."""
     summary_path = output / "generator/summary.json"
@@ -460,11 +762,12 @@ def nats_command(binary, profile, output):
     version = subprocess.run([str(binary), "--version"], capture_output=True, text=True, timeout=10)
     if version.returncode != 0 or version.stdout.strip() != "nats-server: v2.11.10":
         raise ValueError("NATS baseline requires pinned nats-server v2.11.10")
-    config = (ROOT / "benchmarks/nats/core.conf").read_text()
+    config_path = ROOT / profile.get("broker_nats_config", "benchmarks/nats/core.conf")
+    config = config_path.read_text()
     config = config.replace("max_connections: 1024", f"max_connections: {profile.get('broker_max_connections', 1024)}")
     path = output / "nats.conf"
     path.write_text(config)
-    return [str(binary), "--config", str(path)], version.stdout.strip()
+    return [str(binary), "--config", str(path)], version.stdout.strip(), config_path
 
 
 def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_interval=0.1, timeout_seconds=120, backend="rovqet"):
@@ -493,8 +796,10 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
     started = time.monotonic()
     try:
         if backend == "nats":
-            broker_command, version = nats_command(broker_binary, profile, output)
+            broker_command, version, config_source = nats_command(broker_binary, profile, output)
             metadata.update(broker_command=broker_command, server_version=version,
+                            nats_config_source=str(config_source),
+                            nats_config_sha256=hashlib.sha256((output / "nats.conf").read_bytes()).hexdigest(),
                             server_metrics_status="UNAVAILABLE: Core per-publication admission/drop/expiry counters not provided by this runner")
         broker_error = (output / "broker.stderr").open("x")
         broker_out = (output / "broker.stdout").open("x")
@@ -504,6 +809,15 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
         sampler.broker_pid = broker.pid
         sampler.start()
         endpoint = await_readiness(broker, broker_error, backend=backend)
+        host, port_text = endpoint.rsplit(":", 1)
+        sampler.broker_port = int(port_text)
+        if backend == "nats":
+            startup = (output / "broker.stderr").read_text()
+            monitor = re.search(r"Starting http monitor on (127\.0\.0\.1:\d+)", startup)
+            if monitor is None:
+                raise RuntimeError("NATS monitoring listener was not announced")
+            metadata["nats_monitor_endpoint"] = monitor.group(1)
+            sampler.monitor_url = f"http://{monitor.group(1)}/connz?auth=1&subs=0"
         # Drain stderr concurrently to avoid blocking the broker on metric evidence.
         def drain_stderr():
             try:
@@ -522,6 +836,7 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
         gen_out = (output / "generator.stdout").open("x")
         gen_err = (output / "generator.stderr").open("x")
         opened.extend([gen_out, gen_err])
+        metadata["generator_started_ns"] = time.monotonic_ns() - sampler.started
         generator = subprocess.Popen(generator_command, stdout=gen_out, stderr=gen_err)
         sampler.generator_pid = generator.pid
         metadata["generator_exit"] = generator.wait(timeout=timeout_seconds)
@@ -554,7 +869,7 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
         metadata["wall_seconds"] = time.monotonic() - started
         if (output / "resources.jsonl").exists():
             try:
-                metadata["resources"] = summarize_resources(output / "resources.jsonl")
+                metadata["resources"] = summarize_resources(output / "resources.jsonl", sample_interval)
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 metadata.update(status="INVALID", resource_error=str(exc))
         generator_summary = output / "generator/summary.json"
@@ -562,6 +877,13 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
             try:
                 metadata["generator_result"] = json.loads(generator_summary.read_text())
                 validate_artifacts(output, profile)
+                if profile.get("idle_connections"):
+                    phase = idle_idle_phase(output / "resources.jsonl",
+                                            metadata["generator_started_ns"],
+                                            metadata["generator_result"], sample_interval)
+                    metadata["phase_resources"] = phase
+                    metadata["idle_evidence"] = validate_idle_evidence(
+                        output, profile, metadata["generator_result"], phase, backend)
                 validity = schedule_validity(profile, metadata["generator_result"])
                 metadata["validity"] = validity
                 metadata["generator_saturation_reasons"] = [] if validity["valid"] else validity["validity_reasons"]

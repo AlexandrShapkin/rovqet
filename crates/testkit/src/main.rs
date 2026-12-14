@@ -248,6 +248,26 @@ enum BenchmarkClient {
     },
 }
 impl BenchmarkClient {
+    fn authenticated_identity(&self) -> (Option<String>, Option<bool>) {
+        match self {
+            Self::Rovqet(client) => (Some(format!("principal:{}", client.principal())), None),
+            Self::Nats { client, .. } => client.as_ref().map(|client| {
+                let info = client.server_info();
+                (Some(format!("client_id:{}", info.client_id)), Some(info.auth_required))
+            }).unwrap_or((None, None)),
+        }
+    }
+    fn retained(&self) -> bool {
+        match self {
+            Self::Rovqet(client) => client.is_open(),
+            Self::Nats { client, closed, .. } => {
+                !closed.load(Ordering::Relaxed)
+                    && client.as_ref().is_some_and(|client| {
+                        client.connection_state() == async_nats::connection::State::Connected
+                    })
+            }
+        }
+    }
     async fn subscribe(&mut self, starved: bool) -> Result<(), String> {
         match self {
             Self::Rovqet(client) => if starved {
@@ -355,6 +375,8 @@ impl BenchmarkClient {
 }
 async fn connect(c: &Config, events: &Events, name: &str) -> Option<BenchmarkClient> {
     let begin = events.now();
+    // async-nats returns a server-issued client_id and reports whether the
+    // server required authentication; the password is never logged.
     let result: Result<BenchmarkClient, String> = if c.backend == "nats" {
         let timeout = Duration::from_millis(c.request_timeout_ms);
         let active = Arc::new(AtomicBool::new(true));
@@ -401,16 +423,31 @@ async fn connect(c: &Config, events: &Events, name: &str) -> Option<BenchmarkCli
                 }
             });
         match tokio::time::timeout(timeout, options.connect(c.endpoint.to_string())).await {
-            Ok(Ok(client)) => match nats_barrier(&client, timeout).await {
-                Ok(()) => Ok(BenchmarkClient::Nats {
-                    client: Some(client),
-                    subscriber: None,
-                    active,
-                    closed,
-                    timeout,
-                }),
-                _ => Err("NATS authentication/server echo barrier failed".into()),
-            },
+            Ok(Ok(client)) => {
+                // An idle session sends no application traffic, so the authenticated
+                // CONNECT plus the server-issued client identity is the readiness
+                // evidence. Load runs still need the independent echo barrier below.
+                if c.idle_connections > 0 {
+                    Ok(BenchmarkClient::Nats {
+                        client: Some(client),
+                        subscriber: None,
+                        active,
+                        closed,
+                        timeout,
+                    })
+                } else {
+                    match nats_barrier(&client, timeout).await {
+                        Ok(()) => Ok(BenchmarkClient::Nats {
+                            client: Some(client),
+                            subscriber: None,
+                            active,
+                            closed,
+                            timeout,
+                        }),
+                        _ => Err("NATS authentication/server echo barrier failed".into()),
+                    }
+                }
+            }
             Ok(Err(e)) => Err(e.to_string()),
             Err(_) => Err("NATS connect deadline exceeded".into()),
         }
@@ -422,12 +459,15 @@ async fn connect(c: &Config, events: &Events, name: &str) -> Option<BenchmarkCli
     };
     match result {
         Ok(client) => {
+            let (identity, auth_required) = client.authenticated_identity();
             events.emit(Event::Connection {
                 client: name.into(),
                 connected: true,
                 authenticated: true,
                 at_ns: events.now(),
                 elapsed_ns: events.now() - begin,
+                identity,
+                auth_required,
             });
             Some(client)
         }
@@ -438,6 +478,8 @@ async fn connect(c: &Config, events: &Events, name: &str) -> Option<BenchmarkCli
                 authenticated: false,
                 at_ns: events.now(),
                 elapsed_ns: events.now() - begin,
+                identity: None,
+                auth_required: None,
             });
             events.error(format!("connect {name}: {error}"));
             None
@@ -460,6 +502,8 @@ async fn close(mut client: BenchmarkClient, events: &Events, name: String) {
         authenticated: true,
         at_ns: events.now(),
         elapsed_ns: events.now() - begin,
+        identity: None,
+        auth_required: None,
     });
 }
 struct Job {
@@ -487,13 +531,67 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
         }
         let established = clients.len();
         let setup_secs = setup.elapsed().as_secs_f64();
-        tokio::time::sleep(Duration::from_secs_f64(c.duration_secs)).await;
+        let retained_now = |clients: &[(usize, BenchmarkClient)]| {
+            clients.iter().filter(|(_, client)| client.retained()).count()
+        };
+        let mut identities = std::collections::HashSet::new();
+        let mut auth_required = std::collections::HashSet::new();
+        for (_, client) in &clients {
+            let (identity, required) = client.authenticated_identity();
+            if let Some(identity) = identity {
+                identities.insert(identity);
+            }
+            if let Some(required) = required {
+                auth_required.insert(required);
+            }
+        }
+        let identity_sample = identities.iter().next().cloned();
+        let start_retained = retained_now(&clients);
+        events.emit(Event::IdleSessions {
+            backend: c.backend.clone(),
+            phase: "hold_start".into(),
+            requested: c.idle_connections,
+            established,
+            retained: start_retained,
+            at_ns: events.now(),
+        });
+        let hold_begin = tokio::time::Instant::now();
+        let hold_end = hold_begin + Duration::from_secs_f64(c.duration_secs);
+        let mut next_sample = hold_begin + Duration::from_millis(500);
+        let mut samples = 1usize;
+        let mut min_retained = start_retained;
+        while tokio::time::Instant::now() < hold_end {
+            tokio::time::sleep_until(next_sample.min(hold_end)).await;
+            let retained = retained_now(&clients);
+            min_retained = min_retained.min(retained);
+            samples += 1;
+            events.emit(Event::IdleSessions {
+                backend: c.backend.clone(),
+                phase: "hold_sample".into(),
+                requested: c.idle_connections,
+                established,
+                retained,
+                at_ns: events.now(),
+            });
+            next_sample += Duration::from_millis(500);
+        }
+        let end_retained = retained_now(&clients);
+        events.emit(Event::IdleSessions {
+            backend: c.backend.clone(),
+            phase: "hold_end".into(),
+            requested: c.idle_connections,
+            established,
+            retained: end_retained,
+            at_ns: events.now(),
+        });
         let disconnect = Instant::now();
         for (id, client) in clients {
             close(client, &events, format!("idle-{id}")).await;
         }
         return json!({"mode":"idle","requested_connections":c.idle_connections,"established_connections":established,"connection_attempts":attempts,"connection_failures":attempts-established,"not_attempted":c.idle_connections-attempts,
-            "connection_establishment_secs":setup_secs,"connections_per_sec":established as f64/setup_secs,"disconnect_secs":disconnect.elapsed().as_secs_f64(),"hold_secs":c.duration_secs});
+            "connection_establishment_secs":setup_secs,"connections_per_sec":established as f64/setup_secs,"disconnect_secs":disconnect.elapsed().as_secs_f64(),"hold_secs":c.duration_secs,
+            "retained_hold_samples":samples,"min_retained_connections":min_retained,"end_retained_connections":end_retained,
+            "identity_distinct":identities.len(),"identity_sample":identity_sample,"auth_required":auth_required.into_iter().next()});
     }
     let (stop, _) = watch::channel(false);
     let mut subscribers = Vec::new();
@@ -807,33 +905,51 @@ async fn run() -> Result<bool, String> {
         collector.await.map_err(|e| e.to_string())?;
     flushed?;
     let serialized = serde_json::to_value(&summary).map_err(|e| e.to_string())?;
+    let requested = config.idle_connections;
+    let idle_valid = (requested > 0).then(|| {
+        let number = |key: &str| measurement.get(key).and_then(|value| value.as_u64());
+        number("established_connections") == Some(requested as u64)
+            && number("connection_failures") == Some(0)
+            && number("not_attempted") == Some(0)
+            && number("min_retained_connections") == Some(requested as u64)
+            && number("end_retained_connections") == Some(requested as u64)
+            && number("retained_hold_samples").is_some_and(|samples| samples >= 2)
+            && serialized.get("authenticated").and_then(|value| value.as_u64())
+                == Some(requested as u64)
+            && match config.backend.as_str() {
+                "nats" => measurement.get("auth_required").and_then(|value| value.as_bool()) == Some(true),
+                _ => number("identity_distinct") == Some(1),
+            }
+    });
     let valid = !failed.load(Ordering::Relaxed)
         && errors.load(Ordering::Relaxed) == 0
-        && serialized
-            .get("duplicates")
-            .and_then(|v| v.as_u64())
-            .unwrap_or(0)
-            == 0
-        && serialized
-            .get("corrupt")
-            .and_then(|v| v.as_u64())
-            .unwrap_or(0)
-            == 0
-        && serialized
-            .get("unexpected")
-            .and_then(|v| v.as_u64())
-            .unwrap_or(0)
-            == 0
-        && !serialized
-            .get("incomplete")
-            .and_then(|v| v.as_bool())
-            .unwrap_or(true)
-        && (!config.check_order
-            || serialized
-                .get("ordering_violations")
+        && idle_valid.unwrap_or_else(|| {
+            serialized
+                .get("duplicates")
                 .and_then(|v| v.as_u64())
                 .unwrap_or(0)
-                == 0);
+                == 0
+                && serialized
+                    .get("corrupt")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0)
+                    == 0
+                && serialized
+                    .get("unexpected")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(0)
+                    == 0
+                && !serialized
+                    .get("incomplete")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(true)
+                && (!config.check_order
+                    || serialized
+                        .get("ordering_violations")
+                        .and_then(|v| v.as_u64())
+                        .unwrap_or(0)
+                        == 0)
+        });
     let count = |key: &str| serialized.get(key).and_then(|v| v.as_u64()).unwrap_or(0) as f64;
     let mut pressure_reasons = Vec::new();
     for (key, label) in [
@@ -879,19 +995,24 @@ async fn run() -> Result<bool, String> {
         .get("late_measured_offers_over_1ms")
         .and_then(|v| v.as_u64())
         .unwrap_or(0);
-    let validity = evaluate_validity(
-        config.rate,
-        config.messages as f64 / config.rate.max(1) as f64,
-        measurement_offers,
-        first_offer_ns,
-        last_offer_ns,
-        max_measured_lateness_ns,
-        max_lateness_id,
-        late_measured,
-        pressure_reasons,
-        false,
-    );
-    let valid = valid && validity.valid;
+    let validity = if requested > 0 {
+        json!({"applicable": false, "valid": idle_valid.unwrap_or(false),
+               "reasons": []})
+    } else {
+        json!(evaluate_validity(
+            config.rate,
+            config.messages as f64 / config.rate.max(1) as f64,
+            measurement_offers,
+            first_offer_ns,
+            last_offer_ns,
+            max_measured_lateness_ns,
+            max_lateness_id,
+            late_measured,
+            pressure_reasons,
+            false,
+        ))
+    };
+    let valid = valid && validity.get("valid").and_then(|value| value.as_bool()).unwrap_or(false);
     let rate = |key: &str, seconds: &str| {
         measurement
             .get(seconds)

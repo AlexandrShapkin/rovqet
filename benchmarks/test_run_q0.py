@@ -76,6 +76,109 @@ class SamplingTests(unittest.TestCase):
             saved = json.loads((Path(directory) / "run/run.json").read_text())
             self.assertIn("error", saved)
 
+    def test_broker_socket_sample_intersects_pid_fds_with_tcp_table(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fd = root / "42/fd"
+            fd.mkdir(parents=True)
+            (root / "net").mkdir()
+            (fd / "3").symlink_to("socket:[123]")
+            (fd / "4").symlink_to("pipe:[9]")
+            (root / "net/tcp").write_text(
+                "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"
+                "   0: 0100007F:1F90 0100007F:ABCD 01 00000000:00000000 00:00000000 00000000 1000 0 123 1 0 100 0 0 10 0\n"
+                "   1: 0100007F:1F90 0100007F:ABCE 06 00000000:00000000 00:00000000 00000000 1000 0 124 1 0 100 0 0 10 0\n"
+            )
+            sample = RUNNER.broker_socket_sample(42, 0x1F90, root)
+            self.assertEqual(sample["status"], "AVAILABLE")
+            self.assertEqual(sample["established"], 1)
+            self.assertEqual(sample["remote_ports_distinct"], 1)
+            self.assertEqual(sample["socket_fds"], 1)
+            self.assertIn("PID", sample["scope"])
+
+    def test_phase_summary_rejects_missing_or_stretched_samples(self):
+        base = {"broker": {"rss_bytes": 1, "cpu_seconds": 0.1, "fd_count": 2}}
+        records = [{"time_mono_ns": 0, **base}, {"time_mono_ns": 100_000_000, **base}]
+        valid = RUNNER.phase_window_summary(records, "broker", 0, 100_000_000, 0.1)
+        self.assertTrue(valid["valid_timing"])
+        stretched = [{"time_mono_ns": 0, **base}, {"time_mono_ns": 2_000_000_000, **base}]
+        invalid = RUNNER.phase_window_summary(stretched, "broker", 0, 2_000_000_000, 0.1)
+        self.assertFalse(invalid["valid_timing"])
+        missing = RUNNER.phase_window_summary(records[:1], "broker", 0, 100_000_000, 0.1)
+        self.assertEqual(missing["status"], "UNAVAILABLE")
+
+    def idle_fixture(self, root, backend="nats", requested=2):
+        generator = root / "generator"
+        generator.mkdir()
+        events = []
+        for session in range(requested):
+            events.append({"event": "connection", "client": f"idle-{session}",
+                           "connected": True, "authenticated": True, "at_ns": session,
+                           "elapsed_ns": 1,
+                           "identity": (f"client_id:{session + 1}" if backend == "nats"
+                                        else "principal:1"),
+                           "auth_required": True if backend == "nats" else None})
+        for phase in ("hold_start", "hold_sample", "hold_end"):
+            events.append({"event": "idle_sessions", "backend": backend, "phase": phase,
+                           "requested": requested, "established": requested,
+                           "retained": requested, "at_ns": 1})
+        (generator / "events.jsonl").write_text(
+            "".join(json.dumps(event) + "\n" for event in events))
+        summary = {"mode": "idle", "requested_connections": requested,
+                   "established_connections": requested, "connection_failures": 0,
+                   "not_attempted": 0, "min_retained_connections": requested,
+                   "end_retained_connections": requested}
+        available = {"status": "AVAILABLE", "valid_timing": True}
+        phase = {"phases": {name: {"broker": dict(available), "generator": dict(available)}
+                            for name in ("setup", "idle", "drain")},
+                 "kernel": {
+                     "broker_sockets": {"status": "AVAILABLE", "established_min": requested,
+                                        "remote_ports_distinct_min": requested},
+                     "nats_connz": ({"status": "AVAILABLE", "connections_min": requested,
+                                     "distinct_client_ids_min": requested,
+                                     "authorized_users": {"rovqet": requested}}
+                                    if backend == "nats" else {"status": "UNAVAILABLE"}),
+                 }}
+        return summary, phase
+
+    def test_idle_evidence_requires_identities_retention_and_accounting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            summary, phase = self.idle_fixture(root)
+            evidence = RUNNER.validate_idle_evidence(root, {"idle_connections": 2}, summary, phase, "nats")
+            self.assertEqual(evidence["authenticated"], 2)
+            self.assertEqual(evidence["identities"], 2)
+
+            phase["phases"]["idle"]["broker"]["valid_timing"] = False
+            with self.assertRaisesRegex(ValueError, "sampler timing"):
+                RUNNER.validate_idle_evidence(root, {"idle_connections": 2}, summary, phase, "nats")
+            phase["phases"]["idle"]["broker"]["valid_timing"] = True
+
+            phase["kernel"]["broker_sockets"]["established_min"] = 1
+            with self.assertRaisesRegex(ValueError, "socket evidence"):
+                RUNNER.validate_idle_evidence(root, {"idle_connections": 2}, summary, phase, "nats")
+            phase["kernel"]["broker_sockets"]["established_min"] = 2
+
+            summary["min_retained_connections"] = 1
+            with self.assertRaisesRegex(ValueError, "minimum retained"):
+                RUNNER.validate_idle_evidence(root, {"idle_connections": 2}, summary, phase, "nats")
+            summary["min_retained_connections"] = 2
+
+            events = (root / "generator/events.jsonl").read_text().replace('"identity": "client_id:2"', '"identity": null')
+            (root / "generator/events.jsonl").write_text(events)
+            with self.assertRaisesRegex(ValueError, "identity evidence"):
+                RUNNER.validate_idle_evidence(root, {"idle_connections": 2}, summary, phase, "nats")
+
+    def test_idle_evidence_rejects_truncated_journal_and_rovqet_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            summary, phase = self.idle_fixture(root, backend="rovqet")
+            RUNNER.validate_idle_evidence(root, {"idle_connections": 2}, summary, phase, "rovqet")
+            path = root / "generator/events.jsonl"
+            path.write_bytes(path.read_bytes().rstrip(b"\n"))
+            with self.assertRaisesRegex(ValueError, "truncated"):
+                RUNNER.validate_idle_evidence(root, {"idle_connections": 2}, summary, phase, "rovqet")
+
     def test_profile_command_preserves_boolean_and_excludes_broker_config(self):
         command = RUNNER.command_for({"messages": 3, "check_order": False, "broker_max_connections": 2000}, "127.0.0.1:1", 9, Path("out"), Path("testkit"))
         self.assertIn("--check-order", command)

@@ -48,8 +48,15 @@ New profile file: `benchmarks/high-density-profiles.json`.
 | `H-idle-4096` | 4,096 | 5 s | 4,096 |
 | `H-idle-10000` | 10,000 | 5 s | 10,000 |
 
-Sampling interval is 100 ms for every run. Repetitions are seeds 42, 43 and 44,
-independently paired by seed.
+Sampling interval is 100 ms for every run. Per-process CPU/RSS/FD samples are taken at
+100 ms; broker-scoped socket scans at 500 ms; NATS `/connz` server-identity samples at
+1 s. Repetitions are seeds 42, 43 and 44, independently paired by seed.
+
+Idle NATS sessions use the authenticated `async-nats` CONNECT and the server-issued
+`client_id`/`auth_required` fields; the per-connection echo barrier used by load runs is
+not sent because no application traffic exists in this profile. Rovqet sessions use the
+protocol `AuthOk` with the server-issued `PRINCIPAL_ID`. Setup time therefore measures the
+backend's real authentication/connection path, not an artificial uniform barrier.
 
 Execution order is size-major and backend-alternating:
 
@@ -97,10 +104,14 @@ A run is `COMPLETE` only if all of the following hold; otherwise it is `INVALID`
    (plus the listener) at the end of the hold. FD counts are per-process and include all
    descriptors. Namespace socket memory and loopback bytes are reported as
    namespace-scope observations, never as broker-exclusive use.
-5. **Sampler timing:** timestamps are monotonic; setup, hold and drain each have at
-   least two live process samples and no gap greater than three sample intervals;
-   per-process CPU/RSS is reported separately for setup, idle and drain. Sampler failure
-   invalidates the run.
+5. **Sampler timing:** timestamps are monotonic; the hold phase has at least two live
+   process samples for both processes and no gap greater than three sample intervals;
+   per-process CPU/RSS is reported separately for setup (broker startup plus connection
+   establishment), idle and drain. A short setup or
+   drain shorter than two sample intervals is marked `UNAVAILABLE` with the reason
+   instead of inventing a value, and does not invalidate the run. An available setup or
+   hold phase with non-monotonic/stretched samples is invalid; a missing or invalid hold
+   phase always invalidates the run.
 6. **Journal integrity:** `events.jsonl` ends with a newline, every line parses, and the
    connection/authentication/liveness event counts agree with the summary. A truncated
    or missing journal invalidates the run. Generator drops/errors must be zero for idle
