@@ -138,6 +138,7 @@ impl VoterSet {
                 max_payload_entries: 64,
                 snapshot_logs_since_last: 4,
                 diagnostic: None,
+                state_backend: rovqet_consensus::sm::StateBackend::Legacy,
             })
             .collect();
         Self {

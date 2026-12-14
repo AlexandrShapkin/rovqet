@@ -1508,7 +1508,7 @@ pub struct Dispatch {
     /// Cluster mode is opt-in and never changes single-node behaviour.
     pub cluster: Option<Arc<crate::cluster::Cluster>>,
     /// The opt-in Q2 publish route. Q0 and Q1 routing is unchanged without it.
-    q2: Option<Arc<crate::q2::Route>>,
+    q2: Option<Arc<crate::q2::Service>>,
     draining: AtomicBool,
 }
 impl Dispatch {
@@ -1537,7 +1537,7 @@ impl Dispatch {
     }
     /// Attaches the opt-in Q2 route. Only a QoS-2 publication of the Q2 topic reaches
     /// it; every other frame keeps its Q0/Q1 behaviour.
-    pub fn with_q2(mut self, q2: Option<Arc<crate::q2::Route>>) -> Self {
+    pub fn with_q2(mut self, q2: Option<Arc<crate::q2::Service>>) -> Self {
         self.q2 = q2;
         self
     }
@@ -1648,13 +1648,14 @@ impl SessionHandler for Dispatch {
                 return SessionReply::Immediate(Err(ErrorCode::ServerDraining));
             }
             if frame.field(f::QOS) == Some(&[2][..]) {
-                let Some(route) = self
-                    .q2
-                    .as_ref()
-                    .filter(|route| frame.field(f::TOPIC_NAME) == Some(route.topic().as_bytes()))
-                    .cloned()
-                else {
+                let Some(service) = self.q2.as_ref().filter(|service| {
+                    frame.field(f::TOPIC_NAME) == Some(service.topic().as_bytes())
+                }) else {
                     return SessionReply::Immediate(Err(ErrorCode::UnsupportedGuarantee));
+                };
+                let route = match service.ready_route() {
+                    Ok(route) => route,
+                    Err(error) => return SessionReply::Immediate(Err(error)),
                 };
                 return match frame.frame_type {
                     FrameType::Fetch => SessionReply::ReadOnly(Box::pin(async move {
@@ -1701,12 +1702,15 @@ impl SessionHandler for Dispatch {
             // Q2 first, and only for its own topic: a QoS-2 publication of any other
             // topic keeps the Q1/Q0 behaviour below, which refuses it as unsupported.
             if frame.field(f::QOS) == Some(&[2][..]) {
-                if let Some(route) = self
+                if let Some(service) = self
                     .q2
                     .as_ref()
-                    .filter(|route| topic == Some(route.topic()))
+                    .filter(|service| topic == Some(service.topic()))
                 {
-                    let route = route.clone();
+                    let route = match service.ready_route() {
+                        Ok(route) => route,
+                        Err(error) => return SessionReply::Immediate(Err(error)),
+                    };
                     return SessionReply::Deferred(Box::pin(async move {
                         match route.publish(principal, frame).await {
                             Ok(SessionReply::Immediate(result)) => result,

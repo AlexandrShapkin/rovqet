@@ -71,6 +71,8 @@ import os
 import shutil
 import signal
 import socket
+import sqlite3
+import struct
 import subprocess
 import sys
 import tempfile
@@ -92,7 +94,7 @@ EXAMPLE = ROOT / "target" / "debug" / "examples" / "q2_publish"
 # the pre-majority and the post-majority seam.
 SEAM_MARKER = b"ROVQET_Q2_PREMAJORITY_BARRIER"
 POSTMAJORITY_MARKER = b"ROVQET_Q2_POSTMAJORITY_BARRIER"
-EVIDENCE_DIR = ROOT / "benchmarks" / "evidence" / "c04-q2-publish"
+EVIDENCE_DIR = Path(os.environ.get("C04_EVIDENCE_DIR", ROOT / "benchmarks" / "evidence" / "c04-q2-publish"))
 JOURNAL_PATH = EVIDENCE_DIR / "q2-publish.jsonl"
 
 PASS = "PASS"
@@ -109,7 +111,6 @@ PARTITION = 0
 INCARNATION = 42
 OWNER_EPOCH = 5
 PARTITION_KEY = f"{TENANT}:{TOPIC_ID}:{PARTITION}"
-
 T_READY = 45.0
 T_APPLIED = 30.0
 T_PUBLISH = 60.0
@@ -833,6 +834,151 @@ def free_port(used: set[int]) -> int:
     raise CheckFailure("no free loopback port available")
 
 
+def _sqlite_state(directory: Path) -> dict | None:
+    """Reconstruct the applied state of the fresh-sqlite backend for the harness.
+
+    The database is opened read-only. This is an independent observation of the
+    documented row schema; it never writes and never becomes part of recovery.
+    """
+    path = directory / "state" / "state.db"
+    if not path.exists():
+        return None
+    connection = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        row = connection.execute("SELECT document FROM meta WHERE id = 1").fetchone()
+        if row is None:
+            return None
+        meta = json.loads(bytes(row[0]))
+        state = {
+            "identity": meta.get("identity"),
+            "partitions": {},
+            "last_applied": meta.get("applied"),
+            "membership": meta.get("membership"),
+            "revision": meta.get("revision"),
+        }
+        partition = None
+        pkey = None
+        for key_blob, value_blob in connection.execute(
+            "SELECT key, value FROM partitions"
+        ):
+            key = bytes(key_blob)
+            tenant_id, topic_id, partition_id = struct.unpack(">QQI", key)
+            if (tenant_id, topic_id, partition_id) != (TENANT, TOPIC_ID, PARTITION):
+                continue
+            header = json.loads(bytes(value_blob))
+            partition = {
+                "group_generation": header["group_generation"],
+                "groups": {},
+                "applied_count": header["applied_count"],
+                "last_request_id": header["last_request_id"],
+                "last_metadata_epoch": header["last_metadata_epoch"],
+                "chain_digest": header["chain_digest"],
+                "incarnation": header["incarnation"],
+                "next_logical_offset": header["next_logical_offset"],
+                "messages": [],
+                "producers": {},
+                "retained_payload_bytes": header["retained_payload_bytes"],
+            }
+            pkey = key
+            break
+        if partition is None or pkey is None:
+            return state
+
+        for part_blob, offset_blob, value_blob in connection.execute(
+            "SELECT partition, offset, value FROM messages"
+        ):
+            if bytes(part_blob) != pkey:
+                continue
+            header = json.loads(bytes(value_blob))
+            payload_row = connection.execute(
+                "SELECT value FROM payloads WHERE partition = ? AND offset = ?",
+                (part_blob, offset_blob),
+            ).fetchone()
+            payload = bytes(payload_row[0]) if payload_row else b""
+            partition["messages"].append(
+                {
+                    "logical_offset": header["logical_offset"],
+                    "message_id": header["message_id"],
+                    "payload_digest": header["payload_digest"],
+                    "payload": list(payload),
+                    "principal": header["principal"],
+                    "producer_id": header["producer_id"],
+                    "producer_epoch": header["producer_epoch"],
+                    "sequence": header["sequence"],
+                }
+            )
+        partition["messages"].sort(key=lambda message: message["logical_offset"])
+
+        for part_blob, producer_blob, value_blob in connection.execute(
+            "SELECT partition, producer, value FROM producers"
+        ):
+            if bytes(part_blob) != pkey:
+                continue
+            raw = bytes(producer_blob)
+            principal = int.from_bytes(raw[:16], "big")
+            producer_id = int.from_bytes(raw[16:], "big")
+            header = json.loads(bytes(value_blob))
+            partition["producers"][f"{principal}:{producer_id}"] = {
+                "epoch": header["epoch"],
+                "next_sequence": header["next_sequence"],
+                "outcomes": {},
+            }
+
+        for part_blob, producer_blob, sequence_blob, value_blob in connection.execute(
+            "SELECT partition, producer, sequence, value FROM producer_outcomes"
+        ):
+            if bytes(part_blob) != pkey:
+                continue
+            raw = bytes(producer_blob)
+            key = f"{int.from_bytes(raw[:16], 'big')}:{int.from_bytes(raw[16:], 'big')}"
+            producer = partition["producers"].get(key)
+            if producer is None:
+                continue
+            sequence = int.from_bytes(bytes(sequence_blob), "big")
+            producer["outcomes"][str(sequence)] = json.loads(bytes(value_blob))
+
+        for part_blob, group_blob, value_blob in connection.execute(
+            "SELECT partition, group_id, value FROM groups"
+        ):
+            if bytes(part_blob) != pkey:
+                continue
+            group_id = int.from_bytes(bytes(group_blob), "big")
+            header = json.loads(bytes(value_blob))
+            partition["groups"][str(group_id)] = {
+                "generation": header["generation"],
+                "cursor": header["cursor"],
+                "sparse_acks": [],
+                "outcomes": {},
+            }
+
+        for part_blob, group_blob, offset_blob, value_blob in connection.execute(
+            "SELECT partition, group_id, offset, value FROM sparse_acks"
+        ):
+            if bytes(part_blob) != pkey:
+                continue
+            group = partition["groups"].get(str(int.from_bytes(bytes(group_blob), "big")))
+            if group is not None:
+                group["sparse_acks"].append(int.from_bytes(bytes(offset_blob), "big"))
+        for group in partition["groups"].values():
+            group["sparse_acks"].sort()
+
+        for part_blob, group_blob, offset_blob, value_blob in connection.execute(
+            "SELECT partition, group_id, offset, value FROM ack_outcomes"
+        ):
+            if bytes(part_blob) != pkey:
+                continue
+            group = partition["groups"].get(str(int.from_bytes(bytes(group_blob), "big")))
+            if group is not None:
+                group["outcomes"][str(int.from_bytes(bytes(offset_blob), "big"))] = json.loads(
+                    bytes(value_blob)
+                )
+
+        state["partitions"][PARTITION_KEY] = partition
+        return state
+    finally:
+        connection.close()
+
+
 class Node:
     """One broker process with its own cluster identity and Q2 data directory."""
 
@@ -903,7 +1049,7 @@ class Node:
                 f"{member}=127.0.0.1:{self.harness.ports[member]['q2']}",
             )
         ]
-        return [
+        args = [
             str(SERVER),
             "--listen",
             f"127.0.0.1:{self.client_port}",
@@ -936,6 +1082,10 @@ class Node:
             "--q2-bootstrap",
             "true" if bootstrap else "false",
         ]
+        backend = os.environ.get("ROVQET_Q2_STATE_BACKEND")
+        if backend:
+            args.extend(["--q2-state-backend", backend])
+        return args
 
     def start(self, *, bootstrap: bool) -> None:
         self.lines = []
@@ -1013,12 +1163,23 @@ class Node:
                 "broker_killed", node=self.number, exit_code=self.process.returncode
             )
 
-    def read_state(self) -> dict | None:
+    def read_full_state(self) -> dict | None:
         path = self.directory / "state" / "state.json"
         if not path.exists():
             return None
-        document = json.loads(path.read_text(encoding="utf-8"))
-        state = document["state"]
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        if document.get("format") == "q2-fresh-sqlite":
+            return _sqlite_state(self.directory)
+        state = document.get("state")
+        return state if isinstance(state, dict) else None
+
+    def read_state(self) -> dict | None:
+        state = self.read_full_state()
+        if state is None:
+            return None
         partition = state.get("partitions", {}).get(PARTITION_KEY)
         last_applied = state.get("last_applied") or {}
         if partition is None:
@@ -1086,19 +1247,19 @@ class Node:
         """The `last_applied` log id this voter persisted, read from its own storage.
 
         `leader_id.node_id` names the node that proposed that entry, so the entry every
-        voter applied last identifies the leader that produced it. `state.json` is
-        replaced atomically, so a running voter is never read half-written.
+        voter applied last identifies the leader that produced it. The legacy state
+        document is replaced atomically; the fresh database row is read-only observed
+        under the same applied-transaction boundary.
         """
-        path = self.directory / "state" / "state.json"
-        if not path.exists():
+        state = self.read_full_state()
+        if state is None:
             return None
         try:
-            document = json.loads(path.read_text(encoding="utf-8"))
-            applied = document["state"].get("last_applied") or {}
+            applied = state.get("last_applied") or {}
             leader_id = applied.get("leader_id") or {}
             index = applied["index"]
             node_id = leader_id["node_id"]
-        except (OSError, KeyError, TypeError, json.JSONDecodeError):
+        except (KeyError, TypeError):
             return None
         if not isinstance(index, int) or not isinstance(node_id, int):
             return None

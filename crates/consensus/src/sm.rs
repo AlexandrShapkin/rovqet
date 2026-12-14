@@ -51,6 +51,8 @@
 //! bounds are prototype values, not tuned production figures.
 #![forbid(unsafe_code)]
 
+mod sqlite;
+
 use crate::types::{
     MAX_INLINE_PAYLOAD_BYTES, PublishErrorCode, ShardCommand, ShardCommandResponse,
     ShardGroupIdentity, ShardNode, ShardNodeId, ShardPayload, ShardPublish, ShardRaftTypeConfig,
@@ -64,7 +66,10 @@ use openraft::{
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
+};
 use tokio::io::AsyncReadExt;
 
 /// Durable file that carries the applied state of the machine.
@@ -122,6 +127,15 @@ pub struct ReplicatedGroupState {
 pub struct CommittedAck {
     pub command: ShardCommand,
     pub outcome: ShardCommandResponse,
+}
+
+/// Durable persistence backend of one shard state machine.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StateBackend {
+    /// The historic whole-state `state.json` backend. It remains the default.
+    Legacy,
+    /// The fresh-only SQLite backend. It is opt-in and never reads legacy state.
+    FreshSqlite,
 }
 
 /// The publication bounds of one state machine.
@@ -1728,6 +1742,12 @@ pub struct ShardStateMachine {
     limits: ShardLimits,
     /// Opt-in same-process stage observer; never persisted.
     observer: Option<Arc<dyn crate::StageObserver>>,
+    /// Selected durable persistence backend.
+    backend: StateBackend,
+    /// Fresh-only SQLite store; `None` for the legacy backend.
+    store: Option<sqlite::SqliteStore>,
+    /// Set when a durable write failed; the voter is fenced from further ACKs.
+    fenced: Arc<AtomicBool>,
 }
 
 impl ShardStateMachine {
@@ -1749,51 +1769,425 @@ impl ShardStateMachine {
         identity: ShardGroupIdentity,
         limits: ShardLimits,
     ) -> Result<Self, StorageError<ShardNodeId>> {
+        Self::open_with_backend(directory, identity, limits, StateBackend::Legacy)
+    }
+
+    /// Opens the state machine with an explicit persistence backend.
+    pub fn open_with_backend(
+        directory: impl AsRef<Path>,
+        identity: ShardGroupIdentity,
+        limits: ShardLimits,
+        backend: StateBackend,
+    ) -> Result<Self, StorageError<ShardNodeId>> {
+        Self::open_with_backend_and_log(directory, identity, limits, backend, false)
+    }
+
+    /// Opens the state machine, refusing a fresh SQLite directory when the Raft log
+    /// already carries committed entries.
+    pub fn open_with_backend_and_log(
+        directory: impl AsRef<Path>,
+        identity: ShardGroupIdentity,
+        limits: ShardLimits,
+        backend: StateBackend,
+        committed_log: bool,
+    ) -> Result<Self, StorageError<ShardNodeId>> {
         let directory = directory.as_ref().to_path_buf();
         std::fs::create_dir_all(&directory)
             .map_err(|error| storage_error(Target::State.subject(), ErrorVerb::Write, error))?;
-        let state = match std::fs::read(directory.join(STATE_FILE)) {
-            Ok(bytes) => {
-                let state = decode_state(&bytes).map_err(|error| {
-                    storage_error(Target::State.subject(), ErrorVerb::Read, invalid(error))
-                })?;
-                if state.identity != identity {
+        match backend {
+            StateBackend::Legacy => {
+                // A downgrade must never open an empty legacy state over a fresh
+                // backend directory.
+                if directory.join("state.db").exists() {
                     return Err(storage_error(
                         Target::State.subject(),
                         ErrorVerb::Read,
-                        invalid("shard state identity mismatch"),
+                        invalid("legacy backend refuses a fresh-sqlite state.db"),
                     ));
                 }
-                // Recovery must not silently resume with committed records whose
-                // payload bytes are missing or no longer match their digest.
-                for (key, partition) in &state.partitions {
-                    validate_committed_messages(key, partition).map_err(|error| {
-                        storage_error(
+                let state = match std::fs::read(directory.join(STATE_FILE)) {
+                    Ok(bytes) => {
+                        if let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes) {
+                            if value.get("format").and_then(|value| value.as_str())
+                                == Some("q2-fresh-sqlite")
+                            {
+                                return Err(storage_error(
+                                    Target::State.subject(),
+                                    ErrorVerb::Read,
+                                    invalid("legacy backend refuses a v2 state marker"),
+                                ));
+                            }
+                        }
+                        let state = decode_state(&bytes).map_err(|error| {
+                            storage_error(Target::State.subject(), ErrorVerb::Read, invalid(error))
+                        })?;
+                        if state.identity != identity {
+                            return Err(storage_error(
+                                Target::State.subject(),
+                                ErrorVerb::Read,
+                                invalid("shard state identity mismatch"),
+                            ));
+                        }
+                        // Recovery must not silently resume with committed records whose
+                        // payload bytes are missing or no longer match their digest.
+                        for (key, partition) in &state.partitions {
+                            validate_committed_messages(key, partition).map_err(|error| {
+                                storage_error(
+                                    Target::State.subject(),
+                                    ErrorVerb::Read,
+                                    invalid(format!("shard state partition {key}: {error}")),
+                                )
+                            })?;
+                        }
+                        state
+                    }
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                        ShardState::new(identity)
+                    }
+                    Err(error) => {
+                        return Err(storage_error(
                             Target::State.subject(),
                             ErrorVerb::Read,
-                            invalid(format!("shard state partition {key}: {error}")),
-                        )
-                    })?;
-                }
-                state
+                            error,
+                        ));
+                    }
+                };
+                let shared = Arc::new(Mutex::new(state.clone()));
+                Ok(Self {
+                    directory,
+                    state,
+                    shared,
+                    limits,
+                    observer: None,
+                    backend,
+                    store: None,
+                    fenced: Arc::new(AtomicBool::new(false)),
+                })
             }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => ShardState::new(identity),
-            Err(error) => {
+            StateBackend::FreshSqlite => {
+                let (store, state) = sqlite::open(&directory, identity, committed_log)?;
+                let shared = Arc::new(Mutex::new(state.clone()));
+                Ok(Self {
+                    directory,
+                    state,
+                    shared,
+                    limits,
+                    observer: None,
+                    backend,
+                    store: Some(store),
+                    fenced: Arc::new(AtomicBool::new(false)),
+                })
+            }
+        }
+    }
+
+    /// The selected backend.
+    pub fn backend(&self) -> StateBackend {
+        self.backend
+    }
+
+    /// Pre-Raft reconciliation of the fresh backend across the database, the published
+    /// snapshot files, the committed install provenance and the Raft log's purge
+    /// boundary. It never lowers the applied full `LogId`, never needs a compacted
+    /// entry to reconstruct an acknowledged prefix, and refuses when the database is
+    /// behind a purge that no validated image covers.
+    pub fn reconcile_fresh(
+        &mut self,
+        log: &crate::log::FileLogStorage,
+    ) -> Result<(), StorageError<ShardNodeId>> {
+        if self.backend != StateBackend::FreshSqlite {
+            return Ok(());
+        }
+        let (last, purged) = log.recovery_positions()?;
+        let applied = self.state.last_applied;
+        let applied_index = applied.map(|log_id| log_id.index).unwrap_or(0);
+        let purged_index = purged.map(|log_id| log_id.index);
+        let file_image = read_snapshot_tolerant(&self.directory, self.state.identity);
+        let provenance_image = self
+            .store
+            .as_ref()
+            .map(sqlite::SqliteStore::provenance)
+            .transpose()?
+            .flatten()
+            .and_then(|(provenance, bytes)| {
+                let document = ShardSnapshot::decode(&bytes).ok()?;
+                let meta = SnapshotMeta {
+                    last_log_id: Some(provenance.target),
+                    last_membership: document.membership.clone().unwrap_or_default(),
+                    snapshot_id: provenance.target.index.to_string(),
+                };
+                document.validate_for(self.state.identity, &meta).ok()?;
+                Some((meta, bytes))
+            });
+        let snapshot_files_present = self.directory.join(SNAPSHOT_FILE).exists()
+            || self.directory.join(SNAPSHOT_META_FILE).exists();
+        if snapshot_files_present && file_image.is_none() && provenance_image.is_none() {
+            // Re-run the strict reader so the refusal names the actual identity or
+            // checksum mismatch instead of a generic message.
+            if let Err(error) = read_published_snapshot(&self.directory, self.state.identity) {
+                return Err(error);
+            }
+            return Err(storage_error(
+                Target::Snapshot.subject(),
+                ErrorVerb::Read,
+                invalid(
+                    "published snapshot identity or checksum is invalid and no committed provenance covers it",
+                ),
+            ));
+        }
+
+        // A database behind the purge point has lost the compacted entries. Only a
+        // validated image that covers the purge may move it forward.
+        if let Some(purged) = purged {
+            if applied_index < purged.index {
+                let candidate = file_image.as_ref().or(provenance_image.as_ref());
+                let Some((meta, bytes)) = candidate else {
+                    return Err(storage_error(
+                        Target::State.subject(),
+                        ErrorVerb::Read,
+                        invalid(format!(
+                            "Q2 state at index {applied_index} is behind purge {} and no image covers it",
+                            purged.index
+                        )),
+                    ));
+                };
+                let target = meta.last_log_id.ok_or_else(|| {
+                    storage_error(
+                        Target::State.subject(),
+                        ErrorVerb::Read,
+                        invalid("snapshot image has no full LogId"),
+                    )
+                })?;
+                if target.index < purged.index || target.index < applied_index {
+                    return Err(storage_error(
+                        Target::State.subject(),
+                        ErrorVerb::Read,
+                        invalid("snapshot image does not cover the purge point"),
+                    ));
+                }
+                self.install_recovered_image(meta.clone(), bytes.clone())?;
+                return Ok(());
+            }
+        }
+
+        // The database may be ahead of the log after a snapshot install and purge. It
+        // is authoritative and needs no compacted entry.
+        if let Some(last) = last {
+            if applied_index <= last.index {
+                match log.recovery_entry(applied_index)? {
+                    Some(entry) if Some(entry) != applied => {
+                        return Err(storage_error(
+                            Target::State.subject(),
+                            ErrorVerb::Read,
+                            invalid(format!(
+                                "Q2 state full LogId {applied:?} does not match the log entry {entry:?}"
+                            )),
+                        ));
+                    }
+                    None if applied_index > purged_index.unwrap_or(0) => {
+                        return Err(storage_error(
+                            Target::State.subject(),
+                            ErrorVerb::Read,
+                            invalid(format!(
+                                "Q2 state at index {applied_index} has no log entry"
+                            )),
+                        ));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        if let (Some(last), Some(applied)) = (last, applied) {
+            if applied.index > last.index && purged_index.unwrap_or(0) < applied.index {
+                // The state is ahead of an empty/purged log. Keep it, but repair the
+                // snapshot files below; no compacted entry is required.
+            }
+        }
+
+        // A forward image (received before the DB install commit) is used only when the
+        // log cannot cover the gap; otherwise Raft replays the gap and the DB stays.
+        if let Some((meta, bytes)) = file_image.as_ref().or(provenance_image.as_ref()) {
+            if let Some(target) = meta.last_log_id {
+                if target.index > applied_index {
+                    let log_covers = purged_index
+                        .map(|purged| applied_index >= purged)
+                        .unwrap_or(true);
+                    if !log_covers {
+                        self.install_recovered_image(meta.clone(), bytes.clone())?;
+                        return Ok(());
+                    }
+                } else if target.index == applied_index && Some(target) != applied {
+                    return Err(storage_error(
+                        Target::State.subject(),
+                        ErrorVerb::Read,
+                        invalid("snapshot full LogId differs from the applied full LogId"),
+                    ));
+                }
+            }
+        }
+
+        // Any older or missing image is repaired from the validated database; an image
+        // at the same full LogId must already agree with the database.
+        self.rebuild_snapshot_from_state()?;
+        Ok(())
+    }
+
+    fn install_recovered_image(
+        &mut self,
+        meta: SnapshotMeta<ShardNodeId, ShardNode>,
+        bytes: Vec<u8>,
+    ) -> Result<(), StorageError<ShardNodeId>> {
+        let document = ShardSnapshot::decode(&bytes).map_err(|error| {
+            storage_error(Target::State.subject(), ErrorVerb::Read, invalid(error))
+        })?;
+        document
+            .validate_for(self.state.identity, &meta)
+            .map_err(|error| {
+                storage_error(Target::State.subject(), ErrorVerb::Read, invalid(error))
+            })?;
+        let state = document.to_state(meta.last_log_id);
+        if let Some(store) = self.store.as_mut() {
+            store.install(&state, &meta, &bytes)?;
+        }
+        self.state = state;
+        publish_snapshot(&self.directory, &meta, &bytes)?;
+        self.publish_shared();
+        Ok(())
+    }
+
+    fn rebuild_snapshot_from_state(&self) -> Result<(), StorageError<ShardNodeId>> {
+        let Some(last_applied) = self.state.last_applied else {
+            if self.directory.join(SNAPSHOT_FILE).exists()
+                || self.directory.join(SNAPSHOT_META_FILE).exists()
+            {
                 return Err(storage_error(
                     Target::State.subject(),
                     ErrorVerb::Read,
-                    error,
+                    invalid("snapshot files exist for an unapplied state"),
                 ));
             }
+            return Ok(());
         };
-        let shared = Arc::new(Mutex::new(state.clone()));
-        Ok(Self {
-            directory,
-            state,
-            shared,
-            limits,
-            observer: None,
-        })
+        let document = ShardSnapshot::from_state(&self.state)?;
+        let bytes = to_json(&document, Target::Snapshot, ErrorVerb::Write)?;
+        let meta = SnapshotMeta {
+            last_log_id: Some(last_applied),
+            last_membership: self.state.membership.clone().unwrap_or_default(),
+            snapshot_id: last_applied.index.to_string(),
+        };
+        // A valid image at the same full LogId must agree byte for byte; a corrupt or
+        // older artifact is replaced by the validated database image.
+        if let Some((existing, existing_bytes)) =
+            read_snapshot_tolerant(&self.directory, self.state.identity)
+        {
+            if existing.last_log_id == Some(last_applied) && existing_bytes != bytes {
+                return Err(storage_error(
+                    Target::State.subject(),
+                    ErrorVerb::Read,
+                    invalid("rebuild would overwrite a different image at the same full LogId"),
+                ));
+            }
+        }
+        if let Some((provenance, existing_bytes)) = self
+            .store
+            .as_ref()
+            .map(sqlite::SqliteStore::provenance)
+            .transpose()?
+            .flatten()
+        {
+            if Some(provenance.target) == Some(last_applied) && existing_bytes != bytes {
+                return Err(storage_error(
+                    Target::State.subject(),
+                    ErrorVerb::Read,
+                    invalid("rebuild disagrees with the committed install provenance"),
+                ));
+            }
+        }
+        publish_snapshot(&self.directory, &meta, &bytes)
+    }
+
+    /// True when a durable write failed and this voter must stop acknowledging.
+    pub fn is_fenced(&self) -> bool {
+        self.fenced.load(Ordering::Acquire)
+            || self
+                .store
+                .as_ref()
+                .map(sqlite::SqliteStore::is_fenced)
+                .unwrap_or(false)
+    }
+
+    /// Shared fence signal observed by the owning node after the machine is moved into
+    /// the Raft core.
+    pub fn fenced_flag(&self) -> Arc<AtomicBool> {
+        self.fenced.clone()
+    }
+
+    /// Rejects the whole batch before the first entry mutates memory when its
+    /// conservative upper bound cannot fit one transaction or the logical shard bound.
+    fn preflight_batch(
+        &self,
+        entries: &[Entry<ShardRaftTypeConfig>],
+    ) -> Result<(), StorageError<ShardNodeId>> {
+        let mut rows = 0u64;
+        let mut bytes = 0u64;
+        for entry in entries {
+            let (entry_rows, entry_bytes) = match &entry.payload {
+                EntryPayload::Blank | EntryPayload::Membership(_) => (1, 512),
+                EntryPayload::Normal(command) => {
+                    let encoded = serde_json::to_vec(command)
+                        .map(|bytes| bytes.len() as u64)
+                        .unwrap_or(4096);
+                    match command {
+                        ShardCommand::Publish(publish) => (
+                            5,
+                            encoded
+                                .saturating_add(publish.payload.len() as u64)
+                                .saturating_add(1024),
+                        ),
+                        ShardCommand::GroupClaim { partition, .. } => {
+                            let groups = self
+                                .state
+                                .partitions
+                                .get(&PartitionKey::from(partition))
+                                .map(|partition| partition.groups.len() as u64)
+                                .unwrap_or(0);
+                            (1u64.saturating_add(groups), encoded.saturating_add(1024))
+                        }
+                        ShardCommand::GroupAck { .. } => {
+                            (4, encoded.saturating_mul(2).saturating_add(2048))
+                        }
+                        ShardCommand::Request(request) => {
+                            let inline = match &request.payload {
+                                ShardPayload::Inline(bytes) => bytes.len() as u64,
+                                ShardPayload::Reference { .. } => 0,
+                            };
+                            (1, inline.saturating_add(1024))
+                        }
+                    }
+                }
+            };
+            rows = rows.saturating_add(entry_rows);
+            bytes = bytes.saturating_add(entry_bytes);
+        }
+        let logical = self
+            .store
+            .as_ref()
+            .map(sqlite::SqliteStore::logical_bytes)
+            .unwrap_or(0);
+        if rows > sqlite::MAX_TXN_ROWS
+            || bytes > sqlite::MAX_TXN_BYTES
+            || logical.saturating_add(bytes) > sqlite::MAX_SHARD_LOGICAL_BYTES
+        {
+            return Err(storage_error(
+                Target::State.subject(),
+                ErrorVerb::Write,
+                invalid(format!(
+                    "Q2 apply batch exceeds the transaction/logical bound: \
+                     upper rows={rows}, upper bytes={bytes}, committed logical={logical}"
+                )),
+            ));
+        }
+        Ok(())
     }
 
     /// Opens the state machine and returns a handle to the shared applied state.
@@ -1840,23 +2234,50 @@ impl ShardStateMachine {
         })
     }
 
-    /// Writes the applied state durably: `temp + fsync + rename + directory fsync`.
-    fn persist(&self) -> Result<(), StorageError<ShardNodeId>> {
+    /// Writes the applied state durably. The legacy backend writes the whole state;
+    /// the fresh backend commits the exact changed rows of the whole batch in one
+    /// transaction.
+    fn persist(&mut self, mutations: &[sqlite::Mutation]) -> Result<(), StorageError<ShardNodeId>> {
         let index = self
             .state
             .last_applied
             .map(|log_id| log_id.index)
             .unwrap_or(0);
         self.observe("q2_state_persist_begin", index);
-        let probe = self.probe(index);
-        let bytes = encode_state(&self.state, probe)?;
-        let result = write_atomic(
-            &self.directory.join(STATE_FILE),
-            &bytes,
-            Target::State,
-            probe,
-        );
+        let mut store_metrics = None;
+        if self.backend == StateBackend::FreshSqlite {
+            self.observe("q2_store_txn", index);
+        }
+        let result = match (&mut self.store, self.backend) {
+            (Some(store), StateBackend::FreshSqlite) => {
+                let result = store.commit(&self.state, mutations);
+                if let Ok((rows, bytes)) = result {
+                    store_metrics = Some((rows, bytes));
+                }
+                result.map(|_| ())
+            }
+            _ => {
+                let probe = self.probe(index);
+                let bytes = encode_state(&self.state, probe)?;
+                write_atomic(
+                    &self.directory.join(STATE_FILE),
+                    &bytes,
+                    Target::State,
+                    probe,
+                )
+            }
+        };
+        if self.backend == StateBackend::FreshSqlite {
+            self.observe("q2_store_txn_end", index);
+            if let Some((rows, bytes)) = store_metrics {
+                self.observe_value("q2_store_txn_rows", index, rows);
+                self.observe_value("q2_store_txn_bytes", index, bytes);
+            }
+        }
         self.observe("q2_state_persist_end", index);
+        if result.is_err() {
+            self.fenced.store(true, Ordering::Release);
+        }
         result
     }
 
@@ -1872,6 +2293,93 @@ impl ShardStateMachine {
             *shared = self.state.clone();
         }
         self.observe("q2_shared_clone_end", index);
+    }
+}
+
+/// The partition one command applies to.
+fn command_partition(command: &ShardCommand) -> PartitionKey {
+    match command {
+        ShardCommand::Request(request) => PartitionKey::from(&request.partition),
+        ShardCommand::Publish(publish) => PartitionKey::from(&publish.partition),
+        ShardCommand::GroupClaim { partition, .. } | ShardCommand::GroupAck { partition, .. } => {
+            PartitionKey::from(partition)
+        }
+    }
+}
+
+/// Records the exact rows one applied command changed. The whole batch's rows are
+/// committed together; a rejected or duplicate command changes no data row.
+#[allow(clippy::too_many_arguments)]
+fn record_mutations(
+    state: &ShardState,
+    command: &ShardCommand,
+    response: &ShardCommandResponse,
+    key: &PartitionKey,
+    previous_request: Option<u128>,
+    previous_cursor: u64,
+    renewed_outcomes: Option<(ProducerKey, Vec<u64>)>,
+    mutations: &mut Vec<sqlite::Mutation>,
+) {
+    match (command, response) {
+        (ShardCommand::Request(request), ShardCommandResponse::Applied { .. }) => {
+            if previous_request != Some(request.request_id) {
+                mutations.push(sqlite::Mutation::Partition(*key));
+            }
+        }
+        (
+            ShardCommand::Publish(publish),
+            ShardCommandResponse::Published {
+                logical_offset,
+                duplicate: false,
+                ..
+            },
+        ) => {
+            if let Some((producer, sequences)) = renewed_outcomes {
+                for sequence in sequences {
+                    mutations.push(sqlite::Mutation::DeleteProducerOutcome(
+                        *key, producer, sequence,
+                    ));
+                }
+            }
+            let producer = ProducerKey {
+                principal: publish.principal,
+                producer_id: publish.producer_id,
+            };
+            mutations.push(sqlite::Mutation::Partition(*key));
+            mutations.push(sqlite::Mutation::Message(*key, *logical_offset));
+            mutations.push(sqlite::Mutation::Payload(*key, *logical_offset));
+            mutations.push(sqlite::Mutation::Producer(*key, producer));
+            mutations.push(sqlite::Mutation::ProducerOutcome(
+                *key,
+                producer,
+                publish.sequence,
+            ));
+        }
+        (ShardCommand::GroupClaim { .. }, ShardCommandResponse::GroupClaimed { .. }) => {
+            mutations.push(sqlite::Mutation::Partition(*key));
+            if let Some(partition) = state.partitions.get(key) {
+                for group_id in partition.groups.keys() {
+                    mutations.push(sqlite::Mutation::Group(*key, *group_id));
+                }
+            }
+        }
+        (
+            ShardCommand::GroupAck {
+                group_id, offset, ..
+            },
+            ShardCommandResponse::GroupAcked { cursor, .. },
+        ) => {
+            mutations.push(sqlite::Mutation::Partition(*key));
+            mutations.push(sqlite::Mutation::Group(*key, *group_id));
+            for closed in previous_cursor..*cursor {
+                mutations.push(sqlite::Mutation::DeleteSparse(*key, *group_id, closed));
+            }
+            if *offset >= *cursor {
+                mutations.push(sqlite::Mutation::Sparse(*key, *group_id, *offset));
+            }
+            mutations.push(sqlite::Mutation::AckOutcome(*key, *group_id, *offset));
+        }
+        _ => {}
     }
 }
 
@@ -1939,6 +2447,20 @@ fn read_published_snapshot(
     }))
 }
 
+/// Reads and validates the published snapshot pair, returning `None` on any missing or
+/// corrupt artifact so the caller can rebuild from the validated database.
+fn read_snapshot_tolerant(
+    directory: &Path,
+    identity: ShardGroupIdentity,
+) -> Option<(SnapshotMeta<ShardNodeId, ShardNode>, Vec<u8>)> {
+    let meta_bytes = std::fs::read(directory.join(SNAPSHOT_META_FILE)).ok()?;
+    let meta: SnapshotMeta<ShardNodeId, ShardNode> = serde_json::from_slice(&meta_bytes).ok()?;
+    let bytes = std::fs::read(directory.join(SNAPSHOT_FILE)).ok()?;
+    let document = ShardSnapshot::decode(&bytes).ok()?;
+    document.validate_for(identity, &meta).ok()?;
+    Some((meta, bytes))
+}
+
 impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
     type SnapshotBuilder = ShardSnapshotBuilder;
 
@@ -1965,15 +2487,19 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
         I: IntoIterator<Item = Entry<ShardRaftTypeConfig>>,
         I::IntoIter: openraft::OptionalSend,
     {
-        let mut iter = entries.into_iter();
-        let Some(first_entry) = iter.next() else {
+        let entries: Vec<Entry<ShardRaftTypeConfig>> = entries.into_iter().collect();
+        let Some(first_entry) = entries.first() else {
             return Ok(Vec::new());
         };
         let first = first_entry.log_id.index;
         self.observe("q2_apply_begin", first);
+        if self.backend == StateBackend::FreshSqlite {
+            self.preflight_batch(&entries)?;
+        }
         let mut responses = Vec::new();
+        let mut mutations: Vec<sqlite::Mutation> = Vec::new();
         let (mut publishes, mut acks, mut other) = (0u64, 0u64, 0u64);
-        for entry in std::iter::once(first_entry).chain(iter) {
+        for entry in entries {
             let index = entry.log_id.index;
             // Only committed entries reach this method, and the applied result is known
             // here before any acknowledgement is produced upstream.
@@ -1997,10 +2523,59 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
                         ShardCommand::GroupAck { .. } => acks += 1,
                         ShardCommand::Request(_) | ShardCommand::GroupClaim { .. } => other += 1,
                     }
+                    let key = command_partition(&command);
+                    let previous_request = self
+                        .state
+                        .partitions
+                        .get(&key)
+                        .map(|partition| partition.last_request_id);
+                    let previous_cursor = match &command {
+                        ShardCommand::GroupAck { group_id, .. } => self
+                            .state
+                            .partitions
+                            .get(&key)
+                            .and_then(|partition| partition.groups.get(group_id))
+                            .map(|group| group.cursor)
+                            .unwrap_or(0),
+                        _ => 0,
+                    };
+                    let renewed_outcomes = match &command {
+                        ShardCommand::Publish(publish) => {
+                            let producer = ProducerKey {
+                                principal: publish.principal,
+                                producer_id: publish.producer_id,
+                            };
+                            match self
+                                .state
+                                .partitions
+                                .get(&key)
+                                .and_then(|partition| partition.producers.get(&producer))
+                            {
+                                Some(state) if publish.producer_epoch > state.epoch => Some((
+                                    producer,
+                                    state.outcomes.keys().copied().collect::<Vec<_>>(),
+                                )),
+                                _ => None,
+                            }
+                        }
+                        _ => None,
+                    };
                     let response =
                         self.state
                             .apply_command_with_limits(index, &command, &self.limits);
-                    responses.push(response);
+                    responses.push(response.clone());
+                    if self.backend == StateBackend::FreshSqlite {
+                        record_mutations(
+                            &self.state,
+                            &command,
+                            &response,
+                            &key,
+                            previous_request,
+                            previous_cursor,
+                            renewed_outcomes,
+                            &mut mutations,
+                        );
+                    }
                 }
             }
         }
@@ -2016,8 +2591,9 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
         if other > 0 {
             self.observe_value("q2_apply_other", first, other);
         }
-        // The batch is durable before any of its responses can be observed.
-        self.persist()?;
+        // The whole batch is durable, in one transaction on the fresh backend, before
+        // any of its responses can be observed.
+        self.persist(&mutations)?;
         self.publish_shared();
         self.observe(
             "q2_apply_end",
@@ -2069,18 +2645,68 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
                 storage_error(Target::State.subject(), ErrorVerb::Read, invalid(error))
             })?;
 
-        self.state = document.to_state(meta.last_log_id);
-        self.persist()?;
+        let new_state = document.to_state(meta.last_log_id);
+        match (&mut self.store, self.backend) {
+            (Some(store), StateBackend::FreshSqlite) => {
+                // The applied full LogId, membership, revision and the exact image are
+                // one database transaction. A crash either keeps the previous state or
+                // has both the state and its provenance.
+                store.install(&new_state, meta, &bytes)?;
+            }
+            _ => {
+                let previous = std::mem::replace(&mut self.state, new_state.clone());
+                if let Err(error) = self.persist(&[]) {
+                    self.state = previous;
+                    return Err(error);
+                }
+            }
+        }
+        self.state = new_state;
         self.publish_shared();
-        // Publish the installed image too, so a restart of this node can serve it onwards.
-        publish_snapshot(&self.directory, meta, &bytes)?;
+        // Publish the installed image too, so a restart of this node can serve it
+        // onwards. On the fresh backend the image is already part of the DB commit;
+        // a failed file publication is repaired by the pre-open reconciliation.
+        if self.backend == StateBackend::FreshSqlite {
+            let _ = publish_snapshot(&self.directory, meta, &bytes);
+        } else {
+            publish_snapshot(&self.directory, meta, &bytes)?;
+        }
         Ok(())
     }
 
     async fn get_current_snapshot(
         &mut self,
     ) -> Result<Option<Snapshot<ShardRaftTypeConfig>>, StorageError<ShardNodeId>> {
-        read_published_snapshot(&self.directory, self.state.identity)
+        let file = read_published_snapshot(&self.directory, self.state.identity);
+        if let Ok(Some(snapshot)) = &file {
+            return Ok(Some(Snapshot {
+                meta: snapshot.meta.clone(),
+                snapshot: snapshot.snapshot.clone(),
+            }));
+        }
+        if let Some(store) = self.store.as_ref() {
+            if let Some((provenance, bytes)) = store.provenance()? {
+                let document = ShardSnapshot::decode(&bytes).map_err(|error| {
+                    storage_error(Target::Snapshot.subject(), ErrorVerb::Read, invalid(error))
+                })?;
+                let meta = SnapshotMeta {
+                    last_log_id: Some(provenance.target),
+                    last_membership: document.membership.clone().unwrap_or_default(),
+                    snapshot_id: provenance.target.index.to_string(),
+                };
+                document
+                    .validate_for(self.state.identity, &meta)
+                    .map_err(|error| {
+                        storage_error(Target::Snapshot.subject(), ErrorVerb::Read, invalid(error))
+                    })?;
+                let _ = publish_snapshot(&self.directory, &meta, &bytes);
+                return Ok(Some(Snapshot {
+                    meta,
+                    snapshot: Box::new(Cursor::new(bytes)),
+                }));
+            }
+        }
+        file
     }
 }
 
@@ -4357,5 +4983,243 @@ mod tests {
                 "{malformed} must be refused"
             );
         }
+    }
+
+    #[tokio::test]
+    async fn fresh_sqlite_round_trip_preserves_messages_groups_and_full_log_id() {
+        let directory = tempfile::tempdir().expect("tempdir");
+        let limits = ShardLimits::default();
+        let mut machine = ShardStateMachine::open_with_backend(
+            directory.path(),
+            identity(),
+            limits,
+            StateBackend::FreshSqlite,
+        )
+        .expect("fresh open");
+        let entries = vec![
+            membership_entry(0),
+            command_entry(
+                1,
+                publish_command(publish(1, 2, 3, 1, 7, 1, 0, 1000, b"first".to_vec())),
+            ),
+            command_entry(2, group_claim(1)),
+            command_entry(3, group_ack(0)),
+            blank_entry(4),
+        ];
+        machine.apply(entries).await.expect("apply");
+        let expected = machine.state().clone();
+        assert_eq!(expected.last_applied, Some(log_id(4)));
+        assert_eq!(expected.revision, 3);
+        drop(machine);
+
+        let reopened = ShardStateMachine::open_with_backend(
+            directory.path(),
+            identity(),
+            limits,
+            StateBackend::FreshSqlite,
+        )
+        .expect("reopen");
+        assert_eq!(reopened.state(), &expected);
+        assert!(
+            directory.path().join("state.db").exists(),
+            "the database is the durable state"
+        );
+        let marker: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(directory.path().join("state.json")).expect("marker"),
+        )
+        .expect("marker json");
+        assert_eq!(marker["version"], 2);
+        assert_eq!(marker["format"], "q2-fresh-sqlite");
+        assert_eq!(marker["db_ready"], true);
+        assert!(
+            ShardStateMachine::open(directory.path(), identity()).is_err(),
+            "the legacy reader refuses the v2 marker"
+        );
+    }
+
+    #[tokio::test]
+    async fn fresh_sqlite_refuses_a_legacy_state_before_writing() {
+        let directory = tempfile::tempdir().expect("tempdir");
+        let mut legacy = ShardStateMachine::open(directory.path(), identity()).expect("legacy");
+        legacy
+            .apply(vec![command_entry(
+                0,
+                publish_command(publish(1, 3, 0, 1, 7, 1, 0, 100, b"legacy".to_vec())),
+            )])
+            .await
+            .expect("legacy apply");
+        drop(legacy);
+        assert!(directory.path().join("state.json").exists());
+        assert!(
+            ShardStateMachine::open_with_backend(
+                directory.path(),
+                identity(),
+                ShardLimits::default(),
+                StateBackend::FreshSqlite,
+            )
+            .is_err(),
+            "fresh-sqlite must refuse existing legacy state"
+        );
+        assert!(!directory.path().join("state.db").exists());
+    }
+
+    #[tokio::test]
+    async fn fresh_sqlite_refuses_a_payload_byte_flip_on_startup() {
+        let directory = tempfile::tempdir().expect("tempdir");
+        let limits = ShardLimits::default();
+        let mut machine = ShardStateMachine::open_with_backend(
+            directory.path(),
+            identity(),
+            limits,
+            StateBackend::FreshSqlite,
+        )
+        .expect("fresh open");
+        machine
+            .apply(vec![command_entry(
+                0,
+                publish_command(publish(1, 3, 0, 1, 7, 1, 0, 100, b"payload".to_vec())),
+            )])
+            .await
+            .expect("apply");
+        drop(machine);
+
+        {
+            let connection =
+                rusqlite::Connection::open(directory.path().join("state.db")).expect("sqlite");
+            let payload: Vec<u8> = connection
+                .query_row("SELECT value FROM payloads LIMIT 1", [], |row| row.get(0))
+                .expect("payload row");
+            let mut flipped = payload.clone();
+            flipped[0] ^= 0x80;
+            connection
+                .execute(
+                    "UPDATE payloads SET value = ?1 WHERE value = ?2",
+                    rusqlite::params![flipped, payload],
+                )
+                .expect("flip");
+        }
+
+        assert!(
+            ShardStateMachine::open_with_backend(
+                directory.path(),
+                identity(),
+                limits,
+                StateBackend::FreshSqlite,
+            )
+            .is_err(),
+            "a payload checksum mismatch must fail closed"
+        );
+    }
+
+    #[tokio::test]
+    async fn fresh_sqlite_install_provenance_is_one_transaction_with_the_state() {
+        let source_directory = tempfile::tempdir().expect("source");
+        let target_directory = tempfile::tempdir().expect("target");
+        let limits = ShardLimits::default();
+        let mut source = ShardStateMachine::open_with_backend(
+            source_directory.path(),
+            identity(),
+            limits,
+            StateBackend::FreshSqlite,
+        )
+        .expect("source open");
+        source
+            .apply(vec![
+                membership_entry(0),
+                command_entry(
+                    1,
+                    publish_command(publish(1, 3, 0, 1, 7, 1, 0, 100, b"snapshot".to_vec())),
+                ),
+            ])
+            .await
+            .expect("source apply");
+        let snapshot = source
+            .get_snapshot_builder()
+            .await
+            .build_snapshot()
+            .await
+            .expect("snapshot");
+        let bytes = snapshot_bytes(&snapshot);
+
+        let mut target = ShardStateMachine::open_with_backend(
+            target_directory.path(),
+            identity(),
+            limits,
+            StateBackend::FreshSqlite,
+        )
+        .expect("target open");
+        install_bytes(&mut target, &snapshot.meta, &bytes)
+            .await
+            .expect("install");
+        drop(target);
+
+        let reopened = ShardStateMachine::open_with_backend(
+            target_directory.path(),
+            identity(),
+            limits,
+            StateBackend::FreshSqlite,
+        )
+        .expect("target reopen");
+        assert_eq!(
+            reopened.state().last_applied,
+            snapshot.meta.last_log_id,
+            "the installed full LogId is the durable applied LogId"
+        );
+        let store = reopened.store.as_ref().expect("store");
+        let (provenance, image) = store.provenance().expect("provenance").expect("row");
+        assert_eq!(Some(provenance.target), snapshot.meta.last_log_id);
+        assert_eq!(image, bytes);
+    }
+
+    #[tokio::test]
+    async fn fresh_sqlite_preflight_refuses_an_oversized_batch_before_any_mutation() {
+        let directory = tempfile::tempdir().expect("tempdir");
+        let limits = ShardLimits::default();
+        let mut machine = ShardStateMachine::open_with_backend(
+            directory.path(),
+            identity(),
+            limits,
+            StateBackend::FreshSqlite,
+        )
+        .expect("fresh open");
+        let payload = vec![0x5a; 60 * 1024];
+        let entries: Vec<_> = (0..140u64)
+            .map(|sequence| {
+                command_entry(
+                    sequence,
+                    publish_command(publish(
+                        1,
+                        3,
+                        0,
+                        1,
+                        7,
+                        1,
+                        sequence,
+                        1000 + sequence as u128,
+                        payload.clone(),
+                    )),
+                )
+            })
+            .collect();
+        let error = machine.apply(entries).await.expect_err("bound refusal");
+        assert!(
+            format!("{error:?}").contains("exceeds the transaction/logical bound"),
+            "unexpected error: {error:?}"
+        );
+        assert_eq!(
+            machine.state().last_applied,
+            None,
+            "the refused batch must not mutate the in-memory applied state"
+        );
+        drop(machine);
+        let reopened = ShardStateMachine::open_with_backend(
+            directory.path(),
+            identity(),
+            limits,
+            StateBackend::FreshSqlite,
+        )
+        .expect("reopen");
+        assert_eq!(reopened.state().last_applied, None);
+        assert!(reopened.state().partitions.is_empty());
     }
 }

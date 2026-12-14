@@ -12,7 +12,7 @@
 use crate::diag::{Diag, StageEvent};
 use rovqet_consensus::{
     ShardAuthority, ShardNode, ShardNodeConfig,
-    sm::ShardState,
+    sm::{ShardState, StateBackend},
     types::{
         MAX_INLINE_PAYLOAD_BYTES, PublishErrorCode, ShardCommand, ShardCommandResponse,
         ShardPublish,
@@ -68,6 +68,8 @@ pub struct Options {
     pub bootstrap: bool,
     /// Opt-in same-process stage journal prefix; `None` is the default.
     pub diag_prefix: Option<PathBuf>,
+    /// Fresh-only SQLite backend selection; legacy is the default.
+    pub state_backend: StateBackend,
 }
 
 fn invalid(message: impl Into<String>) -> io::Error {
@@ -142,6 +144,15 @@ impl Options {
             "false" => false,
             _ => return Err(invalid("--q2-bootstrap must be true or false")),
         };
+        let state_backend = match values
+            .get("--q2-state-backend")
+            .map(String::as_str)
+            .unwrap_or("legacy")
+        {
+            "legacy" => StateBackend::Legacy,
+            "fresh-sqlite" => StateBackend::FreshSqlite,
+            other => return Err(invalid(format!("unknown Q2 state backend {other}"))),
+        };
         let result = Self {
             data_directory: PathBuf::from(get("--q2-data-dir")?),
             topic,
@@ -159,6 +170,7 @@ impl Options {
             peers,
             bootstrap,
             diag_prefix: None,
+            state_backend,
         };
         if result.partition.tenant_id != 1
             || result.partition.topic_id <= 2
@@ -170,6 +182,104 @@ impl Options {
             ));
         }
         Ok(Some(result))
+    }
+}
+
+/// The configured Q2 route when it is available, or a process-local stub when it is
+/// not. A configured-but-down Q2 route never stops Q0/Q1 and never serves a stale ACK
+/// or fetch from saved state: every operation returns `StorageUnavailable`.
+pub struct Service {
+    route: Option<Arc<Route>>,
+    topic: String,
+    partition: PartitionRef,
+    incarnation: u128,
+    reason: Option<String>,
+}
+
+impl Service {
+    /// Wraps a started route.
+    pub fn ready(route: Arc<Route>, options: &Options) -> Self {
+        Self {
+            route: Some(route),
+            topic: options.topic.clone(),
+            partition: options.partition,
+            incarnation: options.incarnation,
+            reason: None,
+        }
+    }
+
+    /// Wraps a started route without the original option map, for in-process tests.
+    pub fn from_route(route: Arc<Route>) -> Self {
+        Self {
+            topic: route.topic().to_string(),
+            partition: route.partition(),
+            incarnation: route.incarnation(),
+            route: Some(route),
+            reason: None,
+        }
+    }
+
+    /// Builds the Q2-only unavailable stub. The rest of the broker keeps running.
+    pub fn unavailable(options: &Options, reason: String) -> Self {
+        Self {
+            route: None,
+            topic: options.topic.clone(),
+            partition: options.partition,
+            incarnation: options.incarnation,
+            reason: Some(reason),
+        }
+    }
+
+    pub fn topic(&self) -> &str {
+        &self.topic
+    }
+
+    pub fn partition(&self) -> PartitionRef {
+        self.partition
+    }
+
+    pub fn incarnation(&self) -> u128 {
+        self.incarnation
+    }
+
+    pub fn is_available(&self) -> bool {
+        self.route.as_ref().is_some_and(|route| !route.is_fenced())
+    }
+
+    pub fn unavailable_reason(&self) -> Option<&str> {
+        self.reason.as_deref()
+    }
+
+    /// The live route, or a definite `StorageUnavailable`. A fenced voter is not
+    /// available even though its process still exists.
+    pub fn ready_route(&self) -> Result<Arc<Route>, ErrorCode> {
+        match &self.route {
+            Some(route) if !route.is_fenced() => Ok(route.clone()),
+            _ => Err(ErrorCode::StorageUnavailable),
+        }
+    }
+
+    pub fn applied_revision(&self) -> Option<u64> {
+        self.route
+            .as_ref()
+            .map(|route| route.applied_state().revision)
+    }
+
+    pub fn install_authority(&self, authority: Option<ShardAuthority>) {
+        if let Some(route) = &self.route {
+            route.install_authority(authority);
+        }
+    }
+
+    pub async fn shutdown(self) -> io::Result<()> {
+        match self.route {
+            Some(route) => {
+                let owned = Arc::try_unwrap(route)
+                    .map_err(|_| io::Error::other("Q2 route retained after session shutdown"))?;
+                owned.shutdown().await
+            }
+            None => Ok(()),
+        }
     }
 }
 
@@ -260,6 +370,7 @@ impl Route {
             max_payload_entries: 64,
             snapshot_logs_since_last: 8,
             diagnostic,
+            state_backend: options.state_backend,
         })
         .await
         .map_err(|error| io::Error::other(format!("Q2 route startup failed: {error}")))?;
@@ -296,6 +407,11 @@ impl Route {
     /// The applied, committed state of the shard group.
     pub fn applied_state(&self) -> ShardState {
         self.node.applied_state()
+    }
+
+    /// True when the embedded voter's durable store failed and the route must stop.
+    pub fn is_fenced(&self) -> bool {
+        self.node.is_fenced()
     }
     /// The current leader of the embedded group, if this node knows one.
     #[cfg(test)]
@@ -1105,6 +1221,7 @@ mod tests {
                 peers: vec![(1, listen)],
                 bootstrap: true,
                 diag_prefix: None,
+                state_backend: StateBackend::Legacy,
             };
             match Route::open(options, 1, 7).await {
                 Ok(route) => {
@@ -1451,6 +1568,7 @@ mod tests {
                 peers: peers.clone(),
                 bootstrap: index == 0,
                 diag_prefix: None,
+                state_backend: StateBackend::Legacy,
             };
             let route = Route::open(options, index as u64 + 1, 7).await.unwrap();
             route.install_authority(Some(ShardAuthority { owner: 1, epoch: 5 }));
@@ -1506,7 +1624,7 @@ mod tests {
             crate::development_broker(1024),
             crate::q1::RouteSlot::new(None),
         )
-        .with_q2(Some(route.clone()));
+        .with_q2(Some(Arc::new(Service::from_route(route.clone()))));
         let (stop, closed) = tokio::sync::oneshot::channel();
         let task = tokio::spawn(rovqet_transport::serve(
             listener,
@@ -1722,5 +1840,20 @@ mod tests {
         );
         route.shutdown().await.unwrap();
         drop(directory);
+    }
+
+    #[test]
+    fn a_configured_but_down_service_refuses_definitely() {
+        let options = Options::parse(&values()).expect("options").expect("q2");
+        let service = Service::unavailable(&options, "injected startup failure".to_string());
+        assert!(!service.is_available());
+        assert_eq!(service.topic(), options.topic);
+        assert_eq!(service.partition(), options.partition);
+        assert_eq!(service.incarnation(), options.incarnation);
+        match service.ready_route() {
+            Err(ErrorCode::StorageUnavailable) => {}
+            _ => panic!("a down Q2 route must be a definite storage unavailability"),
+        }
+        assert_eq!(service.applied_revision(), None);
     }
 }

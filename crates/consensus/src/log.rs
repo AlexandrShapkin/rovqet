@@ -99,6 +99,24 @@ pub struct FileLogStorage {
 }
 
 impl FileLogStorage {
+    /// True when the log directory already carries entries or a purge pointer. The
+    /// fresh-only state backend must not initialize over such a directory.
+    pub fn has_committed_artifacts(directory: impl AsRef<Path>) -> bool {
+        let directory = directory.as_ref();
+        let path = directory.join("raft-log.bin");
+        let has_records = std::fs::metadata(&path)
+            .map(|metadata| metadata.len() > LOG_MAGIC.len() as u64)
+            .unwrap_or(false);
+        let purged = directory.join("purged.json");
+        let has_purge = std::fs::metadata(&purged)
+            .map(|metadata| metadata.len() > 4)
+            .unwrap_or(false)
+            || std::fs::read(&purged)
+                .map(|bytes| bytes != b"null" && !bytes.is_empty())
+                .unwrap_or(false);
+        has_records || has_purge
+    }
+
     /// Opens (or creates) the log directory and recovers the durable state.
     ///
     /// Corruption fails closed: a bad magic, a bad checksum, an oversized or truncated
@@ -179,6 +197,30 @@ impl FileLogStorage {
     /// Installs an opt-in diagnostic observer; does not change storage behavior.
     pub fn set_observer(&mut self, observer: Arc<dyn crate::StageObserver>) {
         self.observer = Some(observer);
+    }
+
+    /// The durable last log id and purge point without going through the async trait.
+    pub fn recovery_positions(
+        &self,
+    ) -> Result<(Option<LogId<ShardNodeId>>, Option<LogId<ShardNodeId>>), StorageError<ShardNodeId>>
+    {
+        let last = match self.index_read().last_key_value() {
+            Some((_, position)) => Some(self.read_entry(position)?.log_id),
+            None => self.purged,
+        };
+        Ok((last, self.purged))
+    }
+
+    /// Reads the full `LogId` of one stored entry, if it is still present.
+    pub fn recovery_entry(
+        &self,
+        index: u64,
+    ) -> Result<Option<LogId<ShardNodeId>>, StorageError<ShardNodeId>> {
+        let position = self.index_read().get(&index).copied();
+        match position {
+            Some(position) => self.read_entry(&position).map(|entry| Some(entry.log_id)),
+            None => Ok(None),
+        }
     }
 
     fn observe(&self, stage: &'static str, index: u64) {

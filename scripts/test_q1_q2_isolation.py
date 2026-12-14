@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import json
+import os
 import time
 from pathlib import Path
 
@@ -27,8 +28,11 @@ import q1_oracle as oracle
 from q1_smoke import Q1, READ, SERVER, Broker, manifest_record_count
 from test_q2_publish import Campaign, EXAMPLE, INCARNATION, OWNER_EPOCH as Q2_OWNER
 
-EVIDENCE = (Path(__file__).resolve().parents[1] / "benchmarks" / "evidence"
-            / "c06-q1-q2-isolation")
+EVIDENCE = Path(os.environ.get(
+    "C06_EVIDENCE_DIR",
+    str(Path(__file__).resolve().parents[1] / "benchmarks" / "evidence"
+        / "c06-q1-q2-isolation"),
+))
 
 S1 = "q1-restart-preserves-incarnation-and-offsets"
 S2 = "q1-unrecoverable-history-fails-closed-and-fresh-incarnation-is-distinct"

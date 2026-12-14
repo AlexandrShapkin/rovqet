@@ -37,7 +37,7 @@ use crate::network::{
     ShardNetworkFactory, ShardPeerHandler, ShardPeerServer, ShardRpc, ShardRpcResponse,
     forward_client_write,
 };
-use crate::sm::{ShardState, ShardStateMachine};
+use crate::sm::{ShardState, ShardStateMachine, StateBackend};
 use crate::types::{
     ShardCommand, ShardCommandResponse, ShardGroupIdentity, ShardId, ShardNode as ShardPeer,
     ShardNodeId, ShardRaftTypeConfig,
@@ -49,7 +49,10 @@ use std::future::Future;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
-use std::sync::{Arc, Mutex, RwLock};
+use std::sync::{
+    Arc, Mutex, RwLock,
+    atomic::{AtomicBool, Ordering},
+};
 use std::time::Duration;
 use tokio::net::TcpListener;
 
@@ -76,6 +79,9 @@ pub struct ShardNodeConfig {
     pub snapshot_logs_since_last: u64,
     /// Opt-in diagnostic observer; `None` by default.
     pub diagnostic: Option<Arc<dyn StageObserver>>,
+    /// Persistence backend. `Legacy` is the default; `FreshSqlite` is opt-in and
+    /// refuses existing legacy state.
+    pub state_backend: crate::sm::StateBackend,
 }
 
 /// The metadata ownership authority of one shard group.
@@ -146,6 +152,9 @@ pub struct ShardNode {
     shutdown: tokio::sync::watch::Sender<bool>,
     server: tokio::task::JoinHandle<()>,
     monitor: tokio::task::JoinHandle<()>,
+    /// Set by the state machine when a durable batch write failed. A fenced voter
+    /// never acknowledges again until it is restarted from durable storage.
+    fenced: Arc<AtomicBool>,
 }
 
 impl ShardNode {
@@ -166,15 +175,40 @@ impl ShardNode {
         // another group is refused before anything is opened.
         verify_identity(&config.data_directory, identity)?;
 
-        let mut log = FileLogStorage::open(config.data_directory.join("raft"))
+        let state_directory = config.data_directory.join("state");
+        let raft_directory = config.data_directory.join("raft");
+        // The fresh backend writes its marker before it creates or opens the Raft log,
+        // so an empty log is never touched before the state is initialized. A log with
+        // committed entries or a purge point is not a fresh state.
+        let committed_log = if config.state_backend == StateBackend::FreshSqlite {
+            FileLogStorage::has_committed_artifacts(&raft_directory)
+        } else {
+            false
+        };
+        let (mut machine, applied) = {
+            let machine = ShardStateMachine::open_with_backend_and_log(
+                &state_directory,
+                identity,
+                crate::sm::ShardLimits::default(),
+                config.state_backend,
+                committed_log,
+            )
             .map_err(|error| ShardError::Storage(format!("{error:?}")))?;
-        let (mut machine, applied) =
-            ShardStateMachine::open_shared(config.data_directory.join("state"), identity)
+            let applied = machine.shared_state();
+            (machine, applied)
+        };
+        let mut log = FileLogStorage::open(&raft_directory)
+            .map_err(|error| ShardError::Storage(format!("{error:?}")))?;
+        if config.state_backend == StateBackend::FreshSqlite {
+            machine
+                .reconcile_fresh(&log)
                 .map_err(|error| ShardError::Storage(format!("{error:?}")))?;
+        }
         if let Some(observer) = config.diagnostic.clone() {
             log.set_observer(observer.clone());
             machine.set_observer(observer);
         }
+        let fenced = machine.fenced_flag();
 
         // Bind before the Raft core starts so a restart that cannot get its port back
         // fails before it has touched the group.
@@ -291,6 +325,7 @@ impl ShardNode {
             shutdown,
             server,
             monitor,
+            fenced,
         })
     }
 
@@ -321,6 +356,11 @@ impl ShardNode {
             .lock()
             .map(|state| state.clone())
             .unwrap_or_else(|poisoned| poisoned.into_inner().clone())
+    }
+
+    /// True when a durable apply/commit failed and this voter must not acknowledge.
+    pub fn is_fenced(&self) -> bool {
+        self.fenced.load(Ordering::Acquire)
     }
 
     /// Subscribes to committed state revisions. The value is the current revision at

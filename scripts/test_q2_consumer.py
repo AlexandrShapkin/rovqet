@@ -22,7 +22,7 @@ import q1_oracle as oracle
 import test_q2_publish as harness
 
 ROOT = harness.ROOT
-EVIDENCE = ROOT / "benchmarks/evidence/c05-q2-consumer"
+EVIDENCE = Path(os.environ.get("C05_EVIDENCE_DIR", ROOT / "benchmarks/evidence/c05-q2-consumer"))
 
 
 def build(arguments):
@@ -44,8 +44,10 @@ class ConsumerCampaign:
         print(f"{verdict} {name}: {reason or 'observed required checks'}", flush=True)
 
     def state(self, node):
-        path = self.c.nodes[node].directory / "state/state.json"
-        return json.loads(path.read_text())["state"]
+        state = self.c.nodes[node].read_full_state()
+        if state is None:
+            raise harness.CheckFailure(f"node {node} has no readable applied state")
+        return state
 
     def partition(self, node):
         return self.state(node)["partitions"][harness.PARTITION_KEY]

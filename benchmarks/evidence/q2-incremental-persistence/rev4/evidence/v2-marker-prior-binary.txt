@@ -1,0 +1,9 @@
+Prior binary at 446a23131819bfb3513d8b92cf7c8baf20ea2699 vs a v2 marker
+built with: CARGO_TARGET_DIR=target-prior cargo build -p rovqet-consensus --bin q2-raft-node --offline
+binary sha256: 9e2a28a2eb06648e392719bd01c4ddf3092e416c32a05f608bdf21f3f3030f10
+marker state/state.json: {"version":2,"format":"q2-fresh-sqlite","identity":"q2:123:7","db_ready":true}
+command: target-prior/debug/q2-raft-node --id 1 --cluster-id 123 --shard-id 7 --listen 127.0.0.1:0 --data-dir /tmp/opencode/v2-marker-prior --bootstrap false
+observed exit: 1
+observed stderr:
+{"error":"shard storage failure: IO { source: StorageIOError { subject: StateMachine, verb: Read, source: core::io::error::Error: shard state decode: missing field `state` at line 1 column 78, backtrace: None } }","event":"error"}
+artifacts before refusal: raft/raft-log.bin (4 bytes), identity.json, state/state.json

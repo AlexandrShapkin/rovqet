@@ -207,7 +207,7 @@ impl Options {
                 }
                 "--q2-data-dir" | "--q2-topic" | "--q2-tenant-id" | "--q2-topic-id"
                 | "--q2-partition-id" | "--q2-shard-id" | "--q2-incarnation"
-                | "--q2-raft-listen" | "--q2-bootstrap" => {
+                | "--q2-raft-listen" | "--q2-bootstrap" | "--q2-state-backend" => {
                     q2_values.insert(pair[0].clone(), pair[1].clone());
                 }
                 "--q2-peer" => {
@@ -361,10 +361,10 @@ fn cluster_options_listen(options: &Options) -> std::net::SocketAddr {
 /// Q2 counterpart of the Q1 ownership fence.
 fn q2_authority(
     cluster: &cluster::Cluster,
-    route: &q2::Route,
+    service: &q2::Service,
 ) -> Option<rovqet_consensus::ShardAuthority> {
     cluster
-        .authority_for(&route.partition())
+        .authority_for(&service.partition())
         .filter(|authority| authority.owner == cluster.node.get())
         .map(q2::shard_authority)
 }
@@ -518,26 +518,43 @@ async fn main() -> io::Result<()> {
     // The Q2 route embeds a shard voter: it identifies itself with the cluster node id
     // and obeys the committed metadata authority, so it only exists in cluster mode
     // (refused at parse time otherwise).
-    let mut q2_route = match (&cluster, &options.q2) {
+    let mut q2_service: Option<Arc<q2::Service>> = match (&cluster, &options.q2) {
         (Some(cluster), Some(q2)) => {
-            let route = tokio::task::spawn(q2::Route::open(
+            match tokio::task::spawn(q2::Route::open(
                 q2.clone(),
                 cluster.node.get(),
                 cluster.trust.cluster.get(),
             ))
             .await
-            .map_err(io::Error::other)??;
-            eprintln!(
-                "Q2 route: topic={} partition={:?} incarnation={} shard_id={} peers={} bootstrap={} applied_revision={}",
-                route.topic(),
-                route.partition(),
-                route.incarnation(),
-                q2.shard_id,
-                q2.peers.len(),
-                q2.bootstrap,
-                route.applied_state().revision
-            );
-            Some(Arc::new(route))
+            {
+                Ok(Ok(route)) => {
+                    eprintln!(
+                        "Q2 route: topic={} partition={:?} incarnation={} shard_id={} peers={} bootstrap={} applied_revision={}",
+                        route.topic(),
+                        route.partition(),
+                        route.incarnation(),
+                        q2.shard_id,
+                        q2.peers.len(),
+                        q2.bootstrap,
+                        route.applied_state().revision
+                    );
+                    Some(Arc::new(q2::Service::ready(Arc::new(route), q2)))
+                }
+                Ok(Err(error)) => {
+                    eprintln!(
+                        "Q2 route unavailable (Q0/Q1 continue): {error}; \
+                         Q2 operations will return STORAGE_UNAVAILABLE"
+                    );
+                    Some(Arc::new(q2::Service::unavailable(q2, format!("{error}"))))
+                }
+                Err(error) => {
+                    eprintln!(
+                        "Q2 route unavailable (Q0/Q1 continue): {error}; \
+                         Q2 operations will return STORAGE_UNAVAILABLE"
+                    );
+                    Some(Arc::new(q2::Service::unavailable(q2, format!("{error}"))))
+                }
+            }
         }
         _ => None,
     };
@@ -564,7 +581,7 @@ async fn main() -> io::Result<()> {
                 );
             }
         }
-        if let Some(q2) = &q2_route {
+        if let Some(q2) = &q2_service {
             // Fencing: the route only obeys a committed placement that names this node.
             let authority = q2_authority(cluster, q2);
             q2.install_authority(authority);
@@ -583,10 +600,10 @@ async fn main() -> io::Result<()> {
                 .q1
                 .as_ref()
                 .map(|q1| (q1.partition, q1.dlq.as_ref().map(|dlq| dlq.partition)));
-            if q1_watch.is_some() || q2_route.is_some() {
+            if q1_watch.is_some() || q2_service.is_some() {
                 let cluster = cluster.clone();
                 let route_slot = route_slot.clone();
-                let q2_route = q2_route.clone();
+                let q2_service = q2_service.clone();
                 let mut updates = node.committed_updates();
                 tokio::spawn(async move {
                     loop {
@@ -612,7 +629,7 @@ async fn main() -> io::Result<()> {
                                 }
                             }
                         }
-                        if let Some(q2) = &q2_route {
+                        if let Some(q2) = &q2_service {
                             q2.install_authority(q2_authority(&cluster, q2));
                         }
                     }
@@ -733,7 +750,7 @@ async fn main() -> io::Result<()> {
             }
             None => q1::Dispatch::new(broker.clone(), (*route_slot).clone()),
         }
-        .with_q2(q2_route.clone()),
+        .with_q2(q2_service.clone()),
     );
     let drain = handler.clone();
     let result = serve(listener, config, handler.clone(), async move {
@@ -763,7 +780,7 @@ async fn main() -> io::Result<()> {
             }
         }
     }
-    if let Some(q2) = q2_route.take() {
+    if let Some(q2) = q2_service.take() {
         let owned = Arc::try_unwrap(q2)
             .map_err(|_| io::Error::other("Q2 route retained after session shutdown"))?;
         match tokio::time::timeout(Duration::from_secs(5), owned.shutdown()).await {

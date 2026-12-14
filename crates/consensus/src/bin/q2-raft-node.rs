@@ -3,6 +3,7 @@
 //! The process prints one JSON event per line and accepts commands on stdin, so a
 //! multi-process harness can observe leadership, applied revisions, snapshots and the
 //! installed ownership authority without reaching into the library's internals.
+use rovqet_consensus::sm::StateBackend;
 use rovqet_consensus::types::{ShardCommand, ShardNodeId, ShardPublish, ShardRequest};
 use rovqet_consensus::{ShardAuthority, ShardNode, ShardNodeConfig};
 use std::net::SocketAddr;
@@ -27,6 +28,7 @@ struct Arguments {
     bootstrap: bool,
     election_timeout_ms: u64,
     heartbeat_interval_ms: u64,
+    state_backend: StateBackend,
 }
 
 fn parse_arguments(raw: &[String]) -> Result<Arguments, String> {
@@ -39,6 +41,7 @@ fn parse_arguments(raw: &[String]) -> Result<Arguments, String> {
     let mut bootstrap = false;
     let mut election_timeout_ms = 300u64;
     let mut heartbeat_interval_ms = 80u64;
+    let mut state_backend = StateBackend::Legacy;
 
     let mut index = 0;
     while index < raw.len() {
@@ -102,6 +105,17 @@ fn parse_arguments(raw: &[String]) -> Result<Arguments, String> {
                     .parse()
                     .map_err(|error| parse_error("--heartbeat-interval-ms", &error))?
             }
+            "--state-backend" => {
+                state_backend = match value.as_str() {
+                    "legacy" => StateBackend::Legacy,
+                    "fresh-sqlite" => StateBackend::FreshSqlite,
+                    other => {
+                        return Err(format!(
+                            "--state-backend needs legacy|fresh-sqlite, got {other}"
+                        ));
+                    }
+                }
+            }
             other => return Err(format!("unknown argument {other}\n{}", usage())),
         }
         index += 2;
@@ -117,6 +131,7 @@ fn parse_arguments(raw: &[String]) -> Result<Arguments, String> {
         bootstrap,
         election_timeout_ms,
         heartbeat_interval_ms,
+        state_backend,
     })
 }
 
@@ -223,6 +238,7 @@ async fn run(arguments: Arguments) -> Result<(), String> {
         max_payload_entries: 64,
         snapshot_logs_since_last: 8,
         diagnostic: None,
+        state_backend: arguments.state_backend,
     })
     .await
     .map_err(|error| format!("{error}"))?;

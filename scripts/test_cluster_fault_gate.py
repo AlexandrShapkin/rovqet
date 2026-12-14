@@ -342,8 +342,8 @@ def q2_messages(campaign) -> dict[int, list[dict]]:
 def group_cursor(campaign, group: int) -> dict[int, object]:
     cursors = {}
     for number in campaign.live():
-        path = campaign.nodes[number].directory / "state" / "state.json"
-        state = json.loads(path.read_text(encoding="utf-8"))["state"]
+        state = campaign.nodes[number].read_full_state()
+        assert state is not None, f"voter {number} has no persisted state"
         groups = state["partitions"][PARTITION_KEY].get("groups", {})
         cursors[number] = groups.get(str(group), {}).get("cursor")
     return cursors
@@ -425,8 +425,8 @@ def group_progress(campaign, group: int) -> dict[int, dict]:
     """Per-live-voter durable cursor and ACK outcomes for one group."""
     progress = {}
     for number in campaign.live():
-        path = campaign.nodes[number].directory / "state" / "state.json"
-        state = json.loads(path.read_text(encoding="utf-8"))["state"]
+        state = campaign.nodes[number].read_full_state()
+        assert state is not None, f"voter {number} has no persisted state"
         entry = state["partitions"][PARTITION_KEY].get("groups", {}).get(
             str(group), {})
         progress[number] = {"cursor": entry.get("cursor"),

@@ -1,0 +1,37 @@
+Configured-but-down Q2 startup stub (actual broker process)
+Date: 2026-12-14
+Binary: target/debug/rovqet (normal build, no fault injection)
+
+Setup: a Q2 data directory containing a legacy state/state.json and a valid cluster
+metadata file whose placement owner is node 1. The Q2 backend is explicitly
+--q2-state-backend fresh-sqlite, so the fresh backend must refuse the legacy state before
+writing its marker or database.
+
+Command:
+  target/debug/rovqet --listen 127.0.0.1:0 --cluster-id 9 --node-id 1 \
+    --cluster-listen 127.0.0.1:41001 --cluster-metadata <meta.json> \
+    --cluster-peer 2=127.0.0.1:41002 --cluster-peer 3=127.0.0.1:41003 \
+    --q2-data-dir <q2-dir> --q2-topic durable-q2 --q2-tenant-id 1 --q2-topic-id 4 \
+    --q2-partition-id 0 --q2-shard-id 7 --q2-incarnation 42 \
+    --q2-raft-listen 127.0.0.1:41004 \
+    --q2-peer 1=127.0.0.1:41004 --q2-peer 2=127.0.0.1:41005 \
+    --q2-peer 3=127.0.0.1:41006 --q2-bootstrap true \
+    --q2-state-backend fresh-sqlite
+
+Observed output (the process was alive until the 5 s timeout; exit 124):
+  cluster mode: node=1 cluster=9 peers=2 metadata_revision=1
+  Q2 route unavailable (Q0/Q1 continue): Q2 route startup failed: shard storage failure:
+    IO { source: StorageIOError { subject: StateMachine, verb: Read,
+    source: core::io::error::Error: fresh-sqlite refuses a legacy state.json before any
+    write, backtrace: None } }; Q2 operations will return STORAGE_UNAVAILABLE
+  Q2 authority: epoch=5 owner=1
+  rovqet development profile listening on 127.0.0.1:44833
+
+Q2 artifacts after refusal:
+  identity.json 29
+  state/.lock 0
+  state/state.json 39      (the pre-existing legacy file; no state.db or v2 marker)
+
+Limitations: this proves the startup stub path and Q0/Q1 liveness, not a client wire
+exchange against the stub. The unit test `a_configured_but_down_service_refuses_definitely`
+covers the definite `STORAGE_UNAVAILABLE` result and the absence of a saved-ACK read path.

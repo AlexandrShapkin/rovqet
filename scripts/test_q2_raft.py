@@ -63,7 +63,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NODE = ROOT / "target" / "debug" / "q2-raft-node"
 Q1_BROKER = ROOT / "target" / "debug" / "rovqet"
 Q1_CLIENT = ROOT / "target" / "debug" / "examples" / "q1"
-EVIDENCE_DIR = ROOT / "benchmarks" / "evidence" / "c03-q2-raft"
+EVIDENCE_DIR = Path(os.environ.get("C03_EVIDENCE_DIR", ROOT / "benchmarks" / "evidence" / "c03-q2-raft"))
 
 PASS = "PASS"
 FAIL = "FAIL"
@@ -251,6 +251,9 @@ class Node:
         # Only the very first start bootstraps the membership; a restart loads it
         # from the durable storage the node already wrote.
         args.extend(["--bootstrap", "true" if bootstrap else "false"])
+        backend = os.environ.get("ROVQET_Q2_STATE_BACKEND")
+        if backend:
+            args.extend(["--state-backend", backend])
         self.process = subprocess.Popen(
             args,
             stdin=subprocess.PIPE,

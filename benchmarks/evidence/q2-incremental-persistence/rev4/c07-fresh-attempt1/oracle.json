@@ -1,0 +1,27 @@
+{
+  "counts": {
+    "ack_committed": 3,
+    "conclusions": 5,
+    "majority_proofs": 3,
+    "q1_committed": 6,
+    "q2_committed": 3,
+    "records": 170,
+    "refusals": 2,
+    "reused_evidence": 6,
+    "scenario_passes": 2,
+    "scenarios": 5,
+    "uncertain": 1,
+    "violations": 4,
+    "witness_fields": 48
+  },
+  "reasons": [
+    "incomplete scenario set: healthy-q0-q1-q2-baseline concluded FAIL instead of PASS",
+    "incomplete scenario set: ack-catchup-after-single-follower-loss concluded FAIL instead of PASS",
+    "incomplete scenario set: consumer-ack-refused-without-q2-majority concluded FAIL instead of PASS",
+    "F3 lacks the recovered durable cursor 1 on all Q2 voters",
+    "F1 lacks raw quorum publish, ACK or deduplicated retry",
+    "F2 requires exactly one SIGKILL follower failure",
+    "required C-07 coverage missing: F1, F2, F3"
+  ],
+  "verdict": "FAIL"
+}
