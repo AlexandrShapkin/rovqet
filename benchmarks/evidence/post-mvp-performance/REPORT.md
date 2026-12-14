@@ -229,3 +229,123 @@ No demonstrably material low-risk candidate emerged:
   `observations.json` (Q1/E3/E4/E6/E5-short), `q2-observations.json`, and
   `e5-final-observations.json` are the compact plotted sets. `archive-index.json` inside
   the archive records selection/exclusions.
+
+## 9. Follow-up addendum (2026-12-14): Q2 persistence decomposition and exact state encoder
+
+Sections 1–8 and their evidence are unchanged. This addendum measures the encoder that
+sections 5 and 7 left as the dominant avoidable component and records one narrow,
+byte-identical encoder change. Evidence bundle and exact tables:
+[`../q2-persistence-2026-12-14/README.md`](../q2-persistence-2026-12-14/README.md).
+
+Sources: instrumented baseline `4563649772a3ab204de9665ce31ea5be9a0243aa` (broker
+`844dcdd2…8eec5`), candidate `239954573ca1cd9a7173c8706886fbaaacbbd16b` (broker
+`b94f8425…0ab08`); generator/`read_q1`/`q1_cursor`/testkit hashes unchanged. Clean
+trees except untracked `.serena/`.
+
+### 9.1 What the persisted state actually does
+
+`encode_state` hashes the JSON encoding of `state` alone and writes the container
+`{"version":1,"state":<that encoding>,"checksum":[..]}`. The historic path serialized the
+state twice (once for the checksum preimage, once inside a cloned container) and cloned
+the whole state. Recovery re-encodes `file.state` and compares the checksum; snapshots
+separately seal and serialize their own document and are untouched.
+
+### 9.2 Measurement definition
+
+Q2-only, three real voters with independent stores: 10 msg/s, 256 B, 25 s measured,
+0/16/64 s preload at the same rate (0/~160/~640 committed, 250/410/890 messages per
+voter), seeds 42/43/44, fresh directories. Opt-in broker diagnostics now pair, by exact
+Raft index: apply batch (first index, entries, publication/consumer-ACK/other counts),
+persist total, preimage serialization, sha256, container work, clone (baseline only),
+temp write, file fsync, rename, directory fsync, and shared-view clone. Byte-valued
+stages carry exact userspace preimage/encoded/write lengths. Percentiles are nearest-rank
+per process-run; no percentile is averaged or subtracted. Same-sample accounting
+(`persist − components`) had p99 0.15–0.61 ms and 0 containment/order violations.
+
+### 9.3 Baseline decomposition (`P3`, valid runs, per-voter range)
+
+| Preload | persist p50 / p99 | encode p50 | sha256 p99 | 2nd serialization p99 | file fsync p99 | dir fsync p99 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 14.41–15.76 / 27.45–30.28 ms | 9.91–10.36 ms | 10.92–11.51 ms | 4.37–4.69 ms | 5.27–6.63 ms | 3.57–4.39 ms |
+| 160 | 19.61–22.45 / 42.37–49.88 ms | 14.18–16.32 ms | 17.01–18.88 ms | 6.88–7.69 ms | 6.81–9.69 ms | 3.56–4.75 ms |
+| 640 (only seed 44 valid) | 29.34–30.20 / 74.58–76.67 ms | 21.72–22.01 ms | 30.98–32.42 ms | 11.18–12.37 ms | 13.21–14.03 ms | 5.00–7.81 ms |
+
+The duplicate serialization plus clone is material and avoidable; sha256 and preimage
+serialization are larger but are not “copy” cost. State grows to 420,649–421,118 B,
+690,044–690,337 B and 1,498,310 B. Encoded bytes equal written bytes and final
+`state.json` size in every run.
+
+Baseline validity: 7/9 runs COMPLETE. H640 seeds 42 and 43 ended `ack: OutcomeUnknown`
+(generator exit 1): seed 42 had 890 messages/voter and cursors 758 with fsync p99
+124–144 ms (max 374–515 ms), dir fsync p99 121–127 ms (max 243–409 ms) and persist p99
+279–302 ms; seed 43 had 848 messages and cursors 843 without a multi-hundred-ms sync
+tail. Both are preserved; no cause is attributed.
+
+### 9.4 Exact-bytes candidate and measured effect
+
+Candidate commit serializes the state once, hashes that preimage and assembles the
+container around it; no clone and no second serialization. The bytes, checksum preimage,
+write order and durability boundary are unchanged. An empty state and a representative
+state (two partitions, two producers, dedup outcomes including a duplicate replay,
+consumer claim + sparse/closed cursor + committed ACKs, membership and blank entries)
+are asserted byte-identical to the historic two-pass encoding, and the on-disk bytes of
+a persisted state are compared directly to that reference; recovery and snapshot tests
+pass.
+
+| Preload / seed | persist p50 | persist p99 | encode p50 | container p99 |
+| --- | ---: | ---: | ---: | ---: |
+| 0 / 42,43,44 | 14.41–15.76 → 12.10–13.39 ms | 27.45–30.28 → 22.74–25.71 ms | −23 % | 4.37–4.69 → 0.19–0.53 ms |
+| 160 / 43,44 | 19.61–22.45 → 17.92–19.17 ms | 42.40–49.88 → 35.03–45.43 ms | −7 to −20 % | 6.88–7.69 → 0.27–0.95 ms |
+| 640 / 44 | 29.34–30.20 → 23.96–25.01 ms | 74.58–76.67 → 70.19–77.10 ms | −21 to −26 % | 11.18–12.37 → 0.40–0.61 ms |
+
+The machine-level saving is consistent: persist p50 falls 15–17 % at H0 and H640 seed
+44, and 6–18 % at H160 seeds 43/44; encode p50 falls 7–26 % (the candidate H160 seed-42
+outlier of −34 % is excluded because that run carried its own fsync stall). End-to-end
+p99 at H640 is dominated
+by fsync/dir-sync variance and does not improve consistently. Candidate runs: 9/9
+COMPLETE with equal voter sets and completed cursors; candidate H160 seed 42 carried an
+observed storage-stall tail (fsync p99 122–144 ms) but completed, and H640 seeds 42/43
+also completed. The two extra completions are an observation, not proof that the encoder
+prevents the timeout.
+
+Resource samples (whole process lifetime, `/proc`): H0 broker CPU mean 28–38 %,
+~127–128 MB OS writes per voter; H640 51–58 %, ~1.48 GB per voter. The candidate sample
+was 44–52 % CPU at H640; no CPU causal claim is made from different runs.
+
+### 9.5 Decision
+
+The encoder is kept: exact on-disk bytes and checksum, unchanged checksum preimage,
+ordering, recovery, snapshots and wire contract, with a measured 15–17 % persist p50 and
+22–24 % encode p50 reduction. No transaction, checkpoint, log-purging or format change
+was needed. sha256 remains the largest single persist component (about 40–50 % of p50);
+accelerating it would be a separate hashing-implementation/dependency decision and is
+not implemented here. No NATS performance campaign was rerun. A matched idle comparison
+would need a new predeclared NATS no-traffic shape (the existing `P6-idle` is Rovqet-only
+and the E5 shape always publishes); the host/process budget allows it, but it is not
+predeclared, so it is not run.
+
+### 9.6 Mixed stall addendum (instrumented, candidate build)
+
+Same `P4-long-conservative` workload, 3 seeds. Seeds 42/43 did not reproduce a
+multi-second Q1/Q2 tail. Seed 44 did: Q1 offer→send p99 1,509.12 ms with 139 measured
+messages blocked behind the exact same-publisher predecessor ACK; Q2 offer→send p99
+991.68 ms with 18 blocked. Broker Q2 proposal p99 836.0 ms (max 1,390.6 ms), overlapping
+same-process persist p99 362.1 ms and Raft-log append overlap p99 494.2 ms; the proposal
+span is a p50 0.970 ratio of the generator's own send→ACK duration (300/300 identity
+matches). Q1 append+sync is a p50 0.824 ratio of its generator send→ACK (1,500/1,500),
+including one 460 ms sync span. This correlates the tail with observed publisher
+serialization plus broker storage work; it does not attribute replication, scheduler,
+GC or CPU cause, and remains nonreproduced in 2/3 seeds.
+
+### 9.7 Limits
+
+Opt-in instrumentation adds ~15 records per persist; journals are bounded (4,096 queue,
+250,000 records; largest observed ~75,000) and no run truncated. Same-process spans only;
+close samples include microsecond observer cost. OS write bytes come from the lifetime
+`/proc` sampler and include concurrent Raft log writes; per-operation OS write and
+physical device attribution are UNAVAILABLE. Q1 sync is the whole-log barrier and is not
+the Q2 state fsync. Raw inputs (journals, events, resources, oracle summaries, stage
+analyses; no stores or binaries) are archived at
+`benchmarks/evidence/q2-persistence-2026-12-14/raw-inputs.tar.xz` (SHA-256
+`69ac7c3e9e23932374cd61f2e86f2d50e71bcc34c5e6a72e429baa14c9d71d57`) with a 298-file
+hash list.

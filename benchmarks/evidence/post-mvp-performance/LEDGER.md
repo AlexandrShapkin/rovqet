@@ -9,9 +9,14 @@
 | E6 25 s isolated/mixed | 8/9 off runs without multi-second tail; P4-r3 reproduced Q1/Q2 tail; seed-44 on-run did not reproduce it | `REPORT.md` §4, `graphs/e6-isolated-mixed.svg` |
 | Q2 retained history | 9/9 three-voter runs complete/valid; voters equal; state persist/apply dominates; view/FETCH sub-ms; no optimization | `REPORT.md` §5, `q2-observations.json`, `graphs/q2-history-components.svg` |
 | Final E5 N1-fanout 25 s | **INCOMPARABLE** by predeclared rule: Rovqet r3 invalid (1 rejected, 499,000/500,000); valid pairs have lower p50, higher p99; no superiority | `REPORT.md` §6, `e5-final-observations.json`, `graphs/e5-final-25s.svg` |
-| Candidate optimization | **none selected**; no durable boundary change implemented | `REPORT.md` §7 |
+| Candidate optimization | **none selected** in §1–8; no durable boundary change implemented | `REPORT.md` §7 |
 | Raw inputs | hash-indexed archive excluding stores/binaries, including Q2 and final E5 | `raw-inputs.tar.xz`, `raw-inputs.sha256`, `raw-inputs.tar.xz.sha256` |
 | Historical D-03 verdict | untouched | — |
+| Q2 persist decomposition (addendum) | exact-index stages: preimage, sha256, second serialization, clone, write, fsync, rename, dir fsync; userspace bytes exact; 0 containment/order violations | `REPORT.md` §9; `../q2-persistence-2026-12-14/corpus.json` |
+| Baseline E7 addendum | 7/9 COMPLETE; H640 seeds 42/43 `ack: OutcomeUnknown` preserved (cursors 758 and 843 of 890) | `REPORT.md` §9.3; `corpus.json` |
+| Exact state encoder | **kept**: single serialization, no clone, byte-identical container; persist p50 −15..−17 % at H0/H640 seed 44; encode p50 −23 % H0 | `REPORT.md` §9.4; commit `2399545` |
+| Mixed stall addendum | seed 44 reproduced (139 Q1 / 18 Q2 blocked, proposal p99 836 ms); seeds 42/43 preserved nonreproductions; no replication/CPU attribution | `REPORT.md` §9.6; `../q2-persistence-2026-12-14/mixed-generator-stages-seed*.json` |
+| NATS rerun | **not run**; matched idle needs a new predeclared NATS no-traffic shape | `REPORT.md` §9.5 |
 
 Limits: one loopback host; no production, capacity, physical-failure, TLS or causal
 claim. Preserve the invalid E3 run and the nonreproduced E6 tail as observations.

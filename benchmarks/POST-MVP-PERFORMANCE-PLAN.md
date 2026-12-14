@@ -159,3 +159,42 @@ fails, report no advantage or an adverse/mixed result. A single short run never
 establishes superiority.
 
 No density claim is attempted in this package; 10k/50k density is not rerun.
+
+## 7. E8 follow-up — Q2 state persistence decomposition and exact encoder
+
+Scope added before the 2026-12-14 follow-up measurements (instrumentation commit
+`4563649`, candidate commit `2399545`). This extends §5 without changing it.
+
+**Intervention (baseline):** same three-voter `P3` workload as E7 (0/16/64 s preload at
+10/s → 0/~160/~640 committed, 250 measured, 256 B, seeds 42/43/44, fresh stores) with
+the opt-in broker journal decomposed by exact Raft index into apply batch and class
+counts, preimage serialization, sha256, container serialization, clone, temp write, file
+fsync, rename, directory fsync and persist total. Userspace preimage/encoded/write bytes
+are recorded exactly; the process-lifetime `/proc` write counters are reported only as
+aggregate OS context. Percentiles are nearest-rank per process-run; components are never
+summed as percentiles, and same-sample unaccounted time is reported.
+
+**Candidate:** if the duplicate serialization/copy is material, serialize the state once,
+hash that preimage and assemble the `{version,state,checksum}` container around it.
+The candidate is accepted only if (a) its bytes are identical to the historic two-pass
+encoding for an empty and a representative state (partitions, producer dedup including a
+duplicate replay, consumer claim/sparse/closed cursor and ACK outcomes, membership,
+blank), (b) persisted bytes, recovery and snapshot tests are unchanged, and (c) matched
+before/after runs show a repeatable machine-level saving. A format, ordering or
+transaction/checkpoint change is out of scope and must stop for independent review.
+
+**Falsifiers:** if the second serialization/clone is not material, no candidate is
+integrated. If the candidate changes a single on-disk byte, the checksum preimage, the
+write order, recovery or a snapshot, it is rejected. If the end-to-end persist or ACK
+p99 does not improve, that is reported as no end-to-end win rather than claimed.
+
+**Mixed arm:** the same bounded `P4-long-conservative` 3-seed run with the opt-in journal;
+same-process proposal spans may be intersected with persist/Raft-log spans and joined by
+message id to generator durations. Cross-process timestamps are never subtracted, and
+publisher serialization, storage work, replication, scheduler, GC or CPU causes are only
+reported as observed/non-attributed. Nonreproductions are preserved.
+
+**NATS:** no performance campaign is rerun. A matched idle comparison is assessed from
+the existing harness and safety limits only; the current `P6-idle` shape is Rovqet-only
+and the E5 shape always publishes, so a matched NATS no-traffic shape is not predeclared
+and is not run.
