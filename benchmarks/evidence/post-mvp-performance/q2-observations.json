@@ -1,0 +1,1881 @@
+{
+  "schema": "rovqet-q2-retained-history-observations-v1",
+  "source": {
+    "head": "13c920bf472afb4e1f3d4db433cf5ff45a1e1b04",
+    "note": "Q2 runs measured at code 665d6fe/668b75b; only docs changed after"
+  },
+  "runs": {
+    "Q2-H0-r1": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 24412844,
+        "p95": 34519900,
+        "p99": 37507927,
+        "p999": 48226404,
+        "max": 48226404
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 27522656,
+        "p95": 39402646,
+        "p99": 41826264,
+        "p999": 49090902,
+        "max": 49090902
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 26747232,
+        "p95": 40776806,
+        "p99": 45512795,
+        "p999": 63977928,
+        "max": 63977928
+      },
+      "serialize": {
+        "n": 250,
+        "p50": 12180,
+        "p99": 32932,
+        "max": 39230
+      },
+      "propose": {
+        "n": 250,
+        "p50": 23667330,
+        "p99": 36891739,
+        "max": 47643398
+      },
+      "view_clone": {
+        "n": 3156,
+        "p50": 69228,
+        "p99": 192554,
+        "max": 2571005
+      },
+      "fetch": {
+        "n": 2904,
+        "p50": 99408,
+        "p99": 372646,
+        "max": 10153965
+      },
+      "ack": {
+        "n": 250,
+        "p50": 26190297,
+        "p99": 44942974,
+        "max": 63414914
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 503,
+          "p50": 1500935,
+          "p99": 4144315,
+          "max": 13692664
+        },
+        "q2_state_persist": {
+          "n": 502,
+          "p50": 15562067,
+          "p99": 28115413,
+          "max": 31884964
+        },
+        "q2_shared_clone": {
+          "n": 502,
+          "p50": 141250,
+          "p99": 296953,
+          "max": 691241
+        },
+        "q2_apply": {
+          "n": 501,
+          "p50": 15805779,
+          "p99": 28409295,
+          "max": 32388260
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 250,
+          "cursor": 250
+        },
+        "2": {
+          "messages": 250,
+          "cursor": 250
+        },
+        "3": {
+          "messages": 250,
+          "cursor": 250
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 420398,
+        "2": 420398,
+        "3": 420398
+      },
+      "resources": {
+        "broker": {
+          "samples": 359,
+          "sampled_seconds": 36.983209481,
+          "rss_min_bytes": 10592256,
+          "rss_max_bytes": 18132992,
+          "fd_max": 22,
+          "cpu_seconds_delta": 10.4,
+          "cpu_percent_mean": 28.120869297033195,
+          "cpu_percent_peak_interval": 87.19746476277771,
+          "io": {
+            "rchar_delta": 1360011,
+            "wchar_delta": 121073290,
+            "syscr_delta": 3255,
+            "syscw_delta": 5732,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 126922752,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 358,
+          "sampled_seconds": 36.876654268,
+          "rss_min_bytes": 3928064,
+          "rss_max_bytes": 36139008,
+          "fd_max": 16,
+          "cpu_seconds_delta": 1.45,
+          "cpu_percent_mean": 3.93202699318156,
+          "cpu_percent_peak_interval": 19.77744402681736,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 1052345,
+            "syscr_delta": 0,
+            "syscw_delta": 2876,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1040384,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 359,
+          "sampled_seconds": 36.983209481,
+          "rss_min_bytes": 10235904,
+          "rss_max_bytes": 17555456,
+          "fd_max": 17,
+          "cpu_seconds_delta": 7.67,
+          "cpu_percent_mean": 20.739141106561984,
+          "cpu_percent_peak_interval": 77.50885756691372,
+          "io": {
+            "rchar_delta": 522551,
+            "wchar_delta": 119616370,
+            "syscr_delta": 1251,
+            "syscw_delta": 5137,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 125468672,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 359,
+          "sampled_seconds": 36.983209481,
+          "rss_min_bytes": 10207232,
+          "rss_max_bytes": 17326080,
+          "fd_max": 17,
+          "cpu_seconds_delta": 7.71,
+          "cpu_percent_mean": 20.847298296165956,
+          "cpu_percent_peak_interval": 77.50885756691372,
+          "io": {
+            "rchar_delta": 522551,
+            "wchar_delta": 119616218,
+            "syscr_delta": 1251,
+            "syscw_delta": 5119,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 125468672,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 4295722,
+          "tx_bytes_delta": 4295722,
+          "tcp_socket_memory_max_bytes": 708608,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    },
+    "Q2-H0-r2": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 24384659,
+        "p95": 34196411,
+        "p99": 36870859,
+        "p999": 44035484,
+        "max": 44035484
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 27865798,
+        "p95": 39123196,
+        "p99": 42295694,
+        "p999": 47133941,
+        "max": 47133941
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 26623221,
+        "p95": 38210099,
+        "p99": 44810504,
+        "p999": 46188519,
+        "max": 46188519
+      },
+      "serialize": {
+        "n": 250,
+        "p50": 12305,
+        "p99": 33119,
+        "max": 36823
+      },
+      "propose": {
+        "n": 250,
+        "p50": 23759017,
+        "p99": 36167362,
+        "max": 43364874
+      },
+      "view_clone": {
+        "n": 3170,
+        "p50": 69008,
+        "p99": 193838,
+        "max": 417675
+      },
+      "fetch": {
+        "n": 2918,
+        "p50": 98309,
+        "p99": 365324,
+        "max": 11099443
+      },
+      "ack": {
+        "n": 250,
+        "p50": 26047565,
+        "p99": 43787085,
+        "max": 45537342
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 503,
+          "p50": 1502073,
+          "p99": 4283406,
+          "max": 5017253
+        },
+        "q2_state_persist": {
+          "n": 502,
+          "p50": 15581432,
+          "p99": 28513243,
+          "max": 34244855
+        },
+        "q2_shared_clone": {
+          "n": 502,
+          "p50": 132340,
+          "p99": 266848,
+          "max": 439487
+        },
+        "q2_apply": {
+          "n": 501,
+          "p50": 15852495,
+          "p99": 28785987,
+          "max": 34592157
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 250,
+          "cursor": 250
+        },
+        "2": {
+          "messages": 250,
+          "cursor": 250
+        },
+        "3": {
+          "messages": 250,
+          "cursor": 250
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 420866,
+        "2": 420866,
+        "3": 420866
+      },
+      "resources": {
+        "broker": {
+          "samples": 359,
+          "sampled_seconds": 36.970478059,
+          "rss_min_bytes": 10256384,
+          "rss_max_bytes": 18530304,
+          "fd_max": 22,
+          "cpu_seconds_delta": 10.370000000000001,
+          "cpu_percent_mean": 28.04940737701809,
+          "cpu_percent_peak_interval": 77.55846570430579,
+          "io": {
+            "rchar_delta": 1361440,
+            "wchar_delta": 121213515,
+            "syscr_delta": 3255,
+            "syscw_delta": 5691,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 127057920,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 358,
+          "sampled_seconds": 36.865358651,
+          "rss_min_bytes": 3743744,
+          "rss_max_bytes": 36118528,
+          "fd_max": 16,
+          "cpu_seconds_delta": 1.47,
+          "cpu_percent_mean": 3.9874832465793064,
+          "cpu_percent_peak_interval": 19.381944108423465,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 1055788,
+            "syscr_delta": 0,
+            "syscw_delta": 2894,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1040384,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 359,
+          "sampled_seconds": 36.970478059,
+          "rss_min_bytes": 10309632,
+          "rss_max_bytes": 17686528,
+          "fd_max": 17,
+          "cpu_seconds_delta": 7.68,
+          "cpu_percent_mean": 20.773331596480126,
+          "cpu_percent_peak_interval": 77.20765692268083,
+          "io": {
+            "rchar_delta": 523142,
+            "wchar_delta": 119751421,
+            "syscr_delta": 1251,
+            "syscw_delta": 5166,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 125599744,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 359,
+          "sampled_seconds": 36.970478059,
+          "rss_min_bytes": 10391552,
+          "rss_max_bytes": 17645568,
+          "fd_max": 17,
+          "cpu_seconds_delta": 7.67,
+          "cpu_percent_mean": 20.746282987630543,
+          "cpu_percent_peak_interval": 67.86365749126777,
+          "io": {
+            "rchar_delta": 523142,
+            "wchar_delta": 119751133,
+            "syscr_delta": 1251,
+            "syscw_delta": 5130,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 125599744,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 4292817,
+          "tx_bytes_delta": 4292817,
+          "tcp_socket_memory_max_bytes": 0,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    },
+    "Q2-H0-r3": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 23988678,
+        "p95": 34350463,
+        "p99": 36948051,
+        "p999": 40737890,
+        "max": 40737890
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 26682303,
+        "p95": 38919599,
+        "p99": 40541470,
+        "p999": 41541843,
+        "max": 41541843
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 26212044,
+        "p95": 40940829,
+        "p99": 45731176,
+        "p999": 52611876,
+        "max": 52611876
+      },
+      "serialize": {
+        "n": 250,
+        "p50": 12169,
+        "p99": 32392,
+        "max": 40001
+      },
+      "propose": {
+        "n": 250,
+        "p50": 23174326,
+        "p99": 36370217,
+        "max": 38369638
+      },
+      "view_clone": {
+        "n": 3184,
+        "p50": 68626,
+        "p99": 191044,
+        "max": 887093
+      },
+      "fetch": {
+        "n": 2932,
+        "p50": 94764,
+        "p99": 374901,
+        "max": 13892713
+      },
+      "ack": {
+        "n": 250,
+        "p50": 25683656,
+        "p99": 44959737,
+        "max": 52056501
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 503,
+          "p50": 1520121,
+          "p99": 3655626,
+          "max": 7486499
+        },
+        "q2_state_persist": {
+          "n": 502,
+          "p50": 15380129,
+          "p99": 27888491,
+          "max": 32639525
+        },
+        "q2_shared_clone": {
+          "n": 502,
+          "p50": 136185,
+          "p99": 284225,
+          "max": 782918
+        },
+        "q2_apply": {
+          "n": 501,
+          "p50": 15676232,
+          "p99": 28179201,
+          "max": 32947842
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 250,
+          "cursor": 250
+        },
+        "2": {
+          "messages": 250,
+          "cursor": 250
+        },
+        "3": {
+          "messages": 250,
+          "cursor": 250
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 421122,
+        "2": 421122,
+        "3": 421122
+      },
+      "resources": {
+        "broker": {
+          "samples": 359,
+          "sampled_seconds": 36.949380493,
+          "rss_min_bytes": 9986048,
+          "rss_max_bytes": 18919424,
+          "fd_max": 22,
+          "cpu_seconds_delta": 9.96,
+          "cpu_percent_mean": 26.955797004193094,
+          "cpu_percent_peak_interval": 77.3739483115332,
+          "io": {
+            "rchar_delta": 1361866,
+            "wchar_delta": 121338504,
+            "syscr_delta": 3255,
+            "syscw_delta": 5711,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 127172608,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 359,
+          "sampled_seconds": 36.949380493,
+          "rss_min_bytes": 3657728,
+          "rss_max_bytes": 36040704,
+          "fd_max": 16,
+          "cpu_seconds_delta": 1.39,
+          "cpu_percent_mean": 3.7619033971715257,
+          "cpu_percent_peak_interval": 19.382612054490316,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 1058780,
+            "syscr_delta": 0,
+            "syscw_delta": 2858,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1044480,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 359,
+          "sampled_seconds": 36.949380493,
+          "rss_min_bytes": 10326016,
+          "rss_max_bytes": 16769024,
+          "fd_max": 17,
+          "cpu_seconds_delta": 7.39,
+          "cpu_percent_mean": 20.000335327408326,
+          "cpu_percent_peak_interval": 77.39445155113629,
+          "io": {
+            "rchar_delta": 523242,
+            "wchar_delta": 119870368,
+            "syscr_delta": 1251,
+            "syscw_delta": 5146,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 125706240,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 359,
+          "sampled_seconds": 36.949380493,
+          "rss_min_bytes": 10289152,
+          "rss_max_bytes": 17383424,
+          "fd_max": 17,
+          "cpu_seconds_delta": 7.41,
+          "cpu_percent_mean": 20.05446343384245,
+          "cpu_percent_peak_interval": 67.83861097536686,
+          "io": {
+            "rchar_delta": 522907,
+            "wchar_delta": 119869424,
+            "syscr_delta": 1249,
+            "syscw_delta": 5146,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 125706240,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 4334090,
+          "tx_bytes_delta": 4334090,
+          "tcp_socket_memory_max_bytes": 0,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    },
+    "Q2-H160-r1": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 160,
+          "delivered_warmup": 160,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 37509296,
+        "p95": 767367492,
+        "p99": 1384267561,
+        "p999": 1584296921,
+        "max": 1584296921
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 40352557,
+        "p95": 1065352504,
+        "p99": 1767740879,
+        "p999": 1883963033,
+        "max": 1883963033
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 37749619,
+        "p95": 59030637,
+        "p99": 125669948,
+        "p999": 926231773,
+        "max": 926231773
+      },
+      "serialize": {
+        "n": 410,
+        "p50": 12050,
+        "p99": 38783,
+        "max": 556171
+      },
+      "propose": {
+        "n": 410,
+        "p50": 30573358,
+        "p99": 930965445,
+        "max": 1050949096
+      },
+      "view_clone": {
+        "n": 4584,
+        "p50": 97912,
+        "p99": 281664,
+        "max": 1821717
+      },
+      "fetch": {
+        "n": 4172,
+        "p50": 127293,
+        "p99": 466296,
+        "max": 10847158
+      },
+      "ack": {
+        "n": 410,
+        "p50": 30409795,
+        "p99": 61169523,
+        "max": 925930982
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 823,
+          "p50": 1529575,
+          "p99": 6766664,
+          "max": 153237261
+        },
+        "q2_state_persist": {
+          "n": 805,
+          "p50": 21013183,
+          "p99": 44187068,
+          "max": 436161694
+        },
+        "q2_shared_clone": {
+          "n": 805,
+          "p50": 188770,
+          "p99": 391104,
+          "max": 795205
+        },
+        "q2_apply": {
+          "n": 798,
+          "p50": 21330244,
+          "p99": 44739597,
+          "max": 436605736
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 410,
+          "cursor": 410
+        },
+        "2": {
+          "messages": 410,
+          "cursor": 410
+        },
+        "3": {
+          "messages": 410,
+          "cursor": 410
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 689636,
+        "2": 689636,
+        "3": 689636
+      },
+      "resources": {
+        "broker": {
+          "samples": 514,
+          "sampled_seconds": 53.051112333,
+          "rss_min_bytes": 10358784,
+          "rss_max_bytes": 23916544,
+          "fd_max": 22,
+          "cpu_seconds_delta": 20.849999999999998,
+          "cpu_percent_mean": 39.30172070497838,
+          "cpu_percent_peak_interval": 106.47306997451726,
+          "io": {
+            "rchar_delta": 2247746,
+            "wchar_delta": 311309093,
+            "syscr_delta": 5363,
+            "syscw_delta": 8987,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 320815104,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 514,
+          "sampled_seconds": 53.051112333,
+          "rss_min_bytes": 3780608,
+          "rss_max_bytes": 36270080,
+          "fd_max": 16,
+          "cpu_seconds_delta": 2.13,
+          "cpu_percent_mean": 4.014995928134482,
+          "cpu_percent_peak_interval": 19.517545023853568,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 1588465,
+            "syscr_delta": 0,
+            "syscw_delta": 4262,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1572864,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 514,
+          "sampled_seconds": 53.051112333,
+          "rss_min_bytes": 10280960,
+          "rss_max_bytes": 23195648,
+          "fd_max": 17,
+          "cpu_seconds_delta": 16.72,
+          "cpu_percent_mean": 31.516775548548612,
+          "cpu_percent_peak_interval": 96.58028246120483,
+          "io": {
+            "rchar_delta": 864950,
+            "wchar_delta": 309150410,
+            "syscr_delta": 2063,
+            "syscw_delta": 8116,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 318599168,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 514,
+          "sampled_seconds": 53.051112333,
+          "rss_min_bytes": 10219520,
+          "rss_max_bytes": 21340160,
+          "fd_max": 17,
+          "cpu_seconds_delta": 16.74,
+          "cpu_percent_mean": 31.55447504083156,
+          "cpu_percent_peak_interval": 96.58028246120655,
+          "io": {
+            "rchar_delta": 863949,
+            "wchar_delta": 309150090,
+            "syscr_delta": 2063,
+            "syscw_delta": 8121,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 318603264,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 6677597,
+          "tx_bytes_delta": 6677597,
+          "tcp_socket_memory_max_bytes": 708608,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    },
+    "Q2-H160-r2": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 160,
+          "delivered_warmup": 160,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 38140229,
+        "p95": 51403890,
+        "p99": 55017525,
+        "p999": 67198271,
+        "max": 67198271
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 40859134,
+        "p95": 54865221,
+        "p99": 58963219,
+        "p999": 70309473,
+        "max": 70309473
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 38535845,
+        "p95": 56511333,
+        "p99": 66507197,
+        "p999": 68030929,
+        "max": 68030929
+      },
+      "serialize": {
+        "n": 410,
+        "p50": 11917,
+        "p99": 41500,
+        "max": 843378
+      },
+      "propose": {
+        "n": 410,
+        "p50": 31093499,
+        "p99": 53463678,
+        "max": 134749583
+      },
+      "view_clone": {
+        "n": 4760,
+        "p50": 101334,
+        "p99": 274074,
+        "max": 1089321
+      },
+      "fetch": {
+        "n": 4338,
+        "p50": 130320,
+        "p99": 475989,
+        "max": 23046272
+      },
+      "ack": {
+        "n": 410,
+        "p50": 31899776,
+        "p99": 61455958,
+        "max": 67294281
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 823,
+          "p50": 1508989,
+          "p99": 4701678,
+          "max": 64129277
+        },
+        "q2_state_persist": {
+          "n": 822,
+          "p50": 22621856,
+          "p99": 42757245,
+          "max": 79167333
+        },
+        "q2_shared_clone": {
+          "n": 822,
+          "p50": 205678,
+          "p99": 417180,
+          "max": 648189
+        },
+        "q2_apply": {
+          "n": 821,
+          "p50": 22883587,
+          "p99": 43053010,
+          "max": 49519325
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 410,
+          "cursor": 410
+        },
+        "2": {
+          "messages": 410,
+          "cursor": 410
+        },
+        "3": {
+          "messages": 410,
+          "cursor": 410
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 690212,
+        "2": 690212,
+        "3": 690212
+      },
+      "resources": {
+        "broker": {
+          "samples": 515,
+          "sampled_seconds": 53.119086318,
+          "rss_min_bytes": 10436608,
+          "rss_max_bytes": 22347776,
+          "fd_max": 22,
+          "cpu_seconds_delta": 22.09,
+          "cpu_percent_mean": 41.585805651394566,
+          "cpu_percent_peak_interval": 106.57426303436849,
+          "io": {
+            "rchar_delta": 2236696,
+            "wchar_delta": 322746255,
+            "syscr_delta": 5339,
+            "syscw_delta": 9105,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 332361728,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 515,
+          "sampled_seconds": 53.119086318,
+          "rss_min_bytes": 3747840,
+          "rss_max_bytes": 36069376,
+          "fd_max": 16,
+          "cpu_seconds_delta": 2.11,
+          "cpu_percent_mean": 3.9722068775211645,
+          "cpu_percent_peak_interval": 19.542219597485012,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 1630407,
+            "syscr_delta": 0,
+            "syscw_delta": 4346,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1613824,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 515,
+          "sampled_seconds": 53.119086318,
+          "rss_min_bytes": 10334208,
+          "rss_max_bytes": 21258240,
+          "fd_max": 17,
+          "cpu_seconds_delta": 17.87,
+          "cpu_percent_mean": 33.64139189635223,
+          "cpu_percent_peak_interval": 96.84875365484332,
+          "io": {
+            "rchar_delta": 860083,
+            "wchar_delta": 320520877,
+            "syscr_delta": 2053,
+            "syscw_delta": 8166,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 330141696,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 515,
+          "sampled_seconds": 53.119086318,
+          "rss_min_bytes": 10035200,
+          "rss_max_bytes": 23097344,
+          "fd_max": 17,
+          "cpu_seconds_delta": 17.76,
+          "cpu_percent_mean": 33.4343100212208,
+          "cpu_percent_peak_interval": 96.8487536548416,
+          "io": {
+            "rchar_delta": 861418,
+            "wchar_delta": 320523263,
+            "syscr_delta": 2057,
+            "syscw_delta": 8171,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 330141696,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 6773721,
+          "tx_bytes_delta": 6773721,
+          "tcp_socket_memory_max_bytes": 708608,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    },
+    "Q2-H160-r3": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 160,
+          "delivered_warmup": 160,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 36572184,
+        "p95": 56168727,
+        "p99": 67032287,
+        "p999": 74888114,
+        "max": 74888114
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 39321367,
+        "p95": 57617295,
+        "p99": 69644897,
+        "p999": 71872968,
+        "max": 71872968
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 34144466,
+        "p95": 48926198,
+        "p99": 80803513,
+        "p999": 113018367,
+        "max": 113018367
+      },
+      "serialize": {
+        "n": 410,
+        "p50": 12045,
+        "p99": 138681,
+        "max": 227071
+      },
+      "propose": {
+        "n": 410,
+        "p50": 30743122,
+        "p99": 1283428674,
+        "max": 1476291525
+      },
+      "view_clone": {
+        "n": 4536,
+        "p50": 101026,
+        "p99": 274022,
+        "max": 2210157
+      },
+      "fetch": {
+        "n": 4024,
+        "p50": 133834,
+        "p99": 471813,
+        "max": 1473300138
+      },
+      "ack": {
+        "n": 410,
+        "p50": 28706438,
+        "p99": 79211239,
+        "max": 215938551
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 823,
+          "p50": 1520302,
+          "p99": 96888494,
+          "max": 198748512
+        },
+        "q2_state_persist": {
+          "n": 800,
+          "p50": 20545319,
+          "p99": 43569342,
+          "max": 330431191
+        },
+        "q2_shared_clone": {
+          "n": 800,
+          "p50": 192847,
+          "p99": 405734,
+          "max": 1271362
+        },
+        "q2_apply": {
+          "n": 790,
+          "p50": 20978300,
+          "p99": 43356507,
+          "max": 59937907
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 410,
+          "cursor": 410
+        },
+        "2": {
+          "messages": 410,
+          "cursor": 410
+        },
+        "3": {
+          "messages": 410,
+          "cursor": 410
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 690316,
+        "2": 690316,
+        "3": 690316
+      },
+      "resources": {
+        "broker": {
+          "samples": 514,
+          "sampled_seconds": 52.978547161,
+          "rss_min_bytes": 10244096,
+          "rss_max_bytes": 23277568,
+          "fd_max": 22,
+          "cpu_seconds_delta": 20.84,
+          "cpu_percent_mean": 39.33667704527259,
+          "cpu_percent_peak_interval": 116.28623962541162,
+          "io": {
+            "rchar_delta": 2211165,
+            "wchar_delta": 323379495,
+            "syscr_delta": 5317,
+            "syscw_delta": 8983,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 332673024,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 514,
+          "sampled_seconds": 52.978547161,
+          "rss_min_bytes": 3649536,
+          "rss_max_bytes": 35958784,
+          "fd_max": 16,
+          "cpu_seconds_delta": 2.08,
+          "cpu_percent_mean": 3.926117478606861,
+          "cpu_percent_peak_interval": 19.39438059846676,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 1579409,
+            "syscr_delta": 0,
+            "syscw_delta": 4197,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1564672,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 514,
+          "sampled_seconds": 52.978547161,
+          "rss_min_bytes": 10121216,
+          "rss_max_bytes": 21213184,
+          "fd_max": 17,
+          "cpu_seconds_delta": 16.61,
+          "cpu_percent_mean": 31.352313134451904,
+          "cpu_percent_peak_interval": 96.91850989923203,
+          "io": {
+            "rchar_delta": 782318,
+            "wchar_delta": 321242669,
+            "syscr_delta": 1943,
+            "syscw_delta": 7962,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 330465280,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 514,
+          "sampled_seconds": 52.978547161,
+          "rss_min_bytes": 10170368,
+          "rss_max_bytes": 21688320,
+          "fd_max": 18,
+          "cpu_seconds_delta": 16.63,
+          "cpu_percent_mean": 31.390064264053894,
+          "cpu_percent_peak_interval": 96.91850989923203,
+          "io": {
+            "rchar_delta": 782286,
+            "wchar_delta": 321242277,
+            "syscr_delta": 1943,
+            "syscw_delta": 7983,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 330457088,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 6728907,
+          "tx_bytes_delta": 6728907,
+          "tcp_socket_memory_max_bytes": 708608,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    },
+    "Q2-H640-r1": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 640,
+          "delivered_warmup": 640,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 67056864,
+        "p95": 1316727701,
+        "p99": 1711705946,
+        "p999": 1911851966,
+        "max": 1911851966
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 242534369,
+        "p95": 1873008239,
+        "p99": 1963021837,
+        "p999": 2182741817,
+        "max": 2182741817
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 59113198,
+        "p95": 150570110,
+        "p99": 600628633,
+        "p999": 1350494573,
+        "max": 1350494573
+      },
+      "serialize": {
+        "n": 890,
+        "p50": 11947,
+        "p99": 140972,
+        "max": 1716610
+      },
+      "propose": {
+        "n": 890,
+        "p50": 42993109,
+        "p99": 1429572127,
+        "max": 2160176236
+      },
+      "view_clone": {
+        "n": 7099,
+        "p50": 163351,
+        "p99": 388129,
+        "max": 2253020
+      },
+      "fetch": {
+        "n": 6131,
+        "p50": 195935,
+        "p99": 531425,
+        "max": 944607131
+      },
+      "ack": {
+        "n": 890,
+        "p50": 42062683,
+        "p99": 172594914,
+        "max": 2160490784
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 1783,
+          "p50": 1574112,
+          "p99": 117148091,
+          "max": 201018212
+        },
+        "q2_state_persist": {
+          "n": 1712,
+          "p50": 31942357,
+          "p99": 73859656,
+          "max": 644659316
+        },
+        "q2_shared_clone": {
+          "n": 1712,
+          "p50": 314951,
+          "p99": 700789,
+          "max": 1317370
+        },
+        "q2_apply": {
+          "n": 1682,
+          "p50": 32454129,
+          "p99": 72734706,
+          "max": 645470396
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 890,
+          "cursor": 890
+        },
+        "2": {
+          "messages": 890,
+          "cursor": 890
+        },
+        "3": {
+          "messages": 890,
+          "cursor": 890
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 1497623,
+        "2": 1497623,
+        "3": 1497623
+      },
+      "resources": {
+        "broker": {
+          "samples": 985,
+          "sampled_seconds": 101.322381805,
+          "rss_min_bytes": 10412032,
+          "rss_max_bytes": 39796736,
+          "fd_max": 23,
+          "cpu_seconds_delta": 56.370000000000005,
+          "cpu_percent_mean": 55.63430211153828,
+          "cpu_percent_peak_interval": 125.53584250126325,
+          "io": {
+            "rchar_delta": 5081785,
+            "wchar_delta": 1461724411,
+            "syscr_delta": 11999,
+            "syscw_delta": 18776,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1482022912,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 984,
+          "sampled_seconds": 101.214052248,
+          "rss_min_bytes": 3842048,
+          "rss_max_bytes": 36651008,
+          "fd_max": 16,
+          "cpu_seconds_delta": 2.96,
+          "cpu_percent_mean": 2.924495101477858,
+          "cpu_percent_peak_interval": 19.677144496867438,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 2771718,
+            "syscr_delta": 0,
+            "syscw_delta": 6931,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 2760704,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 985,
+          "sampled_seconds": 101.322381805,
+          "rss_min_bytes": 9949184,
+          "rss_max_bytes": 36872192,
+          "fd_max": 18,
+          "cpu_seconds_delta": 49.4,
+          "cpu_percent_mean": 48.755269191236316,
+          "cpu_percent_peak_interval": 125.83559188861013,
+          "io": {
+            "rchar_delta": 1949573,
+            "wchar_delta": 1458246029,
+            "syscr_delta": 4621,
+            "syscw_delta": 17188,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1478287360,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 985,
+          "sampled_seconds": 101.322381805,
+          "rss_min_bytes": 10235904,
+          "rss_max_bytes": 39157760,
+          "fd_max": 19,
+          "cpu_seconds_delta": 49.04,
+          "cpu_percent_mean": 48.399967634377106,
+          "cpu_percent_peak_interval": 127.76282062804198,
+          "io": {
+            "rchar_delta": 1952803,
+            "wchar_delta": 1459053277,
+            "syscr_delta": 4633,
+            "syscw_delta": 17280,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1479094272,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 13243269,
+          "tx_bytes_delta": 13243269,
+          "tcp_socket_memory_max_bytes": 708608,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    },
+    "Q2-H640-r2": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 640,
+          "delivered_warmup": 640,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 66126053,
+        "p95": 2943708934,
+        "p99": 3790724658,
+        "p999": 3990371340,
+        "max": 3990371340
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 193538049,
+        "p95": 4364490008,
+        "p99": 5104345865,
+        "p999": 5251701023,
+        "max": 5251701023
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 49607347,
+        "p95": 103875250,
+        "p99": 253419725,
+        "p999": 713551382,
+        "max": 713551382
+      },
+      "serialize": {
+        "n": 890,
+        "p50": 11924,
+        "p99": 90520,
+        "max": 416099
+      },
+      "propose": {
+        "n": 890,
+        "p50": 43614974,
+        "p99": 1629203422,
+        "max": 2698722552
+      },
+      "view_clone": {
+        "n": 7185,
+        "p50": 145449,
+        "p99": 427603,
+        "max": 3284031
+      },
+      "fetch": {
+        "n": 6227,
+        "p50": 179596,
+        "p99": 675979,
+        "max": 1382783952
+      },
+      "ack": {
+        "n": 890,
+        "p50": 39541221,
+        "p99": 630879280,
+        "max": 2192670136
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 1783,
+          "p50": 1537051,
+          "p99": 133693770,
+          "max": 465505421
+        },
+        "q2_state_persist": {
+          "n": 1685,
+          "p50": 28491762,
+          "p99": 79300325,
+          "max": 713169798
+        },
+        "q2_shared_clone": {
+          "n": 1685,
+          "p50": 282001,
+          "p99": 698812,
+          "max": 1038341
+        },
+        "q2_apply": {
+          "n": 1646,
+          "p50": 29186362,
+          "p99": 69698457,
+          "max": 575232019
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 890,
+          "cursor": 890
+        },
+        "2": {
+          "messages": 890,
+          "cursor": 890
+        },
+        "3": {
+          "messages": 890,
+          "cursor": 890
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 1498613,
+        "2": 1498613,
+        "3": 1498613
+      },
+      "resources": {
+        "broker": {
+          "samples": 990,
+          "sampled_seconds": 101.834604036,
+          "rss_min_bytes": 10399744,
+          "rss_max_bytes": 44826624,
+          "fd_max": 23,
+          "cpu_seconds_delta": 51.120000000000005,
+          "cpu_percent_mean": 50.19904627107731,
+          "cpu_percent_peak_interval": 125.70948742459588,
+          "io": {
+            "rchar_delta": 6078632,
+            "wchar_delta": 1421058784,
+            "syscr_delta": 12009,
+            "syscw_delta": 18816,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1441001472,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 990,
+          "sampled_seconds": 101.834604036,
+          "rss_min_bytes": 3641344,
+          "rss_max_bytes": 36016128,
+          "fd_max": 16,
+          "cpu_seconds_delta": 3.02,
+          "cpu_percent_mean": 2.965593109128589,
+          "cpu_percent_peak_interval": 19.65913304442142,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 2793686,
+            "syscr_delta": 0,
+            "syscw_delta": 7065,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 2781184,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 990,
+          "sampled_seconds": 101.834604036,
+          "rss_min_bytes": 10383360,
+          "rss_max_bytes": 36229120,
+          "fd_max": 18,
+          "cpu_seconds_delta": 44.41,
+          "cpu_percent_mean": 43.6099304557618,
+          "cpu_percent_peak_interval": 125.97373335252172,
+          "io": {
+            "rchar_delta": 1965372,
+            "wchar_delta": 1417683559,
+            "syscr_delta": 4681,
+            "syscw_delta": 17254,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1437409280,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 990,
+          "sampled_seconds": 101.834604036,
+          "rss_min_bytes": 10223616,
+          "rss_max_bytes": 40398848,
+          "fd_max": 22,
+          "cpu_seconds_delta": 44.09,
+          "cpu_percent_mean": 43.29569542433096,
+          "cpu_percent_peak_interval": 145.38665182662973,
+          "io": {
+            "rchar_delta": 1874881,
+            "wchar_delta": 1418271030,
+            "syscr_delta": 4553,
+            "syscw_delta": 17089,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1437872128,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 16488584,
+          "tx_bytes_delta": 16488584,
+          "tcp_socket_memory_max_bytes": 630784,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    },
+    "Q2-H640-r3": {
+      "status": "COMPLETE",
+      "valid": true,
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 640,
+          "delivered_warmup": 640,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "measured_offers": 250,
+      "offer_ack": {
+        "n": 250,
+        "p50": 87274544,
+        "p95": 1424187480,
+        "p99": 2254325122,
+        "p999": 2454938871,
+        "max": 2454938871
+      },
+      "offer_delivery": {
+        "n": 250,
+        "p50": 5441359135,
+        "p95": 7690976937,
+        "p99": 8149458694,
+        "p999": 8291536423,
+        "max": 8291536423
+      },
+      "delivery_cack": {
+        "n": 250,
+        "p50": 76887132,
+        "p95": 135921837,
+        "p99": 162010937,
+        "p999": 170409322,
+        "max": 170409322
+      },
+      "serialize": {
+        "n": 890,
+        "p50": 11813,
+        "p99": 194191,
+        "max": 694647
+      },
+      "propose": {
+        "n": 890,
+        "p50": 44911574,
+        "p99": 1959626239,
+        "max": 2323888880
+      },
+      "view_clone": {
+        "n": 6341,
+        "p50": 118241,
+        "p99": 304136,
+        "max": 995531
+      },
+      "fetch": {
+        "n": 5439,
+        "p50": 140428,
+        "p99": 488755,
+        "max": 12202359
+      },
+      "ack": {
+        "n": 890,
+        "p50": 43308437,
+        "p99": 164843570,
+        "max": 2860058802
+      },
+      "storage": {
+        "q2_log_append": {
+          "n": 1783,
+          "p50": 1513950,
+          "p99": 90950930,
+          "max": 225137511
+        },
+        "q2_state_persist": {
+          "n": 1680,
+          "p50": 29475945,
+          "p99": 77624441,
+          "max": 1061242061
+        },
+        "q2_shared_clone": {
+          "n": 1680,
+          "p50": 291272,
+          "p99": 663450,
+          "max": 854304
+        },
+        "q2_apply": {
+          "n": 1645,
+          "p50": 29986228,
+          "p99": 70187199,
+          "max": 278805194
+        }
+      },
+      "voters": {
+        "1": {
+          "messages": 890,
+          "cursor": 890
+        },
+        "2": {
+          "messages": 890,
+          "cursor": 890
+        },
+        "3": {
+          "messages": 890,
+          "cursor": 890
+        }
+      },
+      "voter_sets_equal": true,
+      "q2_state_sizes": {
+        "1": 1499205,
+        "2": 1499205,
+        "3": 1499205
+      },
+      "resources": {
+        "broker": {
+          "samples": 985,
+          "sampled_seconds": 101.280163349,
+          "rss_min_bytes": 10252288,
+          "rss_max_bytes": 36323328,
+          "fd_max": 23,
+          "cpu_seconds_delta": 51.010000000000005,
+          "cpu_percent_mean": 50.365242623301576,
+          "cpu_percent_peak_interval": 124.6452763227597,
+          "io": {
+            "rchar_delta": 5093263,
+            "wchar_delta": 1430038203,
+            "syscr_delta": 12065,
+            "syscw_delta": 18828,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1450110976,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 984,
+          "sampled_seconds": 101.168802787,
+          "rss_min_bytes": 3731456,
+          "rss_max_bytes": 36229120,
+          "fd_max": 16,
+          "cpu_seconds_delta": 2.77,
+          "cpu_percent_mean": 2.7379982007219517,
+          "cpu_percent_peak_interval": 19.5417691587676,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 2588333,
+            "syscr_delta": 0,
+            "syscw_delta": 6415,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 2580480,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 985,
+          "sampled_seconds": 101.280163349,
+          "rss_min_bytes": 10227712,
+          "rss_max_bytes": 35237888,
+          "fd_max": 17,
+          "cpu_seconds_delta": 44.75,
+          "cpu_percent_mean": 44.184367915952656,
+          "cpu_percent_peak_interval": 150.51153320022314,
+          "io": {
+            "rchar_delta": 1993937,
+            "wchar_delta": 1428872817,
+            "syscr_delta": 4719,
+            "syscw_delta": 17221,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1448583168,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 985,
+          "sampled_seconds": 101.280163349,
+          "rss_min_bytes": 10104832,
+          "rss_max_bytes": 36376576,
+          "fd_max": 17,
+          "cpu_seconds_delta": 44.46,
+          "cpu_percent_mean": 43.89803346465374,
+          "cpu_percent_peak_interval": 116.1167145220784,
+          "io": {
+            "rchar_delta": 1992621,
+            "wchar_delta": 1425647046,
+            "syscr_delta": 4723,
+            "syscw_delta": 17230,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 1445339136,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 12703610,
+          "tx_bytes_delta": 12703610,
+          "tcp_socket_memory_max_bytes": 0,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      }
+    }
+  }
+}

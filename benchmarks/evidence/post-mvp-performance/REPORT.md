@@ -4,19 +4,22 @@ Status: **research/diagnostic evidence only.** No D-03 verdict edit, no broker
 optimisation, no durable boundary change, no public ingress, no push, no production
 claim.
 
-Measurement source: `8581de3f1fabb2a86f707f656e0deff1b3970ae2`, clean except untracked
-`.serena/`. Plan: `benchmarks/POST-MVP-PERFORMANCE-PLAN.md`.
+Measurement sources, clean except untracked `.serena/`:
 
-Binaries:
+- Q1/E3/E4/E6 and the short E5 observation: `8581de3f1fabb2a86f707f656e0deff1b3970ae2`.
+- Q2 retained-history package: `668b75b170407ea60e803a810a81778e60750b79`.
+- Final 25 s E5 rule/measurement: `13c920bf472afb4e1f3d4db433cf5ff45a1e1b04`
+  (docs-only plan commit after the Q2 code commit; same final binaries).
+  Plan: `benchmarks/POST-MVP-PERFORMANCE-PLAN.md`.
 
-| Binary | SHA-256 |
-| --- | --- |
-| `rovqet` | `aea375a41a48b109487516f62a2f94fd93df08cb69ed53290e2c9e61bccbad67` |
-| `d01` | `609c093cc6a32deb58661988cd20c8aebc68090f4865bfa5051f831e62c1fc3c` |
-| `d02` | `6fa184d4ff0ef7eda7c84acea47b52cf3a3777cc2185e19c581778a5c60dd11b` |
-| `read_q1` | `c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51` |
-| `q1_cursor` | `9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a` |
-| `segment_profile` | `598b7002208c23abd0f20d711b6505be55cf992a9895aa127989228327981a16` |
+| Binary | Q1/E3/E4/E6 source | Q2/final-E5 source |
+| --- | --- | --- |
+| `rovqet` | `aea375a4…bad67` | `e0023e89ec1944c23e6f2455572e618618c195644c17145ba99a4bc2cd71383c` |
+| `d01` | `609c093c…1fc3c` | `dab219ae7719564e488ff38c9e8c7f9647300f0bccbf31faca781d8bfb31cd20` |
+| `d02` | `6fa184d4…541f` | `6fa184d4ff0ef7eda7c84acea47b52cf3a3777cc2185e19c581778a5c60dd11b` |
+| `read_q1` | `c0aac6c1…` | `c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51` |
+| `q1_cursor` | `9de39abe…` | `9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a` |
+| `segment_profile` | `598b7002…` | `598b7002208c23abd0f20d711b6505be55cf992a9895aa127989228327981a16` |
 
 ## 1. Q1 sync boundary (documented, not optimised)
 
@@ -80,7 +83,10 @@ same-identity parallel connections were used.
 E3-B-r3 is preserved: generator error `StaleGeneration` during consumer fetch; oracle
 invalid. Seed 44 also shows a large publisher stall in both variants, while seeds 42/43
 do not. **Result: no stable A/B serialization effect; the publisher-count hypothesis is
-inconclusive, not confirmed.** No optimization selected. Graph:
+inconclusive, not confirmed.** Consumer concurrency is **NOT_RUN**: multiple consumers in
+one group would require real lease/generation/rebalance semantics; no same-identity
+parallel connections were used and no consumer semantics were changed. No optimization
+selected. Graph:
 [`graphs/e3-publisher-ab.svg`](graphs/e3-publisher-ab.svg).
 
 ## 4. E6 — realistic 25 s isolated/mixed runs
@@ -106,7 +112,10 @@ P4-r3 reproduced a primary tail: Q1 offer→send p99 5,862.658 ms; Q2 offer→se
 t=6–10 s (start of the measured window) and decays. Delivery/backlog still completed.
 P4-r3 resources: broker CPU mean 60.2%, peak 131.8%; generator CPU mean 37.8%, peak
 96.6%; broker RSS max 20.46 MB; no resource-evidence failure. P4-r3 warm-up Q0 had one
-missing copy (measured Q0 complete); this is retained.
+missing copy (measured Q0 complete); this is retained. **The reproduced tail was not
+captured with instrumentation:** the seed-44 25 s on-run had no multi-second tail
+(Q1 ACK p99 17.182 ms, Q2 ACK p99 51.629 ms), so component attribution for the off-run
+tail remains unavailable.
 
 **Nonreproduction:** P4-r1/r2 had no multi-second tail. A separate P4-long on-run at
 seed 44 (instrumented) had Q1 ACK p99 17.182 ms and Q2 ACK p99 51.629 ms, no tail. The
@@ -114,28 +123,67 @@ tail therefore appears in **1 of 3 off runs**, not in isolated P2/P3, and did no
 reproduce under the seed-44 on-run. This is an observed nonreproduction, not a stable
 property or causal proof. Graph: [`graphs/e6-isolated-mixed.svg`](graphs/e6-isolated-mixed.svg).
 
-## 5. E5 — focused same-host N1-fanout
+## 5. E7 — Q2 retained-history scaling
 
-60 measured offers, 1,000 subscribers, 3 seeds, Rovqet vs pinned NATS 2.11.10; semantics
-kept from D-02 (Rovqet `ADMITTED` vs Core `PublishedUnconfirmed`).
+Genuine three-voter Q2 group. Fixed measured window 25 s at 10 msg/s; preload is
+committed warm-up at the same rate/payload: 0/~160/~640 records, 3 seeds. All 9 runs
+COMPLETE and oracle valid. Each voter had its own state directory; the oracle compared
+all three message sets and cursors.
 
-| Seed | Side | Offered | Delivered | E2E p50 | E2E p99 |
-| ---: | --- | ---: | ---: | ---: | ---: |
-| 42 | Rovqet | 60 | 60,000 | 17.935 ms | 76.889 ms |
-| 42 | NATS Core | 60 | 60,000 | 20.234 ms | 34.122 ms |
-| 43 | Rovqet | 60 | 60,000 | 17.508 ms | 91.856 ms |
-| 43 | NATS Core | 60 | 60,000 | 20.082 ms | 38.316 ms |
-| 44 | Rovqet | 60 | 60,000 | 16.096 ms | 64.468 ms |
-| 44 | NATS Core | 60 | 60,000 | 19.918 ms | 30.833 ms |
+| Preload | Voter messages / cursor | State per voter | Q2 offer→ACK p99 | Q2 state-persist p99 | Q2 propose p99 | View-clone p99 | FETCH p99 |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 r1/r2/r3 | 250/250 all 3 | ~420 KB | 37.508 / 36.871 / 36.948 ms | 28.115 / 28.513 / 27.888 ms | 36.892 / 36.167 / 36.370 ms | 0.193 / 0.194 / 0.191 ms | 0.373 / 0.365 / 0.375 ms |
+| 160 r1/r2/r3 | 410/410 all 3 | ~690 KB | 1,384.268 / 55.018 / 67.032 ms | 44.187 / 42.757 / 43.569 ms | 930.965 / 53.464 / 1,283.429 ms | 0.282 / 0.274 / 0.274 ms | 0.466 / 0.476 / 0.472 ms |
+| 640 r1/r2/r3 | 890/890 all 3 | ~1.50 MB | 1,711.706 / 3,790.725 / 2,254.325 ms | 73.860 / 79.300 / 77.624 ms | 1,429.572 / 1,629.203 / 1,959.626 ms | 0.388 / 0.428 / 0.304 ms | 0.531 / 0.676 / 0.489 ms |
 
-All 6 runs COMPLETE/valid with 60,000/60,000 delivery identities. Rovqet p50 is lower in
-this short fanout point; Rovqet p99 is higher. The publication semantics differ, so this
-is a fanout observation, not a competitive or durable-ACK claim. Graph:
-[`graphs/e5-nats-fanout.svg`](graphs/e5-nats-fanout.svg).
+Also measured: serialize p99 0.032–0.194 ms (effectively flat); shared-view clone p99
+0.27–0.70 ms; Raft log append p50 ~1.5 ms (p99 tails 4–134 ms); ACK total p99
+44.8–630.9 ms. `q2_state_persist` includes JSON encoding, temp write, `fsync`, rename and
+directory `fsync`; `q2_log_append` is the Raft log fast-path append/fsync.
 
-## 6. Candidate / no-optimization decision
+**Interpretation:** history scaling is dominated by durable state persistence/apply
+(state.json grows 0.42→1.50 MB) and by proposal/apply wait, while committed-view clone
+and FETCH work grow only modestly (sub-millisecond). The proposal trend alone does not
+prove the component; the separate persist/apply spans show the durable state write
+trending with history. No safe read-only/projection optimization is justified by this
+data. All three voters had equal message sets and completed cursors
+(`voter_sets_equal=true`), so the histories/ACKs are independent-but-identical, not a
+single shared store. Graph:
+[`graphs/q2-history-components.svg`](graphs/q2-history-components.svg).
+
+## 6. E5 — final narrow fanout comparison
+
+Predeclared rule: both sides must deliver all expected identities in all 3 seeds;
+Rovqet offer→receipt p99 must be no higher than NATS in all 3 seeds, and Rovqet median
+p50 must be no higher than NATS median p50. Otherwise no advantage / INCOMPARABLE.
+
+25 s measured, 500 offers, 1,000 subscribers, 3 seeds, pinned NATS Core 2.11.10:
+
+| Seed | Side | Status | Offered / admitted / delivered | E2E p50 | E2E p99 |
+| ---: | --- | --- | --- | ---: | ---: |
+| 42 | Rovqet | COMPLETE | 500 / 500 / 500,000 | 17.014 ms | 70.769 ms |
+| 42 | NATS Core | COMPLETE | 500 / 0 / 500,000 | 20.231 ms | 30.208 ms |
+| 43 | Rovqet | COMPLETE | 500 / 500 / 500,000 | 16.944 ms | 79.634 ms |
+| 43 | NATS Core | COMPLETE | 500 / 0 / 500,000 | 19.492 ms | 32.330 ms |
+| 44 | Rovqet | **INVALID** | 500 / 499 / 499,000 | 16.929 ms | 67.391 ms |
+| 44 | NATS Core | COMPLETE | 500 / 0 / 500,000 | 19.997 ms | 30.949 ms |
+
+**Result: INCOMPARABLE by the predeclared delivery rule** because Rovqet r3 has one
+rejected outcome and 499,000/500,000 delivered. In the two valid pairs, Rovqet p50 was
+lower but p99 was higher than NATS. No fanout advantage or superiority claim is made;
+the short 1 s observation is kept only as a secondary data point. Semantics remain
+`ADMITTED` vs Core `PublishedUnconfirmed`, and durability/ACK remains incomparable.
+Graph: [`graphs/e5-final-25s.svg`](graphs/e5-final-25s.svg).
+
+## 7. Candidate / no-optimization decision
 
 No demonstrably material low-risk candidate emerged:
+
+- Q2 retained-history scaling is mostly durable state persistence/apply; view clone and
+  FETCH are sub-millisecond. No read-only/projection change is justified, and no
+  persistence/ordering/boundary change is implemented.
+- Consumer concurrency remains NOT_RUN; publishing A/B only added independent publisher
+  connections with unique producer identities.
 
 - The all-segment Q1 sync candidate is **not supported** by the controlled segment-count
   contrast; the predeclared falsifier fired.
@@ -146,13 +194,21 @@ No demonstrably material low-risk candidate emerged:
   run).
 - E6 tail is real in one mixed run but nonreproduced; no causal proof.
 
-## 7. Integrity / limits
+## 8. Integrity / limits
 
 - One host, loopback, 4 logical CPUs, no physical-failure or cross-host evidence.
 - E3 has one invalid run (preserved); E4 has 9 small WAL runs; E6 has 9 off runs plus one
-  instrumented on-run; E5 has 6 short sides.
+  instrumented on-run; Q2 has 9 three-voter runs; E5 has the short 6 sides plus the final
+  6 sides (one Rovqet invalid).
+- Q2 has only 250 measured publications per run; state sizes and stage spans are
+  per-process and not a production capacity claim. Persistence spans are same-process
+  only, not cross-process clock subtraction.
 - Percentiles are nearest-rank per run; no percentile is averaged or subtracted.
+- Historical D-03 verdict/evidence was not edited. No roadmap phase was added.
 - Raw inputs are archived and hash-indexed, excluding Q1/Q2 stores and binaries:
-  `raw-inputs.tar.xz`, `raw-inputs.sha256`, `raw-inputs.tar.xz.sha256`.
-  `observations.json` is the compact plotted observation set. `archive-index.json` inside
+  `raw-inputs.tar.xz` (SHA-256 `315d273c0a39632952c9f088fa0d0d50d55bdde18a5295f50a6d5bfe2694af14`),
+  `raw-inputs.sha256`, `raw-inputs.tar.xz.sha256`. It includes E3/E4/E6, Q2, the final
+  E5 side runs and server/generator journals, but no WAL/Raft stores.
+  `observations.json` (Q1/E3/E4/E6/E5-short), `q2-observations.json`, and
+  `e5-final-observations.json` are the compact plotted sets. `archive-index.json` inside
   the archive records selection/exclusions.

@@ -9,7 +9,7 @@ import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-EVIDENCE = ROOT / "evidence/post-mvp-performance-2026-12-14"
+EVIDENCE = ROOT / "evidence/post-mvp-performance"
 OUT = EVIDENCE / "graphs"
 COLORS = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#8c564b"]
 
@@ -67,7 +67,7 @@ def graph_q1_segment(data):
         for x, yy in p99:
             svg.append(circle(x, yy, color, 2))
         svg.append(text(560, 70 + i * 16, f"seed {seed}: solid=p50, thin=p99", 10, "start", color))
-    svg.append(text(20, height - 15, "Source: benchmarks/evidence/post-mvp-performance-2026-12-14/observations.json", 9, "start", "#666"))
+    svg.append(text(20, height - 15, "Source: benchmarks/evidence/post-mvp-performance/observations.json", 9, "start", "#666"))
     svg.append("</svg>")
     return "\n".join(svg)
 
@@ -176,6 +176,79 @@ def graph_e5(data):
     return "\n".join(svg)
 
 
+
+def graph_q2_history(data):
+    width, height = 760, 440
+    left, right, top, bottom = 70, 730, 70, 370
+    lo, hi = 0.01, 10000.0
+    def y(v): return bottom - (math.log10(max(v, lo)) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (bottom - top)
+    svg = canvas("Q2 retained-history scaling: component p99", "0/160/640 preloaded committed records; 3 seeds; log ms; proposal trend alone is not component proof")
+    for exp in range(-2, 5):
+        val = 10 ** exp
+        if lo <= val <= hi:
+            yy = y(val)
+            svg.append(f'<line x1="{left}" y1="{yy:.1f}" x2="{right}" y2="{yy:.1f}" stroke="#eee"/>')
+            svg.append(text(left - 8, yy + 3, f"{val:g} ms", 9, "end"))
+    xs = {0: 160, 160: 390, 640: 620}
+    components = [
+        ("propose", "propose", COLORS[0]),
+        ("q2_state_persist", "state persist", COLORS[1]),
+        ("view_clone", "view clone", COLORS[2]),
+        ("fetch", "FETCH", COLORS[3]),
+        ("serialize", "serialize", COLORS[4]),
+    ]
+    runs = data["runs"]
+    for idx, (key, label, color) in enumerate(components):
+        for seed in (1, 2, 3):
+            for preload in (0, 160, 640):
+                name = f"Q2-H{preload}-r{seed}"
+                item = runs.get(name, {})
+                node = item.get("storage", {}).get(key) if key == "q2_state_persist" else item.get(key)
+                value = (node or {}).get("p99")
+                if value is None:
+                    continue
+                svg.append(circle(xs[preload], y(value / 1e6), color, 2.5))
+        svg.append(text(540, 70 + idx * 16, label, 10, "start", color))
+    for preload, x in xs.items():
+        svg.append(text(x, bottom + 18, f"{preload} preload", 9, "middle"))
+    svg.append(text(20, height - 15, "Source: q2-observations.json; all 3 voters had equal message sets and cursors", 9, "start", "#666"))
+    svg.append("</svg>")
+    return "\n".join(svg)
+
+
+def graph_e5_final(data):
+    width, height = 760, 420
+    left, right, top, bottom = 70, 730, 70, 350
+    lo, hi = 10.0, 150.0
+    def y(v): return bottom - (math.log10(max(v, lo)) - math.log10(lo)) / (math.log10(hi) - math.log10(lo)) * (bottom - top)
+    svg = canvas("Final N1-fanout 25 s: offer→receipt p50/p99", "500 measured offers, 1,000 subscribers; r3 Rovqet INVALID (1 rejected) and not plotted as a valid point")
+    for val in (10, 20, 50, 100):
+        yy = y(val)
+        svg.append(f'<line x1="{left}" y1="{yy:.1f}" x2="{right}" y2="{yy:.1f}" stroke="#eee"/>')
+        svg.append(text(left - 8, yy + 3, f"{val} ms", 9, "end"))
+    runs = data["runs"]
+    for i, seed in enumerate((42, 43, 44)):
+        for side, color in (("rovqet", COLORS[0]), ("nats", COLORS[1])):
+            item = runs.get(f"N1-fanout-r{i+1}-{side}", {})
+            if item.get("valid") is not True:
+                x = left + ((i * 2 + (1 if side == "nats" else 0) + 0.5) * (right - left) / 6)
+                svg.append(text(x, bottom - 20, "INVALID", 8, "middle", "#d62728"))
+                continue
+            for j, key in enumerate(("p50_ns", "p99_ns")):
+                v = (item.get("e2e") or {}).get(key)
+                if v is None:
+                    continue
+                x = left + ((i * 2 + (1 if side == "nats" else 0) + 0.5) * (right - left) / 6) + (j - 0.5) * 12
+                yy = y(v / 1e6)
+                svg.append(circle(x, yy, color, 3 if key == "p99_ns" else 2))
+                svg.append(text(x, yy - 5, f"{v/1e6:.1f}", 8, "middle"))
+        svg.append(text(left + (i + 0.5) * (right - left) / 3, bottom + 18, f"seed {seed}", 10, "middle"))
+    svg.append(text(530, 70, "Rovqet", 10, "start", COLORS[0]))
+    svg.append(text(530, 86, "NATS Core", 10, "start", COLORS[1]))
+    svg.append(text(20, height - 15, "Source: e5-final-observations.json; semantics differ, no ACK equivalence", 9, "start", "#666"))
+    svg.append("</svg>")
+    return "\n".join(svg)
+
 def main():
     data = json.loads((EVIDENCE / "observations.json").read_text())
     OUT.mkdir(parents=True, exist_ok=True)
@@ -183,6 +256,10 @@ def main():
     (OUT / "e3-publisher-ab.svg").write_text(graph_e3(data["e3"]))
     (OUT / "e6-isolated-mixed.svg").write_text(graph_e6(data["e6"]))
     (OUT / "e5-nats-fanout.svg").write_text(graph_e5(data["e5"]))
+    q2 = json.loads((EVIDENCE / "q2-observations.json").read_text())
+    (OUT / "q2-history-components.svg").write_text(graph_q2_history(q2))
+    final = json.loads((EVIDENCE / "e5-final-observations.json").read_text())
+    (OUT / "e5-final-25s.svg").write_text(graph_e5_final(final))
     print("wrote", sorted(p.name for p in OUT.iterdir()))
 
 

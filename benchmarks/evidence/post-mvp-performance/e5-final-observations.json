@@ -1,0 +1,155 @@
+{
+  "schema": "rovqet-e5-final-fanout-observations-v1",
+  "runs": {
+    "N1-fanout-r1-nats": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 500,
+      "admitted": 0,
+      "delivered": 500000,
+      "rejected": 0,
+      "connection_failures": 0,
+      "e2e": {
+        "count": 500000,
+        "max_ns": 50920949,
+        "p50_ns": 20231302,
+        "p95_ns": 27416276,
+        "p999_ns": 39300477,
+        "p99_ns": 30208272
+      },
+      "ack": {
+        "count": 0,
+        "max_ns": null,
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null
+      }
+    },
+    "N1-fanout-r1-rovqet": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 500,
+      "admitted": 500,
+      "delivered": 500000,
+      "rejected": 0,
+      "connection_failures": 0,
+      "e2e": {
+        "count": 500000,
+        "max_ns": 114470917,
+        "p50_ns": 17014403,
+        "p95_ns": 41605265,
+        "p999_ns": 92241786,
+        "p99_ns": 70768622
+      },
+      "ack": {
+        "count": 500,
+        "max_ns": 37206900,
+        "p50_ns": 237747,
+        "p95_ns": 17032374,
+        "p999_ns": 37206900,
+        "p99_ns": 34869866
+      }
+    },
+    "N1-fanout-r2-nats": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 500,
+      "admitted": 0,
+      "delivered": 500000,
+      "rejected": 0,
+      "connection_failures": 0,
+      "e2e": {
+        "count": 500000,
+        "max_ns": 58876397,
+        "p50_ns": 19492000,
+        "p95_ns": 27861762,
+        "p999_ns": 45813064,
+        "p99_ns": 32329970
+      },
+      "ack": {
+        "count": 0,
+        "max_ns": null,
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null
+      }
+    },
+    "N1-fanout-r2-rovqet": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 500,
+      "admitted": 500,
+      "delivered": 500000,
+      "rejected": 0,
+      "connection_failures": 0,
+      "e2e": {
+        "count": 500000,
+        "max_ns": 122373460,
+        "p50_ns": 16943595,
+        "p95_ns": 49338154,
+        "p999_ns": 103682868,
+        "p99_ns": 79633703
+      },
+      "ack": {
+        "count": 500,
+        "max_ns": 53455899,
+        "p50_ns": 237293,
+        "p95_ns": 21136652,
+        "p999_ns": 53455899,
+        "p99_ns": 42091176
+      }
+    },
+    "N1-fanout-r3-nats": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 500,
+      "admitted": 0,
+      "delivered": 500000,
+      "rejected": 0,
+      "connection_failures": 0,
+      "e2e": {
+        "count": 500000,
+        "max_ns": 55642021,
+        "p50_ns": 19996582,
+        "p95_ns": 27513737,
+        "p999_ns": 45853535,
+        "p99_ns": 30948991
+      },
+      "ack": {
+        "count": 0,
+        "max_ns": null,
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null
+      }
+    },
+    "N1-fanout-r3-rovqet": {
+      "status": "INVALID",
+      "valid": false,
+      "offered": 500,
+      "admitted": 499,
+      "delivered": 499000,
+      "rejected": 1,
+      "connection_failures": 0,
+      "e2e": {
+        "count": 499000,
+        "max_ns": 106021755,
+        "p50_ns": 16928882,
+        "p95_ns": 35788196,
+        "p999_ns": 87946852,
+        "p99_ns": 67390974
+      },
+      "ack": {
+        "count": 499,
+        "max_ns": 41336422,
+        "p50_ns": 237227,
+        "p95_ns": 8686251,
+        "p999_ns": 41336422,
+        "p99_ns": 26161716
+      }
+    }
+  }
+}

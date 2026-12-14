@@ -2,14 +2,15 @@
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Source pin | clean `8581de3` (only `.serena/` untracked) | `REPORT.md` § Binaries |
+| Source pins | clean `8581de3` (Q1/E3/E4/E6/E5-short), `668b75b` (Q2), `13c920b` (final E5 rule); only `.serena/` untracked | `REPORT.md` § Binaries |
 | Q1 sync boundary | documented: all segments + manifest + dir barrier | `REPORT.md` §1; `POST-MVP-PERFORMANCE-PLAN.md` §1 |
 | E2/E4 segment count | **falsifier fired**: 1→64 clean segments did not materially increase sync p50/p99 | `observations.json`, `graphs/q1-segment-sync.svg` |
 | E3 publisher A/B | **inconclusive**; seed-44 stall in both variants; E3-B-r3 invalid `StaleGeneration` preserved | `REPORT.md` §3, `graphs/e3-publisher-ab.svg` |
 | E6 25 s isolated/mixed | 8/9 off runs without multi-second tail; P4-r3 reproduced Q1/Q2 tail; seed-44 on-run did not reproduce it | `REPORT.md` §4, `graphs/e6-isolated-mixed.svg` |
-| E5 N1-fanout | all 6 sides complete/valid, 60,000/60,000 deliveries; Rovqet p50 lower, p99 higher; semantics differ | `REPORT.md` §5, `graphs/e5-nats-fanout.svg` |
-| Candidate optimization | **none selected**; no durable boundary change implemented | `REPORT.md` §6 |
-| Raw inputs | hash-indexed archive excluding stores/binaries | `raw-inputs.tar.xz`, `raw-inputs.sha256`, `raw-inputs.tar.xz.sha256` |
+| Q2 retained history | 9/9 three-voter runs complete/valid; voters equal; state persist/apply dominates; view/FETCH sub-ms; no optimization | `REPORT.md` §5, `q2-observations.json`, `graphs/q2-history-components.svg` |
+| Final E5 N1-fanout 25 s | **INCOMPARABLE** by predeclared rule: Rovqet r3 invalid (1 rejected, 499,000/500,000); valid pairs have lower p50, higher p99; no superiority | `REPORT.md` §6, `e5-final-observations.json`, `graphs/e5-final-25s.svg` |
+| Candidate optimization | **none selected**; no durable boundary change implemented | `REPORT.md` §7 |
+| Raw inputs | hash-indexed archive excluding stores/binaries, including Q2 and final E5 | `raw-inputs.tar.xz`, `raw-inputs.sha256`, `raw-inputs.tar.xz.sha256` |
 | Historical D-03 verdict | untouched | — |
 
 Limits: one loopback host; no production, capacity, physical-failure, TLS or causal
