@@ -68,10 +68,10 @@ Generator samples are separate from broker samples. They are the independent tes
 
 | Profile | Backend | Runs | Offers | Copies | Per-subscriber | Missing admitted | Unconfirmed unreceived | Duplicates | Corrupt | Unexpected | Client-shed | Rejected | Unknown | Incomplete |
 | --- | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| S-B-95p-5s-9900idle | rovqet | 3 | [6000] | [30000] | [(6000, 6000, 6000, 6000, 6000)] | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [False] |
-| S-B-95p-5s-9900idle | nats | 3 | [6000] | [30000] | [(6000, 6000, 6000, 6000, 6000)] | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [False] |
-| S-C-495p-5s-9500idle | rovqet | 3 | [6000] | [30000] | [(6000, 6000, 6000, 6000, 6000)] | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [False] |
-| S-C-495p-5s-9500idle | nats | 3 | [6000] | [30000] | [(6000, 6000, 6000, 6000, 6000)] | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [False] |
+| S-B-95p-5s-9900idle | rovqet | 3 | [6000] | [30000] | [(6000, 6000, 6000, 6000, 6000)] | [0] | n/a | [0] | [0] | [0] | [0] | [0] | [0] | [False] |
+| S-B-95p-5s-9900idle | nats | 3 | [6000] | [30000] | [(6000, 6000, 6000, 6000, 6000)] | n/a | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [False] |
+| S-C-495p-5s-9500idle | rovqet | 3 | [6000] | [30000] | [(6000, 6000, 6000, 6000, 6000)] | [0] | n/a | [0] | [0] | [0] | [0] | [0] | [0] | [False] |
+| S-C-495p-5s-9500idle | nats | 3 | [6000] | [30000] | [(6000, 6000, 6000, 6000, 6000)] | n/a | [0] | [0] | [0] | [0] | [0] | [0] | [0] | [False] |
 
 ## Unavailable / not measured
 
