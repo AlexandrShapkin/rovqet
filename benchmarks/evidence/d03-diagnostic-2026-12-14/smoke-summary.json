@@ -1,0 +1,243 @@
+{
+  "schema": "rovqet-diagnostic-smoke-summary-v1",
+  "join": "PASS",
+  "provenance": {
+    "head": "348e3500594873dff38150215fb87dbbdbb858f5",
+    "status": "?? .serena/\n",
+    "binary_hashes": {
+      "/home/shapkin_as/Projects/rovqet/target/release/rovqet": "aea375a41a48b109487516f62a2f94fd93df08cb69ed53290e2c9e61bccbad67",
+      "/home/shapkin_as/Projects/rovqet/target/release/d01": "609c093cc6a32deb58661988cd20c8aebc68090f4865bfa5051f831e62c1fc3c",
+      "/home/shapkin_as/Projects/rovqet/target/release/examples/read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "/home/shapkin_as/Projects/rovqet/target/release/examples/q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a"
+    },
+    "profile": {
+      "warmup_secs": 0.5,
+      "steady_secs": 2.0,
+      "drain_ms": 2000,
+      "max_inflight": 64,
+      "q0": {
+        "publishers": 2,
+        "subscribers": 1,
+        "rate": 200,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "publishers": 2,
+        "rate": 20,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 16,
+        "max_bytes": 65536
+      }
+    }
+  },
+  "comparison": {
+    "off": {
+      "q0_p99_offer_delivery": 845272,
+      "q1_p99_offer_ack": 17382870,
+      "q1_p99_send_ack": 17348005,
+      "q1_p99_offer_delivery": 17550464,
+      "diagnostics": "OFF"
+    },
+    "on": {
+      "q0_p99_offer_delivery": 1275989,
+      "q1_p99_offer_ack": 13301659,
+      "q1_p99_send_ack": 13292553,
+      "q1_p99_offer_delivery": 13082089,
+      "diagnostics": "ON"
+    }
+  },
+  "runs": [
+    {
+      "label": "off",
+      "summary_valid": true,
+      "generator_returncode": 0,
+      "broker_returncode": 0,
+      "server_diag_events": 0,
+      "generator_diag": {
+        "status": "DISABLED_OR_ABSENT",
+        "path": "/home/shapkin_as/Projects/rovqet/benchmarks/results/diagnostic-2026-12-13/smoke/off/generator/diagnostics.jsonl"
+      },
+      "lanes": {
+        "q0": {
+          "offer_sent": {
+            "n": 400,
+            "p50": 23196,
+            "p95": 26262,
+            "p99": 45015,
+            "p999": 113619,
+            "max": 113619
+          },
+          "sent_ack": {
+            "n": 400,
+            "p50": 486543,
+            "p95": 590255,
+            "p99": 792190,
+            "p999": 1092490,
+            "max": 1092490
+          },
+          "offer_ack": {
+            "n": 400,
+            "p50": 508692,
+            "p95": 612995,
+            "p99": 817218,
+            "p999": 1137505,
+            "max": 1137505
+          },
+          "offer_delivery": {
+            "n": 400,
+            "p50": 649513,
+            "p95": 716554,
+            "p99": 845272,
+            "p999": 1059502,
+            "max": 1059502
+          },
+          "delivery_cack": null
+        },
+        "q1": {
+          "offer_sent": {
+            "n": 40,
+            "p50": 24356,
+            "p95": 36083,
+            "p99": 69079,
+            "p999": 69079,
+            "max": 69079
+          },
+          "sent_ack": {
+            "n": 40,
+            "p50": 5645146,
+            "p95": 10043194,
+            "p99": 17348005,
+            "p999": 17348005,
+            "max": 17348005
+          },
+          "offer_ack": {
+            "n": 40,
+            "p50": 5680779,
+            "p95": 10062957,
+            "p99": 17382870,
+            "p999": 17382870,
+            "max": 17382870
+          },
+          "offer_delivery": {
+            "n": 40,
+            "p50": 5829926,
+            "p95": 10231321,
+            "p99": 17550464,
+            "p999": 17550464,
+            "max": 17550464
+          },
+          "delivery_cack": {
+            "n": 40,
+            "p50": 5321595,
+            "p95": 7082921,
+            "p99": 7451869,
+            "p999": 7451869,
+            "max": 7451869
+          }
+        }
+      }
+    },
+    {
+      "label": "on",
+      "summary_valid": true,
+      "generator_returncode": 0,
+      "broker_returncode": 0,
+      "server_diag_events": 352,
+      "generator_diag": {
+        "status": "PRESENT",
+        "path": "/home/shapkin_as/Projects/rovqet/benchmarks/results/diagnostic-2026-12-13/smoke/on/generator/diagnostics.jsonl",
+        "events": 1354,
+        "truncated": false,
+        "problems": []
+      },
+      "lanes": {
+        "q0": {
+          "offer_sent": {
+            "n": 400,
+            "p50": 23261,
+            "p95": 27177,
+            "p99": 40564,
+            "p999": 126001,
+            "max": 126001
+          },
+          "sent_ack": {
+            "n": 400,
+            "p50": 487489,
+            "p95": 696648,
+            "p99": 1277677,
+            "p999": 2666923,
+            "max": 2666923
+          },
+          "offer_ack": {
+            "n": 400,
+            "p50": 510777,
+            "p95": 740228,
+            "p99": 1310199,
+            "p999": 2691627,
+            "max": 2691627
+          },
+          "offer_delivery": {
+            "n": 400,
+            "p50": 646847,
+            "p95": 805642,
+            "p99": 1275989,
+            "p999": 2640535,
+            "max": 2640535
+          },
+          "delivery_cack": null
+        },
+        "q1": {
+          "offer_sent": {
+            "n": 40,
+            "p50": 24946,
+            "p95": 34637,
+            "p99": 58851,
+            "p999": 58851,
+            "max": 58851
+          },
+          "sent_ack": {
+            "n": 40,
+            "p50": 5766307,
+            "p95": 7967536,
+            "p99": 13292553,
+            "p999": 13292553,
+            "max": 13292553
+          },
+          "offer_ack": {
+            "n": 40,
+            "p50": 5789944,
+            "p95": 7989405,
+            "p99": 13301659,
+            "p999": 13301659,
+            "max": 13301659
+          },
+          "offer_delivery": {
+            "n": 40,
+            "p50": 5936186,
+            "p95": 8159014,
+            "p99": 13082089,
+            "p999": 13082089,
+            "max": 13082089
+          },
+          "delivery_cack": {
+            "n": 40,
+            "p50": 5406343,
+            "p95": 5916974,
+            "p99": 9743804,
+            "p999": 9743804,
+            "max": 9743804
+          }
+        }
+      }
+    }
+  ]
+}

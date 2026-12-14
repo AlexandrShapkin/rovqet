@@ -1,0 +1,2427 @@
+{
+  "schema": "rovqet-diagnostic-slice-summary-v1",
+  "source": {
+    "head": "348e3500594873dff38150215fb87dbbdbb858f5",
+    "status": "?? .serena/ only",
+    "binary_hashes": {
+      "rovqet": "aea375a41a48b109487516f62a2f94fd93df08cb69ed53290e2c9e61bccbad67",
+      "d01": "609c093cc6a32deb58661988cd20c8aebc68090f4865bfa5051f831e62c1fc3c",
+      "d02": "6fa184d4ff0ef7eda7c84acea47b52cf3a3777cc2185e19c581778a5c60dd11b",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a"
+    }
+  },
+  "runs": {
+    "off": {
+      "P2-r1": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 1569,
+          "q2_json_files": 12
+        },
+        "lanes": {
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 24444,
+              "p95": 313043819,
+              "p99": 370937186,
+              "p999": 386345648,
+              "max": 386345648
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 5522371,
+              "p95": 480213815,
+              "p99": 570657482,
+              "p999": 586154019,
+              "max": 586154019
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 5546193,
+              "p95": 512583988,
+              "p99": 570681670,
+              "p999": 586195549,
+              "max": 586195549
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 5833568,
+              "p95": 788330874,
+              "p99": 847511606,
+              "p999": 852389179,
+              "max": 852389179
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5228367,
+              "p95": 9901423,
+              "p99": 52492744,
+              "p999": 385866170,
+              "max": 385866170
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      },
+      "P2-r2": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 1575,
+          "q2_json_files": 12
+        },
+        "lanes": {
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 24025,
+              "p95": 28726,
+              "p99": 41251,
+              "p999": 161489,
+              "max": 161489
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 5458631,
+              "p95": 6003264,
+              "p99": 8133752,
+              "p999": 11294209,
+              "max": 11294209
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 5483603,
+              "p95": 6124685,
+              "p99": 8162478,
+              "p999": 11317702,
+              "max": 11317702
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 5679741,
+              "p95": 6419141,
+              "p99": 8251431,
+              "p999": 11504524,
+              "max": 11504524
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5290114,
+              "p95": 5881017,
+              "p99": 9800260,
+              "p999": 10121254,
+              "max": 10121254
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      },
+      "P2-r3": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 1569,
+          "q2_json_files": 12
+        },
+        "lanes": {
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 23655,
+              "p95": 28290,
+              "p99": 49809,
+              "p999": 265132,
+              "max": 265132
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 5462869,
+              "p95": 6157881,
+              "p99": 9430126,
+              "p999": 14396690,
+              "max": 14396690
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 5486321,
+              "p95": 6184654,
+              "p99": 9453935,
+              "p999": 14421035,
+              "max": 14421035
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 5672967,
+              "p95": 6369751,
+              "p99": 9639551,
+              "p999": 14975341,
+              "max": 14975341
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5283618,
+              "p95": 6632751,
+              "p99": 10246551,
+              "p999": 10954103,
+              "max": 10954103
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      },
+      "P3-r1": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 0,
+          "q1_segment_bytes": 0,
+          "q2_state_files": 3,
+          "q2_state_bytes": 203682,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 20601,
+              "p95": 52660,
+              "p99": 72680,
+              "p999": 72680,
+              "max": 72680
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 16656199,
+              "p95": 20879955,
+              "p99": 23057302,
+              "p999": 23057302,
+              "max": 23057302
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 16679486,
+              "p95": 20898941,
+              "p99": 23077559,
+              "p999": 23077559,
+              "max": 23077559
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 19334461,
+              "p95": 23713793,
+              "p99": 24877812,
+              "p999": 24877812,
+              "max": 24877812
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 16594100,
+              "p95": 30687642,
+              "p99": 33727849,
+              "p999": 33727849,
+              "max": 33727849
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      },
+      "P3-r2": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 0,
+          "q1_segment_bytes": 0,
+          "q2_state_files": 3,
+          "q2_state_bytes": 204096,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 21179,
+              "p95": 48320,
+              "p99": 265140,
+              "p999": 265140,
+              "max": 265140
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 16358829,
+              "p95": 20069103,
+              "p99": 20991772,
+              "p999": 20991772,
+              "max": 20991772
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 16377354,
+              "p95": 20334243,
+              "p99": 21010765,
+              "p999": 21010765,
+              "max": 21010765
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 19988477,
+              "p95": 25851063,
+              "p99": 27303493,
+              "p999": 27303493,
+              "max": 27303493
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 16742875,
+              "p95": 32555773,
+              "p99": 36967747,
+              "p999": 36967747,
+              "max": 36967747
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      },
+      "P3-r3": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 0,
+          "q1_segment_bytes": 0,
+          "q2_state_files": 3,
+          "q2_state_bytes": 204069,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 19598,
+              "p95": 42905,
+              "p99": 160162,
+              "p999": 160162,
+              "max": 160162
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 16360413,
+              "p95": 19966222,
+              "p99": 20990695,
+              "p999": 20990695,
+              "max": 20990695
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 16379840,
+              "p95": 19984928,
+              "p99": 21009384,
+              "p999": 21009384,
+              "max": 21009384
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 19915192,
+              "p95": 24141791,
+              "p99": 24237580,
+              "p999": 24237580,
+              "max": 24237580
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 17208563,
+              "p95": 32250300,
+              "p99": 33464400,
+              "p999": 33464400,
+              "max": 33464400
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      },
+      "P4-r1": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 203547,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q0": {
+            "offer_sent": {
+              "n": 3000,
+              "p50": 20971,
+              "p95": 128369,
+              "p99": 481814,
+              "p999": 3020246,
+              "max": 4158140
+            },
+            "sent_ack": {
+              "n": 3000,
+              "p50": 497620,
+              "p95": 1231901,
+              "p99": 2817330,
+              "p999": 5845353,
+              "max": 7240415
+            },
+            "offer_ack": {
+              "n": 3000,
+              "p50": 530971,
+              "p95": 1340949,
+              "p99": 3310519,
+              "p999": 6574156,
+              "max": 9485919
+            },
+            "offer_delivery": {
+              "n": 6000,
+              "p50": 744507,
+              "p95": 4571642,
+              "p99": 14948939,
+              "p999": 24253693,
+              "max": 26291955
+            },
+            "delivery_cack": null
+          },
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 14797,
+              "p95": 44838,
+              "p99": 285443,
+              "p999": 315699,
+              "max": 315699
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 6336934,
+              "p95": 9047502,
+              "p99": 14814577,
+              "p999": 17124210,
+              "max": 17124210
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 6355801,
+              "p95": 9059157,
+              "p99": 14831795,
+              "p999": 17128918,
+              "max": 17128918
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 6494373,
+              "p95": 9483087,
+              "p99": 14873740,
+              "p999": 17338481,
+              "max": 17338481
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 6083961,
+              "p95": 9985208,
+              "p99": 16869087,
+              "p999": 17983004,
+              "max": 17983004
+            }
+          },
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 9215,
+              "p95": 99300,
+              "p99": 178359,
+              "p999": 178359,
+              "max": 178359
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 18396784,
+              "p95": 20903948,
+              "p99": 21001843,
+              "p999": 21001843,
+              "max": 21001843
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 18408230,
+              "p95": 21011058,
+              "p99": 21082307,
+              "p999": 21082307,
+              "max": 21082307
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 21976367,
+              "p95": 24728838,
+              "p99": 25378906,
+              "p999": 25378906,
+              "max": 25378906
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 19473912,
+              "p95": 33246720,
+              "p99": 33342899,
+              "p999": 33342899,
+              "max": 33342899
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      },
+      "P4-r2": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 204111,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q0": {
+            "offer_sent": {
+              "n": 3000,
+              "p50": 18631,
+              "p95": 107728,
+              "p99": 228476,
+              "p999": 771348,
+              "max": 1500346
+            },
+            "sent_ack": {
+              "n": 3000,
+              "p50": 477442,
+              "p95": 1123458,
+              "p99": 1999111,
+              "p999": 4099552,
+              "max": 4967155
+            },
+            "offer_ack": {
+              "n": 3000,
+              "p50": 501387,
+              "p95": 1181547,
+              "p99": 2146770,
+              "p999": 4127107,
+              "max": 4984454
+            },
+            "offer_delivery": {
+              "n": 6000,
+              "p50": 688389,
+              "p95": 2233936,
+              "p99": 5516938,
+              "p999": 8299009,
+              "max": 9918639
+            },
+            "delivery_cack": null
+          },
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 13618,
+              "p95": 47105,
+              "p99": 233103,
+              "p999": 609729,
+              "max": 609729
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 6161860,
+              "p95": 9995065,
+              "p99": 12136486,
+              "p999": 13336066,
+              "max": 13336066
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 6208956,
+              "p95": 10002145,
+              "p99": 12146114,
+              "p999": 13340477,
+              "max": 13340477
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 6401020,
+              "p95": 10094751,
+              "p99": 12176197,
+              "p999": 13491946,
+              "max": 13491946
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5767997,
+              "p95": 9570696,
+              "p99": 11749920,
+              "p999": 16148138,
+              "max": 16148138
+            }
+          },
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 15911,
+              "p95": 83144,
+              "p99": 97974,
+              "p999": 97974,
+              "max": 97974
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 17280527,
+              "p95": 22024454,
+              "p99": 22586039,
+              "p999": 22586039,
+              "max": 22586039
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 17305196,
+              "p95": 22031763,
+              "p99": 22669183,
+              "p999": 22669183,
+              "max": 22669183
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 19845314,
+              "p95": 24958806,
+              "p99": 25724222,
+              "p999": 25724222,
+              "max": 25724222
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 18337877,
+              "p95": 31907599,
+              "p99": 31911436,
+              "p999": 31911436,
+              "max": 31911436
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      },
+      "P4-r3": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 204072,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q0": {
+            "offer_sent": {
+              "n": 3000,
+              "p50": 19529,
+              "p95": 107225,
+              "p99": 210914,
+              "p999": 580975,
+              "max": 1401205
+            },
+            "sent_ack": {
+              "n": 3000,
+              "p50": 491937,
+              "p95": 1070992,
+              "p99": 1819134,
+              "p999": 4033615,
+              "max": 5388040
+            },
+            "offer_ack": {
+              "n": 3000,
+              "p50": 518897,
+              "p95": 1122833,
+              "p99": 1851320,
+              "p999": 4060186,
+              "max": 5397407
+            },
+            "offer_delivery": {
+              "n": 6000,
+              "p50": 713249,
+              "p95": 1842470,
+              "p99": 4247061,
+              "p999": 9860608,
+              "max": 11266851
+            },
+            "delivery_cack": null
+          },
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 14053,
+              "p95": 27733,
+              "p99": 298168,
+              "p999": 482463,
+              "max": 482463
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 6468166,
+              "p95": 9984073,
+              "p99": 12278347,
+              "p999": 14842269,
+              "max": 14842269
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 6480195,
+              "p95": 9998788,
+              "p99": 12292400,
+              "p999": 14850733,
+              "max": 14850733
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 6658059,
+              "p95": 10262770,
+              "p99": 13017335,
+              "p999": 15240700,
+              "max": 15240700
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5539283,
+              "p95": 9408644,
+              "p99": 10400860,
+              "p999": 16863976,
+              "max": 16863976
+            }
+          },
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 10848,
+              "p95": 31612,
+              "p99": 128707,
+              "p999": 128707,
+              "max": 128707
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 18047012,
+              "p95": 22269074,
+              "p99": 24175953,
+              "p999": 24175953,
+              "max": 24175953
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 18129517,
+              "p95": 22280714,
+              "p99": 24188987,
+              "p999": 24188987,
+              "max": 24188987
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 21628907,
+              "p95": 24680293,
+              "p99": 26807739,
+              "p999": 26807739,
+              "max": 26807739
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 18494528,
+              "p95": 31034361,
+              "p99": 32417268,
+              "p999": 32417268,
+              "max": 32417268
+            }
+          }
+        },
+        "server": null,
+        "generator_diag": null
+      }
+    },
+    "on": {
+      "P2-r1": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 1578,
+          "q2_json_files": 12
+        },
+        "lanes": {
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 23932,
+              "p95": 26020,
+              "p99": 39848,
+              "p999": 286683,
+              "max": 286683
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 5557032,
+              "p95": 5849802,
+              "p99": 6686126,
+              "p999": 7615035,
+              "max": 7615035
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 5580883,
+              "p95": 5895880,
+              "p99": 6709732,
+              "p999": 7639163,
+              "max": 7639163
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 5746313,
+              "p95": 6078887,
+              "p99": 6924265,
+              "p999": 7831551,
+              "max": 7831551
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5269069,
+              "p95": 6528157,
+              "p99": 9934024,
+              "p999": 10429763,
+              "max": 10429763
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 200,
+              "p50": 5028076,
+              "p99": 7117086,
+              "max": 14870570
+            },
+            "q1_submit_outcome": {
+              "n": 200,
+              "p50": 5008172,
+              "p99": 7091892,
+              "max": 14866123
+            },
+            "q1_append": {
+              "n": 200,
+              "p50": 124847,
+              "p99": 162663,
+              "max": 181175
+            },
+            "q1_sync": {
+              "n": 200,
+              "p50": 4663444,
+              "p99": 6196957,
+              "max": 13064941
+            },
+            "q1_sync_to_outcome": {
+              "n": 200,
+              "p50": 129626,
+              "p99": 163134,
+              "max": 201932
+            },
+            "q2_receive_propose_end": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q2_propose": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            }
+          },
+          "events": 1408
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 1400,
+          "publish_attempts": {
+            "q1": 200
+          },
+          "fetch_batches": 199,
+          "fetch_span": {
+            "n": 199,
+            "p50": 14838467,
+            "p99": 20360812,
+            "max": 24423167
+          },
+          "consumer_ack_span": {
+            "n": 200,
+            "p50": 5260320,
+            "p99": 9705286,
+            "max": 10416177
+          },
+          "truncated": false,
+          "problems": []
+        }
+      },
+      "P2-r2": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 1581,
+          "q2_json_files": 12
+        },
+        "lanes": {
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 24590,
+              "p95": 28503,
+              "p99": 56245,
+              "p999": 373644,
+              "max": 373644
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 5524188,
+              "p95": 6041024,
+              "p99": 7086950,
+              "p999": 9133919,
+              "max": 9133919
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 5548704,
+              "p95": 6083096,
+              "p99": 7111425,
+              "p999": 9158219,
+              "max": 9158219
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 5699928,
+              "p95": 6268535,
+              "p99": 7330428,
+              "p999": 9364251,
+              "max": 9364251
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5227029,
+              "p95": 5854414,
+              "p99": 9802747,
+              "p999": 10849904,
+              "max": 10849904
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 200,
+              "p50": 4990232,
+              "p99": 6492814,
+              "max": 8570674
+            },
+            "q1_submit_outcome": {
+              "n": 200,
+              "p50": 4969853,
+              "p99": 6471559,
+              "max": 8547634
+            },
+            "q1_append": {
+              "n": 200,
+              "p50": 127311,
+              "p99": 169613,
+              "max": 171573
+            },
+            "q1_sync": {
+              "n": 200,
+              "p50": 4625079,
+              "p99": 6092782,
+              "max": 8240861
+            },
+            "q1_sync_to_outcome": {
+              "n": 200,
+              "p50": 127226,
+              "p99": 165009,
+              "max": 199529
+            },
+            "q2_receive_propose_end": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q2_propose": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            }
+          },
+          "events": 1408
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 1402,
+          "publish_attempts": {
+            "q1": 200
+          },
+          "fetch_batches": 200,
+          "fetch_span": {
+            "n": 200,
+            "p50": 14831217,
+            "p99": 17209226,
+            "max": 18570132
+          },
+          "consumer_ack_span": {
+            "n": 200,
+            "p50": 5231696,
+            "p99": 9656522,
+            "max": 10835420
+          },
+          "truncated": false,
+          "problems": []
+        }
+      },
+      "P2-r3": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 1596,
+          "q2_json_files": 12
+        },
+        "lanes": {
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 24154,
+              "p95": 29679,
+              "p99": 45961,
+              "p999": 243239,
+              "max": 243239
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 5567195,
+              "p95": 6903736,
+              "p99": 8051429,
+              "p999": 11722342,
+              "max": 11722342
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 5592385,
+              "p95": 6929278,
+              "p99": 8075335,
+              "p999": 11746099,
+              "max": 11746099
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 5738730,
+              "p95": 7071479,
+              "p99": 8268433,
+              "p999": 11809423,
+              "max": 11809423
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5276339,
+              "p95": 6544039,
+              "p99": 10065489,
+              "p999": 12936007,
+              "max": 12936007
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 200,
+              "p50": 5025992,
+              "p99": 7776503,
+              "max": 11086895
+            },
+            "q1_submit_outcome": {
+              "n": 200,
+              "p50": 5004283,
+              "p99": 7752799,
+              "max": 11066533
+            },
+            "q1_append": {
+              "n": 200,
+              "p50": 125093,
+              "p99": 175641,
+              "max": 270399
+            },
+            "q1_sync": {
+              "n": 200,
+              "p50": 4669700,
+              "p99": 7198862,
+              "max": 10705531
+            },
+            "q1_sync_to_outcome": {
+              "n": 200,
+              "p50": 127626,
+              "p99": 198693,
+              "max": 259914
+            },
+            "q2_receive_propose_end": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q2_propose": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            }
+          },
+          "events": 1408
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 1404,
+          "publish_attempts": {
+            "q1": 200
+          },
+          "fetch_batches": 201,
+          "fetch_span": {
+            "n": 201,
+            "p50": 14828041,
+            "p99": 17757884,
+            "max": 21052530
+          },
+          "consumer_ack_span": {
+            "n": 200,
+            "p50": 5262261,
+            "p99": 8245743,
+            "max": 12917824
+          },
+          "truncated": false,
+          "problems": []
+        }
+      },
+      "P3-r1": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 0,
+          "q1_segment_bytes": 0,
+          "q2_state_files": 3,
+          "q2_state_bytes": 203664,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 19392,
+              "p95": 48084,
+              "p99": 319038,
+              "p999": 319038,
+              "max": 319038
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 15909568,
+              "p95": 19401532,
+              "p99": 20194523,
+              "p999": 20194523,
+              "max": 20194523
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 16121442,
+              "p95": 19440701,
+              "p99": 20217281,
+              "p999": 20217281,
+              "max": 20217281
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 18662840,
+              "p95": 23407214,
+              "p99": 24168596,
+              "p999": 24168596,
+              "max": 24168596
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 16773383,
+              "p95": 28855217,
+              "p99": 32424917,
+              "p999": 32424917,
+              "max": 32424917
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_submit_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_append": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_sync": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_sync_to_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q2_receive_propose_end": {
+              "n": 40,
+              "p50": 14990175,
+              "p99": 19621101,
+              "max": 19621101
+            },
+            "q2_propose": {
+              "n": 40,
+              "p50": 14976658,
+              "p99": 19607219,
+              "max": 19607219
+            }
+          },
+          "events": 126
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 1222,
+          "publish_attempts": {
+            "q2": 40
+          },
+          "fetch_batches": 510,
+          "fetch_span": {
+            "n": 510,
+            "p50": 521723,
+            "p99": 2237132,
+            "max": 14678048
+          },
+          "consumer_ack_span": {
+            "n": 40,
+            "p50": 16531298,
+            "p99": 32397085,
+            "max": 32397085
+          },
+          "truncated": false,
+          "problems": []
+        }
+      },
+      "P3-r2": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 0,
+          "q1_segment_bytes": 0,
+          "q2_state_files": 3,
+          "q2_state_bytes": 204099,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 19130,
+              "p95": 48926,
+              "p99": 152627,
+              "p999": 152627,
+              "max": 152627
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 16734568,
+              "p95": 20652411,
+              "p99": 25844098,
+              "p999": 25844098,
+              "max": 25844098
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 16752206,
+              "p95": 20680667,
+              "p99": 25863411,
+              "p999": 25863411,
+              "max": 25863411
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 19853970,
+              "p95": 27445118,
+              "p99": 30722514,
+              "p999": 30722514,
+              "max": 30722514
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 17488785,
+              "p95": 30588692,
+              "p99": 30624736,
+              "p999": 30624736,
+              "max": 30624736
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_submit_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_append": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_sync": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_sync_to_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q2_receive_propose_end": {
+              "n": 40,
+              "p50": 15851148,
+              "p99": 25268422,
+              "max": 25268422
+            },
+            "q2_propose": {
+              "n": 40,
+              "p50": 15837663,
+              "p99": 25255322,
+              "max": 25255322
+            }
+          },
+          "events": 126
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 1216,
+          "publish_attempts": {
+            "q2": 40
+          },
+          "fetch_batches": 507,
+          "fetch_span": {
+            "n": 507,
+            "p50": 520308,
+            "p99": 1470140,
+            "max": 11659365
+          },
+          "consumer_ack_span": {
+            "n": 40,
+            "p50": 17417222,
+            "p99": 32956368,
+            "max": 32956368
+          },
+          "truncated": false,
+          "problems": []
+        }
+      },
+      "P3-r3": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 0,
+          "q1_segment_bytes": 0,
+          "q2_state_files": 3,
+          "q2_state_bytes": 204177,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 19348,
+              "p95": 65722,
+              "p99": 99151,
+              "p999": 99151,
+              "max": 99151
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 16220917,
+              "p95": 19364048,
+              "p99": 22164262,
+              "p999": 22164262,
+              "max": 22164262
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 16270912,
+              "p95": 19385668,
+              "p99": 22196826,
+              "p999": 22196826,
+              "max": 22196826
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 20602346,
+              "p95": 24624649,
+              "p99": 28149482,
+              "p999": 28149482,
+              "max": 28149482
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 16405159,
+              "p95": 30991860,
+              "p99": 31387059,
+              "p999": 31387059,
+              "max": 31387059
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_submit_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_append": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_sync": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q1_sync_to_outcome": {
+              "n": 0,
+              "p50": null,
+              "p99": null,
+              "max": null
+            },
+            "q2_receive_propose_end": {
+              "n": 40,
+              "p50": 15358529,
+              "p99": 20017280,
+              "max": 20017280
+            },
+            "q2_propose": {
+              "n": 40,
+              "p50": 15345471,
+              "p99": 20006730,
+              "max": 20006730
+            }
+          },
+          "events": 126
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 1222,
+          "publish_attempts": {
+            "q2": 40
+          },
+          "fetch_batches": 510,
+          "fetch_span": {
+            "n": 510,
+            "p50": 516239,
+            "p99": 2324287,
+            "max": 14092662
+          },
+          "consumer_ack_span": {
+            "n": 40,
+            "p50": 16346436,
+            "p99": 31361086,
+            "max": 31361086
+          },
+          "truncated": false,
+          "problems": []
+        }
+      },
+      "P4-r1": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 203673,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q0": {
+            "offer_sent": {
+              "n": 3000,
+              "p50": 16938,
+              "p95": 104624,
+              "p99": 181120,
+              "p999": 686984,
+              "max": 2307655
+            },
+            "sent_ack": {
+              "n": 3000,
+              "p50": 476362,
+              "p95": 998100,
+              "p99": 1914639,
+              "p999": 4648050,
+              "max": 5031546
+            },
+            "offer_ack": {
+              "n": 3000,
+              "p50": 504663,
+              "p95": 1043221,
+              "p99": 2133483,
+              "p999": 4726901,
+              "max": 5372154
+            },
+            "offer_delivery": {
+              "n": 6000,
+              "p50": 671025,
+              "p95": 1555871,
+              "p99": 3020222,
+              "p999": 6686552,
+              "max": 7535154
+            },
+            "delivery_cack": null
+          },
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 13570,
+              "p95": 42899,
+              "p99": 224368,
+              "p999": 343886,
+              "max": 343886
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 5721510,
+              "p95": 9604652,
+              "p99": 11720527,
+              "p999": 12753972,
+              "max": 12753972
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 5741103,
+              "p95": 9617910,
+              "p99": 11734585,
+              "p999": 12781560,
+              "max": 12781560
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 5925641,
+              "p95": 10103606,
+              "p99": 11987548,
+              "p999": 13420778,
+              "max": 13420778
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5208088,
+              "p95": 8682199,
+              "p99": 10738468,
+              "p999": 14735554,
+              "max": 14735554
+            }
+          },
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 9252,
+              "p95": 88604,
+              "p99": 161725,
+              "p999": 161725,
+              "max": 161725
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 16161043,
+              "p95": 18149932,
+              "p99": 18354637,
+              "p999": 18354637,
+              "max": 18354637
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 16167372,
+              "p95": 18238536,
+              "p99": 18363889,
+              "p999": 18363889,
+              "max": 18363889
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 19881756,
+              "p95": 22965378,
+              "p99": 23024122,
+              "p999": 23024122,
+              "max": 23024122
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 16844116,
+              "p95": 29600186,
+              "p99": 29876494,
+              "p999": 29876494,
+              "max": 29876494
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 200,
+              "p50": 4994748,
+              "p99": 9715424,
+              "max": 12069393
+            },
+            "q1_submit_outcome": {
+              "n": 200,
+              "p50": 4969084,
+              "p99": 9697703,
+              "max": 12033341
+            },
+            "q1_append": {
+              "n": 200,
+              "p50": 108560,
+              "p99": 579787,
+              "max": 870149
+            },
+            "q1_sync": {
+              "n": 200,
+              "p50": 4615073,
+              "p99": 8561701,
+              "max": 11158572
+            },
+            "q1_sync_to_outcome": {
+              "n": 200,
+              "p50": 88973,
+              "p99": 390296,
+              "max": 652425
+            },
+            "q2_receive_propose_end": {
+              "n": 40,
+              "p50": 15206172,
+              "p99": 17535954,
+              "max": 17535954
+            },
+            "q2_propose": {
+              "n": 40,
+              "p50": 15189535,
+              "p99": 17526531,
+              "max": 17526531
+            }
+          },
+          "events": 1528
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 10666,
+          "publish_attempts": {
+            "q2": 40,
+            "q0": 4000,
+            "q1": 200
+          },
+          "fetch_batches": 732,
+          "fetch_span": {
+            "n": 732,
+            "p50": 634039,
+            "p99": 18624991,
+            "max": 20465460
+          },
+          "consumer_ack_span": {
+            "n": 240,
+            "p50": 5496776,
+            "p99": 29341401,
+            "max": 29812506
+          },
+          "truncated": false,
+          "problems": []
+        }
+      },
+      "P4-r2": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 203994,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q0": {
+            "offer_sent": {
+              "n": 3000,
+              "p50": 16771,
+              "p95": 101092,
+              "p99": 196856,
+              "p999": 641262,
+              "max": 1574227
+            },
+            "sent_ack": {
+              "n": 3000,
+              "p50": 468863,
+              "p95": 1046022,
+              "p99": 2162421,
+              "p999": 4835584,
+              "max": 5357399
+            },
+            "offer_ack": {
+              "n": 3000,
+              "p50": 494116,
+              "p95": 1095722,
+              "p99": 2348240,
+              "p999": 4846931,
+              "max": 5381306
+            },
+            "offer_delivery": {
+              "n": 6000,
+              "p50": 677241,
+              "p95": 1991073,
+              "p99": 7928800,
+              "p999": 19205413,
+              "max": 20076147
+            },
+            "delivery_cack": null
+          },
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 13682,
+              "p95": 31334,
+              "p99": 171939,
+              "p999": 261871,
+              "max": 261871
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 5821214,
+              "p95": 8745514,
+              "p99": 10953150,
+              "p999": 14785601,
+              "max": 14785601
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 5830266,
+              "p95": 8757970,
+              "p99": 10965054,
+              "p999": 14805442,
+              "max": 14805442
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 5980651,
+              "p95": 8926177,
+              "p99": 11092788,
+              "p999": 14943005,
+              "max": 14943005
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5361401,
+              "p95": 8782608,
+              "p99": 14338312,
+              "p999": 16794336,
+              "max": 16794336
+            }
+          },
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 11566,
+              "p95": 22974,
+              "p99": 60922,
+              "p999": 60922,
+              "max": 60922
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 16269823,
+              "p95": 18900747,
+              "p99": 19169433,
+              "p999": 19169433,
+              "max": 19169433
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 16273232,
+              "p95": 18907964,
+              "p99": 19180999,
+              "p999": 19180999,
+              "max": 19180999
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 19372106,
+              "p95": 23502769,
+              "p99": 23804773,
+              "p999": 23804773,
+              "max": 23804773
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 17442779,
+              "p95": 29571657,
+              "p99": 37605102,
+              "p999": 37605102,
+              "max": 37605102
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 200,
+              "p50": 4984012,
+              "p99": 9549434,
+              "max": 13955679
+            },
+            "q1_submit_outcome": {
+              "n": 200,
+              "p50": 4890963,
+              "p99": 9519722,
+              "max": 13929569
+            },
+            "q1_append": {
+              "n": 200,
+              "p50": 108433,
+              "p99": 361843,
+              "max": 473265
+            },
+            "q1_sync": {
+              "n": 200,
+              "p50": 4592186,
+              "p99": 8076139,
+              "max": 10021897
+            },
+            "q1_sync_to_outcome": {
+              "n": 200,
+              "p50": 81076,
+              "p99": 455111,
+              "max": 751414
+            },
+            "q2_receive_propose_end": {
+              "n": 40,
+              "p50": 15459896,
+              "p99": 18257341,
+              "max": 18257341
+            },
+            "q2_propose": {
+              "n": 40,
+              "p50": 15385456,
+              "p99": 18242069,
+              "max": 18242069
+            }
+          },
+          "events": 1528
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 10660,
+          "publish_attempts": {
+            "q0": 4000,
+            "q1": 200,
+            "q2": 40
+          },
+          "fetch_batches": 729,
+          "fetch_span": {
+            "n": 729,
+            "p50": 638894,
+            "p99": 17693917,
+            "max": 18960461
+          },
+          "consumer_ack_span": {
+            "n": 240,
+            "p50": 5707487,
+            "p99": 28974500,
+            "max": 37584343
+          },
+          "truncated": false,
+          "problems": []
+        }
+      },
+      "P4-r3": {
+        "status": "COMPLETE",
+        "summary_valid": true,
+        "sizes": {
+          "q1_segment_count": 1,
+          "q1_segment_bytes": 128540,
+          "q2_state_files": 3,
+          "q2_state_bytes": 204165,
+          "q2_json_files": 21
+        },
+        "lanes": {
+          "q0": {
+            "offer_sent": {
+              "n": 3000,
+              "p50": 19227,
+              "p95": 109128,
+              "p99": 262311,
+              "p999": 736494,
+              "max": 1965966
+            },
+            "sent_ack": {
+              "n": 3000,
+              "p50": 520109,
+              "p95": 1221327,
+              "p99": 1914449,
+              "p999": 3576059,
+              "max": 5828001
+            },
+            "offer_ack": {
+              "n": 3000,
+              "p50": 548988,
+              "p95": 1267974,
+              "p99": 2033964,
+              "p999": 3603514,
+              "max": 6091847
+            },
+            "offer_delivery": {
+              "n": 6000,
+              "p50": 731040,
+              "p95": 2378433,
+              "p99": 14321961,
+              "p999": 24112656,
+              "max": 26012270
+            },
+            "delivery_cack": null
+          },
+          "q1": {
+            "offer_sent": {
+              "n": 150,
+              "p50": 13892,
+              "p95": 69743,
+              "p99": 110502,
+              "p999": 176256,
+              "max": 176256
+            },
+            "sent_ack": {
+              "n": 150,
+              "p50": 6136172,
+              "p95": 9498564,
+              "p99": 16621114,
+              "p999": 18310017,
+              "max": 18310017
+            },
+            "offer_ack": {
+              "n": 150,
+              "p50": 6147840,
+              "p95": 9506983,
+              "p99": 16638419,
+              "p999": 18357988,
+              "max": 18357988
+            },
+            "offer_delivery": {
+              "n": 150,
+              "p50": 6225948,
+              "p95": 10187001,
+              "p99": 16805342,
+              "p999": 18542824,
+              "max": 18542824
+            },
+            "delivery_cack": {
+              "n": 150,
+              "p50": 5578033,
+              "p95": 9689110,
+              "p99": 11033469,
+              "p999": 19116151,
+              "max": 19116151
+            }
+          },
+          "q2": {
+            "offer_sent": {
+              "n": 30,
+              "p50": 10481,
+              "p95": 43147,
+              "p99": 355331,
+              "p999": 355331,
+              "max": 355331
+            },
+            "sent_ack": {
+              "n": 30,
+              "p50": 18272754,
+              "p95": 21058791,
+              "p99": 21996734,
+              "p999": 21996734,
+              "max": 21996734
+            },
+            "offer_ack": {
+              "n": 30,
+              "p50": 18281781,
+              "p95": 21063583,
+              "p99": 22005763,
+              "p999": 22005763,
+              "max": 22005763
+            },
+            "offer_delivery": {
+              "n": 30,
+              "p50": 20657367,
+              "p95": 24381112,
+              "p99": 28164309,
+              "p999": 28164309,
+              "max": 28164309
+            },
+            "delivery_cack": {
+              "n": 30,
+              "p50": 18447120,
+              "p95": 34085715,
+              "p99": 34617676,
+              "p999": 34617676,
+              "max": 34617676
+            }
+          }
+        },
+        "server": {
+          "problems": [],
+          "join_ok": true,
+          "join": {
+            "q1_receive_missing": [],
+            "q1_receive_extra": [],
+            "q1_outcome_missing": [],
+            "q1_outcome_extra": [],
+            "q2_receive_missing": [],
+            "q2_receive_extra": [],
+            "q2_end_missing": [],
+            "q2_end_extra": []
+          },
+          "spans": {
+            "q1_receive_outcome": {
+              "n": 200,
+              "p50": 5418069,
+              "p99": 12870669,
+              "max": 17909253
+            },
+            "q1_submit_outcome": {
+              "n": 200,
+              "p50": 5348441,
+              "p99": 12843541,
+              "max": 17884849
+            },
+            "q1_append": {
+              "n": 200,
+              "p50": 121668,
+              "p99": 487865,
+              "max": 935496
+            },
+            "q1_sync": {
+              "n": 200,
+              "p50": 4940216,
+              "p99": 10154985,
+              "max": 15320213
+            },
+            "q1_sync_to_outcome": {
+              "n": 200,
+              "p50": 98822,
+              "p99": 481134,
+              "max": 941566
+            },
+            "q2_receive_propose_end": {
+              "n": 40,
+              "p50": 16780820,
+              "p99": 21029955,
+              "max": 21029955
+            },
+            "q2_propose": {
+              "n": 40,
+              "p50": 16769405,
+              "p99": 21011472,
+              "max": 21011472
+            }
+          },
+          "events": 1528
+        },
+        "generator_diag": {
+          "status": "PRESENT",
+          "events": 10656,
+          "publish_attempts": {
+            "q0": 4000,
+            "q1": 200,
+            "q2": 40
+          },
+          "fetch_batches": 727,
+          "fetch_span": {
+            "n": 727,
+            "p50": 683805,
+            "p99": 18616603,
+            "max": 24256688
+          },
+          "consumer_ack_span": {
+            "n": 240,
+            "p50": 6465792,
+            "p99": 33270206,
+            "max": 34607402
+          },
+          "truncated": false,
+          "problems": []
+        }
+      }
+    }
+  },
+  "paired": [
+    {
+      "run": "P2-r1",
+      "off_q0_delivery_p99": null,
+      "on_q0_delivery_p99": null,
+      "off_q1_offer_ack_p99": 570681670,
+      "on_q1_offer_ack_p99": 6709732,
+      "off_q1_delivery_p99": 847511606,
+      "on_q1_delivery_p99": 6924265,
+      "off_q2_offer_ack_p99": null,
+      "on_q2_offer_ack_p99": null,
+      "off_q2_delivery_p99": null,
+      "on_q2_delivery_p99": null,
+      "off_q1_cack_p99": 52492744,
+      "on_q1_cack_p99": 9934024,
+      "on_q1_sync_p99": 6196957,
+      "on_q1_append_p99": 162663,
+      "on_q2_propose_p99": null,
+      "on_q1_fetch_span_p99": 20360812,
+      "on_q1_cack_span_p99": 9705286
+    },
+    {
+      "run": "P2-r2",
+      "off_q0_delivery_p99": null,
+      "on_q0_delivery_p99": null,
+      "off_q1_offer_ack_p99": 8162478,
+      "on_q1_offer_ack_p99": 7111425,
+      "off_q1_delivery_p99": 8251431,
+      "on_q1_delivery_p99": 7330428,
+      "off_q2_offer_ack_p99": null,
+      "on_q2_offer_ack_p99": null,
+      "off_q2_delivery_p99": null,
+      "on_q2_delivery_p99": null,
+      "off_q1_cack_p99": 9800260,
+      "on_q1_cack_p99": 9802747,
+      "on_q1_sync_p99": 6092782,
+      "on_q1_append_p99": 169613,
+      "on_q2_propose_p99": null,
+      "on_q1_fetch_span_p99": 17209226,
+      "on_q1_cack_span_p99": 9656522
+    },
+    {
+      "run": "P2-r3",
+      "off_q0_delivery_p99": null,
+      "on_q0_delivery_p99": null,
+      "off_q1_offer_ack_p99": 9453935,
+      "on_q1_offer_ack_p99": 8075335,
+      "off_q1_delivery_p99": 9639551,
+      "on_q1_delivery_p99": 8268433,
+      "off_q2_offer_ack_p99": null,
+      "on_q2_offer_ack_p99": null,
+      "off_q2_delivery_p99": null,
+      "on_q2_delivery_p99": null,
+      "off_q1_cack_p99": 10246551,
+      "on_q1_cack_p99": 10065489,
+      "on_q1_sync_p99": 7198862,
+      "on_q1_append_p99": 175641,
+      "on_q2_propose_p99": null,
+      "on_q1_fetch_span_p99": 17757884,
+      "on_q1_cack_span_p99": 8245743
+    },
+    {
+      "run": "P3-r1",
+      "off_q0_delivery_p99": null,
+      "on_q0_delivery_p99": null,
+      "off_q1_offer_ack_p99": null,
+      "on_q1_offer_ack_p99": null,
+      "off_q1_delivery_p99": null,
+      "on_q1_delivery_p99": null,
+      "off_q2_offer_ack_p99": 23077559,
+      "on_q2_offer_ack_p99": 20217281,
+      "off_q2_delivery_p99": 24877812,
+      "on_q2_delivery_p99": 24168596,
+      "off_q1_cack_p99": null,
+      "on_q1_cack_p99": null,
+      "on_q1_sync_p99": null,
+      "on_q1_append_p99": null,
+      "on_q2_propose_p99": 19607219,
+      "on_q1_fetch_span_p99": 2237132,
+      "on_q1_cack_span_p99": 32397085
+    },
+    {
+      "run": "P3-r2",
+      "off_q0_delivery_p99": null,
+      "on_q0_delivery_p99": null,
+      "off_q1_offer_ack_p99": null,
+      "on_q1_offer_ack_p99": null,
+      "off_q1_delivery_p99": null,
+      "on_q1_delivery_p99": null,
+      "off_q2_offer_ack_p99": 21010765,
+      "on_q2_offer_ack_p99": 25863411,
+      "off_q2_delivery_p99": 27303493,
+      "on_q2_delivery_p99": 30722514,
+      "off_q1_cack_p99": null,
+      "on_q1_cack_p99": null,
+      "on_q1_sync_p99": null,
+      "on_q1_append_p99": null,
+      "on_q2_propose_p99": 25255322,
+      "on_q1_fetch_span_p99": 1470140,
+      "on_q1_cack_span_p99": 32956368
+    },
+    {
+      "run": "P3-r3",
+      "off_q0_delivery_p99": null,
+      "on_q0_delivery_p99": null,
+      "off_q1_offer_ack_p99": null,
+      "on_q1_offer_ack_p99": null,
+      "off_q1_delivery_p99": null,
+      "on_q1_delivery_p99": null,
+      "off_q2_offer_ack_p99": 21009384,
+      "on_q2_offer_ack_p99": 22196826,
+      "off_q2_delivery_p99": 24237580,
+      "on_q2_delivery_p99": 28149482,
+      "off_q1_cack_p99": null,
+      "on_q1_cack_p99": null,
+      "on_q1_sync_p99": null,
+      "on_q1_append_p99": null,
+      "on_q2_propose_p99": 20006730,
+      "on_q1_fetch_span_p99": 2324287,
+      "on_q1_cack_span_p99": 31361086
+    },
+    {
+      "run": "P4-r1",
+      "off_q0_delivery_p99": 14948939,
+      "on_q0_delivery_p99": 3020222,
+      "off_q1_offer_ack_p99": 14831795,
+      "on_q1_offer_ack_p99": 11734585,
+      "off_q1_delivery_p99": 14873740,
+      "on_q1_delivery_p99": 11987548,
+      "off_q2_offer_ack_p99": 21082307,
+      "on_q2_offer_ack_p99": 18363889,
+      "off_q2_delivery_p99": 25378906,
+      "on_q2_delivery_p99": 23024122,
+      "off_q1_cack_p99": 16869087,
+      "on_q1_cack_p99": 10738468,
+      "on_q1_sync_p99": 8561701,
+      "on_q1_append_p99": 579787,
+      "on_q2_propose_p99": 17526531,
+      "on_q1_fetch_span_p99": 18624991,
+      "on_q1_cack_span_p99": 29341401
+    },
+    {
+      "run": "P4-r2",
+      "off_q0_delivery_p99": 5516938,
+      "on_q0_delivery_p99": 7928800,
+      "off_q1_offer_ack_p99": 12146114,
+      "on_q1_offer_ack_p99": 10965054,
+      "off_q1_delivery_p99": 12176197,
+      "on_q1_delivery_p99": 11092788,
+      "off_q2_offer_ack_p99": 22669183,
+      "on_q2_offer_ack_p99": 19180999,
+      "off_q2_delivery_p99": 25724222,
+      "on_q2_delivery_p99": 23804773,
+      "off_q1_cack_p99": 11749920,
+      "on_q1_cack_p99": 14338312,
+      "on_q1_sync_p99": 8076139,
+      "on_q1_append_p99": 361843,
+      "on_q2_propose_p99": 18242069,
+      "on_q1_fetch_span_p99": 17693917,
+      "on_q1_cack_span_p99": 28974500
+    },
+    {
+      "run": "P4-r3",
+      "off_q0_delivery_p99": 4247061,
+      "on_q0_delivery_p99": 14321961,
+      "off_q1_offer_ack_p99": 12292400,
+      "on_q1_offer_ack_p99": 16638419,
+      "off_q1_delivery_p99": 13017335,
+      "on_q1_delivery_p99": 16805342,
+      "off_q2_offer_ack_p99": 24188987,
+      "on_q2_offer_ack_p99": 22005763,
+      "off_q2_delivery_p99": 26807739,
+      "on_q2_delivery_p99": 28164309,
+      "off_q1_cack_p99": 10400860,
+      "on_q1_cack_p99": 11033469,
+      "on_q1_sync_p99": 10154985,
+      "on_q1_append_p99": 487865,
+      "on_q2_propose_p99": 21011472,
+      "on_q1_fetch_span_p99": 18616603,
+      "on_q1_cack_span_p99": 33270206
+    }
+  ],
+  "contrast": [
+    {
+      "run": "P4-r1",
+      "q1_sync_p99": 8561701,
+      "q2_propose_p99": 17526531,
+      "q2_propose_dominates": true
+    },
+    {
+      "run": "P4-r2",
+      "q1_sync_p99": 8076139,
+      "q2_propose_p99": 18242069,
+      "q2_propose_dominates": true
+    },
+    {
+      "run": "P4-r3",
+      "q1_sync_p99": 10154985,
+      "q2_propose_p99": 21011472,
+      "q2_propose_dominates": true
+    }
+  ]
+}
