@@ -1,0 +1,218 @@
+{
+  "schema": "rovqet-high-density-idle-manifest-v1",
+  "source_git_sha": "61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc",
+  "working_tree_dirty": true,
+  "dirty_scope": "tracked source clean; pre-existing untracked .serena/ and rev3 evidence preserved, not part of this campaign",
+  "measured_utc": "2026-12-14T08:14:24.507849+00:00",
+  "host": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "kernel": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i3-9100F CPU @ 3.60GHz",
+    "logical_cpus": 4,
+    "clock_ticks_per_sec": 100,
+    "page_bytes": 4096,
+    "rlimit_nofile": [
+      524288,
+      524288
+    ]
+  },
+  "host_facts": {
+    "mem_total_bytes": 32506888192,
+    "mem_available_bytes_at_first_run": 21007699968,
+    "connection_envelope_bytes": 13803520000,
+    "envelope_75_percent_available_threshold": 15755774976,
+    "envelope_authorized": true,
+    "somaxconn": "4096",
+    "file_max": "9223372036854775807",
+    "port_range": "32768\t60999",
+    "tcp_rmem": "4096\t131072\t33554432",
+    "tcp_wmem": "4096\t16384\t4194304"
+  },
+  "pins": {
+    "nats_server_version": "nats-server: v2.11.10",
+    "nats_server_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+    "async_nats_version": "0.39.0",
+    "rovqet_broker_sha256": "09eac64e2199c841c4c7ba411bdd8b63f9bf7d17a7ddb6410ee7ae724da80d24",
+    "rovqet_testkit_sha256": "3ee1980e3d6a535ab31f1db658dce6a9e549639c1cd02a42f6a1b9b5cc7a5658",
+    "profile_file": "benchmarks/high-density-profiles.json",
+    "profile_file_sha256": "a6798aa8caebc012941adaf21c3e0514ee094895de3e1334120d1d89220791e0",
+    "methodology": "benchmarks/evidence/high-density-nats-comparison/METHODOLOGY.md",
+    "methodology_sha256": "b0238c1fd0f63ca97e729104772df81f37b3a34a01c682f81ef080ef6446e6fd",
+    "nats_config": "benchmarks/nats/high-density.conf",
+    "nats_config_sha256": "2b378abd789cc9906724afc2d18c0cdf83736ab0fdc639d5d1d5f85575ee4862",
+    "runner": "benchmarks/run_q0.py",
+    "runner_sha256": "b466517de2da5ca875dce3de2e0bf0e3686cf18ec84c880f794648d378c69cbf",
+    "summarizer": "benchmarks/summarize_high_density.py",
+    "summarizer_sha256": "ce8ca237ab9743b37c5fab4791a767b16a317abb18b4830688efd5f6dc3eb572"
+  },
+  "auth_policy": {
+    "nats": "authorization { user: \"rovqet\", password: \"development\" } over plaintext loopback; server reports auth_required=true; /connz authorized_user=rovqet",
+    "rovqet": "development AUTH method 0 with data \"dev\" over plaintext loopback; server replies AuthOk with PRINCIPAL_ID=1"
+  },
+  "commands": [
+    "export PATH=$HOME/.cargo/bin:$PATH && cargo build --release --locked -p rovqet-server -p rovqet-testkit",
+    "python3 benchmarks/run_q0.py --profile-file benchmarks/high-density-profiles.json --profiles H-idle-1000 --repetitions 3 --seed 42 --backend rovqet --timeout 300 --output benchmarks/results/high-density-nats-comparison/rovqet-1000",
+    "python3 benchmarks/run_q0.py --profile-file benchmarks/high-density-profiles.json --profiles H-idle-1000 --repetitions 3 --seed 42 --backend nats --nats-server /tmp/rovqet-nats-server-2.11.10 --timeout 300 --output benchmarks/results/high-density-nats-comparison/nats-1000",
+    "python3 benchmarks/run_q0.py --profile-file benchmarks/high-density-profiles.json --profiles H-idle-4096 --repetitions 3 --seed 42 --backend rovqet --timeout 300 --output benchmarks/results/high-density-nats-comparison/rovqet-4096",
+    "python3 benchmarks/run_q0.py --profile-file benchmarks/high-density-profiles.json --profiles H-idle-4096 --repetitions 3 --seed 42 --backend nats --nats-server /tmp/rovqet-nats-server-2.11.10 --timeout 300 --output benchmarks/results/high-density-nats-comparison/nats-4096",
+    "python3 benchmarks/run_q0.py --profile-file benchmarks/high-density-profiles.json --profiles H-idle-10000 --repetitions 3 --seed 42 --backend rovqet --timeout 300 --output benchmarks/results/high-density-nats-comparison/rovqet-10000",
+    "python3 benchmarks/run_q0.py --profile-file benchmarks/high-density-profiles.json --profiles H-idle-10000 --repetitions 3 --seed 42 --backend nats --nats-server /tmp/rovqet-nats-server-2.11.10 --timeout 300 --output benchmarks/results/high-density-nats-comparison/nats-10000"
+  ],
+  "runs": [
+    {
+      "directory": "nats-1000/H-idle-1000-r1",
+      "backend": "nats",
+      "profile": "H-idle-1000",
+      "seed": 42,
+      "status": "COMPLETE",
+      "nats_config_sha256": "b0ed82e4ae5f9b93b23afce18bc33fd543ff22543f35f55b7fb3c22683cafc2d"
+    },
+    {
+      "directory": "nats-1000/H-idle-1000-r2",
+      "backend": "nats",
+      "profile": "H-idle-1000",
+      "seed": 43,
+      "status": "COMPLETE",
+      "nats_config_sha256": "b0ed82e4ae5f9b93b23afce18bc33fd543ff22543f35f55b7fb3c22683cafc2d"
+    },
+    {
+      "directory": "nats-1000/H-idle-1000-r3",
+      "backend": "nats",
+      "profile": "H-idle-1000",
+      "seed": 44,
+      "status": "COMPLETE",
+      "nats_config_sha256": "b0ed82e4ae5f9b93b23afce18bc33fd543ff22543f35f55b7fb3c22683cafc2d"
+    },
+    {
+      "directory": "nats-10000/H-idle-10000-r1",
+      "backend": "nats",
+      "profile": "H-idle-10000",
+      "seed": 42,
+      "status": "COMPLETE",
+      "nats_config_sha256": "aa091cf2add5ac35ef099452be9b80f33fe2b1eb4ca9317c83c443ce01b674b8"
+    },
+    {
+      "directory": "nats-10000/H-idle-10000-r2",
+      "backend": "nats",
+      "profile": "H-idle-10000",
+      "seed": 43,
+      "status": "COMPLETE",
+      "nats_config_sha256": "aa091cf2add5ac35ef099452be9b80f33fe2b1eb4ca9317c83c443ce01b674b8"
+    },
+    {
+      "directory": "nats-10000/H-idle-10000-r3",
+      "backend": "nats",
+      "profile": "H-idle-10000",
+      "seed": 44,
+      "status": "COMPLETE",
+      "nats_config_sha256": "aa091cf2add5ac35ef099452be9b80f33fe2b1eb4ca9317c83c443ce01b674b8"
+    },
+    {
+      "directory": "nats-4096/H-idle-4096-r1",
+      "backend": "nats",
+      "profile": "H-idle-4096",
+      "seed": 42,
+      "status": "COMPLETE",
+      "nats_config_sha256": "23e22cb2d2dedbbe3489de6e68fa730e9861a42d4bfb426d15fec95fcfb2d581"
+    },
+    {
+      "directory": "nats-4096/H-idle-4096-r2",
+      "backend": "nats",
+      "profile": "H-idle-4096",
+      "seed": 43,
+      "status": "COMPLETE",
+      "nats_config_sha256": "23e22cb2d2dedbbe3489de6e68fa730e9861a42d4bfb426d15fec95fcfb2d581"
+    },
+    {
+      "directory": "nats-4096/H-idle-4096-r3",
+      "backend": "nats",
+      "profile": "H-idle-4096",
+      "seed": 44,
+      "status": "COMPLETE",
+      "nats_config_sha256": "23e22cb2d2dedbbe3489de6e68fa730e9861a42d4bfb426d15fec95fcfb2d581"
+    },
+    {
+      "directory": "rovqet-1000/H-idle-1000-r1",
+      "backend": "rovqet",
+      "profile": "H-idle-1000",
+      "seed": 42,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    },
+    {
+      "directory": "rovqet-1000/H-idle-1000-r2",
+      "backend": "rovqet",
+      "profile": "H-idle-1000",
+      "seed": 43,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    },
+    {
+      "directory": "rovqet-1000/H-idle-1000-r3",
+      "backend": "rovqet",
+      "profile": "H-idle-1000",
+      "seed": 44,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    },
+    {
+      "directory": "rovqet-10000/H-idle-10000-r1",
+      "backend": "rovqet",
+      "profile": "H-idle-10000",
+      "seed": 42,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    },
+    {
+      "directory": "rovqet-10000/H-idle-10000-r2",
+      "backend": "rovqet",
+      "profile": "H-idle-10000",
+      "seed": 43,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    },
+    {
+      "directory": "rovqet-10000/H-idle-10000-r3",
+      "backend": "rovqet",
+      "profile": "H-idle-10000",
+      "seed": 44,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    },
+    {
+      "directory": "rovqet-4096/H-idle-4096-r1",
+      "backend": "rovqet",
+      "profile": "H-idle-4096",
+      "seed": 42,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    },
+    {
+      "directory": "rovqet-4096/H-idle-4096-r2",
+      "backend": "rovqet",
+      "profile": "H-idle-4096",
+      "seed": 43,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    },
+    {
+      "directory": "rovqet-4096/H-idle-4096-r3",
+      "backend": "rovqet",
+      "profile": "H-idle-4096",
+      "seed": 44,
+      "status": "COMPLETE",
+      "nats_config_sha256": null
+    }
+  ],
+  "acceptance": {
+    "all_18_complete": true,
+    "source_sha_uniform": true,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "zero_application_publications": "idle profiles only; no workload publication flags"
+  }
+}
