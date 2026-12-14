@@ -315,8 +315,9 @@ was 44–52 % CPU at H640; no CPU causal claim is made from different runs.
 ### 9.5 Decision
 
 The encoder is kept: exact on-disk bytes and checksum, unchanged checksum preimage,
-ordering, recovery, snapshots and wire contract, with a measured 15–17 % persist p50 and
-22–24 % encode p50 reduction. No transaction, checkpoint, log-purging or format change
+ordering, recovery, snapshots and wire contract, with a measured 15–17 % persist p50
+reduction at H0 and H640 seed 44 (6–18 % at H160 seeds 43/44) and 7–26 % encode p50
+reduction. No transaction, checkpoint, log-purging or format change
 was needed. sha256 remains the largest single persist component (about 40–50 % of p50);
 accelerating it would be a separate hashing-implementation/dependency decision and is
 not implemented here. No NATS performance campaign was rerun. A matched idle comparison
