@@ -100,3 +100,40 @@ independent review. The current all-segment sync is the main candidate to evalua
 sync only segments dirtied since the previous barrier, then manifest + directory barrier.
 Correctness gates would include every append/sync fault point, crash/restart recovery,
 manifest inventory validation, fence/token/ordering invariants, and read-your-acks.
+
+
+## 5. E7 — Q2 retained-history scaling (this package)
+
+**Intervention:** genuine three-voter Q2 group, fixed measured workload 10 msg/s for
+25 s; 0 s / 16 s / 64 s preload at 10/s gives 0/~160/~640
+committed records before the measured window. Same payload, rate, group, producers and
+3 seeds. Each voter gets an independent data directory and state; the oracle must show
+identical committed message identities/digests and completed group cursors on all three
+voters.
+
+**Instrumented components (same process only):**
+
+- server serialization/validation and command build (`q2_serialize_*`);
+- committed-view clone (`q2_view_clone_*`) in FETCH and ACK;
+- total FETCH work (`q2_fetch_*`), including the returned frame construction;
+- proposal (`q2_propose_*`);
+- Raft log append/fsync (`q2_log_append_*`);
+- state apply, durable `state.json` persist and shared-view clone (`q2_apply_*`,
+  `q2_state_persist_*`, `q2_shared_clone_*`).
+
+If a component is absent or cannot be measured honestly, it is `UNAVAILABLE`, not zero.
+
+**Falsifiers:** if proposal/FETCH p99 does not trend with retained history, the claim
+that retained history causes the trend is falsified. If only proposal grows while view
+clone/FETCH do not, the proposal trend alone does **not** prove which internal component
+caused it. If durable persistence dominates and no verified safe read-only/projection
+change exists, no optimization is applied.
+
+**Safe limits:** 0/160/640 records, 256 B payload, three voters, one host, loopback, 3
+seeds, fresh directories; no store copying; retain all files/timings/resources/replay
+inputs. No semantic, ordering or durable-boundary change before independent review.
+
+**Acceptance for any candidate optimization:** matched before/after profiles, same oracle
+and independent Q2 histories/ACKs, 3 seeds, resource/timing evidence, targeted Q2
+recovery/fault tests, and no regression in FETCH/PUBLISH correctness. If no material
+avoidable read-only/copy hot path is isolated, record a negative result.

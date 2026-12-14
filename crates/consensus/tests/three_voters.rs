@@ -137,6 +137,7 @@ impl VoterSet {
                 heartbeat_interval_ms: 60,
                 max_payload_entries: 64,
                 snapshot_logs_since_last: 4,
+                diagnostic: None,
             })
             .collect();
         Self {

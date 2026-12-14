@@ -222,6 +222,7 @@ async fn run(arguments: Arguments) -> Result<(), String> {
         heartbeat_interval_ms: arguments.heartbeat_interval_ms,
         max_payload_entries: 64,
         snapshot_logs_since_last: 8,
+        diagnostic: None,
     })
     .await
     .map_err(|error| format!("{error}"))?;

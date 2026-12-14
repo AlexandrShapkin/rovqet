@@ -91,6 +91,8 @@ pub struct FileLogStorage {
     poisoned: bool,
     /// A pending simulated failure, see [`Fault`].
     fault: Option<Fault>,
+    /// Opt-in same-process diagnostic observer. Never affects storage semantics.
+    observer: Option<Arc<dyn crate::StageObserver>>,
     vote: Option<Vote<ShardNodeId>>,
     committed: Option<LogId<ShardNodeId>>,
     purged: Option<LogId<ShardNodeId>>,
@@ -167,10 +169,22 @@ impl FileLogStorage {
             index: Arc::new(RwLock::new(index)),
             poisoned: false,
             fault: None,
+            observer: None,
             vote,
             committed,
             purged,
         })
+    }
+
+    /// Installs an opt-in diagnostic observer; does not change storage behavior.
+    pub fn set_observer(&mut self, observer: Arc<dyn crate::StageObserver>) {
+        self.observer = Some(observer);
+    }
+
+    fn observe(&self, stage: &'static str, index: u64) {
+        if let Some(observer) = &self.observer {
+            observer.observe(stage, index);
+        }
     }
 
     /// Refuses every operation once a durable write failed in an uncertain way.
@@ -348,6 +362,7 @@ impl FileLogStorage {
 
         let expected = self.next_index();
         let first = payloads[0].0;
+        self.observe("q2_log_append_begin", first);
         if first < expected {
             // The batch overlaps what is already stored: merge it in, the same overwrite
             // semantics an in-memory map of log id to entry has.
@@ -425,6 +440,7 @@ impl FileLogStorage {
                 for (log_index, entry_index) in written {
                     index.insert(log_index, entry_index);
                 }
+                self.observe("q2_log_append_end", first);
                 Ok(())
             }
             Err(error) => {

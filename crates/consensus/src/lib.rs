@@ -57,7 +57,7 @@ use tokio::net::TcpListener;
 const IDENTITY_FILE: &str = "identity.json";
 
 /// Configuration of one Q2 shard voter.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct ShardNodeConfig {
     pub id: ShardNodeId,
     pub cluster_id: u128,
@@ -74,6 +74,8 @@ pub struct ShardNodeConfig {
     /// Build a snapshot once this many entries were applied since the last one. A low value
     /// makes log compaction and snapshot installation observable in tests.
     pub snapshot_logs_since_last: u64,
+    /// Opt-in diagnostic observer; `None` by default.
+    pub diagnostic: Option<Arc<dyn StageObserver>>,
 }
 
 /// The metadata ownership authority of one shard group.
@@ -113,6 +115,12 @@ impl std::fmt::Display for ShardError {
 
 impl std::error::Error for ShardError {}
 
+/// Opt-in same-process Q2 storage/apply stage observation. The observer runs on the
+/// node's storage/apply path and must not block or mutate durable state.
+pub trait StageObserver: Send + Sync {
+    fn observe(&self, stage: &'static str, index: u64);
+}
+
 /// One running voter of one Q2 shard group.
 pub struct ShardNode {
     raft: Raft<ShardRaftTypeConfig>,
@@ -150,11 +158,15 @@ impl ShardNode {
         // another group is refused before anything is opened.
         verify_identity(&config.data_directory, identity)?;
 
-        let log = FileLogStorage::open(config.data_directory.join("raft"))
+        let mut log = FileLogStorage::open(config.data_directory.join("raft"))
             .map_err(|error| ShardError::Storage(format!("{error:?}")))?;
-        let (machine, applied) =
+        let (mut machine, applied) =
             ShardStateMachine::open_shared(config.data_directory.join("state"), identity)
                 .map_err(|error| ShardError::Storage(format!("{error:?}")))?;
+        if let Some(observer) = config.diagnostic.clone() {
+            log.set_observer(observer.clone());
+            machine.set_observer(observer);
+        }
 
         // Bind before the Raft core starts so a restart that cannot get its port back
         // fails before it has touched the group.

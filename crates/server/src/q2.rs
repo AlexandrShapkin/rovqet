@@ -193,6 +193,20 @@ pub fn shard_authority(authority: rovqet_durable::Authority) -> ShardAuthority {
 /// A proposal that never became certain (no leader, no quorum, timeout) is neither a
 /// success nor a rejection: it fails with `ErrorCode::OutcomeUnknown` and the caller
 /// retries the idempotent publication.
+struct Q2StageObserver {
+    diag: Arc<Diag>,
+}
+
+impl rovqet_consensus::StageObserver for Q2StageObserver {
+    fn observe(&self, stage: &'static str, index: u64) {
+        self.diag.record(StageEvent::Q2StorageStage {
+            at_ns: self.diag.now(),
+            stage: stage.into(),
+            index,
+        });
+    }
+}
+
 pub struct Route {
     node: ShardNode,
     options: Options,
@@ -218,6 +232,11 @@ impl Route {
         // Development broker is a Unix/loopback profile; fail closed if the OS
         // random source is unavailable instead of minting predictable lease IDs.
         std::io::Read::read_exact(&mut std::fs::File::open("/dev/urandom")?, &mut namespace)?;
+        let diag = Diag::open(options.diag_prefix.as_deref(), "q2").map_err(io::Error::other)?;
+        let diagnostic = diag.as_ref().map(|diag| {
+            Arc::new(Q2StageObserver { diag: diag.clone() })
+                as Arc<dyn rovqet_consensus::StageObserver>
+        });
         let node = ShardNode::start(ShardNodeConfig {
             id: node_id,
             cluster_id,
@@ -230,10 +249,10 @@ impl Route {
             heartbeat_interval_ms: 80,
             max_payload_entries: 64,
             snapshot_logs_since_last: 8,
+            diagnostic,
         })
         .await
         .map_err(|error| io::Error::other(format!("Q2 route startup failed: {error}")))?;
-        let diag = Diag::open(options.diag_prefix.as_deref(), "q2").map_err(io::Error::other)?;
         Ok(Self {
             node,
             options,
@@ -351,7 +370,16 @@ impl Route {
         principal: u128,
         frame: Frame,
     ) -> Result<Vec<Frame>, ErrorCode> {
+        let fetch_request_id = frame.request_id;
         let group_id = self.group_scope(principal, &frame)?;
+        if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2FetchBegin {
+                at_ns: diag.now(),
+                request_id: fetch_request_id,
+                group_id,
+                generation: 0,
+            });
+        }
         let max_messages = number::<4>(&frame, f::MAX_MESSAGES)? as usize;
         let max_bytes = number::<4>(&frame, f::MAX_BYTES)? as usize;
         let wait = frame
@@ -382,7 +410,24 @@ impl Route {
             .transpose()?
             .unwrap_or(0) as u64;
         let generation = if generation == 0 {
-            let state = self.node.applied_state();
+            let state = if let Some(diag) = &self.diag {
+                diag.record(StageEvent::Q2ViewCloneBegin {
+                    at_ns: diag.now(),
+                    request_id: fetch_request_id,
+                    group_id,
+                    generation: 0,
+                });
+                let state = self.node.applied_state();
+                diag.record(StageEvent::Q2ViewCloneEnd {
+                    at_ns: diag.now(),
+                    request_id: fetch_request_id,
+                    group_id,
+                    generation: 0,
+                });
+                state
+            } else {
+                self.node.applied_state()
+            };
             let next = self
                 .group_partition(&state)?
                 .group_generation
@@ -392,7 +437,24 @@ impl Route {
         } else {
             generation
         };
-        let state = self.node.applied_state();
+        let state = if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2ViewCloneBegin {
+                at_ns: diag.now(),
+                request_id: fetch_request_id,
+                group_id,
+                generation,
+            });
+            let state = self.node.applied_state();
+            diag.record(StageEvent::Q2ViewCloneEnd {
+                at_ns: diag.now(),
+                request_id: fetch_request_id,
+                group_id,
+                generation,
+            });
+            state
+        } else {
+            self.node.applied_state()
+        };
         let partition = self.group_partition(&state)?;
         if generation != partition.group_generation {
             return Err(ErrorCode::StaleGeneration);
@@ -505,6 +567,16 @@ impl Route {
             [u8::from(cursor < partition.next_logical_offset)],
         ));
         frames.push(end);
+        if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2FetchEnd {
+                at_ns: diag.now(),
+                request_id: fetch_request_id,
+                group_id,
+                generation,
+                frames: frames.len() as u64,
+                bytes: bytes as u64,
+            });
+        }
         Ok(frames)
     }
 
@@ -551,12 +623,23 @@ impl Route {
     /// For every NEW mutation: delivered live lease -> epoch -> generation ->
     /// committed message identity -> bounded Raft proposal -> applied outcome.
     pub async fn ack_q2_group(&self, principal: u128, frame: Frame) -> Result<Frame, ErrorCode> {
+        let ack_request_id = frame.request_id;
         let group_id = self.group_scope(principal, &frame)?;
         let generation = number::<8>(&frame, f::GROUP_GENERATION)? as u64;
         let lease_id = number::<16>(&frame, f::LEASE_ID)?;
         let offset = number::<8>(&frame, f::OFFSET)? as u64;
         let epoch = number::<8>(&frame, f::OWNERSHIP_EPOCH)? as u64;
         let message_id = number::<16>(&frame, f::MESSAGE_ID)?;
+        if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2AckBegin {
+                at_ns: diag.now(),
+                request_id: ack_request_id,
+                group_id,
+                generation,
+                offset,
+                message_id: message_id.to_string(),
+            });
+        }
         let command = ShardCommand::GroupAck {
             partition: self.options.partition,
             incarnation: self.options.incarnation,
@@ -570,7 +653,24 @@ impl Route {
             attempt: number::<4>(&frame, f::DELIVERY_ATTEMPT)? as u32,
         };
         let mut leases = self.leases.lock().await;
-        let state = self.node.applied_state();
+        let state = if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2ViewCloneBegin {
+                at_ns: diag.now(),
+                request_id: ack_request_id,
+                group_id,
+                generation,
+            });
+            let state = self.node.applied_state();
+            diag.record(StageEvent::Q2ViewCloneEnd {
+                at_ns: diag.now(),
+                request_id: ack_request_id,
+                group_id,
+                generation,
+            });
+            state
+        } else {
+            self.node.applied_state()
+        };
         let partition = self.group_partition(&state)?;
         let outcome = if let Some(saved) = partition
             .groups
@@ -688,6 +788,16 @@ impl Route {
                     Field::required(f::ACK_OUTCOME, [1]),
                     Field::required(f::MESSAGE_ID, message_id.to_be_bytes()),
                 ]);
+                if let Some(diag) = &self.diag {
+                    diag.record(StageEvent::Q2AckEnd {
+                        at_ns: diag.now(),
+                        request_id: ack_request_id,
+                        group_id,
+                        generation,
+                        offset,
+                        message_id: message_id.to_string(),
+                    });
+                }
                 Ok(reply)
             }
             _ => Err(ErrorCode::OutcomeUnknown),
@@ -757,6 +867,13 @@ impl Route {
         let request_id = frame.request_id;
         let message_id = number::<16>(&frame, f::MESSAGE_ID)?;
         let producer_epoch = number::<8>(&frame, f::PRODUCER_EPOCH)? as u64;
+        if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2SerializeBegin {
+                at_ns: diag.now(),
+                request_id,
+                message_id: message_id.to_string(),
+            });
+        }
         let sequence = number::<8>(&frame, f::PRODUCER_SEQUENCE)? as u64;
         if let Some(diag) = &self.diag {
             diag.record(StageEvent::Q2RouteReceive {
@@ -787,6 +904,11 @@ impl Route {
             payload_digest,
         });
         if let Some(diag) = &self.diag {
+            diag.record(StageEvent::Q2SerializeEnd {
+                at_ns: diag.now(),
+                request_id,
+                message_id: message_id.to_string(),
+            });
             diag.record(StageEvent::Q2ProposeBegin {
                 at_ns: diag.now(),
                 request_id,

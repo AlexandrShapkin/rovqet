@@ -1637,6 +1637,8 @@ pub struct ShardStateMachine {
     /// Construction-time publication bounds; never persisted, so recovery and snapshot
     /// installation keep them.
     limits: ShardLimits,
+    /// Opt-in same-process stage observer; never persisted.
+    observer: Option<Arc<dyn crate::StageObserver>>,
 }
 
 impl ShardStateMachine {
@@ -1701,6 +1703,7 @@ impl ShardStateMachine {
             state,
             shared,
             limits,
+            observer: None,
         })
     }
 
@@ -1724,17 +1727,43 @@ impl ShardStateMachine {
         &self.state
     }
 
+    /// Installs an opt-in diagnostic observer; does not change apply/persist semantics.
+    pub fn set_observer(&mut self, observer: Arc<dyn crate::StageObserver>) {
+        self.observer = Some(observer);
+    }
+
+    fn observe(&self, stage: &'static str, index: u64) {
+        if let Some(observer) = &self.observer {
+            observer.observe(stage, index);
+        }
+    }
+
     /// Writes the applied state durably: `temp + fsync + rename + directory fsync`.
     fn persist(&self) -> Result<(), StorageError<ShardNodeId>> {
+        let index = self
+            .state
+            .last_applied
+            .map(|log_id| log_id.index)
+            .unwrap_or(0);
+        self.observe("q2_state_persist_begin", index);
         let bytes = encode_state(&self.state)?;
-        write_atomic(&self.directory.join(STATE_FILE), &bytes, Target::State)
+        let result = write_atomic(&self.directory.join(STATE_FILE), &bytes, Target::State);
+        self.observe("q2_state_persist_end", index);
+        result
     }
 
     /// Publishes the shared view of the applied state.
     fn publish_shared(&self) {
+        let index = self
+            .state
+            .last_applied
+            .map(|log_id| log_id.index)
+            .unwrap_or(0);
+        self.observe("q2_shared_clone_begin", index);
         if let Ok(mut shared) = self.shared.lock() {
             *shared = self.state.clone();
         }
+        self.observe("q2_shared_clone_end", index);
     }
 }
 
@@ -1822,8 +1851,14 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
         I: IntoIterator<Item = Entry<ShardRaftTypeConfig>>,
         I::IntoIter: openraft::OptionalSend,
     {
+        let mut iter = entries.into_iter();
+        let Some(first_entry) = iter.next() else {
+            return Ok(Vec::new());
+        };
+        let first = first_entry.log_id.index;
+        self.observe("q2_apply_begin", first);
         let mut responses = Vec::new();
-        for entry in entries {
+        for entry in std::iter::once(first_entry).chain(iter) {
             let index = entry.log_id.index;
             // Only committed entries reach this method, and the applied result is known
             // here before any acknowledgement is produced upstream.
@@ -1848,6 +1883,13 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
         // The batch is durable before any of its responses can be observed.
         self.persist()?;
         self.publish_shared();
+        self.observe(
+            "q2_apply_end",
+            self.state
+                .last_applied
+                .map(|log_id| log_id.index)
+                .unwrap_or(first),
+        );
         Ok(responses)
     }
 
