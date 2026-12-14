@@ -303,9 +303,10 @@ def metadata_fixture(profile, ports):
 
 
 def diag_flags(args, suffix, output=None):
-    if args.diag_journal is None:
+    journal = getattr(args, "diag_journal", None)
+    if journal is None:
         return []
-    prefix = str(args.diag_journal)
+    prefix = str(journal)
     if output is not None:
         prefix = f"{prefix}-{Path(output).name}"
     return ["--diag-journal", f"{prefix}-{suffix}"]
@@ -649,7 +650,8 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
                 *generator_command(profile, endpoint, seed, generator_output,
                                    warmup_secs, steady_secs, drain_ms),
             ]
-            if args.diag_journal is not None:
+            journal = getattr(args, "diag_journal", None)
+            if journal is not None:
                 command += ["--diag-journal", str(generator_output / "diagnostics.jsonl")]
             run["generator_command"] = command
             generator_output.mkdir()
