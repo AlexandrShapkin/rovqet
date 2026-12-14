@@ -135,6 +135,60 @@ fn sql_error(verb: ErrorVerb, error: impl std::fmt::Display) -> StorageError<Sha
     store_error(verb, format!("sqlite state store: {error}"))
 }
 
+/// Controlled transaction fault. Compiled only into the `fault-injection` build.
+#[cfg(feature = "fault-injection")]
+fn take_fault() -> Option<String> {
+    let directory = std::env::var_os("ROVQET_Q2_STORE_FAULT_DIR")?;
+    let node = std::env::var("ROVQET_Q2_STORE_NODE").unwrap_or_else(|_| "any".to_string());
+    let path = Path::new(&directory).join(format!("fault-{node}"));
+    let stage = std::fs::read_to_string(&path).ok()?.trim().to_string();
+    let _ = std::fs::remove_file(&path);
+    Some(stage)
+}
+
+#[cfg(not(feature = "fault-injection"))]
+fn take_fault() -> Option<String> {
+    None
+}
+
+/// Deterministic, parent-controlled kill point. The process writes a reached marker
+/// and waits until the parent kills it. The default build compiles this away.
+fn barrier(stage: &str) {
+    #[cfg(feature = "fault-injection")]
+    {
+        let Ok(directory) = std::env::var("ROVQET_Q2_STORE_BARRIER_DIR") else {
+            return;
+        };
+        let stage_file = Path::new(&directory).join("stage");
+        let requested = match std::fs::read_to_string(&stage_file) {
+            Ok(value) => value.trim().to_string(),
+            Err(_) => return,
+        };
+        if requested != stage {
+            return;
+        }
+        if let Ok(node) = std::env::var("ROVQET_Q2_STORE_NODE") {
+            if let Ok(target) = std::env::var("ROVQET_Q2_STORE_BARRIER_NODE") {
+                if node != target {
+                    return;
+                }
+            }
+        }
+        if std::fs::create_dir_all(&directory).is_err() {
+            return;
+        }
+        let marker = Path::new(&directory).join(format!("reached-{stage}"));
+        let _ = std::fs::write(&marker, b"reached\n");
+        loop {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+    }
+    #[cfg(not(feature = "fault-injection"))]
+    {
+        let _ = stage;
+    }
+}
+
 fn write_marker(path: &Path, marker: &Marker) -> Result<(), StorageError<ShardNodeId>> {
     let body = serde_json::to_vec(marker)
         .map_err(|error| store_error(ErrorVerb::Write, format!("marker encode: {error}")))?;
@@ -1293,9 +1347,24 @@ impl SqliteStore {
             logical_bytes: bytes as u64,
         };
         write_meta(&transaction, &meta)?;
+        let fault = take_fault();
+        if fault.as_deref() == Some("apply_before_commit") {
+            return Err(store_error(
+                ErrorVerb::Write,
+                "injected Q2 apply failure before commit",
+            ));
+        }
+        barrier("apply_before_commit");
         transaction
             .commit()
             .map_err(|error| sql_error(ErrorVerb::Write, error))?;
+        barrier("apply_after_commit");
+        if fault.as_deref() == Some("apply_after_commit") {
+            return Err(store_error(
+                ErrorVerb::Write,
+                "injected Q2 apply failure after commit (outcome uncertain)",
+            ));
+        }
         self.row_count = rows as u64;
         self.logical_bytes = bytes as u64;
         Ok(())
@@ -1429,10 +1498,25 @@ impl SqliteStore {
                 params![document, image, checksum.to_vec()],
             )
             .map_err(|error| sql_error(ErrorVerb::Write, error))?;
+        let fault = take_fault();
+        if fault.as_deref() == Some("install_before_commit") {
+            return Err(store_error(
+                ErrorVerb::Write,
+                "injected Q2 snapshot install failure before commit",
+            ));
+        }
+        barrier("install_before_commit");
         transaction.commit().map_err(|error| {
             self.failed = true;
             sql_error(ErrorVerb::Write, error)
         })?;
+        barrier("install_after_commit");
+        if fault.as_deref() == Some("install_after_commit") {
+            return Err(store_error(
+                ErrorVerb::Write,
+                "injected Q2 snapshot install failure after commit (outcome uncertain)",
+            ));
+        }
         self.row_count = rows as u64;
         self.logical_bytes = bytes as u64;
         Ok(())

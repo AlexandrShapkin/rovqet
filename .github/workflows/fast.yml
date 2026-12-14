@@ -120,6 +120,8 @@ jobs:
         run: cargo build -p rovqet-server -p rovqet-sdk --examples --bins --features fault-injection --locked
       - name: Q2 publication campaign and oracle
         run: python3 scripts/test_q2_publish.py
+      - name: Live Q2 state faults and Q0/Q1 continuity
+        run: python3 scripts/test_q2_state_faults.py
 
   q1-q2-wire:
     runs-on: ubuntu-latest

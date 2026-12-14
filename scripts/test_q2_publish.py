@@ -1094,7 +1094,11 @@ class Node:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
             text=True,
-            env=dict(os.environ, **self.harness.env),
+            env=dict(
+                os.environ,
+                ROVQET_Q2_STORE_NODE=str(self.number),
+                **self.harness.env,
+            ),
         )
         threading.Thread(target=self._read, daemon=True).start()
         self.harness.journal.append(
