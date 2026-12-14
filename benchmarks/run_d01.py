@@ -302,10 +302,13 @@ def metadata_fixture(profile, ports):
     }
 
 
-def diag_flags(args, suffix):
+def diag_flags(args, suffix, output=None):
     if args.diag_journal is None:
         return []
-    return ["--diag-journal", f"{args.diag_journal}-{suffix}"]
+    prefix = str(args.diag_journal)
+    if output is not None:
+        prefix = f"{prefix}-{Path(output).name}"
+    return ["--diag-journal", f"{prefix}-{suffix}"]
 
 
 def generator_command(profile, endpoint, seed, output, warmup_secs, steady_secs, drain_ms):
@@ -564,7 +567,7 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
                     str(args.broker), "--listen", f"127.0.0.1:{ports[node]['client']}",
                     "--max-connections", "1024", "--metrics-interval-ms", "250",
                     *q2_node_flags(profile, node, ports, q2_root / f"node{node}", metadata),
-                    *diag_flags(args, f"node{node}"),
+                    *diag_flags(args, f"node{node}", output),
                 ]
                 broker = Broker(f"node-{node}", command, env).start()
                 brokers[node] = broker
@@ -572,7 +575,7 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
             node1_extra = q2_node_flags(profile, 1, ports, q2_root / "node1", metadata)
             if lane_rate(profile, "q1") > 0:
                 node1_extra += q1_flags(profile, q1_dir)
-            node1_extra += diag_flags(args, "node1")
+            node1_extra += diag_flags(args, "node1", output)
             node1 = Broker("node-1", [
                 str(args.broker), "--listen", f"127.0.0.1:{ports[1]['client']}",
                 "--max-connections", "1024", "--metrics-interval-ms", "250", *node1_extra,
@@ -595,7 +598,7 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
             extra = []
             if lane_rate(profile, "q1") > 0:
                 extra += q1_flags(profile, q1_dir)
-            extra += diag_flags(args, "node1")
+            extra += diag_flags(args, "node1", output)
             idle_connections = int(profile.get("idle_connections", 0))
             max_connections = max(1024, idle_connections + 64) if idle_connections else 1024
             broker, endpoint = start_common_broker(
