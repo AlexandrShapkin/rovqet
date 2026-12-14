@@ -341,6 +341,8 @@ def parse_args():
     parser.add_argument("--sample-interval", type=float, default=0.1)
     parser.add_argument("--allow-noncanonical", action="store_true",
                         help="permit a reduced smoke profile; canonical evidence must not use this")
+    parser.add_argument("--run-name",
+                        help="optional exact run-directory name (for a seed-ordered campaign)")
     return parser.parse_args()
 
 
@@ -369,7 +371,8 @@ def main():
     for name in chosen:
         for index in range(args.repetitions):
             seed = args.seed + index
-            run_dir = args.output / f"{name}-r{index + 1}"
+            run_name = args.run_name if args.repetitions == 1 and args.run_name else f"{name}-r{index + 1}"
+            run_dir = args.output / run_name
             result = run_one(name, profiles[name], seed, run_dir, args.broker,
                              args.testkit, args.nats_server, args.backend,
                              args.timeout, args.sample_interval,
