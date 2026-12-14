@@ -2,7 +2,7 @@
 
 Status: **MEASURED (2026-12-14), all 18 runs COMPLETE, primary 10k comparison valid.**
 Methodology was committed before measurement in [`METHODOLOGY.md`](METHODOLOGY.md).
-Measured tracked source: `61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc`.
+Measured tracked source: `05898a76f67564437103f0244acf5abd9e6a2040`.
 The tracked tree was clean at that SHA; `working_tree_dirty` is true only because the
 pre-existing untracked `.serena/` and rev3 evidence were intentionally preserved and are
 not part of this campaign.
@@ -71,9 +71,9 @@ sessions**.
 
 | Seed | Rovqet peak RSS | NATS peak RSS | Rovqet retained | NATS retained | Rovqet FD max | NATS FD max |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 42 | 106.6 MiB | 483.6 MiB | 10,000 | 10,000 | 10,010 | 10,008 |
-| 43 | 105.5 MiB | 418.1 MiB | 10,000 | 10,000 | 10,010 | 10,008 |
-| 44 | 105.7 MiB | 476.8 MiB | 10,000 | 10,000 | 10,010 | 10,008 |
+| 42 | 106.6 MiB | 455.8 MiB | 10,000 | 10,000 | 10,010 | 10,008 |
+| 43 | 106.6 MiB | 470.0 MiB | 10,000 | 10,000 | 10,010 | 10,008 |
+| 44 | 105.8 MiB | 399.5 MiB | 10,000 | 10,000 | 10,010 | 10,008 |
 
 The peak RSS is the broker process only. Kernel socket memory is namespace-wide and is
 not added to broker RSS. The observed difference is a retained-idle-session cost
@@ -83,15 +83,15 @@ observation on this host and profile, not a capacity or production claim.
 
 | Size | Seed | Rovqet peak RSS | NATS peak RSS | Rovqet setup / drain | NATS setup / drain | Rovqet idle CPU | NATS idle CPU |
 | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: |
-| 1,000 | 42 | 15.8 MiB | 76.1 MiB | 0.19 s / 0.02 s | 2.38 s / 2.76 s | 0.0% | 9.1% |
-| 1,000 | 43 | 16.2 MiB | 74.0 MiB | 0.30 s / 0.02 s | 2.47 s / 2.77 s | 0.2% | 10.5% |
-| 1,000 | 44 | 16.3 MiB | 75.0 MiB | 0.23 s / 0.03 s | 2.47 s / 2.83 s | 0.0% | 9.4% |
-| 4,096 | 42 | 47.1 MiB | 216.8 MiB | 1.22 s / 0.08 s | 9.34 s / 11.26 s | 0.0% | 11.0% |
-| 4,096 | 43 | 46.7 MiB | 212.7 MiB | 0.69 s / 0.08 s | 8.66 s / 10.87 s | 0.0% | 10.4% |
-| 4,096 | 44 | 47.7 MiB | 205.1 MiB | 1.21 s / 0.07 s | 8.84 s / 11.00 s | 0.0% | 10.8% |
-| 10,000 | 42 | 106.6 MiB | 483.6 MiB | 2.13 s / 0.18 s | 19.30 s / 25.76 s | 0.0% | 12.6% |
-| 10,000 | 43 | 105.5 MiB | 418.1 MiB | 2.38 s / 0.19 s | 18.38 s / 26.06 s | 0.0% | 12.5% |
-| 10,000 | 44 | 105.7 MiB | 476.8 MiB | 2.07 s / 0.19 s | 17.91 s / 26.14 s | 0.0% | 12.7% |
+| 1,000 | 42 | 15.9 MiB | 72.9 MiB | 1.00 s / 0.02 s | 2.48 s / 2.85 s | 0.2% | 9.9% |
+| 1,000 | 43 | 16.0 MiB | 73.5 MiB | 0.55 s / 0.02 s | 2.51 s / 2.82 s | 0.0% | 9.3% |
+| 1,000 | 44 | 16.2 MiB | 76.0 MiB | 0.53 s / 0.02 s | 2.39 s / 2.79 s | 0.0% | 9.8% |
+| 4,096 | 42 | 46.3 MiB | 209.4 MiB | 0.73 s / 0.07 s | 9.49 s / 11.22 s | 0.2% | 9.5% |
+| 4,096 | 43 | 46.3 MiB | 231.0 MiB | 0.68 s / 0.07 s | 8.40 s / 11.27 s | 0.0% | 10.5% |
+| 4,096 | 44 | 47.3 MiB | 203.9 MiB | 0.66 s / 0.07 s | 8.96 s / 11.02 s | 0.0% | 10.9% |
+| 10,000 | 42 | 106.6 MiB | 455.8 MiB | 1.62 s / 0.20 s | 19.21 s / 26.06 s | 0.0% | 13.6% |
+| 10,000 | 43 | 106.6 MiB | 470.0 MiB | 1.62 s / 0.21 s | 18.29 s / 25.77 s | 0.0% | 12.6% |
+| 10,000 | 44 | 105.8 MiB | 399.5 MiB | 1.67 s / 0.19 s | 16.64 s / 26.63 s | 0.0% | 11.5% |
 
 Idle CPU is broker CPU during the 5 s hold; 100% means one logical core. Rovqet's idle
 CPU is at or below the 10 ms tick resolution in these runs (reported as measured 0.0%,
@@ -100,16 +100,17 @@ includes the official client's connection tasks and close protocol, which are ma
 slower than Rovqet's development handshake.
 
 Namespace-scoped loopback counters at 10,000 sessions were 8.8–8.9 MB RX/TX for Rovqet
-and 121.6–129.0 MB for NATS. These are `/proc/net/dev` namespace observations that may
+and 119.7–131.9 MB for NATS. These are `/proc/net/dev` namespace observations that may
 contain unrelated traffic; they are not broker-exclusive measurements. The broker
 process reported zero disk read/write bytes in the idle window.
 
 ## Host safety
 
-- Total memory recorded at the first run: 30.3 GiB; available: 19.6 GiB.
+- Total memory recorded at the first run: 30.3 GiB; available: 19.54 GiB; load average
+  0.20/0.20/0.45 (1/5/15 min).
 - The conservative 10,000-session envelope is 13,803,520,000 bytes
   (1,380,352 bytes/session). It remained below 75% of available memory
-  (14.67 GiB), so the predeclared safety rule authorized the 10k runs.
+  (14.66 GiB), so the predeclared safety rule authorized the 10k runs.
 - FD soft/hard limit: 524,288; `fs.file-max`: 9,223,372,036,854,775,807; ephemeral port
   range: 32768–60999; `somaxconn`: 4096.
 - The broker process actually reached about 106 MiB RSS at 10,000 sessions and

@@ -1,6 +1,6 @@
 {
   "schema": "rovqet-high-density-idle-checker-v1",
-  "source_git_sha": "61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc",
+  "source_git_sha": "05898a76f67564437103f0244acf5abd9e6a2040",
   "per_run": [
     {
       "directory": "nats-1000/H-idle-1000-r1",
@@ -261,63 +261,63 @@
       "seed": 42,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 63197184
+      "rss_delta_bytes": 59711488
     },
     {
       "size": 1000,
       "seed": 43,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 60596224
+      "rss_delta_bytes": 60243968
     },
     {
       "size": 1000,
       "seed": 44,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 61501440
+      "rss_delta_bytes": 62664704
     },
     {
       "size": 4096,
       "seed": 42,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 177938432
+      "rss_delta_bytes": 171048960
     },
     {
       "size": 4096,
       "seed": 43,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 174002176
+      "rss_delta_bytes": 193662976
     },
     {
       "size": 4096,
       "seed": 44,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 165003264
+      "rss_delta_bytes": 164225024
     },
     {
       "size": 10000,
       "seed": 42,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 395337728
+      "rss_delta_bytes": 366202880
     },
     {
       "size": 10000,
       "seed": 43,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 327843840
+      "rss_delta_bytes": 381063168
     },
     {
       "size": 10000,
       "seed": 44,
       "valid": true,
       "lower_rss": "rovqet",
-      "rss_delta_bytes": 389140480
+      "rss_delta_bytes": 308011008
     }
   ],
   "primary": {
@@ -335,16 +335,16 @@
           "seed": 42,
           "status": "COMPLETE",
           "status_reason": null,
-          "source_git_sha": "61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc",
+          "source_git_sha": "05898a76f67564437103f0244acf5abd9e6a2040",
           "working_tree_dirty": true,
-          "peak_broker_rss_bytes": 111738880,
+          "peak_broker_rss_bytes": 111751168,
           "broker_fd_max": 10010,
-          "broker_cpu_seconds": 1.68,
-          "sampler_max_gap_secs": 0.171712074,
+          "broker_cpu_seconds": 1.38,
+          "sampler_max_gap_secs": 0.171157373,
           "sampler_valid": true,
-          "setup_secs": 2.126267422,
+          "setup_secs": 1.6180235139999999,
           "hold_secs": 5.0,
-          "drain_secs": 0.183131053,
+          "drain_secs": 0.196377824,
           "established": 10000,
           "authenticated": 10000,
           "identity_distinct": 1,
@@ -355,17 +355,17 @@
           "setup_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 60.426634818763304,
-            "broker_rss_max": 103874560,
+            "broker_cpu_percent": 60.40280799325917,
+            "broker_rss_max": 101335040,
             "generator_status": "AVAILABLE"
           },
           "idle_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
             "broker_cpu_percent": 0.0,
-            "broker_rss_max": 109117440,
-            "generator_cpu_percent": 0.20567229724704078,
-            "generator_rss_max": 15282176
+            "broker_rss_max": 109068288,
+            "generator_cpu_percent": 0.6045609105261892,
+            "generator_rss_max": 15302656
           },
           "kernel": {
             "broker_sockets_min": 10000,
@@ -388,16 +388,16 @@
           "seed": 42,
           "status": "COMPLETE",
           "status_reason": null,
-          "source_git_sha": "61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc",
+          "source_git_sha": "05898a76f67564437103f0244acf5abd9e6a2040",
           "working_tree_dirty": true,
-          "peak_broker_rss_bytes": 507076608,
+          "peak_broker_rss_bytes": 477954048,
           "broker_fd_max": 10008,
-          "broker_cpu_seconds": 18.2,
-          "sampler_max_gap_secs": 0.209720184,
+          "broker_cpu_seconds": 18.61,
+          "sampler_max_gap_secs": 0.206083167,
           "sampler_valid": true,
-          "setup_secs": 19.300792813,
+          "setup_secs": 19.210795405,
           "hold_secs": 5.0,
-          "drain_secs": 25.759805969,
+          "drain_secs": 26.055004349,
           "established": 10000,
           "authenticated": 10000,
           "identity_distinct": 10000,
@@ -408,17 +408,17 @@
           "setup_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 54.629786911015266,
-            "broker_rss_max": 376627200,
+            "broker_cpu_percent": 53.60118977677365,
+            "broker_rss_max": 372695040,
             "generator_status": "AVAILABLE"
           },
           "idle_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 12.643203170761469,
-            "broker_rss_max": 456712192,
-            "generator_cpu_percent": 2.279921883252077,
-            "generator_rss_max": 230371328
+            "broker_cpu_percent": 13.598682602815563,
+            "broker_rss_max": 451469312,
+            "generator_cpu_percent": 2.2664471004692666,
+            "generator_rss_max": 231022592
           },
           "kernel": {
             "broker_sockets_min": 10000,
@@ -434,7 +434,7 @@
           }
         },
         "valid": true,
-        "rss_delta_bytes": 395337728,
+        "rss_delta_bytes": 366202880,
         "lower_rss": "rovqet"
       },
       {
@@ -449,16 +449,16 @@
           "seed": 43,
           "status": "COMPLETE",
           "status_reason": null,
-          "source_git_sha": "61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc",
+          "source_git_sha": "05898a76f67564437103f0244acf5abd9e6a2040",
           "working_tree_dirty": true,
-          "peak_broker_rss_bytes": 110575616,
+          "peak_broker_rss_bytes": 111800320,
           "broker_fd_max": 10010,
-          "broker_cpu_seconds": 1.83,
-          "sampler_max_gap_secs": 0.172021358,
+          "broker_cpu_seconds": 1.4,
+          "sampler_max_gap_secs": 0.171550074,
           "sampler_valid": true,
-          "setup_secs": 2.3837622769999998,
+          "setup_secs": 1.622400791,
           "hold_secs": 5.0,
-          "drain_secs": 0.187457326,
+          "drain_secs": 0.207998544,
           "established": 10000,
           "authenticated": 10000,
           "identity_distinct": 1,
@@ -469,17 +469,17 @@
           "setup_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 60.449167334976245,
-            "broker_rss_max": 108003328,
+            "broker_cpu_percent": 60.480801703732226,
+            "broker_rss_max": 100921344,
             "generator_status": "AVAILABLE"
           },
           "idle_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
             "broker_cpu_percent": 0.0,
-            "broker_rss_max": 108920832,
-            "generator_cpu_percent": 0.20743200290578734,
-            "generator_rss_max": 15273984
+            "broker_rss_max": 108916736,
+            "generator_cpu_percent": 0.8045191349085719,
+            "generator_rss_max": 15187968
           },
           "kernel": {
             "broker_sockets_min": 10000,
@@ -502,16 +502,16 @@
           "seed": 43,
           "status": "COMPLETE",
           "status_reason": null,
-          "source_git_sha": "61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc",
+          "source_git_sha": "05898a76f67564437103f0244acf5abd9e6a2040",
           "working_tree_dirty": true,
-          "peak_broker_rss_bytes": 438419456,
+          "peak_broker_rss_bytes": 492863488,
           "broker_fd_max": 10008,
-          "broker_cpu_seconds": 17.33,
-          "sampler_max_gap_secs": 0.246506314,
+          "broker_cpu_seconds": 16.71,
+          "sampler_max_gap_secs": 0.181573279,
           "sampler_valid": true,
-          "setup_secs": 18.383936846,
+          "setup_secs": 18.293860264,
           "hold_secs": 5.0,
-          "drain_secs": 26.058713979,
+          "drain_secs": 25.770930016,
           "established": 10000,
           "authenticated": 10000,
           "identity_distinct": 10000,
@@ -522,17 +522,17 @@
           "setup_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 50.73757689798854,
-            "broker_rss_max": 398577664,
+            "broker_cpu_percent": 50.113892357898244,
+            "broker_rss_max": 394059776,
             "generator_status": "AVAILABLE"
           },
           "idle_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 12.458188959704392,
-            "broker_rss_max": 438419456,
-            "generator_cpu_percent": 2.0423260589679457,
-            "generator_rss_max": 231108608
+            "broker_cpu_percent": 12.64850958165546,
+            "broker_rss_max": 452386816,
+            "generator_cpu_percent": 2.4092399203153314,
+            "generator_rss_max": 230219776
           },
           "kernel": {
             "broker_sockets_min": 10000,
@@ -548,7 +548,7 @@
           }
         },
         "valid": true,
-        "rss_delta_bytes": 327843840,
+        "rss_delta_bytes": 381063168,
         "lower_rss": "rovqet"
       },
       {
@@ -563,16 +563,16 @@
           "seed": 44,
           "status": "COMPLETE",
           "status_reason": null,
-          "source_git_sha": "61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc",
+          "source_git_sha": "05898a76f67564437103f0244acf5abd9e6a2040",
           "working_tree_dirty": true,
-          "peak_broker_rss_bytes": 110825472,
+          "peak_broker_rss_bytes": 110931968,
           "broker_fd_max": 10010,
-          "broker_cpu_seconds": 1.52,
-          "sampler_max_gap_secs": 0.179348872,
+          "broker_cpu_seconds": 1.42,
+          "sampler_max_gap_secs": 0.179574467,
           "sampler_valid": true,
-          "setup_secs": 2.066902854,
+          "setup_secs": 1.6745414840000001,
           "hold_secs": 5.0,
-          "drain_secs": 0.194372703,
+          "drain_secs": 0.193273406,
           "established": 10000,
           "authenticated": 10000,
           "identity_distinct": 1,
@@ -583,17 +583,17 @@
           "setup_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 60.66402985882773,
-            "broker_rss_max": 108728320,
+            "broker_cpu_percent": 60.7490446512862,
+            "broker_rss_max": 103673856,
             "generator_status": "AVAILABLE"
           },
           "idle_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
             "broker_cpu_percent": 0.0,
-            "broker_rss_max": 108990464,
-            "generator_cpu_percent": 0.4113197399578118,
-            "generator_rss_max": 15437824
+            "broker_rss_max": 109047808,
+            "generator_cpu_percent": 0.0,
+            "generator_rss_max": 15196160
           },
           "kernel": {
             "broker_sockets_min": 10000,
@@ -616,16 +616,16 @@
           "seed": 44,
           "status": "COMPLETE",
           "status_reason": null,
-          "source_git_sha": "61b85ad0bde39b62d1e1c19e2f2ab187a4116cfc",
+          "source_git_sha": "05898a76f67564437103f0244acf5abd9e6a2040",
           "working_tree_dirty": true,
-          "peak_broker_rss_bytes": 499965952,
+          "peak_broker_rss_bytes": 418942976,
           "broker_fd_max": 10008,
-          "broker_cpu_seconds": 16.24,
-          "sampler_max_gap_secs": 0.227831096,
+          "broker_cpu_seconds": 15.17,
+          "sampler_max_gap_secs": 0.276076503,
           "sampler_valid": true,
-          "setup_secs": 17.906947304,
+          "setup_secs": 16.644160093,
           "hold_secs": 5.0,
-          "drain_secs": 26.135374105,
+          "drain_secs": 26.625713632,
           "established": 10000,
           "authenticated": 10000,
           "identity_distinct": 10000,
@@ -636,17 +636,17 @@
           "setup_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 48.24330711340178,
-            "broker_rss_max": 371646464,
+            "broker_cpu_percent": 42.34994203757181,
+            "broker_rss_max": 397791232,
             "generator_status": "AVAILABLE"
           },
           "idle_phase": {
             "broker_status": "AVAILABLE",
             "broker_valid": true,
-            "broker_cpu_percent": 12.657510596797065,
-            "broker_rss_max": 458940416,
-            "generator_cpu_percent": 2.611867266005738,
-            "generator_rss_max": 230404096
+            "broker_cpu_percent": 11.51726751640077,
+            "broker_rss_max": 418942976,
+            "generator_cpu_percent": 1.818515923642241,
+            "generator_rss_max": 230379520
           },
           "kernel": {
             "broker_sockets_min": 10000,
@@ -662,7 +662,7 @@
           }
         },
         "valid": true,
-        "rss_delta_bytes": 389140480,
+        "rss_delta_bytes": 308011008,
         "lower_rss": "rovqet"
       }
     ],
