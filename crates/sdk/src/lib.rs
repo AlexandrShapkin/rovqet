@@ -430,7 +430,9 @@ impl Client {
                 .map_err(|_| ClientError::Protocol("invalid principal identity"))?,
         );
         if client.principal == 0 {
-            return Err(ClientError::Protocol("server issued an empty principal identity"));
+            return Err(ClientError::Protocol(
+                "server issued an empty principal identity",
+            ));
         }
         Ok(client)
     }

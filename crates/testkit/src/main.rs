@@ -251,10 +251,16 @@ impl BenchmarkClient {
     fn authenticated_identity(&self) -> (Option<String>, Option<bool>) {
         match self {
             Self::Rovqet(client) => (Some(format!("principal:{}", client.principal())), None),
-            Self::Nats { client, .. } => client.as_ref().map(|client| {
-                let info = client.server_info();
-                (Some(format!("client_id:{}", info.client_id)), Some(info.auth_required))
-            }).unwrap_or((None, None)),
+            Self::Nats { client, .. } => client
+                .as_ref()
+                .map(|client| {
+                    let info = client.server_info();
+                    (
+                        Some(format!("client_id:{}", info.client_id)),
+                        Some(info.auth_required),
+                    )
+                })
+                .unwrap_or((None, None)),
         }
     }
     fn retained(&self) -> bool {
@@ -532,7 +538,10 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
         let established = clients.len();
         let setup_secs = setup.elapsed().as_secs_f64();
         let retained_now = |clients: &[(usize, BenchmarkClient)]| {
-            clients.iter().filter(|(_, client)| client.retained()).count()
+            clients
+                .iter()
+                .filter(|(_, client)| client.retained())
+                .count()
         };
         let mut identities = std::collections::HashSet::new();
         let mut auth_required = std::collections::HashSet::new();
@@ -914,10 +923,17 @@ async fn run() -> Result<bool, String> {
             && number("min_retained_connections") == Some(requested as u64)
             && number("end_retained_connections") == Some(requested as u64)
             && number("retained_hold_samples").is_some_and(|samples| samples >= 2)
-            && serialized.get("authenticated").and_then(|value| value.as_u64())
+            && serialized
+                .get("authenticated")
+                .and_then(|value| value.as_u64())
                 == Some(requested as u64)
             && match config.backend.as_str() {
-                "nats" => measurement.get("auth_required").and_then(|value| value.as_bool()) == Some(true),
+                "nats" => {
+                    measurement
+                        .get("auth_required")
+                        .and_then(|value| value.as_bool())
+                        == Some(true)
+                }
                 _ => number("identity_distinct") == Some(1),
             }
     });
@@ -1012,7 +1028,11 @@ async fn run() -> Result<bool, String> {
             false,
         ))
     };
-    let valid = valid && validity.get("valid").and_then(|value| value.as_bool()).unwrap_or(false);
+    let valid = valid
+        && validity
+            .get("valid")
+            .and_then(|value| value.as_bool())
+            .unwrap_or(false);
     let rate = |key: &str, seconds: &str| {
         measurement
             .get(seconds)
