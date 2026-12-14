@@ -853,9 +853,11 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
             startup = (output / "broker.stderr").read_text()
             monitor = re.search(r"Starting http monitor on (127\.0\.0\.1:\d+)", startup)
             if monitor is None:
-                raise RuntimeError("NATS monitoring listener was not announced")
-            metadata["nats_monitor_endpoint"] = monitor.group(1)
-            socket_sampler.monitor_url = f"http://{monitor.group(1)}/connz?auth=1&subs=0&limit=20000"
+                metadata["nats_monitor_status"] = "UNAVAILABLE: no http monitor in this config"
+            else:
+                metadata["nats_monitor_endpoint"] = monitor.group(1)
+                socket_sampler.monitor_url = (
+                    f"http://{monitor.group(1)}/connz?auth=1&subs=0&limit=20000")
         socket_sampler.started = time.monotonic_ns()
         socket_sampler.start()
         # Drain stderr concurrently to avoid blocking the broker on metric evidence.

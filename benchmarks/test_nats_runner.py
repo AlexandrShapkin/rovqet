@@ -110,6 +110,22 @@ while True: time.sleep(0.1)
             self.assertIn("--backend", result["generator_command"])
             self.assertTrue((root / "run/resources.jsonl").is_file())
 
+    def test_nats_without_monitoring_config_does_not_require_connz(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            server = executable(root / "server", '''import signal,sys,time
+if "--version" in sys.argv:
+ print("nats-server: v2.11.10");sys.exit(0)
+signal.signal(signal.SIGINT, lambda *args: sys.exit(0))
+print("[1] [INF] Listening for client connections on 127.0.0.1:12345",file=sys.stderr,flush=True)
+while True: time.sleep(0.1)
+''')
+            generator = executable(root / "generator", "pass\n")
+            result = RUNNER.one_run("fixture", {}, 42, root / "run", server, generator, backend="nats")
+            self.assertEqual(result["status"], "INVALID")
+            self.assertEqual(result["summary_error"], "missing generator summary")
+            self.assertIn("UNAVAILABLE", result["nats_monitor_status"])
+
     def test_missing_malformed_and_resource_artifacts_are_invalid(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
