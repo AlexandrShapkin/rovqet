@@ -299,6 +299,26 @@ were received. Its partial recorded offer/delivery counts cannot represent the
 complete workload. The runner preserves this failure, and replay rejects it.
 
 
+## Sparse-activity exactly-10,000-session comparison
+
+The predeclared packet is in
+[evidence/sparse-activity-nats-comparison/METHODOLOGY.md](evidence/sparse-activity-nats-comparison/METHODOLOGY.md)
+with [sparse-activity-profiles.json](sparse-activity-profiles.json). A run uses one
+broker process plus an independent idle-session generator and, for B/C, an independent
+active Q0 generator:
+
+```sh
+python3 benchmarks/run_sparse.py --profiles S-A-idle-10000 \
+  --backend rovqet --output benchmarks/results/sparse-activity-nats-comparison/...
+python3 benchmarks/reconcile_sparse.py --bundle
+```
+
+`run_sparse.py` records raw journals and process samples; `reconcile_sparse.py`
+independently re-parses the journals, verifies exact identities/digests and retention,
+binds samples to the measured offer window, and writes the evidence summary/graphs.
+Keep Rovqet `ADMITTED` separate from NATS `PublishedUnconfirmed`; this is loopback
+exploratory work, not TLS, production or general-capacity evidence.
+
 ## Post-MVP performance diagnostics
 
 The bounded post-MVP research package is predeclared in

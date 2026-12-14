@@ -81,14 +81,25 @@ overwritten. The active generator is started only after the idle generator has e
 
 - **A:** the idle generator's `hold_start` event through its `hold_end` event. The span
   must be at least 60 s.
-- **B/C:** the first measured offer through the last measured ACK/delivery event for a
-  measured offer. Warm-up offers and their copies are excluded. The final empty drain is
-  excluded; a measured copy that arrives during the bounded drain is still part of
-  measured work.
+- **B/C measured offer window:** the first measured offer through the last measured
+  offer (60 s at 100/s). Warm-up offers and their copies are excluded. This window is
+  used for retention, steady broker/generator RSS/CPU/FD and broker socket/`/connz`
+  samples. A measured copy that arrives after the last offer during bounded drain is
+  still counted as measured work and contributes to latency distributions, but it does
+  not extend the steady resource window.
+- **B/C completion window:** first measured offer through the last measured ACK/delivery
+  for a measured offer, used only for delivery completeness and receipt latency. It is
+  not used for steady resource/socket metrics.
+
+The active generator closes publisher connections immediately after its last publication.
+To keep that close transition out of the steady socket/resource window, B/C resource and
+socket samples stop 250 ms before the last measured offer. Retention samples cover the
+full measured offer window, including the end sample. This 250 ms close guard was added
+in a pre-measurement amendment; no canonical run had been taken when it was committed.
 
 This interval is used independently for retention samples, broker/generator resource
-samples and broker socket/`/connz` samples. Startup, warm-up and post-measurement drain
-are not mixed into the steady metrics.
+samples and broker socket/`/connz` samples. Startup, warm-up, publisher settlement and
+post-measurement drain are not mixed into the steady metrics.
 
 Both generator processes record one monotonic origin and an epoch-ns origin. The
 reconciler maps each event to epoch time as `origin_unix_ns + at_ns`; each resource/socket

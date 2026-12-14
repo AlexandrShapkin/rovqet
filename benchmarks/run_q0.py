@@ -286,6 +286,7 @@ class ResourceSampler:
                 count = 0
                 while True:
                     record = {"time_mono_ns": time.monotonic_ns() - self.started,
+                              "time_unix_ns": time.time_ns(),
                               "network": network_sample()}
                     with self.process_lock:
                         processes = list(self.processes.items())
@@ -334,7 +335,8 @@ class SocketSampler:
         try:
             with self.path.open("x", buffering=64 * 1024) as output:
                 while True:
-                    record = {"time_mono_ns": time.monotonic_ns() - self.started}
+                    record = {"time_mono_ns": time.monotonic_ns() - self.started,
+                              "time_unix_ns": time.time_ns()}
                     if self.broker_pid is not None and self.broker_port is not None:
                         record["broker_sockets"] = broker_socket_sample(self.broker_pid, self.broker_port)
                     if self.monitor_url is not None:
@@ -351,7 +353,7 @@ def summarize_resources(path, interval=0.1):
     records = [json.loads(line) for line in path.read_text().splitlines()]
     summary = {}
     discovered = {key for record in records for key in record
-                  if key not in ("time_mono_ns", "network")}
+                  if key not in ("time_mono_ns", "time_unix_ns", "network")}
     kinds = ["broker", "generator"] + sorted(discovered - {"broker", "generator"})
     for kind in kinds:
         samples = [(r["time_mono_ns"], r[kind]) for r in records

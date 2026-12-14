@@ -12,7 +12,7 @@ use std::{
         Arc,
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tokio::{
     sync::{mpsc, watch},
@@ -133,8 +133,8 @@ impl Config {
         if !values.is_empty() {
             return Err(format!("unknown flags: {:?}", values.keys()));
         }
-        if !c.duration_secs.is_finite() || c.duration_secs <= 0.0 || c.duration_secs > 60.0 {
-            return Err("duration must be finite, positive and <=60s".into());
+        if !c.duration_secs.is_finite() || c.duration_secs <= 0.0 || c.duration_secs > 120.0 {
+            return Err("duration must be finite, positive and <=120s".into());
         }
         if explicit_duration && !explicit_messages && c.idle_connections == 0 {
             if c.rate == 0 {
@@ -849,6 +849,10 @@ async fn run() -> Result<bool, String> {
         config.check_order,
     )?;
     let origin = Instant::now();
+    let origin_unix_ns = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|value| value.as_nanos().min(u64::MAX as u128) as u64)
+        .unwrap_or(0);
     let events = Events {
         tx,
         failed: failed.clone(),
@@ -1049,7 +1053,7 @@ async fn run() -> Result<bool, String> {
         "active_admitted_per_sec":active_measured_secs.filter(|s|*s>0.0).map(|s|count("admitted")/s),
         "active_window":"first measured offer through last measured offer/ACK/delivery, excludes empty final drain; counters still include every rejected/client-dropped/unknown outcome","delivery_rate_window":"measurement start through settlement and configured final drain; includes waiting for missing work",
         "unique_deliveries_per_sec":rate("unique_delivered","delivery_observation_secs")});
-    let result = json!({"instrumentation":instrumentation,"config":config,"oracle":summary,"measurement":measurement,"throughput":throughput,"validity":validity,"valid":valid,
+    let result = json!({"origin_unix_ns":origin_unix_ns,"instrumentation":instrumentation,"config":config,"oracle":summary,"measurement":measurement,"throughput":throughput,"validity":validity,"valid":valid,
         "event_queue_overflow":failed.load(Ordering::Relaxed),"error_events_or_invalid_records":errors.load(Ordering::Relaxed),
         "publication_semantics":if config.backend == "nats" {"NATS Core publish returns local client enqueue, recorded published_unconfirmed. No per-publication admission ACK. Setup/settlement uses an independent temporary-subject echo barrier, not per-publication admission or recipient receipt. Control echoes are outside workload events; server aggregate counters include them. ack_latency is empty. unconfirmed_unreceived is not definite broker loss. Client subscriber queue64 drops without Rovqet flow credits; Core has no TTL."} else {"Rovqet ADMITTED is volatile bounded broker admission; no durability or recipient receipt guarantee."},
         "elapsed_secs":origin.elapsed().as_secs_f64(),"status":if valid{"COMPLETE"}else{"INVALID"},
@@ -1102,6 +1106,7 @@ mod tests {
             "--subscribers 5000",
             "--rate 0 --duration-secs1",
             "--duration-secs NaN",
+            "--duration-secs 121",
             "--queue-capacity 0",
             "--messages 0",
             "--unknown 1",
@@ -1110,6 +1115,12 @@ mod tests {
             assert!(Config::parse(args(s)).is_err(), "{s}");
         }
     }
+    #[test]
+    fn long_idle_hold_is_bounded_and_accepted() {
+        let c = Config::parse(args("--idle-connections 10 --duration-secs 90")).unwrap();
+        assert_eq!(c.duration_secs, 90.0);
+    }
+
     #[test]
     fn duration_and_warmup_are_reproducible() {
         let c = Config::parse(args(
