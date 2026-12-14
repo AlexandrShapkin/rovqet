@@ -297,3 +297,15 @@ python3 benchmarks/compare_q0.py --rovqet benchmarks/results/new-rovqet \
 A result with event-evidence overflow is INVALID even if some subscriber copies
 were received. Its partial recorded offer/delivery counts cannot represent the
 complete workload. The runner preserves this failure, and replay rejects it.
+
+
+## Post-MVP performance diagnostics
+
+The bounded post-MVP research package is predeclared in
+[POST-MVP-PERFORMANCE-PLAN.md](POST-MVP-PERFORMANCE-PLAN.md). Its canonical evidence
+report is
+[evidence/post-mvp-performance-2026-12-14/REPORT.md](evidence/post-mvp-performance-2026-12-14/REPORT.md),
+with compact observations, hash-indexed raw inputs (stores excluded) and observation-
+derived graphs. It records the Q1 whole-log sync boundary, E3 publisher-count A/B,
+E2/E4 segment-count contrast, E6 25 s isolated/mixed tails, and E5 N1-fanout. The
+historical D-03 verdict is unchanged; no optimization was selected or implemented.

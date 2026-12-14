@@ -1,0 +1,3410 @@
+{
+  "schema": "rovqet-post-mvp-performance-observations-v1",
+  "source": {
+    "head": "8581de3f1fabb2a86f707f656e0deff1b3970ae2",
+    "status": "?? .serena/ only",
+    "binary_hashes": {
+      "rovqet": "aea375a41a48b109487516f62a2f94fd93df08cb69ed53290e2c9e61bccbad67",
+      "d01": "609c093cc6a32deb58661988cd20c8aebc68090f4865bfa5051f831e62c1fc3c",
+      "d02": "6fa184d4ff0ef7eda7c84acea47b52cf3a3777cc2185e19c581778a5c60dd11b",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+      "segment_profile": "598b7002208c23abd0f20d711b6505be55cf992a9895aa127989228327981a16"
+    }
+  },
+  "e3": {
+    "E3-A-r1": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 1500,
+          "offer_sent": {
+            "n": 1500,
+            "p50": 10632,
+            "p95": 29741,
+            "p99": 117065,
+            "p999": 858645,
+            "max": 2375234
+          },
+          "sent_ack": {
+            "n": 1500,
+            "p50": 248563,
+            "p95": 943760,
+            "p99": 2066514,
+            "p999": 4766006,
+            "max": 4992021
+          },
+          "offer_ack": {
+            "n": 1500,
+            "p50": 260428,
+            "p95": 999178,
+            "p99": 2226711,
+            "p999": 4792161,
+            "max": 5015716
+          },
+          "offer_delivery": {
+            "n": 3000,
+            "p50": 317951,
+            "p95": 1171904,
+            "p99": 2465123,
+            "p999": 5083517,
+            "max": 6399734
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 5715,
+            "p95": 28647,
+            "p99": 79348,
+            "p999": 317716,
+            "max": 317716
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 5278336,
+            "p95": 9895089,
+            "p99": 16245275,
+            "p999": 20430662,
+            "max": 20430662
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 5281503,
+            "p95": 9910322,
+            "p99": 16252763,
+            "p999": 20434851,
+            "max": 20434851
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 5369040,
+            "p95": 9828552,
+            "p99": 18280087,
+            "p999": 20755328,
+            "max": 20755328
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 5297,
+            "p95": 63497,
+            "p99": 138376,
+            "p999": 138376,
+            "max": 138376
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 12562467,
+            "p95": 20092019,
+            "p99": 21976769,
+            "p999": 21976769,
+            "max": 21976769
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 12564885,
+            "p95": 20100976,
+            "p99": 22005966,
+            "p999": 22005966,
+            "max": 22005966
+          },
+          "offer_delivery": {
+            "n": 30,
+            "p50": 15118277,
+            "p95": 24846461,
+            "p99": 27293787,
+            "p999": 27293787,
+            "max": 27293787
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "generator_stderr": "",
+      "profile": "E3-A"
+    },
+    "E3-A-r2": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 1500,
+          "offer_sent": {
+            "n": 1500,
+            "p50": 21839,
+            "p95": 38407,
+            "p99": 114185,
+            "p999": 406099,
+            "max": 411058
+          },
+          "sent_ack": {
+            "n": 1500,
+            "p50": 523791,
+            "p95": 1094405,
+            "p99": 2824412,
+            "p999": 5323707,
+            "max": 6308724
+          },
+          "offer_ack": {
+            "n": 1500,
+            "p50": 551526,
+            "p95": 1113706,
+            "p99": 2847548,
+            "p999": 5345972,
+            "max": 6335349
+          },
+          "offer_delivery": {
+            "n": 3000,
+            "p50": 717960,
+            "p95": 1491833,
+            "p99": 3502688,
+            "p999": 6290785,
+            "max": 6823385
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 16047,
+            "p95": 34385,
+            "p99": 91690,
+            "p999": 96616,
+            "max": 96616
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 6490349,
+            "p95": 9764391,
+            "p99": 11844406,
+            "p999": 12943777,
+            "max": 12943777
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 6508435,
+            "p95": 9780629,
+            "p99": 11852580,
+            "p999": 12960254,
+            "max": 12960254
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 6631211,
+            "p95": 9951532,
+            "p99": 11742806,
+            "p999": 13579073,
+            "max": 13579073
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 15765,
+            "p95": 45192,
+            "p99": 66346,
+            "p999": 66346,
+            "max": 66346
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 17846850,
+            "p95": 20226254,
+            "p99": 22296500,
+            "p999": 22296500,
+            "max": 22296500
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 17860224,
+            "p95": 20251897,
+            "p99": 22312265,
+            "p999": 22312265,
+            "max": 22312265
+          },
+          "offer_delivery": {
+            "n": 30,
+            "p50": 21202417,
+            "p95": 25172338,
+            "p99": 25970995,
+            "p999": 25970995,
+            "max": 25970995
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "generator_stderr": "",
+      "profile": "E3-A"
+    },
+    "E3-A-r3": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 1500,
+          "offer_sent": {
+            "n": 1500,
+            "p50": 22768,
+            "p95": 40380,
+            "p99": 223353,
+            "p999": 5945458,
+            "max": 8653114
+          },
+          "sent_ack": {
+            "n": 1500,
+            "p50": 536143,
+            "p95": 1160624,
+            "p99": 3568867,
+            "p999": 13808900,
+            "max": 16614404
+          },
+          "offer_ack": {
+            "n": 1500,
+            "p50": 559832,
+            "p95": 1233761,
+            "p99": 3739978,
+            "p999": 13825330,
+            "max": 16637848
+          },
+          "offer_delivery": {
+            "n": 3000,
+            "p50": 710156,
+            "p95": 1497703,
+            "p99": 5133696,
+            "p999": 14668428,
+            "max": 18989716
+          },
+          "blocked": {
+            "count_gt_1ms": 6,
+            "p99_send_delay": 8653114,
+            "max_send_delay": 8653114
+          }
+        },
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 778845019,
+            "p95": 1589414796,
+            "p99": 1663509545,
+            "p999": 1675559882,
+            "max": 1675559882
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 66355897,
+            "p95": 96704372,
+            "p99": 103866219,
+            "p999": 103900548,
+            "max": 103900548
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 844287818,
+            "p95": 1693281015,
+            "p99": 1746908625,
+            "p999": 1759866391,
+            "max": 1759866391
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 1922782363,
+            "p95": 2909481802,
+            "p99": 2994840078,
+            "p999": 3009071600,
+            "max": 3009071600
+          },
+          "blocked": {
+            "count_gt_1ms": 172,
+            "p99_send_delay": 2070835647,
+            "max_send_delay": 2073855813
+          }
+        },
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 26562209,
+            "p95": 1273622874,
+            "p99": 1372557331,
+            "p999": 1372557331,
+            "max": 1372557331
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 32665989,
+            "p95": 45747321,
+            "p99": 52024938,
+            "p999": 52024938,
+            "max": 52024938
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 64679745,
+            "p95": 1311913067,
+            "p99": 1411848113,
+            "p999": 1411848113,
+            "max": 1411848113
+          },
+          "offer_delivery": {
+            "n": 30,
+            "p50": 522465663,
+            "p95": 1599365348,
+            "p99": 1649438743,
+            "p999": 1649438743,
+            "max": 1649438743
+          },
+          "blocked": {
+            "count_gt_1ms": 22,
+            "p99_send_delay": 1572585155,
+            "max_send_delay": 1572585155
+          }
+        }
+      },
+      "generator_stderr": "",
+      "profile": "E3-A"
+    },
+    "E3-B-r1": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 1500,
+          "offer_sent": {
+            "n": 1500,
+            "p50": 21777,
+            "p95": 38206,
+            "p99": 130261,
+            "p999": 375085,
+            "max": 377779
+          },
+          "sent_ack": {
+            "n": 1500,
+            "p50": 524181,
+            "p95": 1107623,
+            "p99": 2805287,
+            "p999": 5960267,
+            "max": 6364950
+          },
+          "offer_ack": {
+            "n": 1500,
+            "p50": 546277,
+            "p95": 1170644,
+            "p99": 2837651,
+            "p999": 5976254,
+            "max": 6403654
+          },
+          "offer_delivery": {
+            "n": 3000,
+            "p50": 722615,
+            "p95": 1462715,
+            "p99": 4825097,
+            "p999": 9223992,
+            "max": 11760708
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 15640,
+            "p95": 33697,
+            "p99": 219650,
+            "p999": 305177,
+            "max": 305177
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 6501434,
+            "p95": 9927189,
+            "p99": 12640345,
+            "p999": 12772198,
+            "max": 12772198
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 6524554,
+            "p95": 9936072,
+            "p99": 12662525,
+            "p999": 12789370,
+            "max": 12789370
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 6794431,
+            "p95": 10669667,
+            "p99": 12911761,
+            "p999": 13133776,
+            "max": 13133776
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 16690,
+            "p95": 43566,
+            "p99": 168612,
+            "p999": 168612,
+            "max": 168612
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 18046226,
+            "p95": 23214193,
+            "p99": 24799514,
+            "p999": 24799514,
+            "max": 24799514
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 18064096,
+            "p95": 23382805,
+            "p99": 24813168,
+            "p999": 24813168,
+            "max": 24813168
+          },
+          "offer_delivery": {
+            "n": 30,
+            "p50": 21883883,
+            "p95": 25804981,
+            "p99": 30283873,
+            "p999": 30283873,
+            "max": 30283873
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "generator_stderr": "",
+      "profile": "E3-B"
+    },
+    "E3-B-r2": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 1500,
+          "offer_sent": {
+            "n": 1500,
+            "p50": 22079,
+            "p95": 40076,
+            "p99": 119509,
+            "p999": 591040,
+            "max": 618578
+          },
+          "sent_ack": {
+            "n": 1500,
+            "p50": 529918,
+            "p95": 1083408,
+            "p99": 2696943,
+            "p999": 4427885,
+            "max": 5857472
+          },
+          "offer_ack": {
+            "n": 1500,
+            "p50": 553667,
+            "p95": 1112486,
+            "p99": 2722590,
+            "p999": 4449548,
+            "max": 5888078
+          },
+          "offer_delivery": {
+            "n": 3000,
+            "p50": 716541,
+            "p95": 1335064,
+            "p99": 3269684,
+            "p999": 5941464,
+            "max": 6368409
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 17045,
+            "p95": 33661,
+            "p99": 152769,
+            "p999": 223227,
+            "max": 223227
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 6547512,
+            "p95": 12089311,
+            "p99": 14882514,
+            "p999": 17509222,
+            "max": 17509222
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 6577328,
+            "p95": 12104065,
+            "p99": 14895110,
+            "p999": 17518145,
+            "max": 17518145
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 6742830,
+            "p95": 46176063,
+            "p99": 124876545,
+            "p999": 139061126,
+            "max": 139061126
+          },
+          "blocked": {
+            "count_gt_1ms": 9,
+            "p99_send_delay": 95939067,
+            "max_send_delay": 95939067
+          }
+        },
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 14749,
+            "p95": 38101,
+            "p99": 280874,
+            "p999": 280874,
+            "max": 280874
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 17675710,
+            "p95": 20108017,
+            "p99": 22143806,
+            "p999": 22143806,
+            "max": 22143806
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 17701384,
+            "p95": 20388891,
+            "p99": 22153388,
+            "p999": 22153388,
+            "max": 22153388
+          },
+          "offer_delivery": {
+            "n": 30,
+            "p50": 19902373,
+            "p95": 25430693,
+            "p99": 26633423,
+            "p999": 26633423,
+            "max": 26633423
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "generator_stderr": "",
+      "profile": "E3-B"
+    },
+    "E3-B-r3": {
+      "status": "INVALID",
+      "valid": false,
+      "lanes": {
+        "q0": {
+          "offered": 1500,
+          "offer_sent": {
+            "n": 1500,
+            "p50": 22881,
+            "p95": 79395,
+            "p99": 85568075,
+            "p999": 109663127,
+            "max": 110833475
+          },
+          "sent_ack": {
+            "n": 1500,
+            "p50": 530544,
+            "p95": 967423,
+            "p99": 2678066,
+            "p999": 117593234,
+            "max": 118833568
+          },
+          "offer_ack": {
+            "n": 1500,
+            "p50": 556012,
+            "p95": 2950139,
+            "p99": 93210381,
+            "p999": 117616825,
+            "max": 118874955
+          },
+          "offer_delivery": {
+            "n": 3000,
+            "p50": 690781,
+            "p95": 14901513,
+            "p99": 102959785,
+            "p999": 118811094,
+            "max": 120456166
+          },
+          "blocked": {
+            "count_gt_1ms": 93,
+            "p99_send_delay": 110833475,
+            "max_send_delay": 110833475
+          }
+        },
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 1309065054,
+            "p95": 2304875289,
+            "p99": 2369212354,
+            "p999": 2379546631,
+            "max": 2379546631
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 105311900,
+            "p95": 117028778,
+            "p99": 136471006,
+            "p999": 138669581,
+            "max": 138669581
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 1427324579,
+            "p95": 2413306512,
+            "p99": 2505683360,
+            "p999": 2518216212,
+            "max": 2518216212
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 2403733938,
+            "p95": 3405549815,
+            "p99": 3493900222,
+            "p999": 3508093330,
+            "max": 3508093330
+          },
+          "blocked": {
+            "count_gt_1ms": 180,
+            "p99_send_delay": 2640014943,
+            "max_send_delay": 2652830066
+          }
+        },
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 321049776,
+            "p95": 1569121889,
+            "p99": 1650482643,
+            "p999": 1650482643,
+            "max": 1650482643
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 62558288,
+            "p95": 1889093708,
+            "p99": 1889266954,
+            "p999": 1889266954,
+            "max": 1889266954
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 902124935,
+            "p95": 2129874922,
+            "p99": 2267191515,
+            "p999": 2267191515,
+            "max": 2267191515
+          },
+          "offer_delivery": null,
+          "blocked": {
+            "count_gt_1ms": 25,
+            "p99_send_delay": 1650482643,
+            "max_send_delay": 1650482643
+          }
+        }
+      },
+      "generator_stderr": "d01 error: fetch: StaleGeneration\n",
+      "profile": "E3-B"
+    }
+  },
+  "e4_segment": [
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p0-s42",
+      "seed": 42,
+      "preload_count": 0,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 1,
+      "segments_after": 7,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 98643,
+        "p95_ns": 320778,
+        "p99_ns": 375172,
+        "p999_ns": 375172,
+        "min_ns": 21927,
+        "max_ns": 375172
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 4623849,
+        "p95_ns": 6642488,
+        "p99_ns": 11497094,
+        "p999_ns": 11497094,
+        "min_ns": 3449690,
+        "max_ns": 11497094
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 4744201,
+        "p95_ns": 6778114,
+        "p99_ns": 11595173,
+        "p999_ns": 11595173,
+        "min_ns": 3479882,
+        "max_ns": 11595173
+      },
+      "wall_ns": 244917613,
+      "io_before": {
+        "rchar": 7962,
+        "wchar": 3070,
+        "syscr": 12,
+        "syscw": 17,
+        "read_bytes": 0,
+        "write_bytes": 49152
+      },
+      "io_after": {
+        "rchar": 30552,
+        "wchar": 37848,
+        "syscr": 22,
+        "syscw": 179,
+        "read_bytes": 0,
+        "write_bytes": 483328
+      },
+      "io_delta": {
+        "rchar": 22590,
+        "wchar": 34778,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 109
+    },
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p0-s43",
+      "seed": 43,
+      "preload_count": 0,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 1,
+      "segments_after": 7,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 99739,
+        "p95_ns": 325248,
+        "p99_ns": 372003,
+        "p999_ns": 372003,
+        "min_ns": 84549,
+        "max_ns": 372003
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 5009769,
+        "p95_ns": 6370567,
+        "p99_ns": 6942027,
+        "p999_ns": 6942027,
+        "min_ns": 4339328,
+        "max_ns": 6942027
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 5110028,
+        "p95_ns": 6724475,
+        "p99_ns": 7267275,
+        "p999_ns": 7267275,
+        "min_ns": 4442872,
+        "max_ns": 7267275
+      },
+      "wall_ns": 263770690,
+      "io_before": {
+        "rchar": 7962,
+        "wchar": 3070,
+        "syscr": 12,
+        "syscw": 17,
+        "read_bytes": 0,
+        "write_bytes": 49152
+      },
+      "io_after": {
+        "rchar": 30552,
+        "wchar": 37848,
+        "syscr": 22,
+        "syscw": 179,
+        "read_bytes": 0,
+        "write_bytes": 483328
+      },
+      "io_delta": {
+        "rchar": 22590,
+        "wchar": 34778,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 109
+    },
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p0-s44",
+      "seed": 44,
+      "preload_count": 0,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 1,
+      "segments_after": 7,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 100583,
+        "p95_ns": 342459,
+        "p99_ns": 376712,
+        "p999_ns": 376712,
+        "min_ns": 90427,
+        "max_ns": 376712
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 4680320,
+        "p95_ns": 6540996,
+        "p99_ns": 84100360,
+        "p999_ns": 84100360,
+        "min_ns": 4165573,
+        "max_ns": 84100360
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 4779652,
+        "p95_ns": 6864521,
+        "p99_ns": 84443707,
+        "p999_ns": 84443707,
+        "min_ns": 4264853,
+        "max_ns": 84443707
+      },
+      "wall_ns": 334482201,
+      "io_before": {
+        "rchar": 7962,
+        "wchar": 3070,
+        "syscr": 12,
+        "syscw": 17,
+        "read_bytes": 0,
+        "write_bytes": 49152
+      },
+      "io_after": {
+        "rchar": 30552,
+        "wchar": 37848,
+        "syscr": 22,
+        "syscw": 179,
+        "read_bytes": 0,
+        "write_bytes": 483328
+      },
+      "io_delta": {
+        "rchar": 22590,
+        "wchar": 34778,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 109
+    },
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p64-s42",
+      "seed": 42,
+      "preload_count": 64,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 8,
+      "segments_after": 15,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 98255,
+        "p95_ns": 323111,
+        "p99_ns": 363726,
+        "p999_ns": 363726,
+        "min_ns": 15244,
+        "max_ns": 363726
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 5375482,
+        "p95_ns": 6953013,
+        "p99_ns": 7277172,
+        "p999_ns": 7277172,
+        "min_ns": 3214935,
+        "max_ns": 7277172
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 5474682,
+        "p95_ns": 7286612,
+        "p99_ns": 7599026,
+        "p999_ns": 7599026,
+        "min_ns": 3234237,
+        "max_ns": 7599026
+      },
+      "wall_ns": 253012514,
+      "io_before": {
+        "rchar": 37946,
+        "wchar": 34883,
+        "syscr": 20,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 90112
+      },
+      "io_after": {
+        "rchar": 60539,
+        "wchar": 82861,
+        "syscr": 30,
+        "syscw": 324,
+        "read_bytes": 0,
+        "write_bytes": 524288
+      },
+      "io_delta": {
+        "rchar": 22593,
+        "wchar": 47978,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 237
+    },
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p64-s43",
+      "seed": 43,
+      "preload_count": 64,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 8,
+      "segments_after": 15,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 98321,
+        "p95_ns": 345133,
+        "p99_ns": 349460,
+        "p999_ns": 349460,
+        "min_ns": 19117,
+        "max_ns": 349460
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 5451047,
+        "p95_ns": 7015806,
+        "p99_ns": 7699542,
+        "p999_ns": 7699542,
+        "min_ns": 3118731,
+        "max_ns": 7699542
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 5569617,
+        "p95_ns": 7359701,
+        "p99_ns": 8047877,
+        "p999_ns": 8047877,
+        "min_ns": 3137980,
+        "max_ns": 8047877
+      },
+      "wall_ns": 280890437,
+      "io_before": {
+        "rchar": 37946,
+        "wchar": 34883,
+        "syscr": 20,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 90112
+      },
+      "io_after": {
+        "rchar": 60539,
+        "wchar": 82861,
+        "syscr": 30,
+        "syscw": 324,
+        "read_bytes": 0,
+        "write_bytes": 524288
+      },
+      "io_delta": {
+        "rchar": 22593,
+        "wchar": 47978,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 237
+    },
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p64-s44",
+      "seed": 44,
+      "preload_count": 64,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 8,
+      "segments_after": 15,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 19569,
+        "p95_ns": 65417,
+        "p99_ns": 97879,
+        "p999_ns": 97879,
+        "min_ns": 15312,
+        "max_ns": 97879
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 3267625,
+        "p95_ns": 4222031,
+        "p99_ns": 4294554,
+        "p999_ns": 4294554,
+        "min_ns": 2952346,
+        "max_ns": 4294554
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 3287130,
+        "p95_ns": 4294788,
+        "p99_ns": 4391568,
+        "p999_ns": 4391568,
+        "min_ns": 2972014,
+        "max_ns": 4391568
+      },
+      "wall_ns": 169089893,
+      "io_before": {
+        "rchar": 37946,
+        "wchar": 34883,
+        "syscr": 20,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 90112
+      },
+      "io_after": {
+        "rchar": 60539,
+        "wchar": 82861,
+        "syscr": 30,
+        "syscw": 324,
+        "read_bytes": 0,
+        "write_bytes": 524288
+      },
+      "io_delta": {
+        "rchar": 22593,
+        "wchar": 47978,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 237
+    },
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p512-s42",
+      "seed": 42,
+      "preload_count": 512,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 64,
+      "segments_after": 71,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 19559,
+        "p95_ns": 66978,
+        "p99_ns": 107271,
+        "p999_ns": 107271,
+        "min_ns": 14589,
+        "max_ns": 107271
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 4592138,
+        "p95_ns": 6936205,
+        "p99_ns": 7575427,
+        "p999_ns": 7575427,
+        "min_ns": 4246682,
+        "max_ns": 7575427
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 4611612,
+        "p95_ns": 7043476,
+        "p99_ns": 7591099,
+        "p999_ns": 7591099,
+        "min_ns": 4266313,
+        "max_ns": 7591099
+      },
+      "wall_ns": 242484757,
+      "io_before": {
+        "rchar": 247834,
+        "wchar": 256979,
+        "syscr": 76,
+        "syscw": 1170,
+        "read_bytes": 0,
+        "write_bytes": 319488
+      },
+      "io_after": {
+        "rchar": 270431,
+        "wchar": 397357,
+        "syscr": 86,
+        "syscw": 1332,
+        "read_bytes": 0,
+        "write_bytes": 753664
+      },
+      "io_delta": {
+        "rchar": 22597,
+        "wchar": 140378,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 1133
+    },
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p512-s43",
+      "seed": 43,
+      "preload_count": 512,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 64,
+      "segments_after": 71,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 19711,
+        "p95_ns": 90287,
+        "p99_ns": 234047,
+        "p999_ns": 234047,
+        "min_ns": 14977,
+        "max_ns": 234047
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 4610375,
+        "p95_ns": 9731741,
+        "p99_ns": 12310180,
+        "p999_ns": 12310180,
+        "min_ns": 4057558,
+        "max_ns": 12310180
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 4629966,
+        "p95_ns": 9821806,
+        "p99_ns": 12362472,
+        "p999_ns": 12362472,
+        "min_ns": 4077185,
+        "max_ns": 12362472
+      },
+      "wall_ns": 266283035,
+      "io_before": {
+        "rchar": 247834,
+        "wchar": 256979,
+        "syscr": 76,
+        "syscw": 1170,
+        "read_bytes": 0,
+        "write_bytes": 319488
+      },
+      "io_after": {
+        "rchar": 270431,
+        "wchar": 397357,
+        "syscr": 86,
+        "syscw": 1332,
+        "read_bytes": 0,
+        "write_bytes": 753664
+      },
+      "io_delta": {
+        "rchar": 22597,
+        "wchar": 140378,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 1133
+    },
+    {
+      "schema": "rovqet-wal-segment-profile-v1",
+      "directory": "benchmarks/results/post-mvp-performance-2026-12-14/q1-segments/run-p512-s44",
+      "seed": 44,
+      "preload_count": 512,
+      "measured_count": 50,
+      "payload_bytes": 256,
+      "max_segment_bytes": 4096,
+      "segments_before": 64,
+      "segments_after": 71,
+      "sync_calls": 50,
+      "append": {
+        "count": 50,
+        "p50_ns": 19726,
+        "p95_ns": 68093,
+        "p99_ns": 129600,
+        "p999_ns": 129600,
+        "min_ns": 15197,
+        "max_ns": 129600
+      },
+      "sync": {
+        "count": 50,
+        "p50_ns": 4465824,
+        "p95_ns": 6425629,
+        "p99_ns": 7783083,
+        "p999_ns": 7783083,
+        "min_ns": 4099871,
+        "max_ns": 7783083
+      },
+      "append_plus_sync": {
+        "count": 50,
+        "p50_ns": 4485419,
+        "p95_ns": 6548638,
+        "p99_ns": 7912683,
+        "p999_ns": 7912683,
+        "min_ns": 4119486,
+        "max_ns": 7912683
+      },
+      "wall_ns": 239320466,
+      "io_before": {
+        "rchar": 247834,
+        "wchar": 256979,
+        "syscr": 76,
+        "syscw": 1170,
+        "read_bytes": 0,
+        "write_bytes": 319488
+      },
+      "io_after": {
+        "rchar": 270431,
+        "wchar": 397357,
+        "syscr": 86,
+        "syscw": 1332,
+        "read_bytes": 0,
+        "write_bytes": 753664
+      },
+      "io_delta": {
+        "rchar": 22597,
+        "wchar": 140378,
+        "syscr": 10,
+        "syscw": 162,
+        "read_bytes": 0,
+        "write_bytes": 434176
+      },
+      "committed_position": 1133
+    }
+  ],
+  "e6": {
+    "P2-r1": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 11657,
+            "p95": 27398,
+            "p99": 35661,
+            "p999": 393969,
+            "max": 393969
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 4348388,
+            "p95": 6189851,
+            "p99": 8024113,
+            "p999": 8813203,
+            "max": 8813203
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 4355092,
+            "p95": 6199930,
+            "p99": 8048048,
+            "p999": 8837265,
+            "max": 8837265
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 4391301,
+            "p95": 6248587,
+            "p99": 8094304,
+            "p999": 9033821,
+            "max": 9033821
+          },
+          "delivery_cack": {
+            "n": 150,
+            "p50": 4109517,
+            "p95": 6023316,
+            "p99": 7933569,
+            "p999": 9692609,
+            "max": 9692609
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 88,
+          "sampled_seconds": 8.936431278,
+          "rss_min_bytes": 9678848,
+          "rss_max_bytes": 10072064,
+          "fd_max": 27,
+          "cpu_seconds_delta": 0.51,
+          "cpu_percent_mean": 5.70697613101479,
+          "cpu_percent_peak_interval": 19.376625287108318,
+          "io": {
+            "rchar_delta": 68800,
+            "wchar_delta": 205152,
+            "syscr_delta": 200,
+            "syscw_delta": 1788,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 3436544,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 88,
+          "sampled_seconds": 8.936431278,
+          "rss_min_bytes": 3690496,
+          "rss_max_bytes": 28815360,
+          "fd_max": 21,
+          "cpu_seconds_delta": 0.16,
+          "cpu_percent_mean": 1.7904238842399343,
+          "cpu_percent_peak_interval": 19.363762905826945,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 146975,
+            "syscr_delta": 0,
+            "syscw_delta": 453,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 147456,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 88,
+          "sampled_seconds": 8.936431278,
+          "rss_min_bytes": 9150464,
+          "rss_max_bytes": 9150464,
+          "fd_max": 13,
+          "cpu_seconds_delta": 0.06,
+          "cpu_percent_mean": 0.6714089565899753,
+          "cpu_percent_peak_interval": 9.892238504165334,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 24952,
+            "syscr_delta": 0,
+            "syscw_delta": 354,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 0,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 88,
+          "sampled_seconds": 8.936431278,
+          "rss_min_bytes": 9093120,
+          "rss_max_bytes": 9093120,
+          "fd_max": 14,
+          "cpu_seconds_delta": 0.06,
+          "cpu_percent_mean": 0.6714089565899753,
+          "cpu_percent_peak_interval": 9.91463224031387,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 24984,
+            "syscr_delta": 0,
+            "syscw_delta": 358,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 0,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 491681,
+          "tx_bytes_delta": 491681,
+          "tcp_socket_memory_max_bytes": 1376256,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 50,
+          "delivered_warmup": 50,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 88
+      }
+    },
+    "P2-r2": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 24729,
+            "p95": 30116,
+            "p99": 57053,
+            "p999": 272589,
+            "max": 272589
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 5490758,
+            "p95": 5943965,
+            "p99": 6982649,
+            "p999": 7332637,
+            "max": 7332637
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 5516258,
+            "p95": 5968301,
+            "p99": 7012156,
+            "p999": 7364711,
+            "max": 7364711
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 5673965,
+            "p95": 6160423,
+            "p99": 7190349,
+            "p999": 7562384,
+            "max": 7562384
+          },
+          "delivery_cack": {
+            "n": 150,
+            "p50": 5306648,
+            "p95": 6102325,
+            "p99": 11105827,
+            "p999": 12021733,
+            "max": 12021733
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 88,
+          "sampled_seconds": 8.970955022,
+          "rss_min_bytes": 9703424,
+          "rss_max_bytes": 10096640,
+          "fd_max": 27,
+          "cpu_seconds_delta": 0.7,
+          "cpu_percent_mean": 7.8029596434643675,
+          "cpu_percent_peak_interval": 29.050345653116892,
+          "io": {
+            "rchar_delta": 68800,
+            "wchar_delta": 205080,
+            "syscr_delta": 200,
+            "syscw_delta": 1779,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 3436544,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 88,
+          "sampled_seconds": 8.970955022,
+          "rss_min_bytes": 3477504,
+          "rss_max_bytes": 28626944,
+          "fd_max": 21,
+          "cpu_seconds_delta": 0.22,
+          "cpu_percent_mean": 2.452358745088801,
+          "cpu_percent_peak_interval": 19.370426654373425,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 146958,
+            "syscr_delta": 0,
+            "syscw_delta": 451,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 147456,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 88,
+          "sampled_seconds": 8.970955022,
+          "rss_min_bytes": 9416704,
+          "rss_max_bytes": 9416704,
+          "fd_max": 13,
+          "cpu_seconds_delta": 0.07,
+          "cpu_percent_mean": 0.7802959643464369,
+          "cpu_percent_peak_interval": 9.70102987782359,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 25008,
+            "syscr_delta": 0,
+            "syscw_delta": 361,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 0,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 88,
+          "sampled_seconds": 8.970955022,
+          "rss_min_bytes": 9203712,
+          "rss_max_bytes": 9203712,
+          "fd_max": 13,
+          "cpu_seconds_delta": 0.07,
+          "cpu_percent_mean": 0.7802959643464369,
+          "cpu_percent_peak_interval": 9.852451072087566,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 24976,
+            "syscr_delta": 0,
+            "syscw_delta": 357,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 0,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 533417,
+          "tx_bytes_delta": 533417,
+          "tcp_socket_memory_max_bytes": 1376256,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 50,
+          "delivered_warmup": 50,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 88
+      }
+    },
+    "P2-r3": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q1": {
+          "offered": 150,
+          "offer_sent": {
+            "n": 150,
+            "p50": 24257,
+            "p95": 29163,
+            "p99": 46905,
+            "p999": 268365,
+            "max": 268365
+          },
+          "sent_ack": {
+            "n": 150,
+            "p50": 5477049,
+            "p95": 6183562,
+            "p99": 7518287,
+            "p999": 11174771,
+            "max": 11174771
+          },
+          "offer_ack": {
+            "n": 150,
+            "p50": 5501174,
+            "p95": 6204776,
+            "p99": 7542336,
+            "p999": 11198199,
+            "max": 11198199
+          },
+          "offer_delivery": {
+            "n": 150,
+            "p50": 5693649,
+            "p95": 6374235,
+            "p99": 7750750,
+            "p999": 11414000,
+            "max": 11414000
+          },
+          "delivery_cack": {
+            "n": 150,
+            "p50": 5224065,
+            "p95": 5822198,
+            "p99": 9717230,
+            "p999": 10063625,
+            "max": 10063625
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 88,
+          "sampled_seconds": 8.976023615,
+          "rss_min_bytes": 9613312,
+          "rss_max_bytes": 9875456,
+          "fd_max": 27,
+          "cpu_seconds_delta": 0.71,
+          "cpu_percent_mean": 7.909961364334044,
+          "cpu_percent_peak_interval": 29.07991526151458,
+          "io": {
+            "rchar_delta": 68800,
+            "wchar_delta": 204368,
+            "syscr_delta": 200,
+            "syscw_delta": 1769,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 3436544,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 88,
+          "sampled_seconds": 8.976023615,
+          "rss_min_bytes": 3477504,
+          "rss_max_bytes": 28741632,
+          "fd_max": 21,
+          "cpu_seconds_delta": 0.22,
+          "cpu_percent_mean": 2.450973943878154,
+          "cpu_percent_peak_interval": 19.374562201494296,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 147022,
+            "syscr_delta": 0,
+            "syscw_delta": 459,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 147456,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 88,
+          "sampled_seconds": 8.976023615,
+          "rss_min_bytes": 9326592,
+          "rss_max_bytes": 9326592,
+          "fd_max": 13,
+          "cpu_seconds_delta": 0.08,
+          "cpu_percent_mean": 0.8912632523193289,
+          "cpu_percent_peak_interval": 19.394910597026165,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 24976,
+            "syscr_delta": 0,
+            "syscw_delta": 357,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 0,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 88,
+          "sampled_seconds": 8.976023615,
+          "rss_min_bytes": 9441280,
+          "rss_max_bytes": 9441280,
+          "fd_max": 13,
+          "cpu_seconds_delta": 0.07,
+          "cpu_percent_mean": 0.7798553457794128,
+          "cpu_percent_peak_interval": 9.700625409990872,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 25008,
+            "syscr_delta": 0,
+            "syscw_delta": 361,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 0,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 492934,
+          "tx_bytes_delta": 492934,
+          "tcp_socket_memory_max_bytes": 327680,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 50,
+          "delivered_warmup": 50,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 88
+      }
+    },
+    "P3-r1": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 19844,
+            "p95": 45887,
+            "p99": 144634,
+            "p999": 144634,
+            "max": 144634
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 16299258,
+            "p95": 19517777,
+            "p99": 25866644,
+            "p999": 25866644,
+            "max": 25866644
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 16319102,
+            "p95": 19559915,
+            "p99": 25897980,
+            "p999": 25897980,
+            "max": 25897980
+          },
+          "offer_delivery": {
+            "n": 30,
+            "p50": 19910678,
+            "p95": 23669802,
+            "p99": 31519335,
+            "p999": 31519335,
+            "max": 31519335
+          },
+          "delivery_cack": {
+            "n": 30,
+            "p50": 16845185,
+            "p95": 30166291,
+            "p99": 33375965,
+            "p999": 33375965,
+            "max": 33375965
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 68,
+          "sampled_seconds": 6.908910259,
+          "rss_min_bytes": 9207808,
+          "rss_max_bytes": 10915840,
+          "fd_max": 21,
+          "cpu_seconds_delta": 0.8099999999999999,
+          "cpu_percent_mean": 11.72399075447305,
+          "cpu_percent_peak_interval": 29.089682881440165,
+          "io": {
+            "rchar_delta": 217442,
+            "wchar_delta": 3282356,
+            "syscr_delta": 527,
+            "syscw_delta": 946,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4222976,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 68,
+          "sampled_seconds": 6.908910259,
+          "rss_min_bytes": 3624960,
+          "rss_max_bytes": 28512256,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.18,
+          "cpu_percent_mean": 2.605331278771789,
+          "cpu_percent_peak_interval": 9.696155925046977,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 32620,
+            "syscr_delta": 0,
+            "syscw_delta": 468,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 32768,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 68,
+          "sampled_seconds": 6.908910259,
+          "rss_min_bytes": 9535488,
+          "rss_max_bytes": 10846208,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.43,
+          "cpu_percent_mean": 6.223846943732607,
+          "cpu_percent_peak_interval": 19.392311850093954,
+          "io": {
+            "rchar_delta": 83596,
+            "wchar_delta": 3280756,
+            "syscr_delta": 203,
+            "syscw_delta": 825,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4222976,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 68,
+          "sampled_seconds": 6.908910259,
+          "rss_min_bytes": 9338880,
+          "rss_max_bytes": 10649600,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.42,
+          "cpu_percent_mean": 6.0791063171341735,
+          "cpu_percent_peak_interval": 19.434539631321332,
+          "io": {
+            "rchar_delta": 83596,
+            "wchar_delta": 3281324,
+            "syscr_delta": 203,
+            "syscw_delta": 817,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4222976,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 711929,
+          "tx_bytes_delta": 711929,
+          "tcp_socket_memory_max_bytes": 327680,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 10,
+          "delivered_warmup": 10,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 68
+      }
+    },
+    "P3-r2": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 19712,
+            "p95": 69280,
+            "p99": 228872,
+            "p999": 228872,
+            "max": 228872
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 16596694,
+            "p95": 19574021,
+            "p99": 20761912,
+            "p999": 20761912,
+            "max": 20761912
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 16616101,
+            "p95": 19592031,
+            "p99": 20782111,
+            "p999": 20782111,
+            "max": 20782111
+          },
+          "offer_delivery": {
+            "n": 30,
+            "p50": 20127548,
+            "p95": 23508973,
+            "p99": 24217734,
+            "p999": 24217734,
+            "max": 24217734
+          },
+          "delivery_cack": {
+            "n": 30,
+            "p50": 16797370,
+            "p95": 31002854,
+            "p99": 34313684,
+            "p999": 34313684,
+            "max": 34313684
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 68,
+          "sampled_seconds": 6.915197354,
+          "rss_min_bytes": 9187328,
+          "rss_max_bytes": 11153408,
+          "fd_max": 20,
+          "cpu_seconds_delta": 0.83,
+          "cpu_percent_mean": 12.002549710600784,
+          "cpu_percent_peak_interval": 29.082148208327396,
+          "io": {
+            "rchar_delta": 217867,
+            "wchar_delta": 3289237,
+            "syscr_delta": 527,
+            "syscw_delta": 950,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4227072,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 68,
+          "sampled_seconds": 6.915197354,
+          "rss_min_bytes": 3624960,
+          "rss_max_bytes": 28643328,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.2,
+          "cpu_percent_mean": 2.892180653156815,
+          "cpu_percent_peak_interval": 19.383647123727965,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 32644,
+            "syscr_delta": 0,
+            "syscw_delta": 471,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 32768,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 68,
+          "sampled_seconds": 6.915197354,
+          "rss_min_bytes": 9273344,
+          "rss_max_bytes": 10452992,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.43,
+          "cpu_percent_mean": 6.218188404287153,
+          "cpu_percent_peak_interval": 28.948012438150375,
+          "io": {
+            "rchar_delta": 83739,
+            "wchar_delta": 3287589,
+            "syscr_delta": 203,
+            "syscw_delta": 823,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4227072,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 68,
+          "sampled_seconds": 6.915197354,
+          "rss_min_bytes": 9080832,
+          "rss_max_bytes": 10391552,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.44,
+          "cpu_percent_mean": 6.362797436944994,
+          "cpu_percent_peak_interval": 19.38809880555157,
+          "io": {
+            "rchar_delta": 83739,
+            "wchar_delta": 3287501,
+            "syscr_delta": 203,
+            "syscw_delta": 812,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4227072,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 711840,
+          "tx_bytes_delta": 711840,
+          "tcp_socket_memory_max_bytes": 0,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 10,
+          "delivered_warmup": 10,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 68
+      }
+    },
+    "P3-r3": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q2": {
+          "offered": 30,
+          "offer_sent": {
+            "n": 30,
+            "p50": 19508,
+            "p95": 47324,
+            "p99": 217483,
+            "p999": 217483,
+            "max": 217483
+          },
+          "sent_ack": {
+            "n": 30,
+            "p50": 16750429,
+            "p95": 19972837,
+            "p99": 20961701,
+            "p999": 20961701,
+            "max": 20961701
+          },
+          "offer_ack": {
+            "n": 30,
+            "p50": 16791933,
+            "p95": 20013273,
+            "p99": 20995838,
+            "p999": 20995838,
+            "max": 20995838
+          },
+          "offer_delivery": {
+            "n": 30,
+            "p50": 20276581,
+            "p95": 25335696,
+            "p99": 26793506,
+            "p999": 26793506,
+            "max": 26793506
+          },
+          "delivery_cack": {
+            "n": 30,
+            "p50": 17219563,
+            "p95": 30348147,
+            "p99": 30909497,
+            "p999": 30909497,
+            "max": 30909497
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 68,
+          "sampled_seconds": 6.911365696,
+          "rss_min_bytes": 9363456,
+          "rss_max_bytes": 11231232,
+          "fd_max": 21,
+          "cpu_seconds_delta": 0.83,
+          "cpu_percent_mean": 12.009203918704058,
+          "cpu_percent_peak_interval": 29.087802725125705,
+          "io": {
+            "rchar_delta": 217993,
+            "wchar_delta": 3291163,
+            "syscr_delta": 527,
+            "syscw_delta": 934,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4227072,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 68,
+          "sampled_seconds": 6.911365696,
+          "rss_min_bytes": 3624960,
+          "rss_max_bytes": 28454912,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.2,
+          "cpu_percent_mean": 2.8937840767961585,
+          "cpu_percent_peak_interval": 19.312963345753055,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 32580,
+            "syscr_delta": 0,
+            "syscw_delta": 462,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 32768,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 68,
+          "sampled_seconds": 6.911365696,
+          "rss_min_bytes": 9433088,
+          "rss_max_bytes": 10743808,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.43,
+          "cpu_percent_mean": 6.221635765111741,
+          "cpu_percent_peak_interval": 19.387222813968723,
+          "io": {
+            "rchar_delta": 83805,
+            "wchar_delta": 3289635,
+            "syscr_delta": 203,
+            "syscw_delta": 822,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4227072,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 68,
+          "sampled_seconds": 6.911365696,
+          "rss_min_bytes": 9183232,
+          "rss_max_bytes": 10625024,
+          "fd_max": 15,
+          "cpu_seconds_delta": 0.43,
+          "cpu_percent_mean": 6.221635765111741,
+          "cpu_percent_peak_interval": 19.386839627778098,
+          "io": {
+            "rchar_delta": 83805,
+            "wchar_delta": 3289603,
+            "syscr_delta": 203,
+            "syscw_delta": 818,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 4227072,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 762650,
+          "tx_bytes_delta": 762650,
+          "tcp_socket_memory_max_bytes": 0,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 0,
+          "delivered_warmup": 0,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 10,
+          "delivered_warmup": 10,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 68
+      }
+    },
+    "P4-long-conservative-r1": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 12500,
+          "offer_sent": {
+            "n": 12500,
+            "p50": 21197,
+            "p95": 100081,
+            "p99": 339878,
+            "p999": 1544157,
+            "max": 3521911
+          },
+          "sent_ack": {
+            "n": 12500,
+            "p50": 547815,
+            "p95": 1617182,
+            "p99": 3150878,
+            "p999": 5598006,
+            "max": 9292980
+          },
+          "offer_ack": {
+            "n": 12500,
+            "p50": 576556,
+            "p95": 1700235,
+            "p99": 3255642,
+            "p999": 5652721,
+            "max": 11009092
+          },
+          "offer_delivery": {
+            "n": 25000,
+            "p50": 740356,
+            "p95": 2115295,
+            "p99": 4388534,
+            "p999": 12361627,
+            "max": 27096534
+          },
+          "delivery_cack": null,
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": 920751,
+            "max_send_delay": 920751
+          }
+        },
+        "q1": {
+          "offered": 1250,
+          "offer_sent": {
+            "n": 1250,
+            "p50": 15469,
+            "p95": 132993,
+            "p99": 628781,
+            "p999": 1778926,
+            "max": 2328597
+          },
+          "sent_ack": {
+            "n": 1250,
+            "p50": 7298463,
+            "p95": 12858751,
+            "p99": 18373693,
+            "p999": 23218178,
+            "max": 24592221
+          },
+          "offer_ack": {
+            "n": 1250,
+            "p50": 7342622,
+            "p95": 13054215,
+            "p99": 18384315,
+            "p999": 23234154,
+            "max": 24595978
+          },
+          "offer_delivery": {
+            "n": 1250,
+            "p50": 7581769,
+            "p95": 14071031,
+            "p99": 19817763,
+            "p999": 29826976,
+            "max": 31058592
+          },
+          "delivery_cack": {
+            "n": 1250,
+            "p50": 6952481,
+            "p95": 11752500,
+            "p99": 15115381,
+            "p999": 22019141,
+            "max": 22832999
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q2": {
+          "offered": 250,
+          "offer_sent": {
+            "n": 250,
+            "p50": 12218,
+            "p95": 33554,
+            "p99": 45371,
+            "p999": 160434,
+            "max": 160434
+          },
+          "sent_ack": {
+            "n": 250,
+            "p50": 29903370,
+            "p95": 36429465,
+            "p99": 39902855,
+            "p999": 43486788,
+            "max": 43486788
+          },
+          "offer_ack": {
+            "n": 250,
+            "p50": 29912644,
+            "p95": 36438972,
+            "p99": 39933933,
+            "p999": 43503204,
+            "max": 43503204
+          },
+          "offer_delivery": {
+            "n": 250,
+            "p50": 32473382,
+            "p95": 40762993,
+            "p99": 45414804,
+            "p999": 47434595,
+            "max": 47434595
+          },
+          "delivery_cack": {
+            "n": 250,
+            "p50": 29231026,
+            "p95": 46970761,
+            "p99": 53431027,
+            "p999": 56283393,
+            "max": 56283393
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 408,
+          "sampled_seconds": 42.22370021,
+          "rss_min_bytes": 9478144,
+          "rss_max_bytes": 19378176,
+          "fd_max": 41,
+          "cpu_seconds_delta": 28.65,
+          "cpu_percent_mean": 67.85288796933698,
+          "cpu_percent_peak_interval": 125.54328494415738,
+          "io": {
+            "rchar_delta": 3113148,
+            "wchar_delta": 173218336,
+            "syscr_delta": 9931,
+            "syscw_delta": 23756,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 204582912,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 406,
+          "sampled_seconds": 41.973272727,
+          "rss_min_bytes": 3624960,
+          "rss_max_bytes": 28676096,
+          "fd_max": 32,
+          "cpu_seconds_delta": 17.15,
+          "cpu_percent_mean": 40.85933472842583,
+          "cpu_percent_peak_interval": 77.36092562889048,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 11693838,
+            "syscr_delta": 0,
+            "syscw_delta": 11817,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 11603968,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 408,
+          "sampled_seconds": 42.22370021,
+          "rss_min_bytes": 9449472,
+          "rss_max_bytes": 17842176,
+          "fd_max": 16,
+          "cpu_seconds_delta": 9.28,
+          "cpu_percent_mean": 21.978178022877735,
+          "cpu_percent_peak_interval": 71.35466456056245,
+          "io": {
+            "rchar_delta": 628508,
+            "wchar_delta": 171811309,
+            "syscr_delta": 1503,
+            "syscw_delta": 5818,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 178847744,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 408,
+          "sampled_seconds": 42.22370021,
+          "rss_min_bytes": 9244672,
+          "rss_max_bytes": 17637376,
+          "fd_max": 15,
+          "cpu_seconds_delta": 9.3,
+          "cpu_percent_mean": 22.02554478585808,
+          "cpu_percent_peak_interval": 71.35466456056245,
+          "io": {
+            "rchar_delta": 629845,
+            "wchar_delta": 171812646,
+            "syscr_delta": 1505,
+            "syscw_delta": 5821,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 178847744,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 36373478,
+          "tx_bytes_delta": 36373478,
+          "tcp_socket_memory_max_bytes": 1376256,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 2500,
+          "delivered_warmup": 4999,
+          "missing_warmup_deliveries": 1
+        },
+        "q1": {
+          "offered_warmup": 250,
+          "delivered_warmup": 250,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 50,
+          "delivered_warmup": 50,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 408
+      }
+    },
+    "P4-long-conservative-r2": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 12500,
+          "offer_sent": {
+            "n": 12500,
+            "p50": 21218,
+            "p95": 111301,
+            "p99": 447988,
+            "p999": 1425740,
+            "max": 7448069
+          },
+          "sent_ack": {
+            "n": 12500,
+            "p50": 563625,
+            "p95": 1788762,
+            "p99": 3506980,
+            "p999": 5511258,
+            "max": 14502113
+          },
+          "offer_ack": {
+            "n": 12500,
+            "p50": 593577,
+            "p95": 1896971,
+            "p99": 3595379,
+            "p999": 6063245,
+            "max": 14532803
+          },
+          "offer_delivery": {
+            "n": 25000,
+            "p50": 756393,
+            "p95": 2469638,
+            "p99": 5131574,
+            "p999": 20787787,
+            "max": 30198934
+          },
+          "delivery_cack": null,
+          "blocked": {
+            "count_gt_1ms": 4,
+            "p99_send_delay": 7448069,
+            "max_send_delay": 7448069
+          }
+        },
+        "q1": {
+          "offered": 1250,
+          "offer_sent": {
+            "n": 1250,
+            "p50": 15359,
+            "p95": 151331,
+            "p99": 702742,
+            "p999": 1544227,
+            "max": 3963712
+          },
+          "sent_ack": {
+            "n": 1250,
+            "p50": 7611932,
+            "p95": 13050289,
+            "p99": 18264594,
+            "p999": 84018140,
+            "max": 93917049
+          },
+          "offer_ack": {
+            "n": 1250,
+            "p50": 7679090,
+            "p95": 13118014,
+            "p99": 18280659,
+            "p999": 84032628,
+            "max": 93930082
+          },
+          "offer_delivery": {
+            "n": 1250,
+            "p50": 7845674,
+            "p95": 14018228,
+            "p99": 25777379,
+            "p999": 123733943,
+            "max": 131504959
+          },
+          "delivery_cack": {
+            "n": 1250,
+            "p50": 7069548,
+            "p95": 12193675,
+            "p99": 15780928,
+            "p999": 25380681,
+            "max": 43234100
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q2": {
+          "offered": 250,
+          "offer_sent": {
+            "n": 250,
+            "p50": 13770,
+            "p95": 27849,
+            "p99": 44685,
+            "p999": 209117,
+            "max": 209117
+          },
+          "sent_ack": {
+            "n": 250,
+            "p50": 29753059,
+            "p95": 40413732,
+            "p99": 47184271,
+            "p999": 111698741,
+            "max": 111698741
+          },
+          "offer_ack": {
+            "n": 250,
+            "p50": 29768737,
+            "p95": 40423283,
+            "p99": 47192693,
+            "p999": 111716702,
+            "max": 111716702
+          },
+          "offer_delivery": {
+            "n": 250,
+            "p50": 32240421,
+            "p95": 45299537,
+            "p99": 53777595,
+            "p999": 111549522,
+            "max": 111549522
+          },
+          "delivery_cack": {
+            "n": 250,
+            "p50": 30030844,
+            "p95": 45856019,
+            "p99": 48713169,
+            "p999": 49595428,
+            "max": 49595428
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 407,
+          "sampled_seconds": 42.316449263,
+          "rss_min_bytes": 9420800,
+          "rss_max_bytes": 20000768,
+          "fd_max": 41,
+          "cpu_seconds_delta": 28.88,
+          "cpu_percent_mean": 68.2476920984286,
+          "cpu_percent_peak_interval": 126.52089675092152,
+          "io": {
+            "rchar_delta": 3115155,
+            "wchar_delta": 173305775,
+            "syscr_delta": 9933,
+            "syscw_delta": 23524,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 204668928,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 405,
+          "sampled_seconds": 41.96348281,
+          "rss_min_bytes": 3751936,
+          "rss_max_bytes": 29114368,
+          "fd_max": 32,
+          "cpu_seconds_delta": 17.05,
+          "cpu_percent_mean": 40.63056462019149,
+          "cpu_percent_peak_interval": 76.85004278049763,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 11695309,
+            "syscr_delta": 0,
+            "syscw_delta": 11978,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 11603968,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 407,
+          "sampled_seconds": 42.316449263,
+          "rss_min_bytes": 9101312,
+          "rss_max_bytes": 17186816,
+          "fd_max": 15,
+          "cpu_seconds_delta": 9.46,
+          "cpu_percent_mean": 22.355372827255355,
+          "cpu_percent_peak_interval": 67.63999263265228,
+          "io": {
+            "rchar_delta": 630179,
+            "wchar_delta": 171900867,
+            "syscr_delta": 1505,
+            "syscw_delta": 5851,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 178933760,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 407,
+          "sampled_seconds": 42.316449263,
+          "rss_min_bytes": 9424896,
+          "rss_max_bytes": 18935808,
+          "fd_max": 16,
+          "cpu_seconds_delta": 9.39,
+          "cpu_percent_mean": 22.189952520922596,
+          "cpu_percent_peak_interval": 67.71779387190969,
+          "io": {
+            "rchar_delta": 630179,
+            "wchar_delta": 171900867,
+            "syscr_delta": 1505,
+            "syscw_delta": 5851,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 178933760,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 36281690,
+          "tx_bytes_delta": 36281690,
+          "tcp_socket_memory_max_bytes": 327680,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 2500,
+          "delivered_warmup": 5000,
+          "missing_warmup_deliveries": 0
+        },
+        "q1": {
+          "offered_warmup": 250,
+          "delivered_warmup": 250,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 50,
+          "delivered_warmup": 50,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 407
+      }
+    },
+    "P4-long-conservative-r3": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 12500,
+          "offer_sent": {
+            "n": 12500,
+            "p50": 20902,
+            "p95": 181553,
+            "p99": 148904592,
+            "p999": 250343406,
+            "max": 270586449
+          },
+          "sent_ack": {
+            "n": 12500,
+            "p50": 511279,
+            "p95": 1659995,
+            "p99": 3653302,
+            "p999": 10273774,
+            "max": 277631561
+          },
+          "offer_ack": {
+            "n": 12500,
+            "p50": 541577,
+            "p95": 2547315,
+            "p99": 157227239,
+            "p999": 258336530,
+            "max": 277657281
+          },
+          "offer_delivery": {
+            "n": 25000,
+            "p50": 696768,
+            "p95": 4807236,
+            "p99": 187588538,
+            "p999": 265355671,
+            "max": 281691318
+          },
+          "delivery_cack": null,
+          "blocked": {
+            "count_gt_1ms": 335,
+            "p99_send_delay": 263951137,
+            "max_send_delay": 270586449
+          }
+        },
+        "q1": {
+          "offered": 1250,
+          "offer_sent": {
+            "n": 1250,
+            "p50": 27771,
+            "p95": 5315448354,
+            "p99": 5862658197,
+            "p999": 5976468445,
+            "max": 5986203530
+          },
+          "sent_ack": {
+            "n": 1250,
+            "p50": 12856193,
+            "p95": 93144397,
+            "p99": 2591041266,
+            "p999": 4106891685,
+            "max": 4116710325
+          },
+          "offer_ack": {
+            "n": 1250,
+            "p50": 13092133,
+            "p95": 5515622791,
+            "p99": 6062554279,
+            "p999": 6176952925,
+            "max": 6186368912
+          },
+          "offer_delivery": {
+            "n": 1250,
+            "p50": 3824432967,
+            "p95": 8982988520,
+            "p99": 9390050444,
+            "p999": 9479210306,
+            "max": 9482906984
+          },
+          "delivery_cack": {
+            "n": 1250,
+            "p50": 8198768,
+            "p95": 20754033,
+            "p99": 88939458,
+            "p999": 141391585,
+            "max": 3590637839
+          },
+          "blocked": {
+            "count_gt_1ms": 510,
+            "p99_send_delay": 5935790108,
+            "max_send_delay": 5986203530
+          }
+        },
+        "q2": {
+          "offered": 250,
+          "offer_sent": {
+            "n": 250,
+            "p50": 17895,
+            "p95": 3830448215,
+            "p99": 4624098892,
+            "p999": 4824373195,
+            "max": 4824373195
+          },
+          "sent_ack": {
+            "n": 250,
+            "p50": 35724005,
+            "p95": 1293804469,
+            "p99": 2061471366,
+            "p999": 2062039034,
+            "max": 2062039034
+          },
+          "offer_ack": {
+            "n": 250,
+            "p50": 35975969,
+            "p95": 4230677917,
+            "p99": 5024098495,
+            "p999": 5224732019,
+            "max": 5224732019
+          },
+          "offer_delivery": {
+            "n": 250,
+            "p50": 41237955,
+            "p95": 5553123471,
+            "p99": 6002875563,
+            "p999": 6204650659,
+            "max": 6204650659
+          },
+          "delivery_cack": {
+            "n": 250,
+            "p50": 30517411,
+            "p95": 45562542,
+            "p99": 1292855549,
+            "p999": 2062082285,
+            "max": 2062082285
+          },
+          "blocked": {
+            "count_gt_1ms": 67,
+            "p99_send_delay": 4824373195,
+            "max_send_delay": 4824373195
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 410,
+          "sampled_seconds": 42.390137927,
+          "rss_min_bytes": 9551872,
+          "rss_max_bytes": 20463616,
+          "fd_max": 41,
+          "cpu_seconds_delta": 25.52,
+          "cpu_percent_mean": 60.20268215203253,
+          "cpu_percent_peak_interval": 131.75619164224227,
+          "io": {
+            "rchar_delta": 3186914,
+            "wchar_delta": 168667701,
+            "syscr_delta": 10081,
+            "syscw_delta": 23203,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 199606272,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 407,
+          "sampled_seconds": 42.028009718,
+          "rss_min_bytes": 3719168,
+          "rss_max_bytes": 29212672,
+          "fd_max": 32,
+          "cpu_seconds_delta": 15.88,
+          "cpu_percent_mean": 37.78432551660618,
+          "cpu_percent_peak_interval": 96.60169719521768,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 11701861,
+            "syscr_delta": 0,
+            "syscw_delta": 12701,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 11608064,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 410,
+          "sampled_seconds": 42.390137927,
+          "rss_min_bytes": 9232384,
+          "rss_max_bytes": 17596416,
+          "fd_max": 16,
+          "cpu_seconds_delta": 8.1,
+          "cpu_percent_mean": 19.1082180811702,
+          "cpu_percent_peak_interval": 67.61508609254986,
+          "io": {
+            "rchar_delta": 617599,
+            "wchar_delta": 167426589,
+            "syscr_delta": 1503,
+            "syscw_delta": 5733,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 173854720,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 410,
+          "sampled_seconds": 42.390137927,
+          "rss_min_bytes": 9310208,
+          "rss_max_bytes": 17817600,
+          "fd_max": 17,
+          "cpu_seconds_delta": 8.03,
+          "cpu_percent_mean": 18.943085332320578,
+          "cpu_percent_peak_interval": 67.61508609254986,
+          "io": {
+            "rchar_delta": 610300,
+            "wchar_delta": 167253815,
+            "syscr_delta": 1495,
+            "syscw_delta": 5731,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 173678592,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 35385831,
+          "tx_bytes_delta": 35385831,
+          "tcp_socket_memory_max_bytes": 1376256,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 2500,
+          "delivered_warmup": 4999,
+          "missing_warmup_deliveries": 1
+        },
+        "q1": {
+          "offered_warmup": 250,
+          "delivered_warmup": 250,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 50,
+          "delivered_warmup": 50,
+          "missing_warmup_deliveries": 0
+        }
+      },
+      "resource_evidence": {
+        "valid": true,
+        "samples": 410
+      }
+    },
+    "P4-long-conservative-on-s44": {
+      "status": "COMPLETE",
+      "valid": true,
+      "lanes": {
+        "q0": {
+          "offered": 12500,
+          "offer_ack": {
+            "n": 12500,
+            "p50": 626078,
+            "p95": 2056393,
+            "p99": 3681009,
+            "p999": 6081907,
+            "max": 12574429
+          },
+          "offer_delivery": {
+            "n": 25000,
+            "p50": 779196,
+            "p95": 2603440,
+            "p99": 5144784,
+            "p999": 11900249,
+            "max": 18708968
+          },
+          "blocked": {
+            "count_gt_1ms": 3,
+            "p99_send_delay": 4244915,
+            "max_send_delay": 4244915
+          }
+        },
+        "q1": {
+          "offered": 1250,
+          "offer_ack": {
+            "n": 1250,
+            "p50": 7693663,
+            "p95": 13249552,
+            "p99": 17182024,
+            "p999": 22659097,
+            "max": 24372446
+          },
+          "offer_delivery": {
+            "n": 1250,
+            "p50": 7871049,
+            "p95": 13947767,
+            "p99": 17573350,
+            "p999": 23124779,
+            "max": 24805455
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        },
+        "q2": {
+          "offered": 250,
+          "offer_ack": {
+            "n": 250,
+            "p50": 29974670,
+            "p95": 41864385,
+            "p99": 51629249,
+            "p999": 56186459,
+            "max": 56186459
+          },
+          "offer_delivery": {
+            "n": 250,
+            "p50": 32783979,
+            "p95": 46995906,
+            "p99": 56810212,
+            "p999": 56934789,
+            "max": 56934789
+          },
+          "blocked": {
+            "count_gt_1ms": 0,
+            "p99_send_delay": null,
+            "max_send_delay": null
+          }
+        }
+      },
+      "resources": {
+        "broker": {
+          "samples": 408,
+          "sampled_seconds": 42.34668035,
+          "rss_min_bytes": 10940416,
+          "rss_max_bytes": 21008384,
+          "fd_max": 43,
+          "cpu_seconds_delta": 28.709999999999997,
+          "cpu_percent_mean": 67.79752217342343,
+          "cpu_percent_peak_interval": 135.18526981903256,
+          "io": {
+            "rchar_delta": 3114240,
+            "wchar_delta": 175308581,
+            "syscr_delta": 9931,
+            "syscw_delta": 23903,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 206659584,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "generator": {
+          "samples": 406,
+          "sampled_seconds": 42.018829531,
+          "rss_min_bytes": 3690496,
+          "rss_max_bytes": 36564992,
+          "fd_max": 33,
+          "cpu_seconds_delta": 18.59,
+          "cpu_percent_mean": 44.242070061197104,
+          "cpu_percent_peak_interval": 77.43253385597204,
+          "io": {
+            "rchar_delta": 0,
+            "wchar_delta": 18415047,
+            "syscr_delta": 0,
+            "syscw_delta": 12324,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 18337792,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-2": {
+          "samples": 408,
+          "sampled_seconds": 42.34668035,
+          "rss_min_bytes": 9789440,
+          "rss_max_bytes": 18333696,
+          "fd_max": 17,
+          "cpu_seconds_delta": 9.27,
+          "cpu_percent_mean": 21.890735999569326,
+          "cpu_percent_peak_interval": 75.10654003528775,
+          "io": {
+            "rchar_delta": 628926,
+            "wchar_delta": 172044057,
+            "syscr_delta": 1503,
+            "syscw_delta": 5816,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 179068928,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "voter-3": {
+          "samples": 408,
+          "sampled_seconds": 42.34668035,
+          "rss_min_bytes": 9809920,
+          "rss_max_bytes": 17301504,
+          "fd_max": 17,
+          "cpu_seconds_delta": 9.29,
+          "cpu_percent_mean": 21.93796520345189,
+          "cpu_percent_peak_interval": 76.09970735857543,
+          "io": {
+            "rchar_delta": 628926,
+            "wchar_delta": 172043889,
+            "syscr_delta": 1503,
+            "syscw_delta": 5795,
+            "read_bytes_delta": 0,
+            "write_bytes_delta": 179068928,
+            "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+          }
+        },
+        "network": {
+          "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+          "interface": "lo",
+          "rx_bytes_delta": 36297817,
+          "tx_bytes_delta": 36297817,
+          "tcp_socket_memory_max_bytes": 352256,
+          "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+        }
+      },
+      "warmup": {
+        "q0": {
+          "offered_warmup": 2500,
+          "delivered_warmup": 4998,
+          "missing_warmup_deliveries": 2
+        },
+        "q1": {
+          "offered_warmup": 250,
+          "delivered_warmup": 250,
+          "missing_warmup_deliveries": 0
+        },
+        "q2": {
+          "offered_warmup": 50,
+          "delivered_warmup": 50,
+          "missing_warmup_deliveries": 0
+        }
+      }
+    }
+  },
+  "e5": {
+    "N1-fanout-r1-nats": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 60,
+      "admitted": 0,
+      "delivered": 60000,
+      "e2e": {
+        "count": 60000,
+        "max_ns": 57968483,
+        "p50_ns": 20233568,
+        "p95_ns": 28074966,
+        "p999_ns": 53226886,
+        "p99_ns": 34121947
+      },
+      "ack": {
+        "count": 0,
+        "max_ns": null,
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null
+      },
+      "connection_failures": 0
+    },
+    "N1-fanout-r1-rovqet": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 60,
+      "admitted": 60,
+      "delivered": 60000,
+      "e2e": {
+        "count": 60000,
+        "max_ns": 122884746,
+        "p50_ns": 17934898,
+        "p95_ns": 55250953,
+        "p999_ns": 101725947,
+        "p99_ns": 76889499
+      },
+      "ack": {
+        "count": 60,
+        "max_ns": 35679410,
+        "p50_ns": 240521,
+        "p95_ns": 28973059,
+        "p999_ns": 35679410,
+        "p99_ns": 35679410
+      },
+      "connection_failures": 0
+    },
+    "N1-fanout-r2-nats": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 60,
+      "admitted": 0,
+      "delivered": 60000,
+      "e2e": {
+        "count": 60000,
+        "max_ns": 52167689,
+        "p50_ns": 20081668,
+        "p95_ns": 27533132,
+        "p999_ns": 51390768,
+        "p99_ns": 38316055
+      },
+      "ack": {
+        "count": 0,
+        "max_ns": null,
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null
+      },
+      "connection_failures": 0
+    },
+    "N1-fanout-r2-rovqet": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 60,
+      "admitted": 60,
+      "delivered": 60000,
+      "e2e": {
+        "count": 60000,
+        "max_ns": 130704104,
+        "p50_ns": 17508234,
+        "p95_ns": 59676123,
+        "p999_ns": 121910544,
+        "p99_ns": 91855805
+      },
+      "ack": {
+        "count": 60,
+        "max_ns": 61016183,
+        "p50_ns": 389740,
+        "p95_ns": 31632210,
+        "p999_ns": 61016183,
+        "p99_ns": 61016183
+      },
+      "connection_failures": 0
+    },
+    "N1-fanout-r3-nats": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 60,
+      "admitted": 0,
+      "delivered": 60000,
+      "e2e": {
+        "count": 60000,
+        "max_ns": 37972450,
+        "p50_ns": 19917736,
+        "p95_ns": 27345133,
+        "p999_ns": 36470645,
+        "p99_ns": 30833212
+      },
+      "ack": {
+        "count": 0,
+        "max_ns": null,
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null
+      },
+      "connection_failures": 0
+    },
+    "N1-fanout-r3-rovqet": {
+      "status": "COMPLETE",
+      "valid": true,
+      "offered": 60,
+      "admitted": 60,
+      "delivered": 60000,
+      "e2e": {
+        "count": 60000,
+        "max_ns": 99069123,
+        "p50_ns": 16096396,
+        "p95_ns": 40304637,
+        "p999_ns": 91331641,
+        "p99_ns": 64468355
+      },
+      "ack": {
+        "count": 60,
+        "max_ns": 27112959,
+        "p50_ns": 220227,
+        "p95_ns": 11896476,
+        "p999_ns": 27112959,
+        "p99_ns": 27112959
+      },
+      "connection_failures": 0
+    }
+  }
+}
