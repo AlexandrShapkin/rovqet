@@ -1,0 +1,1357 @@
+{
+  "schema": "rovqet-d01-v1",
+  "profile": "Q2-H0",
+  "profile_config": {
+    "description": "Q2-H0: 0 preloaded committed records, 25 s measured at 10/s",
+    "topology": "three-broker",
+    "evidence_class": "exploratory",
+    "warmup_secs": 0.0,
+    "steady_secs": 25.0,
+    "max_inflight": 1024,
+    "q0": {
+      "rate": 0
+    },
+    "q1": {
+      "rate": 0
+    },
+    "q2": {
+      "publishers": 4,
+      "rate": 10,
+      "payload_bytes": 256,
+      "topic": "durable-q2",
+      "tenant_id": 1,
+      "topic_id": 4,
+      "partition_id": 0,
+      "incarnation": 42,
+      "ownership_epoch": 5,
+      "producer_base": 200000,
+      "producer_epoch": 0,
+      "group_id": 9002,
+      "max_messages": 64,
+      "max_bytes": 65536
+    },
+    "drain_ms": 12000
+  },
+  "seed": 42,
+  "environment": {
+    "utc": "2026-12-14T05:48:08.578282+00:00",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "kernel": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i3-9100F CPU @ 3.60GHz",
+    "logical_cpus": 4,
+    "clock_ticks_per_sec": 100,
+    "page_bytes": 4096,
+    "rlimit_nofile": [
+      524288,
+      524288
+    ],
+    "linux": {
+      "memory": "MemTotal:       31745008 kB\nMemFree:         2807752 kB\nMemAvailable:   20656160 kB\nBuffers:          733384 kB\nCached:         25683444 kB\nSwapCached:        11468 kB\nActive:          5602780 kB\nInactive:       21937536 kB\nActive(anon):    2463188 kB\nInactive(anon):  7678188 kB\nActive(file):    3139592 kB\nInactive(file): 14259348 kB\nUnevictable:        8908 kB\nMlocked:            8908 kB\nSwapTotal:       8388604 kB\nSwapFree:        5187640 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             39208 kB\nWriteback:             0 kB\nAnonPages:       1120896 kB\nMapped:           565284 kB\nShmem:           9011332 kB\nKReclaimable:     912876 kB\nSlab:            1172684 kB\nSReclaimable:     912876 kB\nSUnreclaim:       259808 kB\nKernelStack:        5552 kB\nPageTables:        16956 kB\nSecPageTables:      1688 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24261108 kB\nCommitted_AS:   14715696 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       47132 kB\nVmallocChunk:          0 kB\nPercpu:             9504 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    950272 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nGPUActive:             0 kB\nGPUReclaim:            0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      177096 kB\nDirectMap2M:    14434304 kB\nDirectMap1G:    19922944 kB",
+      "cpu_quota": "UNAVAILABLE",
+      "memory_limit": "UNAVAILABLE",
+      "memory_current": "UNAVAILABLE",
+      "somaxconn": "4096",
+      "tcp_rmem": "4096\t131072\t33554432",
+      "tcp_wmem": "4096\t16384\t4194304",
+      "port_range": "32768\t60999",
+      "file_max": "9223372036854775807",
+      "sockets": "sockets: used 332\nTCP: inuse 50 orphan 0 tw 17 alloc 63 mem 204\nUDP: inuse 6 mem 512\nUDPLITE: inuse 0\nRAW: inuse 0\nFRAG: inuse 0 memory 0"
+    },
+    "latency_clock": "all generator send/ACK/delivery timestamps share one process monotonic origin; broker clock not subtracted",
+    "resource_notes": "CPU one core=100%; /proc/net counters share network namespace and may contain unrelated traffic"
+  },
+  "binary_hashes": {
+    "broker": "45dee60c0a607adba480ad40b95c585f5bf83196045ac6f9ceba8924fd4e3d5a",
+    "generator": "dab219ae7719564e488ff38c9e8c7f9647300f0bccbf31faca781d8bfb31cd20",
+    "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+    "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+    "idle_generator": "52bb2629ec249e80ffc01988f73022423a609d0aa2e4c8a24256a8a8d327ad26"
+  },
+  "cpu_scope": "mean/peak sampled process lifetime including setup and drain; not a steady-state CPU claim",
+  "q1_replay_scope": "live SDK READ from the current owner's file-backed Q1 WAL; not offline post-crash recovery",
+  "evidence_class": "exploratory",
+  "git_sha": "fd508d3e6b98d18adfd45365dcc9f01344365433",
+  "working_tree_dirty": true,
+  "warmup_secs": 0.0,
+  "steady_secs": 2.0,
+  "drain_ms": 1000,
+  "status": "COMPLETE",
+  "brokers": {
+    "2": [
+      "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+      "--listen",
+      "127.0.0.1:36137",
+      "--max-connections",
+      "1024",
+      "--metrics-interval-ms",
+      "250",
+      "--cluster-id",
+      "4242",
+      "--node-id",
+      "2",
+      "--cluster-listen",
+      "127.0.0.1:56779",
+      "--cluster-peer",
+      "1=127.0.0.1:36639",
+      "--cluster-peer",
+      "3=127.0.0.1:49219",
+      "--cluster-metadata",
+      "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/metadata.json",
+      "--q2-data-dir",
+      "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node2",
+      "--q2-topic",
+      "durable-q2",
+      "--q2-tenant-id",
+      "1",
+      "--q2-topic-id",
+      "4",
+      "--q2-partition-id",
+      "0",
+      "--q2-shard-id",
+      "7",
+      "--q2-incarnation",
+      "42",
+      "--q2-raft-listen",
+      "127.0.0.1:33437",
+      "--q2-peer",
+      "1=127.0.0.1:53805",
+      "--q2-peer",
+      "2=127.0.0.1:33437",
+      "--q2-peer",
+      "3=127.0.0.1:44625",
+      "--q2-bootstrap",
+      "false",
+      "--q2-state-backend",
+      "legacy"
+    ],
+    "3": [
+      "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+      "--listen",
+      "127.0.0.1:57117",
+      "--max-connections",
+      "1024",
+      "--metrics-interval-ms",
+      "250",
+      "--cluster-id",
+      "4242",
+      "--node-id",
+      "3",
+      "--cluster-listen",
+      "127.0.0.1:49219",
+      "--cluster-peer",
+      "1=127.0.0.1:36639",
+      "--cluster-peer",
+      "2=127.0.0.1:56779",
+      "--cluster-metadata",
+      "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/metadata.json",
+      "--q2-data-dir",
+      "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node3",
+      "--q2-topic",
+      "durable-q2",
+      "--q2-tenant-id",
+      "1",
+      "--q2-topic-id",
+      "4",
+      "--q2-partition-id",
+      "0",
+      "--q2-shard-id",
+      "7",
+      "--q2-incarnation",
+      "42",
+      "--q2-raft-listen",
+      "127.0.0.1:44625",
+      "--q2-peer",
+      "1=127.0.0.1:53805",
+      "--q2-peer",
+      "2=127.0.0.1:33437",
+      "--q2-peer",
+      "3=127.0.0.1:44625",
+      "--q2-bootstrap",
+      "false",
+      "--q2-state-backend",
+      "legacy"
+    ],
+    "1": [
+      "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+      "--listen",
+      "127.0.0.1:33603",
+      "--max-connections",
+      "1024",
+      "--metrics-interval-ms",
+      "250",
+      "--cluster-id",
+      "4242",
+      "--node-id",
+      "1",
+      "--cluster-listen",
+      "127.0.0.1:36639",
+      "--cluster-peer",
+      "2=127.0.0.1:56779",
+      "--cluster-peer",
+      "3=127.0.0.1:49219",
+      "--cluster-metadata",
+      "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/metadata.json",
+      "--q2-data-dir",
+      "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node1",
+      "--q2-topic",
+      "durable-q2",
+      "--q2-tenant-id",
+      "1",
+      "--q2-topic-id",
+      "4",
+      "--q2-partition-id",
+      "0",
+      "--q2-shard-id",
+      "7",
+      "--q2-incarnation",
+      "42",
+      "--q2-raft-listen",
+      "127.0.0.1:53805",
+      "--q2-peer",
+      "1=127.0.0.1:53805",
+      "--q2-peer",
+      "2=127.0.0.1:33437",
+      "--q2-peer",
+      "3=127.0.0.1:44625",
+      "--q2-bootstrap",
+      "true",
+      "--q2-state-backend",
+      "legacy"
+    ]
+  },
+  "endpoint": "127.0.0.1:33603",
+  "topology": "three-broker",
+  "active_lanes": [
+    "q2"
+  ],
+  "generator_command": [
+    "/home/shapkin_as/Projects/rovqet/target/release/d01",
+    "d01-load",
+    "--endpoint",
+    "127.0.0.1:33603",
+    "--output",
+    "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/generator",
+    "--seed",
+    "42",
+    "--warmup-secs",
+    "0.0",
+    "--steady-secs",
+    "2.0",
+    "--drain-ms",
+    "1000",
+    "--max-inflight",
+    "1024",
+    "--q2-topic",
+    "durable-q2",
+    "--q2-publishers",
+    "4",
+    "--q2-rate",
+    "10",
+    "--q2-payload-bytes",
+    "256",
+    "--q2-tenant-id",
+    "1",
+    "--q2-topic-id",
+    "4",
+    "--q2-partition-id",
+    "0",
+    "--q2-incarnation",
+    "42",
+    "--q2-ownership-epoch",
+    "5",
+    "--q2-producer-base",
+    "200000",
+    "--q2-producer-epoch",
+    "0",
+    "--q2-group-id",
+    "9002",
+    "--q2-max-messages",
+    "64",
+    "--q2-max-bytes",
+    "65536",
+    "--q2-voters",
+    "3",
+    "--q2-healthy",
+    "true"
+  ],
+  "generator_stdout": "",
+  "generator_stderr": "",
+  "generator_exit": 0,
+  "q2_voters": {
+    "2": {
+      "node": 2,
+      "messages": [
+        {
+          "offset": 0,
+          "message_id": 2000000,
+          "digest": "e52fa6ec8f73adcf53e4bf8c9bd9dee8d5846ec49736325d0dc194b5b63a6c0d"
+        },
+        {
+          "offset": 1,
+          "message_id": 2000001,
+          "digest": "719eb806e0ddc7107768110a14c381a9d984ad1cf59b0ba02bc75a2e3c8cb1c1"
+        },
+        {
+          "offset": 2,
+          "message_id": 2000002,
+          "digest": "85b2d545ef9e3f198f0aad1c3c54af312b27f51c8263d1d8ec1176e61822e992"
+        },
+        {
+          "offset": 3,
+          "message_id": 2000003,
+          "digest": "05dd052ce5b2833fcff8b8dc1b5d987e364498690d79e3d70631989b43087eaf"
+        },
+        {
+          "offset": 4,
+          "message_id": 2000004,
+          "digest": "33a31712984500ab31727514b94442e1d40b195caad445bc46dcbaabc056903e"
+        },
+        {
+          "offset": 5,
+          "message_id": 2000005,
+          "digest": "3f419a7a22a0c22db0e652b094fc7ed8182daa6cf81a9bace975314dc611d90c"
+        },
+        {
+          "offset": 6,
+          "message_id": 2000006,
+          "digest": "f8f9aa6ad55c906a5d967f4c6913ae64e4991c6c2516a3565f03a5401e0a0ce8"
+        },
+        {
+          "offset": 7,
+          "message_id": 2000007,
+          "digest": "68b98a6e50f4799dffc3f33f42008ce3f19c8ef31c8f811844e8449a3fcd7011"
+        },
+        {
+          "offset": 8,
+          "message_id": 2000008,
+          "digest": "5c6478dec45972b65d0b42383f7c125b67ca48fe974acd787f6b93227302ac2d"
+        },
+        {
+          "offset": 9,
+          "message_id": 2000009,
+          "digest": "60bc5925937f99e71abc148070bcc08dec2da9ab28bb4dd3205c2eca481afd05"
+        },
+        {
+          "offset": 10,
+          "message_id": 2000010,
+          "digest": "338c8cdf0b49d21b61b7b2f53525694537c88f8c21165e0bbb5378adca202a8f"
+        },
+        {
+          "offset": 11,
+          "message_id": 2000011,
+          "digest": "c2f945daff6f178c8f2b72d0829407be40ddf222e6002ae5546770b3fdbe8207"
+        },
+        {
+          "offset": 12,
+          "message_id": 2000012,
+          "digest": "3b88818c986fdec8b1aeda2526aca4cd5e85c231745d54ebec267df72a8b5bdd"
+        },
+        {
+          "offset": 13,
+          "message_id": 2000013,
+          "digest": "bd995143709c35ca61c2868d821e9ed00f78fa2226df5238085af8503c2a3ad9"
+        },
+        {
+          "offset": 14,
+          "message_id": 2000014,
+          "digest": "35989c061329b2ca6b86feefd54f1adfe57aa11a5f4e9edd064c7632cc204bda"
+        },
+        {
+          "offset": 15,
+          "message_id": 2000015,
+          "digest": "c377c2a27aafd11f20ffc05e78ca50533241846dc4b96849559aaa1033072f6d"
+        },
+        {
+          "offset": 16,
+          "message_id": 2000016,
+          "digest": "8d52102bbfbb16fd7d338430e60ca43210bc3854fd1263d5ddfa7abaea142af7"
+        },
+        {
+          "offset": 17,
+          "message_id": 2000017,
+          "digest": "5e94cb7ab05e960bb30671477a48b07419084e35d6f68480961eb5967945f3a7"
+        },
+        {
+          "offset": 18,
+          "message_id": 2000018,
+          "digest": "d811dde3fd1334b1cd767e11128b93a5373da2c3fce398bdc02eb61f5b32f8a3"
+        },
+        {
+          "offset": 19,
+          "message_id": 2000019,
+          "digest": "ca6b7f0bbbdbfb4ebb0d198866f1ca50771e14cfbde0242c73d1bc205b5f77a2"
+        }
+      ],
+      "cursor": {
+        "group_id": 9002,
+        "generation": 1,
+        "next": 20
+      }
+    },
+    "3": {
+      "node": 3,
+      "messages": [
+        {
+          "offset": 0,
+          "message_id": 2000000,
+          "digest": "e52fa6ec8f73adcf53e4bf8c9bd9dee8d5846ec49736325d0dc194b5b63a6c0d"
+        },
+        {
+          "offset": 1,
+          "message_id": 2000001,
+          "digest": "719eb806e0ddc7107768110a14c381a9d984ad1cf59b0ba02bc75a2e3c8cb1c1"
+        },
+        {
+          "offset": 2,
+          "message_id": 2000002,
+          "digest": "85b2d545ef9e3f198f0aad1c3c54af312b27f51c8263d1d8ec1176e61822e992"
+        },
+        {
+          "offset": 3,
+          "message_id": 2000003,
+          "digest": "05dd052ce5b2833fcff8b8dc1b5d987e364498690d79e3d70631989b43087eaf"
+        },
+        {
+          "offset": 4,
+          "message_id": 2000004,
+          "digest": "33a31712984500ab31727514b94442e1d40b195caad445bc46dcbaabc056903e"
+        },
+        {
+          "offset": 5,
+          "message_id": 2000005,
+          "digest": "3f419a7a22a0c22db0e652b094fc7ed8182daa6cf81a9bace975314dc611d90c"
+        },
+        {
+          "offset": 6,
+          "message_id": 2000006,
+          "digest": "f8f9aa6ad55c906a5d967f4c6913ae64e4991c6c2516a3565f03a5401e0a0ce8"
+        },
+        {
+          "offset": 7,
+          "message_id": 2000007,
+          "digest": "68b98a6e50f4799dffc3f33f42008ce3f19c8ef31c8f811844e8449a3fcd7011"
+        },
+        {
+          "offset": 8,
+          "message_id": 2000008,
+          "digest": "5c6478dec45972b65d0b42383f7c125b67ca48fe974acd787f6b93227302ac2d"
+        },
+        {
+          "offset": 9,
+          "message_id": 2000009,
+          "digest": "60bc5925937f99e71abc148070bcc08dec2da9ab28bb4dd3205c2eca481afd05"
+        },
+        {
+          "offset": 10,
+          "message_id": 2000010,
+          "digest": "338c8cdf0b49d21b61b7b2f53525694537c88f8c21165e0bbb5378adca202a8f"
+        },
+        {
+          "offset": 11,
+          "message_id": 2000011,
+          "digest": "c2f945daff6f178c8f2b72d0829407be40ddf222e6002ae5546770b3fdbe8207"
+        },
+        {
+          "offset": 12,
+          "message_id": 2000012,
+          "digest": "3b88818c986fdec8b1aeda2526aca4cd5e85c231745d54ebec267df72a8b5bdd"
+        },
+        {
+          "offset": 13,
+          "message_id": 2000013,
+          "digest": "bd995143709c35ca61c2868d821e9ed00f78fa2226df5238085af8503c2a3ad9"
+        },
+        {
+          "offset": 14,
+          "message_id": 2000014,
+          "digest": "35989c061329b2ca6b86feefd54f1adfe57aa11a5f4e9edd064c7632cc204bda"
+        },
+        {
+          "offset": 15,
+          "message_id": 2000015,
+          "digest": "c377c2a27aafd11f20ffc05e78ca50533241846dc4b96849559aaa1033072f6d"
+        },
+        {
+          "offset": 16,
+          "message_id": 2000016,
+          "digest": "8d52102bbfbb16fd7d338430e60ca43210bc3854fd1263d5ddfa7abaea142af7"
+        },
+        {
+          "offset": 17,
+          "message_id": 2000017,
+          "digest": "5e94cb7ab05e960bb30671477a48b07419084e35d6f68480961eb5967945f3a7"
+        },
+        {
+          "offset": 18,
+          "message_id": 2000018,
+          "digest": "d811dde3fd1334b1cd767e11128b93a5373da2c3fce398bdc02eb61f5b32f8a3"
+        },
+        {
+          "offset": 19,
+          "message_id": 2000019,
+          "digest": "ca6b7f0bbbdbfb4ebb0d198866f1ca50771e14cfbde0242c73d1bc205b5f77a2"
+        }
+      ],
+      "cursor": {
+        "group_id": 9002,
+        "generation": 1,
+        "next": 20
+      }
+    },
+    "1": {
+      "node": 1,
+      "messages": [
+        {
+          "offset": 0,
+          "message_id": 2000000,
+          "digest": "e52fa6ec8f73adcf53e4bf8c9bd9dee8d5846ec49736325d0dc194b5b63a6c0d"
+        },
+        {
+          "offset": 1,
+          "message_id": 2000001,
+          "digest": "719eb806e0ddc7107768110a14c381a9d984ad1cf59b0ba02bc75a2e3c8cb1c1"
+        },
+        {
+          "offset": 2,
+          "message_id": 2000002,
+          "digest": "85b2d545ef9e3f198f0aad1c3c54af312b27f51c8263d1d8ec1176e61822e992"
+        },
+        {
+          "offset": 3,
+          "message_id": 2000003,
+          "digest": "05dd052ce5b2833fcff8b8dc1b5d987e364498690d79e3d70631989b43087eaf"
+        },
+        {
+          "offset": 4,
+          "message_id": 2000004,
+          "digest": "33a31712984500ab31727514b94442e1d40b195caad445bc46dcbaabc056903e"
+        },
+        {
+          "offset": 5,
+          "message_id": 2000005,
+          "digest": "3f419a7a22a0c22db0e652b094fc7ed8182daa6cf81a9bace975314dc611d90c"
+        },
+        {
+          "offset": 6,
+          "message_id": 2000006,
+          "digest": "f8f9aa6ad55c906a5d967f4c6913ae64e4991c6c2516a3565f03a5401e0a0ce8"
+        },
+        {
+          "offset": 7,
+          "message_id": 2000007,
+          "digest": "68b98a6e50f4799dffc3f33f42008ce3f19c8ef31c8f811844e8449a3fcd7011"
+        },
+        {
+          "offset": 8,
+          "message_id": 2000008,
+          "digest": "5c6478dec45972b65d0b42383f7c125b67ca48fe974acd787f6b93227302ac2d"
+        },
+        {
+          "offset": 9,
+          "message_id": 2000009,
+          "digest": "60bc5925937f99e71abc148070bcc08dec2da9ab28bb4dd3205c2eca481afd05"
+        },
+        {
+          "offset": 10,
+          "message_id": 2000010,
+          "digest": "338c8cdf0b49d21b61b7b2f53525694537c88f8c21165e0bbb5378adca202a8f"
+        },
+        {
+          "offset": 11,
+          "message_id": 2000011,
+          "digest": "c2f945daff6f178c8f2b72d0829407be40ddf222e6002ae5546770b3fdbe8207"
+        },
+        {
+          "offset": 12,
+          "message_id": 2000012,
+          "digest": "3b88818c986fdec8b1aeda2526aca4cd5e85c231745d54ebec267df72a8b5bdd"
+        },
+        {
+          "offset": 13,
+          "message_id": 2000013,
+          "digest": "bd995143709c35ca61c2868d821e9ed00f78fa2226df5238085af8503c2a3ad9"
+        },
+        {
+          "offset": 14,
+          "message_id": 2000014,
+          "digest": "35989c061329b2ca6b86feefd54f1adfe57aa11a5f4e9edd064c7632cc204bda"
+        },
+        {
+          "offset": 15,
+          "message_id": 2000015,
+          "digest": "c377c2a27aafd11f20ffc05e78ca50533241846dc4b96849559aaa1033072f6d"
+        },
+        {
+          "offset": 16,
+          "message_id": 2000016,
+          "digest": "8d52102bbfbb16fd7d338430e60ca43210bc3854fd1263d5ddfa7abaea142af7"
+        },
+        {
+          "offset": 17,
+          "message_id": 2000017,
+          "digest": "5e94cb7ab05e960bb30671477a48b07419084e35d6f68480961eb5967945f3a7"
+        },
+        {
+          "offset": 18,
+          "message_id": 2000018,
+          "digest": "d811dde3fd1334b1cd767e11128b93a5373da2c3fce398bdc02eb61f5b32f8a3"
+        },
+        {
+          "offset": 19,
+          "message_id": 2000019,
+          "digest": "ca6b7f0bbbdbfb4ebb0d198866f1ca50771e14cfbde0242c73d1bc205b5f77a2"
+        }
+      ],
+      "cursor": {
+        "group_id": 9002,
+        "generation": 1,
+        "next": 20
+      }
+    }
+  },
+  "resources": {
+    "broker": {
+      "samples": 29,
+      "sampled_seconds": 2.895400614,
+      "rss_min_bytes": 9986048,
+      "rss_max_bytes": 10772480,
+      "fd_max": 21,
+      "cpu_seconds_delta": 0.35,
+      "cpu_percent_mean": 12.088137244554717,
+      "cpu_percent_peak_interval": 28.817295264572017,
+      "io": {
+        "rchar_delta": 109134,
+        "wchar_delta": 888960,
+        "syscr_delta": 267,
+        "syscw_delta": 446,
+        "read_bytes_delta": 0,
+        "write_bytes_delta": 1363968,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+      }
+    },
+    "generator": {
+      "samples": 29,
+      "sampled_seconds": 2.895400614,
+      "rss_min_bytes": 4206592,
+      "rss_max_bytes": 28463104,
+      "fd_max": 15,
+      "cpu_seconds_delta": 0.1,
+      "cpu_percent_mean": 3.4537534984442053,
+      "cpu_percent_peak_interval": 19.342159799140955,
+      "io": {
+        "rchar_delta": 0,
+        "wchar_delta": 16733,
+        "syscr_delta": 0,
+        "syscw_delta": 244,
+        "read_bytes_delta": 0,
+        "write_bytes_delta": 16384,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+      }
+    },
+    "voter-2": {
+      "samples": 29,
+      "sampled_seconds": 2.895400614,
+      "rss_min_bytes": 9818112,
+      "rss_max_bytes": 10342400,
+      "fd_max": 15,
+      "cpu_seconds_delta": 0.17,
+      "cpu_percent_mean": 5.871380947355148,
+      "cpu_percent_peak_interval": 19.37910679003108,
+      "io": {
+        "rchar_delta": 41934,
+        "wchar_delta": 888496,
+        "syscr_delta": 103,
+        "syscw_delta": 388,
+        "read_bytes_delta": 0,
+        "write_bytes_delta": 1363968,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+      }
+    },
+    "voter-3": {
+      "samples": 29,
+      "sampled_seconds": 2.895400614,
+      "rss_min_bytes": 9838592,
+      "rss_max_bytes": 10362880,
+      "fd_max": 15,
+      "cpu_seconds_delta": 0.16,
+      "cpu_percent_mean": 5.5260055975107285,
+      "cpu_percent_peak_interval": 19.402922594320152,
+      "io": {
+        "rchar_delta": 41934,
+        "wchar_delta": 888536,
+        "syscr_delta": 103,
+        "syscw_delta": 393,
+        "read_bytes_delta": 0,
+        "write_bytes_delta": 1363968,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution"
+      }
+    },
+    "network": {
+      "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+      "interface": "lo",
+      "rx_bytes_delta": 354552,
+      "tx_bytes_delta": 354552,
+      "tcp_socket_memory_max_bytes": 0,
+      "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE"
+    }
+  },
+  "resource_evidence": {
+    "valid": true,
+    "samples": 29
+  },
+  "replay": {
+    "stdout": "{\"schema\":\"rovqet-d01-oracle-v1\",\"valid\":true,\"config\":{\"seed\":42,\"warmup_secs\":0.0,\"steady_secs\":2.0,\"drain_ms\":1000,\"max_inflight\":1024,\"q0_topic\":\"demo\",\"q0\":{\"publishers\":1,\"subscribers\":1,\"rate\":0,\"payload_bytes\":256},\"q1\":{\"publishers\":1,\"rate\":0,\"payload_bytes\":256,\"topic\":\"durable\",\"tenant_id\":1,\"topic_id\":3,\"partition_id\":0,\"incarnation\":42,\"ownership_epoch\":7,\"producer_base\":100000,\"producer_epoch\":0,\"group_id\":9001,\"max_messages\":64,\"max_bytes\":65536},\"q2\":{\"publishers\":4,\"rate\":10,\"payload_bytes\":256,\"topic\":\"durable-q2\",\"tenant_id\":1,\"topic_id\":4,\"partition_id\":0,\"incarnation\":42,\"ownership_epoch\":5,\"producer_base\":200000,\"producer_epoch\":0,\"group_id\":9002,\"max_messages\":64,\"max_bytes\":65536},\"q2_voters\":3,\"q2_healthy\":true,\"q0_allow_pressure\":false},\"lanes\":{\"q0\":{\"offered\":0,\"offered_measured\":0,\"offered_warmup\":0,\"sent\":0,\"admitted\":0,\"committed_local\":0,\"committed_quorum\":0,\"rejected\":0,\"unknown\":0,\"shed\":0,\"delivered\":0,\"delivered_measured\":0,\"delivered_warmup\":0,\"expected_measured_deliveries\":0,\"missing_measured_deliveries\":0,\"expected_warmup_deliveries\":0,\"missing_warmup_deliveries\":0,\"sustainable\":true,\"pressure_evidence\":false,\"duplicate_deliveries\":0,\"corrupt_deliveries\":0,\"unexpected_deliveries\":0,\"consumer_acked\":0,\"offer_span_secs\":null,\"offered_per_sec\":null,\"max_offer_lateness_ns\":0,\"late_offers\":0,\"ack_latency\":{\"count\":0,\"p50_ns\":null,\"p95_ns\":null,\"p99_ns\":null,\"p999_ns\":null,\"max_ns\":null,\"buckets_ns\":{}},\"e2e_latency\":{\"count\":0,\"p50_ns\":null,\"p95_ns\":null,\"p99_ns\":null,\"p999_ns\":null,\"max_ns\":null,\"buckets_ns\":{}},\"send_to_receipt_latency\":{\"count\":0,\"p50_ns\":null,\"p95_ns\":null,\"p99_ns\":null,\"p999_ns\":null,\"max_ns\":null,\"buckets_ns\":{}},\"consumer_ack_latency\":{\"count\":0,\"p50_ns\":null,\"p95_ns\":null,\"p99_ns\":null,\"p999_ns\":null,\"max_ns\":null,\"buckets_ns\":{}},\"ack_clock_span\":\"send -> successful terminal ACK only\",\"e2e_clock_span\":\"offer -> first valid receipt; send -> receipt retained separately\",\"validity\":{\"requested_rate\":0,\"measured_offers\":0,\"first_measured_offer_ns\":null,\"last_measured_offer_ns\":null,\"offer_span_secs\":null,\"actual_offered_per_sec\":null,\"min_offered_rate_ratio\":0.98,\"max_offer_lateness_ns\":0,\"max_lateness_offer_id\":null,\"lateness_threshold_ns\":5000000,\"late_offers\":0,\"schedule_valid\":false,\"pressure_observed\":false,\"pressure_reasons\":[],\"validity_reasons\":[\"requested rate is zero; no sustained schedule\",\"fewer than two measured offers; actual rate unavailable\"],\"valid\":false}},\"q1\":{\"offered\":0,\"offered_measured\":0,\"offered_warmup\":0,\"sent\":0,\"admitted\":0,\"committed_local\":0,\"committed_quorum\":0,\"rejected\":0,\"unknown\":0,\"shed\":0,\"delivered\":0,\"delivered_measured\":0,\"delivered_warmup\":0,\"expected_measured_deliveries\":0,\"missing_measured_deliveries\":0,\"expected_warmup_deliveries\":0,\"missing_warmup_deliveries\":0,\"sustainable\":true,\"pressure_evidence\":false,\"duplicate_deliveries\":0,\"corrupt_deliveries\":0,\"unexpected_deliveries\":0,\"consumer_acked\":0,\"offer_span_secs\":null,\"offered_per_sec\":null,\"max_offer_lateness_ns\":0,\"late_offers\":0,\"ack_latency\":{\"count\":0,\"p50_ns\":null,\"p95_ns\":null,\"p99_ns\":null,\"p999_ns\":null,\"max_ns\":null,\"buckets_ns\":{}},\"e2e_latency\":{\"count\":0,\"p50_ns\":null,\"p95_ns\":null,\"p99_ns\":null,\"p999_ns\":null,\"max_ns\":null,\"buckets_ns\":{}},\"send_to_receipt_latency\":{\"count\":0,\"p50_ns\":null,\"p95_ns\":null,\"p99_ns\":null,\"p999_ns\":null,\"max_ns\":null,\"buckets_ns\":{}},\"consumer_ack_latency\":{\"count\":0,\"p50_ns\":null,\"p95_ns\":null,\"p99_ns\":null,\"p999_ns\":null,\"max_ns\":null,\"buckets_ns\":{}},\"ack_clock_span\":\"send -> successful terminal ACK only\",\"e2e_clock_span\":\"offer -> first valid receipt; send -> receipt retained separately\",\"validity\":{\"requested_rate\":0,\"measured_offers\":0,\"first_measured_offer_ns\":null,\"last_measured_offer_ns\":null,\"offer_span_secs\":null,\"actual_offered_per_sec\":null,\"min_offered_rate_ratio\":0.98,\"max_offer_lateness_ns\":0,\"max_lateness_offer_id\":null,\"lateness_threshold_ns\":5000000,\"late_offers\":0,\"schedule_valid\":false,\"pressure_observed\":false,\"pressure_reasons\":[],\"validity_reasons\":[\"requested rate is zero; no sustained schedule\",\"fewer than two measured offers; actual rate unavailable\"],\"valid\":false}},\"q2\":{\"offered\":20,\"offered_measured\":20,\"offered_warmup\":0,\"sent\":20,\"admitted\":0,\"committed_local\":0,\"committed_quorum\":20,\"rejected\":0,\"unknown\":0,\"shed\":0,\"delivered\":20,\"delivered_measured\":20,\"delivered_warmup\":0,\"expected_measured_deliveries\":20,\"missing_measured_deliveries\":0,\"expected_warmup_deliveries\":0,\"missing_warmup_deliveries\":0,\"sustainable\":true,\"pressure_evidence\":false,\"duplicate_deliveries\":0,\"corrupt_deliveries\":0,\"unexpected_deliveries\":0,\"consumer_acked\":20,\"offer_span_secs\":1.90023133,\"offered_per_sec\":9.998782621903198,\"max_offer_lateness_ns\":1994268,\"late_offers\":18,\"ack_latency\":{\"count\":20,\"p50_ns\":15723666,\"p95_ns\":17369824,\"p99_ns\":19865943,\"p999_ns\":19865943,\"max_ns\":19865943,\"buckets_ns\":{\"10288502\":1,\"10882718\":1,\"13287157\":1,\"13867918\":1,\"14330819\":1,\"14422802\":1,\"14581016\":1,\"14725032\":1,\"15400101\":1,\"15723666\":1,\"16056012\":1,\"16248628\":1,\"16417543\":1,\"16434427\":1,\"16539041\":1,\"16810421\":1,\"16866002\":1,\"17182325\":1,\"17369824\":1,\"19865943\":1}},\"e2e_latency\":{\"count\":20,\"p50_ns\":19493237,\"p95_ns\":23580249,\"p99_ns\":23700931,\"p999_ns\":23700931,\"max_ns\":23700931,\"buckets_ns\":{\"13827959\":1,\"16263776\":1,\"16276196\":1,\"16751035\":1,\"17403344\":1,\"18189571\":1,\"18375952\":1,\"19087714\":1,\"19398330\":1,\"19493237\":1,\"19924052\":1,\"20241065\":1,\"20523917\":1,\"20633358\":1,\"21000251\":1,\"21390344\":1,\"21891253\":1,\"23459813\":1,\"23580249\":1,\"23700931\":1}},\"send_to_receipt_latency\":{\"count\":20,\"p50_ns\":19456207,\"p95_ns\":23562637,\"p99_ns\":23664540,\"p999_ns\":23664540,\"max_ns\":23664540,\"buckets_ns\":{\"13783417\":1,\"16235668\":1,\"16249038\":1,\"16729525\":1,\"17396263\":1,\"18167509\":1,\"18355540\":1,\"19067434\":1,\"19376072\":1,\"19456207\":1,\"19896705\":1,\"20215807\":1,\"20499959\":1,\"20592622\":1,\"20895988\":1,\"21359358\":1,\"21886682\":1,\"23329013\":1,\"23562637\":1,\"23664540\":1}},\"consumer_ack_latency\":{\"count\":20,\"p50_ns\":14913348,\"p95_ns\":28048599,\"p99_ns\":28190786,\"p999_ns\":28190786,\"max_ns\":28190786,\"buckets_ns\":{\"10330737\":1,\"10956799\":1,\"13176728\":1,\"13190644\":1,\"13393223\":1,\"13852559\":1,\"14303225\":1,\"14680468\":1,\"14849900\":1,\"14913348\":1,\"15113962\":1,\"16047906\":1,\"16365390\":1,\"16429180\":1,\"18198806\":1,\"26904351\":1,\"27154847\":1,\"27268963\":1,\"28048599\":1,\"28190786\":1}},\"ack_clock_span\":\"send -> successful terminal ACK only\",\"e2e_clock_span\":\"offer -> first valid receipt; send -> receipt retained separately\",\"validity\":{\"requested_rate\":10,\"measured_offers\":20,\"first_measured_offer_ns\":963407,\"last_measured_offer_ns\":1901194737,\"offer_span_secs\":1.90023133,\"actual_offered_per_sec\":9.998782621903198,\"min_offered_rate_ratio\":0.98,\"max_offer_lateness_ns\":1994268,\"max_lateness_offer_id\":2,\"lateness_threshold_ns\":200000000,\"late_offers\":18,\"schedule_valid\":true,\"pressure_observed\":false,\"pressure_reasons\":[],\"validity_reasons\":[],\"valid\":true}}},\"persisted\":{\"q1_records\":0,\"q1_cursor\":null,\"q2_voters\":3,\"q2_min_messages\":20,\"q2_cursors\":[20,20,20]}}\n",
+    "stderr": "",
+    "returncode": 0,
+    "timed_out": false,
+    "timeout_seconds": 60
+  },
+  "generator_result": {
+    "schema": "rovqet-d01-oracle-v1",
+    "valid": true,
+    "config": {
+      "seed": 42,
+      "warmup_secs": 0.0,
+      "steady_secs": 2.0,
+      "drain_ms": 1000,
+      "max_inflight": 1024,
+      "q0_topic": "demo",
+      "q0": {
+        "publishers": 1,
+        "subscribers": 1,
+        "rate": 0,
+        "payload_bytes": 256
+      },
+      "q1": {
+        "publishers": 1,
+        "rate": 0,
+        "payload_bytes": 256,
+        "topic": "durable",
+        "tenant_id": 1,
+        "topic_id": 3,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 7,
+        "producer_base": 100000,
+        "producer_epoch": 0,
+        "group_id": 9001,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "q2": {
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "q2_voters": 3,
+      "q2_healthy": true,
+      "q0_allow_pressure": false
+    },
+    "lanes": {
+      "q0": {
+        "offered": 0,
+        "offered_measured": 0,
+        "offered_warmup": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "delivered_warmup": 0,
+        "expected_measured_deliveries": 0,
+        "missing_measured_deliveries": 0,
+        "expected_warmup_deliveries": 0,
+        "missing_warmup_deliveries": 0,
+        "sustainable": true,
+        "pressure_evidence": false,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "unexpected_deliveries": 0,
+        "consumer_acked": 0,
+        "offer_span_secs": null,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0,
+        "late_offers": 0,
+        "ack_latency": {
+          "count": 0,
+          "p50_ns": null,
+          "p95_ns": null,
+          "p99_ns": null,
+          "p999_ns": null,
+          "max_ns": null,
+          "buckets_ns": {}
+        },
+        "e2e_latency": {
+          "count": 0,
+          "p50_ns": null,
+          "p95_ns": null,
+          "p99_ns": null,
+          "p999_ns": null,
+          "max_ns": null,
+          "buckets_ns": {}
+        },
+        "send_to_receipt_latency": {
+          "count": 0,
+          "p50_ns": null,
+          "p95_ns": null,
+          "p99_ns": null,
+          "p999_ns": null,
+          "max_ns": null,
+          "buckets_ns": {}
+        },
+        "consumer_ack_latency": {
+          "count": 0,
+          "p50_ns": null,
+          "p95_ns": null,
+          "p99_ns": null,
+          "p999_ns": null,
+          "max_ns": null,
+          "buckets_ns": {}
+        },
+        "ack_clock_span": "send -> successful terminal ACK only",
+        "e2e_clock_span": "offer -> first valid receipt; send -> receipt retained separately",
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        }
+      },
+      "q1": {
+        "offered": 0,
+        "offered_measured": 0,
+        "offered_warmup": 0,
+        "sent": 0,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 0,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 0,
+        "delivered_measured": 0,
+        "delivered_warmup": 0,
+        "expected_measured_deliveries": 0,
+        "missing_measured_deliveries": 0,
+        "expected_warmup_deliveries": 0,
+        "missing_warmup_deliveries": 0,
+        "sustainable": true,
+        "pressure_evidence": false,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "unexpected_deliveries": 0,
+        "consumer_acked": 0,
+        "offer_span_secs": null,
+        "offered_per_sec": null,
+        "max_offer_lateness_ns": 0,
+        "late_offers": 0,
+        "ack_latency": {
+          "count": 0,
+          "p50_ns": null,
+          "p95_ns": null,
+          "p99_ns": null,
+          "p999_ns": null,
+          "max_ns": null,
+          "buckets_ns": {}
+        },
+        "e2e_latency": {
+          "count": 0,
+          "p50_ns": null,
+          "p95_ns": null,
+          "p99_ns": null,
+          "p999_ns": null,
+          "max_ns": null,
+          "buckets_ns": {}
+        },
+        "send_to_receipt_latency": {
+          "count": 0,
+          "p50_ns": null,
+          "p95_ns": null,
+          "p99_ns": null,
+          "p999_ns": null,
+          "max_ns": null,
+          "buckets_ns": {}
+        },
+        "consumer_ack_latency": {
+          "count": 0,
+          "p50_ns": null,
+          "p95_ns": null,
+          "p99_ns": null,
+          "p999_ns": null,
+          "max_ns": null,
+          "buckets_ns": {}
+        },
+        "ack_clock_span": "send -> successful terminal ACK only",
+        "e2e_clock_span": "offer -> first valid receipt; send -> receipt retained separately",
+        "validity": {
+          "requested_rate": 0,
+          "measured_offers": 0,
+          "first_measured_offer_ns": null,
+          "last_measured_offer_ns": null,
+          "offer_span_secs": null,
+          "actual_offered_per_sec": null,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 0,
+          "max_lateness_offer_id": null,
+          "lateness_threshold_ns": 5000000,
+          "late_offers": 0,
+          "schedule_valid": false,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [
+            "requested rate is zero; no sustained schedule",
+            "fewer than two measured offers; actual rate unavailable"
+          ],
+          "valid": false
+        }
+      },
+      "q2": {
+        "offered": 20,
+        "offered_measured": 20,
+        "offered_warmup": 0,
+        "sent": 20,
+        "admitted": 0,
+        "committed_local": 0,
+        "committed_quorum": 20,
+        "rejected": 0,
+        "unknown": 0,
+        "shed": 0,
+        "delivered": 20,
+        "delivered_measured": 20,
+        "delivered_warmup": 0,
+        "expected_measured_deliveries": 20,
+        "missing_measured_deliveries": 0,
+        "expected_warmup_deliveries": 0,
+        "missing_warmup_deliveries": 0,
+        "sustainable": true,
+        "pressure_evidence": false,
+        "duplicate_deliveries": 0,
+        "corrupt_deliveries": 0,
+        "unexpected_deliveries": 0,
+        "consumer_acked": 20,
+        "offer_span_secs": 1.90023133,
+        "offered_per_sec": 9.998782621903198,
+        "max_offer_lateness_ns": 1994268,
+        "late_offers": 18,
+        "ack_latency": {
+          "count": 20,
+          "p50_ns": 15723666,
+          "p95_ns": 17369824,
+          "p99_ns": 19865943,
+          "p999_ns": 19865943,
+          "max_ns": 19865943,
+          "buckets_ns": {
+            "10288502": 1,
+            "10882718": 1,
+            "13287157": 1,
+            "13867918": 1,
+            "14330819": 1,
+            "14422802": 1,
+            "14581016": 1,
+            "14725032": 1,
+            "15400101": 1,
+            "15723666": 1,
+            "16056012": 1,
+            "16248628": 1,
+            "16417543": 1,
+            "16434427": 1,
+            "16539041": 1,
+            "16810421": 1,
+            "16866002": 1,
+            "17182325": 1,
+            "17369824": 1,
+            "19865943": 1
+          }
+        },
+        "e2e_latency": {
+          "count": 20,
+          "p50_ns": 19493237,
+          "p95_ns": 23580249,
+          "p99_ns": 23700931,
+          "p999_ns": 23700931,
+          "max_ns": 23700931,
+          "buckets_ns": {
+            "13827959": 1,
+            "16263776": 1,
+            "16276196": 1,
+            "16751035": 1,
+            "17403344": 1,
+            "18189571": 1,
+            "18375952": 1,
+            "19087714": 1,
+            "19398330": 1,
+            "19493237": 1,
+            "19924052": 1,
+            "20241065": 1,
+            "20523917": 1,
+            "20633358": 1,
+            "21000251": 1,
+            "21390344": 1,
+            "21891253": 1,
+            "23459813": 1,
+            "23580249": 1,
+            "23700931": 1
+          }
+        },
+        "send_to_receipt_latency": {
+          "count": 20,
+          "p50_ns": 19456207,
+          "p95_ns": 23562637,
+          "p99_ns": 23664540,
+          "p999_ns": 23664540,
+          "max_ns": 23664540,
+          "buckets_ns": {
+            "13783417": 1,
+            "16235668": 1,
+            "16249038": 1,
+            "16729525": 1,
+            "17396263": 1,
+            "18167509": 1,
+            "18355540": 1,
+            "19067434": 1,
+            "19376072": 1,
+            "19456207": 1,
+            "19896705": 1,
+            "20215807": 1,
+            "20499959": 1,
+            "20592622": 1,
+            "20895988": 1,
+            "21359358": 1,
+            "21886682": 1,
+            "23329013": 1,
+            "23562637": 1,
+            "23664540": 1
+          }
+        },
+        "consumer_ack_latency": {
+          "count": 20,
+          "p50_ns": 14913348,
+          "p95_ns": 28048599,
+          "p99_ns": 28190786,
+          "p999_ns": 28190786,
+          "max_ns": 28190786,
+          "buckets_ns": {
+            "10330737": 1,
+            "10956799": 1,
+            "13176728": 1,
+            "13190644": 1,
+            "13393223": 1,
+            "13852559": 1,
+            "14303225": 1,
+            "14680468": 1,
+            "14849900": 1,
+            "14913348": 1,
+            "15113962": 1,
+            "16047906": 1,
+            "16365390": 1,
+            "16429180": 1,
+            "18198806": 1,
+            "26904351": 1,
+            "27154847": 1,
+            "27268963": 1,
+            "28048599": 1,
+            "28190786": 1
+          }
+        },
+        "ack_clock_span": "send -> successful terminal ACK only",
+        "e2e_clock_span": "offer -> first valid receipt; send -> receipt retained separately",
+        "validity": {
+          "requested_rate": 10,
+          "measured_offers": 20,
+          "first_measured_offer_ns": 963407,
+          "last_measured_offer_ns": 1901194737,
+          "offer_span_secs": 1.90023133,
+          "actual_offered_per_sec": 9.998782621903198,
+          "min_offered_rate_ratio": 0.98,
+          "max_offer_lateness_ns": 1994268,
+          "max_lateness_offer_id": 2,
+          "lateness_threshold_ns": 200000000,
+          "late_offers": 18,
+          "schedule_valid": true,
+          "pressure_observed": false,
+          "pressure_reasons": [],
+          "validity_reasons": [],
+          "valid": true
+        }
+      }
+    },
+    "persisted": {
+      "q1_records": 0,
+      "q1_cursor": null,
+      "q2_voters": 3,
+      "q2_min_messages": 20,
+      "q2_cursors": [
+        20,
+        20,
+        20
+      ]
+    }
+  },
+  "warmup": {
+    "q0": {
+      "offered_warmup": 0,
+      "delivered_warmup": 0,
+      "missing_warmup_deliveries": 0
+    },
+    "q1": {
+      "offered_warmup": 0,
+      "delivered_warmup": 0,
+      "missing_warmup_deliveries": 0
+    },
+    "q2": {
+      "offered_warmup": 0,
+      "delivered_warmup": 0,
+      "missing_warmup_deliveries": 0
+    }
+  },
+  "filesystems": {
+    "output": {
+      "path": "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1",
+      "fstype": "ext4",
+      "statvfs": {
+        "block_size": 4096,
+        "blocks_total": 25656558,
+        "blocks_free": 5337807,
+        "blocks_available": 4022991
+      },
+      "persistent_disk_claim": "YES"
+    },
+    "q1": null,
+    "q2": {
+      "2": {
+        "path": "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node2",
+        "fstype": "ext4",
+        "statvfs": {
+          "block_size": 4096,
+          "blocks_total": 25656558,
+          "blocks_free": 5337807,
+          "blocks_available": 4022991
+        },
+        "persistent_disk_claim": "YES"
+      },
+      "3": {
+        "path": "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node3",
+        "fstype": "ext4",
+        "statvfs": {
+          "block_size": 4096,
+          "blocks_total": 25656558,
+          "blocks_free": 5337807,
+          "blocks_available": 4022991
+        },
+        "persistent_disk_claim": "YES"
+      },
+      "1": {
+        "path": "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node1",
+        "fstype": "ext4",
+        "statvfs": {
+          "block_size": 4096,
+          "blocks_total": 25656558,
+          "blocks_free": 5337807,
+          "blocks_available": 4022991
+        },
+        "persistent_disk_claim": "YES"
+      }
+    }
+  },
+  "q1_segments": null,
+  "metric_limits": {
+    "exclusive_kernel_socket_memory": "UNAVAILABLE",
+    "fsync_latency": "UNAVAILABLE",
+    "raft_replication_latency": "UNAVAILABLE",
+    "replication_wire_bytes": "UNAVAILABLE: not directly observed",
+    "note": "Q1-Q0 and Q2-Q1 latency differences are not attributed solely to fsync or replication."
+  },
+  "process_exits": [
+    {
+      "node": "2",
+      "pid": 2177838,
+      "command": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:36137",
+        "--max-connections",
+        "1024",
+        "--metrics-interval-ms",
+        "250",
+        "--cluster-id",
+        "4242",
+        "--node-id",
+        "2",
+        "--cluster-listen",
+        "127.0.0.1:56779",
+        "--cluster-peer",
+        "1=127.0.0.1:36639",
+        "--cluster-peer",
+        "3=127.0.0.1:49219",
+        "--cluster-metadata",
+        "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/metadata.json",
+        "--q2-data-dir",
+        "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node2",
+        "--q2-topic",
+        "durable-q2",
+        "--q2-tenant-id",
+        "1",
+        "--q2-topic-id",
+        "4",
+        "--q2-partition-id",
+        "0",
+        "--q2-shard-id",
+        "7",
+        "--q2-incarnation",
+        "42",
+        "--q2-raft-listen",
+        "127.0.0.1:33437",
+        "--q2-peer",
+        "1=127.0.0.1:53805",
+        "--q2-peer",
+        "2=127.0.0.1:33437",
+        "--q2-peer",
+        "3=127.0.0.1:44625",
+        "--q2-bootstrap",
+        "false",
+        "--q2-state-backend",
+        "legacy"
+      ],
+      "signal": "SIGINT",
+      "returncode": 0
+    },
+    {
+      "node": "3",
+      "pid": 2177840,
+      "command": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:57117",
+        "--max-connections",
+        "1024",
+        "--metrics-interval-ms",
+        "250",
+        "--cluster-id",
+        "4242",
+        "--node-id",
+        "3",
+        "--cluster-listen",
+        "127.0.0.1:49219",
+        "--cluster-peer",
+        "1=127.0.0.1:36639",
+        "--cluster-peer",
+        "2=127.0.0.1:56779",
+        "--cluster-metadata",
+        "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/metadata.json",
+        "--q2-data-dir",
+        "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node3",
+        "--q2-topic",
+        "durable-q2",
+        "--q2-tenant-id",
+        "1",
+        "--q2-topic-id",
+        "4",
+        "--q2-partition-id",
+        "0",
+        "--q2-shard-id",
+        "7",
+        "--q2-incarnation",
+        "42",
+        "--q2-raft-listen",
+        "127.0.0.1:44625",
+        "--q2-peer",
+        "1=127.0.0.1:53805",
+        "--q2-peer",
+        "2=127.0.0.1:33437",
+        "--q2-peer",
+        "3=127.0.0.1:44625",
+        "--q2-bootstrap",
+        "false",
+        "--q2-state-backend",
+        "legacy"
+      ],
+      "signal": "SIGINT",
+      "returncode": 0
+    },
+    {
+      "node": "1",
+      "pid": 2177842,
+      "command": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:33603",
+        "--max-connections",
+        "1024",
+        "--metrics-interval-ms",
+        "250",
+        "--cluster-id",
+        "4242",
+        "--node-id",
+        "1",
+        "--cluster-listen",
+        "127.0.0.1:36639",
+        "--cluster-peer",
+        "2=127.0.0.1:56779",
+        "--cluster-peer",
+        "3=127.0.0.1:49219",
+        "--cluster-metadata",
+        "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/metadata.json",
+        "--q2-data-dir",
+        "benchmarks/evidence/q2-incremental-persistence/rev4/e7-smoke-legacy/Q2-H0-r1/q2/node1",
+        "--q2-topic",
+        "durable-q2",
+        "--q2-tenant-id",
+        "1",
+        "--q2-topic-id",
+        "4",
+        "--q2-partition-id",
+        "0",
+        "--q2-shard-id",
+        "7",
+        "--q2-incarnation",
+        "42",
+        "--q2-raft-listen",
+        "127.0.0.1:53805",
+        "--q2-peer",
+        "1=127.0.0.1:53805",
+        "--q2-peer",
+        "2=127.0.0.1:33437",
+        "--q2-peer",
+        "3=127.0.0.1:44625",
+        "--q2-bootstrap",
+        "true",
+        "--q2-state-backend",
+        "legacy"
+      ],
+      "signal": "SIGINT",
+      "returncode": 0
+    }
+  ],
+  "finished_utc": "2026-12-14T05:48:12.611001+00:00"
+}

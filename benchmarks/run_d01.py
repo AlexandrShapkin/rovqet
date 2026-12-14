@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("run_q0", Path(__file__).with_name("run_q0.py"))
 Q0 = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(Q0)
+sys.path.insert(0, str(ROOT / "scripts"))
+import test_q2_publish as q2_harness  # noqa: E402
 
 D01 = "rovqet-d01-v1"
 PROFILE_FILE = Path(__file__).with_name("d01-profiles.json")
@@ -250,6 +252,11 @@ def q2_node_flags(profile, node, ports, q2_dir, metadata):
         "--q2-raft-listen", f"127.0.0.1:{ports[node]['q2']}",
         *q2_peers,
         "--q2-bootstrap", "true" if node == 1 else "false",
+        *(
+            ["--q2-state-backend", os.environ["ROVQET_Q2_STATE_BACKEND"]]
+            if os.environ.get("ROVQET_Q2_STATE_BACKEND")
+            else []
+        ),
     ]
 
 
@@ -429,7 +436,10 @@ def collect_q2(profile, node_dirs, group_id, total, timeout=15):
                                 "status": "UNAVAILABLE: state.json absent"}
                 continue
             document = json.loads(path.read_text(encoding="utf-8"))
-            state = document.get("state", {})
+            if document.get("format") == "q2-fresh-sqlite":
+                state = q2_harness._sqlite_state(directory) or {}
+            else:
+                state = document.get("state", {})
             part = (state.get("partitions") or {}).get(key)
             if part is None:
                 complete = False

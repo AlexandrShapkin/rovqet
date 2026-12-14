@@ -1,0 +1,513 @@
+{
+  "run_directory": "benchmarks/evidence/q2-incremental-persistence/rev4/e7-fresh/Q2-H640-r1",
+  "nodes": [
+    {
+      "node": 1,
+      "journal": "benchmarks/evidence/q2-incremental-persistence/rev4/e7-fresh/diag-Q2-H640-r1-node1.q2.2184206.0.jsonl",
+      "journal_records": 76442,
+      "truncated": false,
+      "failed": false,
+      "stages": {
+        "q2_apply": {
+          "count": 1773,
+          "p50": 9720600,
+          "p90": 11686095,
+          "p99": 13974820,
+          "max": 395966121,
+          "min": 4254739
+        },
+        "q2_state_persist": {
+          "count": 1773,
+          "p50": 9232520,
+          "p90": 11164671,
+          "p99": 13494849,
+          "max": 395780963,
+          "min": 4185617
+        },
+        "q2_store_txn": {
+          "count": 1773,
+          "p50": 9215414,
+          "p90": 11139593,
+          "p99": 13481469,
+          "max": 395764378,
+          "min": 4180897
+        },
+        "q2_state_encode": {
+          "count": 0
+        },
+        "q2_state_clone": {
+          "count": 0
+        },
+        "q2_state_preimage": {
+          "count": 0
+        },
+        "q2_state_hash": {
+          "count": 0
+        },
+        "q2_state_file": {
+          "count": 0
+        },
+        "q2_state_tmp_write": {
+          "count": 0
+        },
+        "q2_state_file_sync": {
+          "count": 0
+        },
+        "q2_state_rename": {
+          "count": 0
+        },
+        "q2_state_dir_sync": {
+          "count": 0
+        },
+        "q2_shared_clone": {
+          "count": 1773,
+          "p50": 358130,
+          "p90": 716756,
+          "p99": 841154,
+          "max": 1368929,
+          "min": 6526
+        },
+        "q2_log_append": {
+          "count": 1783,
+          "p50": 1627653,
+          "p90": 2124181,
+          "p99": 3931613,
+          "max": 114998513,
+          "min": 855275
+        }
+      },
+      "problems": [
+        "0 sub-stage spans outside their persist span",
+        "0 persist component order failures"
+      ],
+      "propose": {
+        "proposals": 890,
+        "duration": {
+          "count": 890,
+          "p50": 18975731,
+          "p90": 22275827,
+          "p99": 76394154,
+          "max": 1409965801,
+          "min": 8910385
+        },
+        "proposals_overlapping_persist": 890,
+        "proposals_overlapping_log_append": 890,
+        "persist_overlap": {
+          "count": 890,
+          "p50": 9437348,
+          "p90": 11474056,
+          "p99": 33672090,
+          "max": 775818212,
+          "min": 4185617
+        },
+        "log_append_overlap": {
+          "count": 890,
+          "p50": 1670337,
+          "p90": 2025651,
+          "p99": 47604485,
+          "max": 417466712,
+          "min": 912244
+        },
+        "problems": []
+      },
+      "persist_batches": 1773,
+      "persist_unaccounted_ns": {
+        "count": 0
+      },
+      "bytes": {
+        "q2_state_preimage_bytes": {
+          "count": 0
+        },
+        "q2_state_encoded_bytes": {
+          "count": 0
+        },
+        "q2_state_write_bytes": {
+          "count": 0
+        },
+        "q2_store_txn_bytes": {
+          "count": 1773,
+          "p50": 416,
+          "p90": 895,
+          "p99": 907,
+          "max": 3540,
+          "min": 0
+        }
+      },
+      "byte_checks": {
+        "persists_with_preimage": 0,
+        "persists_with_encoded": 0,
+        "persists_with_write": 0,
+        "encoded_ne_write_mismatches": 0,
+        "encoded_le_preimage_mismatches": 0
+      },
+      "apply_batches": {
+        "batches": 1773,
+        "entries": 1783,
+        "batch_size": {
+          "count": 1773,
+          "p50": 1,
+          "p90": 1,
+          "p99": 1,
+          "max": 4,
+          "min": 1
+        },
+        "publications": 890,
+        "consumer_acks": 890,
+        "other": 3,
+        "class_count_mismatches": 0
+      }
+    },
+    {
+      "node": 2,
+      "journal": "benchmarks/evidence/q2-incremental-persistence/rev4/e7-fresh/diag-Q2-H640-r1-node2.q2.2184202.0.jsonl",
+      "journal_records": 24826,
+      "truncated": false,
+      "failed": false,
+      "stages": {
+        "q2_apply": {
+          "count": 1773,
+          "p50": 8877666,
+          "p90": 10930275,
+          "p99": 14531240,
+          "max": 430438389,
+          "min": 4606447
+        },
+        "q2_state_persist": {
+          "count": 1773,
+          "p50": 8375525,
+          "p90": 10415136,
+          "p99": 13854785,
+          "max": 430294415,
+          "min": 4322624
+        },
+        "q2_store_txn": {
+          "count": 1773,
+          "p50": 8358031,
+          "p90": 10394728,
+          "p99": 13838679,
+          "max": 430280203,
+          "min": 4315774
+        },
+        "q2_state_encode": {
+          "count": 0
+        },
+        "q2_state_clone": {
+          "count": 0
+        },
+        "q2_state_preimage": {
+          "count": 0
+        },
+        "q2_state_hash": {
+          "count": 0
+        },
+        "q2_state_file": {
+          "count": 0
+        },
+        "q2_state_tmp_write": {
+          "count": 0
+        },
+        "q2_state_file_sync": {
+          "count": 0
+        },
+        "q2_state_rename": {
+          "count": 0
+        },
+        "q2_state_dir_sync": {
+          "count": 0
+        },
+        "q2_shared_clone": {
+          "count": 1773,
+          "p50": 356469,
+          "p90": 723055,
+          "p99": 839613,
+          "max": 1241489,
+          "min": 6136
+        },
+        "q2_log_append": {
+          "count": 1774,
+          "p50": 1469399,
+          "p90": 2190823,
+          "p99": 3298462,
+          "max": 111882144,
+          "min": 837636
+        }
+      },
+      "problems": [
+        "0 sub-stage spans outside their persist span",
+        "0 persist component order failures"
+      ],
+      "propose": {
+        "proposals": 0,
+        "duration": {
+          "count": 0
+        },
+        "proposals_overlapping_persist": 0,
+        "proposals_overlapping_log_append": 0,
+        "persist_overlap": {
+          "count": 0
+        },
+        "log_append_overlap": {
+          "count": 0
+        },
+        "problems": []
+      },
+      "persist_batches": 1773,
+      "persist_unaccounted_ns": {
+        "count": 0
+      },
+      "bytes": {
+        "q2_state_preimage_bytes": {
+          "count": 0
+        },
+        "q2_state_encoded_bytes": {
+          "count": 0
+        },
+        "q2_state_write_bytes": {
+          "count": 0
+        },
+        "q2_store_txn_bytes": {
+          "count": 1773,
+          "p50": 416,
+          "p90": 895,
+          "p99": 907,
+          "max": 3540,
+          "min": 0
+        }
+      },
+      "byte_checks": {
+        "persists_with_preimage": 0,
+        "persists_with_encoded": 0,
+        "persists_with_write": 0,
+        "encoded_ne_write_mismatches": 0,
+        "encoded_le_preimage_mismatches": 0
+      },
+      "apply_batches": {
+        "batches": 1773,
+        "entries": 1783,
+        "batch_size": {
+          "count": 1773,
+          "p50": 1,
+          "p90": 1,
+          "p99": 1,
+          "max": 4,
+          "min": 1
+        },
+        "publications": 890,
+        "consumer_acks": 890,
+        "other": 3,
+        "class_count_mismatches": 0
+      }
+    },
+    {
+      "node": 3,
+      "journal": "benchmarks/evidence/q2-incremental-persistence/rev4/e7-fresh/diag-Q2-H640-r1-node3.q2.2184204.0.jsonl",
+      "journal_records": 24822,
+      "truncated": false,
+      "failed": false,
+      "stages": {
+        "q2_apply": {
+          "count": 1773,
+          "p50": 8867899,
+          "p90": 11121050,
+          "p99": 13982426,
+          "max": 336819939,
+          "min": 4407405
+        },
+        "q2_state_persist": {
+          "count": 1773,
+          "p50": 8398967,
+          "p90": 10590339,
+          "p99": 13549756,
+          "max": 336720308,
+          "min": 4000215
+        },
+        "q2_store_txn": {
+          "count": 1773,
+          "p50": 8380906,
+          "p90": 10573824,
+          "p99": 13536983,
+          "max": 336706482,
+          "min": 3994385
+        },
+        "q2_state_encode": {
+          "count": 0
+        },
+        "q2_state_clone": {
+          "count": 0
+        },
+        "q2_state_preimage": {
+          "count": 0
+        },
+        "q2_state_hash": {
+          "count": 0
+        },
+        "q2_state_file": {
+          "count": 0
+        },
+        "q2_state_tmp_write": {
+          "count": 0
+        },
+        "q2_state_file_sync": {
+          "count": 0
+        },
+        "q2_state_rename": {
+          "count": 0
+        },
+        "q2_state_dir_sync": {
+          "count": 0
+        },
+        "q2_shared_clone": {
+          "count": 1773,
+          "p50": 360126,
+          "p90": 730165,
+          "p99": 849303,
+          "max": 1306654,
+          "min": 6286
+        },
+        "q2_log_append": {
+          "count": 1772,
+          "p50": 1464384,
+          "p90": 2083953,
+          "p99": 3293126,
+          "max": 110170884,
+          "min": 848647
+        }
+      },
+      "problems": [
+        "0 sub-stage spans outside their persist span",
+        "0 persist component order failures"
+      ],
+      "propose": {
+        "proposals": 0,
+        "duration": {
+          "count": 0
+        },
+        "proposals_overlapping_persist": 0,
+        "proposals_overlapping_log_append": 0,
+        "persist_overlap": {
+          "count": 0
+        },
+        "log_append_overlap": {
+          "count": 0
+        },
+        "problems": []
+      },
+      "persist_batches": 1773,
+      "persist_unaccounted_ns": {
+        "count": 0
+      },
+      "bytes": {
+        "q2_state_preimage_bytes": {
+          "count": 0
+        },
+        "q2_state_encoded_bytes": {
+          "count": 0
+        },
+        "q2_state_write_bytes": {
+          "count": 0
+        },
+        "q2_store_txn_bytes": {
+          "count": 1773,
+          "p50": 416,
+          "p90": 895,
+          "p99": 907,
+          "max": 3540,
+          "min": 0
+        }
+      },
+      "byte_checks": {
+        "persists_with_preimage": 0,
+        "persists_with_encoded": 0,
+        "persists_with_write": 0,
+        "encoded_ne_write_mismatches": 0,
+        "encoded_le_preimage_mismatches": 0
+      },
+      "apply_batches": {
+        "batches": 1773,
+        "entries": 1783,
+        "batch_size": {
+          "count": 1773,
+          "p50": 1,
+          "p90": 1,
+          "p99": 1,
+          "max": 4,
+          "min": 1
+        },
+        "publications": 890,
+        "consumer_acks": 890,
+        "other": 3,
+        "class_count_mismatches": 0
+      }
+    }
+  ],
+  "resources": {
+    "node1": {
+      "cpu_mean_percent": 26.700781139923773,
+      "rss_max_bytes": 43851776,
+      "io_os_write_bytes_delta": 331952128,
+      "io_wchar_delta": 301771467,
+      "scope": "whole process lifetime sampler; concurrent Raft log writes are included, so this is not per-operation persistence attribution"
+    },
+    "node2": {
+      "cpu_mean_percent": 14.338576400454995,
+      "rss_max_bytes": 40873984,
+      "io_os_write_bytes_delta": 326430720,
+      "io_wchar_delta": 296295341,
+      "scope": "whole process lifetime sampler; concurrent Raft log writes are included, so this is not per-operation persistence attribution"
+    },
+    "node3": {
+      "cpu_mean_percent": 14.259521534015548,
+      "rss_max_bytes": 41689088,
+      "io_os_write_bytes_delta": 326422528,
+      "io_wchar_delta": 296296256,
+      "scope": "whole process lifetime sampler; concurrent Raft log writes are included, so this is not per-operation persistence attribution"
+    }
+  },
+  "oracle": {
+    "status": "COMPLETE",
+    "seed": 42,
+    "profile": "Q2-H640",
+    "warmup_secs": 64.0,
+    "steady_secs": 25.0,
+    "binary_hashes": {
+      "broker": "45dee60c0a607adba480ad40b95c585f5bf83196045ac6f9ceba8924fd4e3d5a",
+      "generator": "dab219ae7719564e488ff38c9e8c7f9647300f0bccbf31faca781d8bfb31cd20",
+      "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+      "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+      "idle_generator": "52bb2629ec249e80ffc01988f73022423a609d0aa2e4c8a24256a8a8d327ad26"
+    },
+    "voter_message_counts": {
+      "2": 890,
+      "3": 890,
+      "1": 890
+    },
+    "voter_cursors": {
+      "2": 890,
+      "3": 890,
+      "1": 890
+    },
+    "voter_sets_equal": true,
+    "voter_complete": true
+  },
+  "generator_propose_join": {
+    "matched_by_message_id": 890,
+    "generator_send_ack": 890,
+    "broker_propose_to_generator_send_ack_ratio": {
+      "count": 890,
+      "p50": 0.9704230087890933,
+      "p90": 0.9833139798354984,
+      "p99": 0.9924696893757471,
+      "max": 0.9995719799858745,
+      "min": 0.9153749050718446
+    },
+    "scope": "durations from independent monotonic clocks; only the ratio is reported, never a cross-process timestamp subtraction"
+  },
+  "q1_storage": {
+    "status": "NOT_RUN",
+    "reason": "no Q1 journal for this run"
+  },
+  "diagnostics_valid": true,
+  "oracle_valid": true,
+  "valid": true,
+  "diagnostic_problems": []
+}

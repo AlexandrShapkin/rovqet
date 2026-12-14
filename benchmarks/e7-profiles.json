@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "notes": "Minimal committed E7 rerun profiles. Three-voter Q2 only, 10 msg/s, 256 B, 25 s measured, 0/16/64 s preload at the same rate. Same profile file and broker binary for legacy and fresh-sqlite; select with ROVQET_Q2_STATE_BACKEND. Exploratory research, not production/H1/VAL-01 qualification.",
+  "warmup_secs": 0.0,
+  "steady_secs": 25.0,
+  "drain_ms": 12000,
+  "repetitions": 3,
+  "seed": 42,
+  "profiles": {
+    "Q2-H0": {
+      "description": "Q2-H0: 0 preloaded committed records, 25 s measured at 10/s",
+      "topology": "three-broker",
+      "evidence_class": "exploratory",
+      "warmup_secs": 0.0,
+      "steady_secs": 25.0,
+      "max_inflight": 1024,
+      "q0": {"rate": 0},
+      "q1": {"rate": 0},
+      "q2": {
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "drain_ms": 12000
+    },
+    "Q2-H160": {
+      "description": "Q2-H160: 16 s preload (about 160 committed records), 25 s measured at 10/s",
+      "topology": "three-broker",
+      "evidence_class": "exploratory",
+      "warmup_secs": 16.0,
+      "steady_secs": 25.0,
+      "max_inflight": 1024,
+      "q0": {"rate": 0},
+      "q1": {"rate": 0},
+      "q2": {
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "drain_ms": 12000
+    },
+    "Q2-H640": {
+      "description": "Q2-H640: 64 s preload (about 640 committed records), 25 s measured at 10/s",
+      "topology": "three-broker",
+      "evidence_class": "exploratory",
+      "warmup_secs": 64.0,
+      "steady_secs": 25.0,
+      "max_inflight": 1024,
+      "q0": {"rate": 0},
+      "q1": {"rate": 0},
+      "q2": {
+        "publishers": 4,
+        "rate": 10,
+        "payload_bytes": 256,
+        "topic": "durable-q2",
+        "tenant_id": 1,
+        "topic_id": 4,
+        "partition_id": 0,
+        "incarnation": 42,
+        "ownership_epoch": 5,
+        "producer_base": 200000,
+        "producer_epoch": 0,
+        "group_id": 9002,
+        "max_messages": 64,
+        "max_bytes": 65536
+      },
+      "drain_ms": 12000
+    }
+  }
+}

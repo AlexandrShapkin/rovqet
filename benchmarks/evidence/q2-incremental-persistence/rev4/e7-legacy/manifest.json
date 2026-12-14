@@ -1,0 +1,105 @@
+{
+  "schema": "rovqet-d01-v1",
+  "git_sha": "fd508d3e6b98d18adfd45365dcc9f01344365433",
+  "working_tree_dirty": true,
+  "environment": {
+    "utc": "2026-12-14T05:48:25.510772+00:00",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "kernel": "7.0.0-44-generic",
+    "machine": "x86_64",
+    "cpu_model": "Intel(R) Core(TM) i3-9100F CPU @ 3.60GHz",
+    "logical_cpus": 4,
+    "clock_ticks_per_sec": 100,
+    "page_bytes": 4096,
+    "rlimit_nofile": [
+      524288,
+      524288
+    ],
+    "linux": {
+      "memory": "MemTotal:       31745008 kB\nMemFree:         2812856 kB\nMemAvailable:   20662716 kB\nBuffers:          733388 kB\nCached:         25684828 kB\nSwapCached:        11468 kB\nActive:          5611796 kB\nInactive:       21938920 kB\nActive(anon):    2472204 kB\nInactive(anon):  7678188 kB\nActive(file):    3139592 kB\nInactive(file): 14260732 kB\nUnevictable:        8908 kB\nMlocked:            8908 kB\nSwapTotal:       8388604 kB\nSwapFree:        5187640 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             18476 kB\nWriteback:             0 kB\nAnonPages:       1130192 kB\nMapped:           565192 kB\nShmem:           9011332 kB\nKReclaimable:     912944 kB\nSlab:            1172752 kB\nSReclaimable:     912944 kB\nSUnreclaim:       259808 kB\nKernelStack:        5440 kB\nPageTables:        16924 kB\nSecPageTables:      1672 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    24261108 kB\nCommitted_AS:   14715748 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       47084 kB\nVmallocChunk:          0 kB\nPercpu:             9504 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    950272 kB\nFilePmdMapped:         0 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nGPUActive:             0 kB\nGPUReclaim:            0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      177096 kB\nDirectMap2M:    14434304 kB\nDirectMap1G:    19922944 kB",
+      "cpu_quota": "UNAVAILABLE",
+      "memory_limit": "UNAVAILABLE",
+      "memory_current": "UNAVAILABLE",
+      "somaxconn": "4096",
+      "tcp_rmem": "4096\t131072\t33554432",
+      "tcp_wmem": "4096\t16384\t4194304",
+      "port_range": "32768\t60999",
+      "file_max": "9223372036854775807",
+      "sockets": "sockets: used 331\nTCP: inuse 49 orphan 0 tw 541 alloc 62 mem 205\nUDP: inuse 6 mem 512\nUDPLITE: inuse 0\nRAW: inuse 0\nFRAG: inuse 0 memory 0"
+    },
+    "latency_clock": "all generator send/ACK/delivery timestamps share one process monotonic origin; broker clock not subtracted",
+    "resource_notes": "CPU one core=100%; /proc/net counters share network namespace and may contain unrelated traffic"
+  },
+  "profile_file": "/home/shapkin_as/Projects/rovqet/benchmarks/e7-profiles.json",
+  "binary_hashes": {
+    "broker": "45dee60c0a607adba480ad40b95c585f5bf83196045ac6f9ceba8924fd4e3d5a",
+    "generator": "dab219ae7719564e488ff38c9e8c7f9647300f0bccbf31faca781d8bfb31cd20",
+    "read_q1": "c0aac6c14c9a4dc3ce7f29be9f162ab3f46ea7e5a42f2dbdbe7217abce5c0c51",
+    "q1_cursor": "9de39abe2f1a96a1afe510d6ad78218322fa67be928627e2283e2518b687802a",
+    "idle_generator": "52bb2629ec249e80ffc01988f73022423a609d0aa2e4c8a24256a8a8d327ad26"
+  },
+  "cpu_scope": "mean/peak sampled process lifetime including setup and drain; not a steady-state CPU claim",
+  "q1_replay_scope": "live SDK READ from the current owner's file-backed Q1 WAL; not offline post-crash recovery",
+  "runs": [
+    {
+      "directory": "Q2-H0-r1",
+      "profile": "Q2-H0",
+      "seed": 42,
+      "status": "COMPLETE"
+    },
+    {
+      "directory": "Q2-H0-r2",
+      "profile": "Q2-H0",
+      "seed": 43,
+      "status": "COMPLETE"
+    },
+    {
+      "directory": "Q2-H0-r3",
+      "profile": "Q2-H0",
+      "seed": 44,
+      "status": "COMPLETE"
+    },
+    {
+      "directory": "Q2-H160-r1",
+      "profile": "Q2-H160",
+      "seed": 42,
+      "status": "COMPLETE"
+    },
+    {
+      "directory": "Q2-H160-r2",
+      "profile": "Q2-H160",
+      "seed": 43,
+      "status": "COMPLETE"
+    },
+    {
+      "directory": "Q2-H160-r3",
+      "profile": "Q2-H160",
+      "seed": 44,
+      "status": "INVALID"
+    },
+    {
+      "directory": "Q2-H640-r1",
+      "profile": "Q2-H640",
+      "seed": 42,
+      "status": "INVALID"
+    },
+    {
+      "directory": "Q2-H640-r2",
+      "profile": "Q2-H640",
+      "seed": 43,
+      "status": "INVALID"
+    },
+    {
+      "directory": "Q2-H640-r3",
+      "profile": "Q2-H640",
+      "seed": 44,
+      "status": "INVALID"
+    }
+  ],
+  "notes": [
+    "Exploratory loopback plaintext D-01, not H1/PERF/VAL-01 qualification",
+    "No percentile is averaged across runs or lanes",
+    "Loopback and /proc/net counters are network-namespace aggregates",
+    "fsync/replication latency and replication wire bytes are UNAVAILABLE"
+  ]
+}

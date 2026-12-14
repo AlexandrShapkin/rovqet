@@ -23,6 +23,7 @@ from pathlib import Path
 STAGES = (
     "q2_apply",
     "q2_state_persist",
+    "q2_store_txn",
     "q2_state_encode",
     "q2_state_clone",
     "q2_state_preimage",
@@ -37,7 +38,7 @@ STAGES = (
 )
 # Paired by exact index for all of these.
 INDEX_PAIRED = tuple(name for name in STAGES if name != "q2_apply")
-BYTE_STAGES = ("q2_state_preimage_bytes", "q2_state_encoded_bytes", "q2_state_write_bytes")
+BYTE_STAGES = ("q2_state_preimage_bytes", "q2_state_encoded_bytes", "q2_state_write_bytes", "q2_store_txn_bytes")
 
 
 def nearest_rank(values, fraction):
@@ -108,7 +109,7 @@ def pair_index_spans(events, base):
         if event.get("event") != "q2_storage_stage":
             continue
         stage = event.get("stage", "")
-        if stage == f"{base}_begin":
+        if stage in (base, f"{base}_begin"):
             index = event["index"]
             if index in begins:
                 problems.append(f"duplicate {base}_begin at index {index}")
