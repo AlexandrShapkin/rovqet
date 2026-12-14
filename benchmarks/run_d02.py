@@ -603,7 +603,7 @@ def d01_args(args):
         broker=args.broker, generator=args.d01_generator,
         read_q1=args.read_q1, q1_cursor=args.q1_cursor,
         idle_generator=args.testkit, sample_interval=args.sample_interval,
-        timeout=args.timeout,
+        timeout=args.timeout, diag_journal=getattr(args, "diag_journal", None),
     )
 
 
@@ -1049,6 +1049,8 @@ def parse_args():
     parser.add_argument("--sample-interval", type=float, default=0.1)
     parser.add_argument("--timeout", type=float, default=120)
     parser.add_argument("--verify-release", action="store_true")
+    parser.add_argument("--diag-journal", type=Path,
+                        help="opt-in Rovqet broker/generator diagnostic prefix; default off")
     return parser.parse_args()
 
 
