@@ -241,9 +241,6 @@ class ResourceSampler:
         self.error = None
         self.broker_port = None
         self.monitor_url = None
-        self.socket_every = 5
-        self.connz_every = 10
-        self.socket_count = 0
 
     @property
     def broker_pid(self):
@@ -291,19 +288,56 @@ class ResourceSampler:
                         processes = list(self.processes.items())
                     for name, pid in processes:
                         record[name] = process_sample(pid)
-                    # FD/socket scans are intentionally slower than process samples:
-                    # one scan per second keeps a 10k-session run bounded.
-                    if self.socket_every > 0 and count % self.socket_every == 0:
-                        broker_pid = dict(processes).get("broker")
-                        if broker_pid is not None and self.broker_port is not None:
-                            record["broker_sockets"] = broker_socket_sample(broker_pid, self.broker_port)
-                        if self.monitor_url is not None and self.connz_every > 0 and count % self.connz_every == 0:
-                            record["nats_connz"] = nats_connz_sample(self.monitor_url)
-                        self.socket_count += 1
                     output.write(json.dumps(record, separators=(",", ":")) + "\n")
                     count += 1
                     if count % 10 == 0:
                         output.flush()
+                    if self.stop_event.wait(self.interval):
+                        break
+        except Exception as exc:
+            self.error = str(exc)
+
+
+class SocketSampler:
+    """Separate low-rate kernel/server identity sampler.
+
+    A 10k-FD scan must never block the 100 ms process sampler; this thread runs at
+    one second cadence and records only broker-scoped socket/server evidence.
+    """
+
+    def __init__(self, path, interval=1.0):
+        self.path = path
+        self.interval = interval
+        self.broker_pid = None
+        self.broker_port = None
+        self.monitor_url = None
+        self.stop_event = threading.Event()
+        self.started = time.monotonic_ns()
+        self.thread = threading.Thread(target=self.run, daemon=True)
+        self.error = None
+
+    def start(self):
+        self.thread.start()
+
+    def stop(self):
+        self.stop_event.set()
+        self.thread.join(timeout=5)
+        if self.thread.is_alive():
+            raise RuntimeError("socket sampler did not stop")
+        if self.error:
+            raise RuntimeError(f"socket evidence failed: {self.error}")
+
+    def run(self):
+        try:
+            with self.path.open("x", buffering=64 * 1024) as output:
+                while True:
+                    record = {"time_mono_ns": time.monotonic_ns() - self.started}
+                    if self.broker_pid is not None and self.broker_port is not None:
+                        record["broker_sockets"] = broker_socket_sample(self.broker_pid, self.broker_port)
+                    if self.monitor_url is not None:
+                        record["nats_connz"] = nats_connz_sample(self.monitor_url)
+                    output.write(json.dumps(record, separators=(",", ":")) + "\n")
+                    output.flush()
                     if self.stop_event.wait(self.interval):
                         break
         except Exception as exc:
@@ -600,8 +634,10 @@ def phase_window_summary(records, kind, start_ns, end_ns, interval):
     }
 
 
-def idle_idle_phase(resources_path, generator_start_ns, summary, interval):
+def idle_idle_phase(resources_path, sockets_path, generator_start_ns, summary, interval):
     records = [json.loads(line) for line in Path(resources_path).read_text().splitlines()]
+    socket_records = ([json.loads(line) for line in Path(sockets_path).read_text().splitlines()]
+                      if Path(sockets_path).is_file() else [])
     measurement = summary.get("measurement", summary)
     setup = float(measurement.get("connection_establishment_secs", 0.0) or 0.0)
     hold = float(measurement.get("hold_secs", 0.0) or 0.0)
@@ -620,11 +656,11 @@ def idle_idle_phase(resources_path, generator_start_ns, summary, interval):
     # Exclude the closing margin: a sample taken while the generator is already
     # dropping sessions is not retention evidence.
     stable_end = max(setup_end, hold_end - 250_000_000)
-    hold_sockets = [r["broker_sockets"] for r in records
+    hold_sockets = [r["broker_sockets"] for r in socket_records
                     if setup_end <= r.get("time_mono_ns", -1) <= stable_end
                     and isinstance(r.get("broker_sockets"), dict)
                     and r["broker_sockets"].get("status") == "AVAILABLE"]
-    hold_connz = [r["nats_connz"] for r in records
+    hold_connz = [r["nats_connz"] for r in socket_records
                   if setup_end <= r.get("time_mono_ns", -1) <= stable_end
                   and isinstance(r.get("nats_connz"), dict)
                   and r["nats_connz"].get("status") == "AVAILABLE"]
@@ -790,6 +826,7 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
     metadata["broker_command"] = broker_command
     broker = generator = None
     sampler = ResourceSampler(output / "resources.jsonl", sample_interval)
+    socket_sampler = SocketSampler(output / "sockets.jsonl", 1.0)
     stderr_thread = None
     drain_errors = []
     opened = []
@@ -810,14 +847,17 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
         sampler.start()
         endpoint = await_readiness(broker, broker_error, backend=backend)
         host, port_text = endpoint.rsplit(":", 1)
-        sampler.broker_port = int(port_text)
+        socket_sampler.broker_pid = broker.pid
+        socket_sampler.broker_port = int(port_text)
         if backend == "nats":
             startup = (output / "broker.stderr").read_text()
             monitor = re.search(r"Starting http monitor on (127\.0\.0\.1:\d+)", startup)
             if monitor is None:
                 raise RuntimeError("NATS monitoring listener was not announced")
             metadata["nats_monitor_endpoint"] = monitor.group(1)
-            sampler.monitor_url = f"http://{monitor.group(1)}/connz?auth=1&subs=0"
+            socket_sampler.monitor_url = f"http://{monitor.group(1)}/connz?auth=1&subs=0&limit=20000"
+        socket_sampler.started = time.monotonic_ns()
+        socket_sampler.start()
         # Drain stderr concurrently to avoid blocking the broker on metric evidence.
         def drain_stderr():
             try:
@@ -864,6 +904,12 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
             except Exception as exc:
                 metadata["status"] = "INVALID"
                 metadata["sampler_error"] = str(exc)
+        if socket_sampler.thread.ident is not None:
+            try:
+                socket_sampler.stop()
+            except Exception as exc:
+                metadata["status"] = "INVALID"
+                metadata["socket_sampler_error"] = str(exc)
         for file in opened:
             file.close()
         metadata["wall_seconds"] = time.monotonic() - started
@@ -878,7 +924,7 @@ def one_run(name, profile, seed, output, broker_binary, testkit_binary, sample_i
                 metadata["generator_result"] = json.loads(generator_summary.read_text())
                 validate_artifacts(output, profile)
                 if profile.get("idle_connections"):
-                    phase = idle_idle_phase(output / "resources.jsonl",
+                    phase = idle_idle_phase(output / "resources.jsonl", output / "sockets.jsonl",
                                             metadata["generator_started_ns"],
                                             metadata["generator_result"], sample_interval)
                     metadata["phase_resources"] = phase
