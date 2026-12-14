@@ -160,7 +160,7 @@ for the unproven prefix. The authoritative purge pointer is never lowered and re
 never depends on a purged suffix.
 
 The recorded C-03 snapshot/install/purge scenarios are in
-[`c03-fresh-final/`](c03-fresh-final/); the prior binary's v2-marker failure is in
+[`c03-fresh-pending/`](c03-fresh-pending/); the prior binary's v2-marker failure is in
 [`evidence/v2-marker-prior-binary.txt`](evidence/v2-marker-prior-binary.txt).
 
 ---
@@ -222,12 +222,13 @@ follower with the leader's snapshot and an actual log purge:
   window) makes the process refuse Q2 before `Raft::new`, with no Q2 authority.
 
 Both install boundaries and the no-pending fail-closed case PASS. The journal is
-[`q2-snapshot-kill/snapshot-kill.jsonl`](q2-snapshot-kill/snapshot-kill.jsonl). A
-`test-only` recovery repair handles the real ordering where OpenRaft persists the log
-purge before the state-machine install commit: when the log is already empty and the
-validated DB prefix is behind the purge, the purge pointer is moved back to the DB
-prefix so Raft can request the peer snapshot. The Q2 route remains `STORAGE_UNAVAILABLE`
-while `recovering`; no stale FETCH/ACK is served. This is not power-loss evidence.
+[`q2-snapshot-kill/snapshot-kill.jsonl`](q2-snapshot-kill/snapshot-kill.jsonl). The
+purge pointer is never rewound. The verified image is persisted as the pending image
+before the install transaction, and pre-Raft recovery either installs a validated image
+that covers the purge or fails closed before `Raft::new`; a voter with an unproven
+prefix is never admitted to consensus. The kill/injection barriers used by these
+scripts exist only in a `fault-injection` build; the default production path has no
+test-only behaviour. This is not power-loss evidence.
 
 ---
 
@@ -263,7 +264,7 @@ cargo +1.85.0 check --workspace --locked
 cargo test -p rovqet-consensus --lib
 C03_EVIDENCE_DIR=$PWD/benchmarks/evidence/q2-incremental-persistence/rev4/c03-legacy \
   ROVQET_Q2_STATE_BACKEND=legacy python3 scripts/test_q2_raft.py
-C03_EVIDENCE_DIR=$PWD/benchmarks/evidence/q2-incremental-persistence/rev4/c03-fresh-final \
+C03_EVIDENCE_DIR=$PWD/benchmarks/evidence/q2-incremental-persistence/rev4/c03-fresh-pending \
   ROVQET_Q2_STATE_BACKEND=fresh-sqlite python3 scripts/test_q2_raft.py
 C04_EVIDENCE_DIR=.../c04-{legacy,fresh} ROVQET_Q2_STATE_BACKEND={legacy,fresh-sqlite} \
   python3 scripts/test_q2_publish.py
