@@ -136,19 +136,36 @@ all three message sets and cursors.
 | 160 r1/r2/r3 | 410/410 all 3 | ~690 KB | 1,384.268 / 55.018 / 67.032 ms | 43.442 / 44.281 / 45.504 ms | 930.965 / 53.464 / 1,283.429 ms | 0.282 / 0.274 / 0.274 ms | 0.466 / 0.476 / 0.472 ms |
 | 640 r1/r2/r3 | 890/890 all 3 | ~1.50 MB | 1,711.706 / 3,790.725 / 2,254.325 ms | 73.860 / 77.641 / 74.948 ms | 1,429.572 / 1,629.203 / 1,959.626 ms | 0.388 / 0.428 / 0.304 ms | 0.531 / 0.676 / 0.489 ms |
 
+**Stage populations (do not compare n=250 measured publication stages with storage
+counters):**
+
+- `Q2 offer→ACK p99` is generator-measured publications only: **n=250 per run**.
+- `serialize` and `propose` are leader request stages for **all publications**, including
+  the preload: n=250/410/890 for 0/160/640 preload.
+- `view clone`, `FETCH` and `ACK` are request-level spans; their counts include preload
+  and measured FETCH/ACK work, so they are larger than 250 and are not publication
+  counts.
+- `q2_state_persist`, `q2_apply`, `q2_log_append` and `q2_shared_clone` are **all applied
+  entries on all three voters**, including preload, membership/noop and consumer-ACK
+  housekeeping. Persist counts were about 1,506 (H0), 2,400–2,466 (H160), and
+  5,035–5,129 (H640) across the three voters. They are not n=250 publication stages.
+
 Also measured: serialize p99 0.032–0.194 ms (effectively flat); shared-view clone p99
-0.28–0.71 ms; Raft log append p50 ~1.5 ms (p99 tails 3.75–123.5 ms); ACK total p99
+0.28–0.71 ms; Raft log append p50 ~1.5 ms (p99 3.75–123.5 ms); ACK total p99
 44.8–630.9 ms. `q2_state_persist` includes JSON encoding, temp write, `fsync`, rename and
 directory `fsync`; `q2_log_append` is the Raft log fast-path append/fsync.
 
-**Interpretation:** history scaling is dominated by durable state persistence/apply
-(state.json grows 0.42→1.50 MB) and by proposal/apply wait, while committed-view clone
-and FETCH work grow only modestly (sub-millisecond). The proposal trend alone does not
-prove the component; the separate persist/apply spans show the durable state write
-trending with history. No safe read-only/projection optimization is justified by this
-data. All three voters had equal message sets and completed cursors
-(`voter_sets_equal=true`), so the histories/ACKs are independent-but-identical, not a
-single shared store. Graph:
+**Interpretation, split by timescale:** there is a real **tens-of-milliseconds**
+persistence/apply scaling (state-persist p99 27.7–28.5 ms at H0, 43.4–45.5 ms at H160,
+73.9–77.6 ms at H640; state.json 0.42→1.50 MB). That is much smaller than the
+**unattributed seconds-scale proposal/ACK tails** at H160/H640 (e.g. 1.38 s, 3.79 s,
+2.25 s ACK p99; proposal p99 up to 1.96 s). No measured stage explains the seconds
+tails: persistence is ≤80 ms p99, log append ≤124 ms p99, view clone/FETCH are
+sub-millisecond. Leader election, scheduler, GC or another host effect is **not
+measured**; do not attribute the seconds tails to persistence. No safe read-only/
+projection optimization is justified by this data. All three voters had equal message
+sets and completed cursors (`voter_sets_equal=true`), so the histories/ACKs are
+independent-but-identical, not a single shared store. Graph:
 [`graphs/q2-history-components.svg`](graphs/q2-history-components.svg).
 
 ## 6. E5 — final narrow fanout comparison
