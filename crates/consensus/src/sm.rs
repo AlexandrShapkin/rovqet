@@ -1451,26 +1451,19 @@ impl Probe<'_> {
 
 /// Encodes the persisted `state.json` document for `state`.
 ///
-/// The checksum is `sha256` of the JSON encoding of `state` alone, and the file is
-/// the container `{"version":..,"state":<the same encoding>,"checksum":[..]}`. That
-/// makes the checksum preimage an exact byte prefix of the file, but this routine keeps
-/// the historic two-pass form (one pass for the preimage, a second serialization of a
-/// clone) so the diagnostic phase observes the unchanged baseline.
+/// The checksum is `sha256` of the JSON encoding of `state` alone, and the file is the
+/// container `{"version":..,"state":<the same encoding>,"checksum":[..]}`. The state is
+/// therefore serialized exactly once and the checksum preimage is embedded verbatim;
+/// the container is assembled around it instead of serializing a second cloned copy.
+/// `state_persistence_is_byte_identical_and_decomposed_into_exact_stages` pins the result
+/// byte-for-byte to the historic two-pass encoding, so the on-disk format, the checksum
+/// preimage and the recovery and snapshot contracts are unchanged.
 fn encode_state(
     state: &ShardState,
     probe: Option<Probe<'_>>,
 ) -> Result<Vec<u8>, StorageError<ShardNodeId>> {
     if let Some(probe) = probe {
         probe.stage("q2_state_encode_begin");
-    }
-    if let Some(probe) = probe {
-        probe.stage("q2_state_clone_begin");
-    }
-    let cloned = state.clone();
-    if let Some(probe) = probe {
-        probe.stage("q2_state_clone_end");
-    }
-    if let Some(probe) = probe {
         probe.stage("q2_state_preimage_begin");
     }
     let preimage = to_json(state, Target::State, ErrorVerb::Write)?;
@@ -1484,18 +1477,36 @@ fn encode_state(
         probe.stage("q2_state_hash_end");
         probe.stage("q2_state_file_begin");
     }
-    let file = ShardStateFile {
-        version: STATE_VERSION,
-        state: cloned,
-        checksum,
-    };
-    let bytes = to_json(&file, Target::State, ErrorVerb::Write)?;
+    let bytes = encode_state_container(&preimage, checksum);
     if let Some(probe) = probe {
         probe.stage("q2_state_file_end");
         probe.value("q2_state_encoded_bytes", bytes.len() as u64);
         probe.stage("q2_state_encode_end");
     }
     Ok(bytes)
+}
+
+/// Assembles the persisted container around an already serialized state.
+///
+/// The field order, decimal `u16` version and `[u8; 32]` checksum array reproduce
+/// `serde_json`'s encoding of [`ShardStateFile`] exactly; the byte-identity fixture is
+/// the guard for that assumption.
+fn encode_state_container(preimage: &[u8], checksum: [u8; 32]) -> Vec<u8> {
+    use std::io::Write as _;
+    let mut bytes = Vec::with_capacity(preimage.len() + 128);
+    bytes.extend_from_slice(b"{\"version\":");
+    write!(&mut bytes, "{STATE_VERSION}").expect("writing to a Vec cannot fail");
+    bytes.extend_from_slice(b",\"state\":");
+    bytes.extend_from_slice(preimage);
+    bytes.extend_from_slice(b",\"checksum\":[");
+    for (position, byte) in checksum.iter().enumerate() {
+        if position > 0 {
+            bytes.push(b',');
+        }
+        write!(&mut bytes, "{byte}").expect("writing to a Vec cannot fail");
+    }
+    bytes.extend_from_slice(b"]}");
+    bytes
 }
 
 fn decode_state(bytes: &[u8]) -> Result<ShardState, String> {
@@ -4158,6 +4169,15 @@ mod tests {
     /// and a blank entry. The persisted bytes and the diagnostic stages are both checked.
     #[tokio::test]
     async fn state_persistence_is_byte_identical_and_decomposed_into_exact_stages() {
+        // The empty document must keep the exact historic bytes too, not only the
+        // populated cases below.
+        let empty = ShardState::new(identity());
+        assert_eq!(
+            encode_state(&empty, None).expect("encode empty state"),
+            encode_state_two_pass_reference(&empty),
+            "the empty state encodes byte-for-byte like the two-pass encoder"
+        );
+
         let directory = tempfile::tempdir().expect("temp dir");
         let mut machine = ShardStateMachine::open(directory.path(), identity()).expect("open");
         let capture = Arc::new(StageCapture::default());
@@ -4235,6 +4255,7 @@ mod tests {
             "q2_state_persist_end",
             "q2_state_encode_begin",
             "q2_state_encode_end",
+            // The single-pass encoder must not clone or re-serialize the state.
             "q2_state_preimage_begin",
             "q2_state_preimage_end",
             "q2_state_hash_begin",
