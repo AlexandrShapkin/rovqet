@@ -132,12 +132,12 @@ all three message sets and cursors.
 
 | Preload | Voter messages / cursor | State per voter | Q2 offer→ACK p99 | Q2 state-persist p99 | Q2 propose p99 | View-clone p99 | FETCH p99 |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 r1/r2/r3 | 250/250 all 3 | ~420 KB | 37.508 / 36.871 / 36.948 ms | 28.115 / 28.513 / 27.888 ms | 36.892 / 36.167 / 36.370 ms | 0.193 / 0.194 / 0.191 ms | 0.373 / 0.365 / 0.375 ms |
-| 160 r1/r2/r3 | 410/410 all 3 | ~690 KB | 1,384.268 / 55.018 / 67.032 ms | 44.187 / 42.757 / 43.569 ms | 930.965 / 53.464 / 1,283.429 ms | 0.282 / 0.274 / 0.274 ms | 0.466 / 0.476 / 0.472 ms |
-| 640 r1/r2/r3 | 890/890 all 3 | ~1.50 MB | 1,711.706 / 3,790.725 / 2,254.325 ms | 73.860 / 79.300 / 77.624 ms | 1,429.572 / 1,629.203 / 1,959.626 ms | 0.388 / 0.428 / 0.304 ms | 0.531 / 0.676 / 0.489 ms |
+| 0 r1/r2/r3 | 250/250 all 3 | ~420 KB | 37.508 / 36.871 / 36.948 ms | 27.667 / 28.512 / 27.888 ms | 36.892 / 36.167 / 36.370 ms | 0.193 / 0.194 / 0.191 ms | 0.373 / 0.365 / 0.375 ms |
+| 160 r1/r2/r3 | 410/410 all 3 | ~690 KB | 1,384.268 / 55.018 / 67.032 ms | 43.442 / 44.281 / 45.504 ms | 930.965 / 53.464 / 1,283.429 ms | 0.282 / 0.274 / 0.274 ms | 0.466 / 0.476 / 0.472 ms |
+| 640 r1/r2/r3 | 890/890 all 3 | ~1.50 MB | 1,711.706 / 3,790.725 / 2,254.325 ms | 73.860 / 77.641 / 74.948 ms | 1,429.572 / 1,629.203 / 1,959.626 ms | 0.388 / 0.428 / 0.304 ms | 0.531 / 0.676 / 0.489 ms |
 
 Also measured: serialize p99 0.032–0.194 ms (effectively flat); shared-view clone p99
-0.27–0.70 ms; Raft log append p50 ~1.5 ms (p99 tails 4–134 ms); ACK total p99
+0.28–0.71 ms; Raft log append p50 ~1.5 ms (p99 tails 3.75–123.5 ms); ACK total p99
 44.8–630.9 ms. `q2_state_persist` includes JSON encoding, temp write, `fsync`, rename and
 directory `fsync`; `q2_log_append` is the Raft log fast-path append/fsync.
 
@@ -206,7 +206,7 @@ No demonstrably material low-risk candidate emerged:
 - Percentiles are nearest-rank per run; no percentile is averaged or subtracted.
 - Historical D-03 verdict/evidence was not edited. No roadmap phase was added.
 - Raw inputs are archived and hash-indexed, excluding Q1/Q2 stores and binaries:
-  `raw-inputs.tar.xz` (SHA-256 `315d273c0a39632952c9f088fa0d0d50d55bdde18a5295f50a6d5bfe2694af14`),
+  `raw-inputs.tar.xz` (SHA-256 `eaa29b966ecad2e6b0a3ef432230f1da8aa59e05d67144866520ae56a59c57ba`),
   `raw-inputs.sha256`, `raw-inputs.tar.xz.sha256`. It includes E3/E4/E6, Q2, the final
   E5 side runs and server/generator journals, but no WAL/Raft stores.
   `observations.json` (Q1/E3/E4/E6/E5-short), `q2-observations.json`, and
