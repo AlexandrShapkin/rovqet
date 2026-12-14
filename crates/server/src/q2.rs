@@ -254,7 +254,7 @@ impl Service {
     /// available even though its process still exists.
     pub fn ready_route(&self) -> Result<Arc<Route>, ErrorCode> {
         match &self.route {
-            Some(route) if !route.is_fenced() => Ok(route.clone()),
+            Some(route) if !route.is_fenced() && !route.is_recovering() => Ok(route.clone()),
             _ => Err(ErrorCode::StorageUnavailable),
         }
     }
@@ -412,6 +412,11 @@ impl Route {
     /// True when the embedded voter's durable store failed and the route must stop.
     pub fn is_fenced(&self) -> bool {
         self.node.is_fenced()
+    }
+
+    /// True while the voter is waiting for a peer snapshot to cover a purge.
+    pub fn is_recovering(&self) -> bool {
+        self.node.is_recovering()
     }
     /// The current leader of the embedded group, if this node knows one.
     #[cfg(test)]

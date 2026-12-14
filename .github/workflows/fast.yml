@@ -122,6 +122,8 @@ jobs:
         run: python3 scripts/test_q2_publish.py
       - name: Live Q2 state faults and Q0/Q1 continuity
         run: python3 scripts/test_q2_state_faults.py
+      - name: Snapshot install kill points and purge retention
+        run: python3 scripts/test_q2_snapshot_kill.py
 
   q1-q2-wire:
     runs-on: ubuntu-latest

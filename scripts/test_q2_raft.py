@@ -261,6 +261,7 @@ class Node:
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
+            env=dict(os.environ, ROVQET_Q2_STORE_NODE=str(self.node_id)),
         )
         self.outstanding.clear()
         self.propose_cursor = len(self.history)

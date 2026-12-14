@@ -1748,6 +1748,9 @@ pub struct ShardStateMachine {
     store: Option<sqlite::SqliteStore>,
     /// Set when a durable write failed; the voter is fenced from further ACKs.
     fenced: Arc<AtomicBool>,
+    /// Set when the durable state is behind the log purge and only a peer snapshot
+    /// can restore the committed prefix. The route must not serve reads or ACKs.
+    recovery_required: Arc<AtomicBool>,
 }
 
 impl ShardStateMachine {
@@ -1862,6 +1865,7 @@ impl ShardStateMachine {
                     backend,
                     store: None,
                     fenced: Arc::new(AtomicBool::new(false)),
+                    recovery_required: Arc::new(AtomicBool::new(false)),
                 })
             }
             StateBackend::FreshSqlite => {
@@ -1876,6 +1880,7 @@ impl ShardStateMachine {
                     backend,
                     store: Some(store),
                     fenced: Arc::new(AtomicBool::new(false)),
+                    recovery_required: Arc::new(AtomicBool::new(false)),
                 })
             }
         }
@@ -1893,7 +1898,7 @@ impl ShardStateMachine {
     /// behind a purge that no validated image covers.
     pub fn reconcile_fresh(
         &mut self,
-        log: &crate::log::FileLogStorage,
+        log: &mut crate::log::FileLogStorage,
     ) -> Result<(), StorageError<ShardNodeId>> {
         if self.backend != StateBackend::FreshSqlite {
             return Ok(());
@@ -1919,6 +1924,42 @@ impl ShardStateMachine {
                 document.validate_for(self.state.identity, &meta).ok()?;
                 Some((meta, bytes))
             });
+        // A database behind the purge point has lost the compacted entries. A
+        // validated local image that covers the purge may move it forward. If no
+        // such image exists, start in recovery mode: the route stays unavailable,
+        // but Raft can still receive the peer snapshot that covers the purge. This is
+        // the crash boundary where the log purge pointer is durable before the
+        // follower's state-machine install commit.
+        if let Some(purged) = purged {
+            if applied_index < purged.index {
+                let candidate = file_image.as_ref().or(provenance_image.as_ref());
+                if let Some((meta, bytes)) = candidate {
+                    if let Some(target) = meta.last_log_id {
+                        if target.index >= purged.index && target.index >= applied_index {
+                            self.install_recovered_image(meta.clone(), bytes.clone())?;
+                            return Ok(());
+                        }
+                    }
+                }
+                if let Some(applied) = applied {
+                    // A follower can persist the log purge before its state-machine
+                    // install commit. The log is already empty; preserve the validated
+                    // DB prefix and move the purge back so Raft can request the peer
+                    // snapshot instead of rejecting the node.
+                    log.rewind_empty_purge_for_recovery(applied)?;
+                    self.rebuild_snapshot_from_state()?;
+                } else {
+                    return Err(storage_error(
+                        Target::State.subject(),
+                        ErrorVerb::Read,
+                        invalid("Q2 state is empty behind a purge and has no image"),
+                    ));
+                }
+                self.recovery_required.store(true, Ordering::Release);
+                return Ok(());
+            }
+        }
+
         let snapshot_files_present = self.directory.join(SNAPSHOT_FILE).exists()
             || self.directory.join(SNAPSHOT_META_FILE).exists();
         if snapshot_files_present && file_image.is_none() && provenance_image.is_none() {
@@ -1934,40 +1975,6 @@ impl ShardStateMachine {
                     "published snapshot identity or checksum is invalid and no committed provenance covers it",
                 ),
             ));
-        }
-
-        // A database behind the purge point has lost the compacted entries. Only a
-        // validated image that covers the purge may move it forward.
-        if let Some(purged) = purged {
-            if applied_index < purged.index {
-                let candidate = file_image.as_ref().or(provenance_image.as_ref());
-                let Some((meta, bytes)) = candidate else {
-                    return Err(storage_error(
-                        Target::State.subject(),
-                        ErrorVerb::Read,
-                        invalid(format!(
-                            "Q2 state at index {applied_index} is behind purge {} and no image covers it",
-                            purged.index
-                        )),
-                    ));
-                };
-                let target = meta.last_log_id.ok_or_else(|| {
-                    storage_error(
-                        Target::State.subject(),
-                        ErrorVerb::Read,
-                        invalid("snapshot image has no full LogId"),
-                    )
-                })?;
-                if target.index < purged.index || target.index < applied_index {
-                    return Err(storage_error(
-                        Target::State.subject(),
-                        ErrorVerb::Read,
-                        invalid("snapshot image does not cover the purge point"),
-                    ));
-                }
-                self.install_recovered_image(meta.clone(), bytes.clone())?;
-                return Ok(());
-            }
         }
 
         // The database may be ahead of the log after a snapshot install and purge. It
@@ -2050,6 +2057,7 @@ impl ShardStateMachine {
             store.install(&state, &meta, &bytes)?;
         }
         self.state = state;
+        self.recovery_required.store(false, Ordering::Release);
         publish_snapshot(&self.directory, &meta, &bytes)?;
         self.publish_shared();
         Ok(())
@@ -2120,6 +2128,17 @@ impl ShardStateMachine {
     /// the Raft core.
     pub fn fenced_flag(&self) -> Arc<AtomicBool> {
         self.fenced.clone()
+    }
+
+    /// Shared recovery signal: true while the local state is behind a purge and a
+    /// peer snapshot is required. The route stays unavailable until installation.
+    pub fn recovery_required_flag(&self) -> Arc<AtomicBool> {
+        self.recovery_required.clone()
+    }
+
+    /// True while local state may not be served to the Q2 data plane.
+    pub fn is_recovering(&self) -> bool {
+        self.recovery_required.load(Ordering::Acquire)
     }
 
     /// Rejects the whole batch before the first entry mutates memory when its
@@ -2662,6 +2681,7 @@ impl RaftStateMachine<ShardRaftTypeConfig> for ShardStateMachine {
             }
         }
         self.state = new_state;
+        self.recovery_required.store(false, Ordering::Release);
         self.publish_shared();
         // Publish the installed image too, so a restart of this node can serve it
         // onwards. On the fresh backend the image is already part of the DB commit;
