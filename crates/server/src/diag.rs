@@ -61,6 +61,14 @@ pub enum StageEvent {
         offset: Option<u64>,
         incarnation: Option<String>,
     },
+    Q1DurableStage {
+        at_ns: u64,
+        stage: String,
+        producer_id: String,
+        producer_epoch: u64,
+        sequence: u64,
+        message_id: String,
+    },
     Q2RouteReceive {
         at_ns: u64,
         request_id: u64,

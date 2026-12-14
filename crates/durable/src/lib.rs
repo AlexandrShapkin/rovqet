@@ -56,6 +56,20 @@ struct WorkerOptions {
 pub trait Clock: Send + Sync {
     fn now_millis(&self) -> Option<u64>;
 }
+
+/// One opt-in storage-stage observation. The observer runs in the dedicated Q1 worker
+/// thread and must not block or mutate durable state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StageIdentity {
+    pub producer_id: u128,
+    pub producer_epoch: u64,
+    pub sequence: u64,
+    pub message_id: u128,
+}
+
+pub trait StageObserver: Send + Sync {
+    fn observe(&self, stage: &'static str, identity: StageIdentity);
+}
 struct MonotonicClock(Instant);
 impl Clock for MonotonicClock {
     fn now_millis(&self) -> Option<u64> {
@@ -170,6 +184,7 @@ enum Command {
     Ack(AckCommand),
     Nack(terminal::NackCommand),
     SetAuthority(Option<Authority>),
+    SetDiagnostic(Arc<dyn StageObserver>),
     Fence(FenceCommand),
     QuiesceTerminal(oneshot::Sender<Result<TerminalQuiesce>>),
     TerminalAudit(oneshot::Sender<Result<Vec<TerminalReference>>>),
@@ -455,6 +470,9 @@ impl Partition {
                                 Ok(Command::SetAuthority(authority)) => {
                                     state.set_authority(authority);
                                 }
+                                Ok(Command::SetDiagnostic(observer)) => {
+                                    state.diagnostic = Some(observer);
+                                }
                                 Ok(Command::Fence(command)) => {
                                     let result = state.fence_old_owner(
                                         command.migration_id,
@@ -520,6 +538,15 @@ impl Partition {
         deadline: Instant,
     ) -> Result<PendingPublish> {
         self.submit(request, Some(deadline))
+    }
+    /// Installs an opt-in storage-stage observer. The command is ordered with all
+    /// durable mutations; it does not alter their result. Call before serving traffic.
+    pub fn set_diagnostic(&self, observer: Arc<dyn StageObserver>) -> Result<()> {
+        self.sender
+            .as_ref()
+            .ok_or(Error::Unavailable)?
+            .send(Command::SetDiagnostic(observer))
+            .map_err(|_| Error::Unavailable)
     }
     fn submit(&self, request: PublishRequest, deadline: Option<Instant>) -> Result<PendingPublish> {
         if request.partition != self.config.partition {
@@ -739,6 +766,7 @@ struct State {
     terminal_quiesced: bool,
     last_terminal_attempt: Option<Instant>,
     committed: Arc<std::sync::atomic::AtomicU64>,
+    diagnostic: Option<Arc<dyn StageObserver>>,
     next: u64,
     unhealthy: bool,
     #[cfg(feature = "fault-injection")]
@@ -786,6 +814,7 @@ impl State {
             terminal_quiesced: false,
             last_terminal_attempt: None,
             committed,
+            diagnostic: None,
             next: 0,
             unhealthy: false,
             #[cfg(feature = "fault-injection")]
@@ -1058,6 +1087,11 @@ impl State {
         );
         Ok(())
     }
+    fn stage(&self, stage: &'static str, identity: StageIdentity) {
+        if let Some(observer) = &self.diagnostic {
+            observer.observe(stage, identity);
+        }
+    }
     fn validate_token(&self, t: Token) -> Result<()> {
         match self.producers.get(&(t.principal, t.producer)) {
             None => {
@@ -1183,6 +1217,12 @@ impl State {
         }
         let offset = self.next;
         let timestamp = self.logical_time;
+        let stage_identity = StageIdentity {
+            producer_id: r.producer_id,
+            producer_epoch: r.producer_epoch,
+            sequence: r.sequence,
+            message_id: r.message_id,
+        };
         let message = Record {
             kind: RecordKind::Message,
             logical_offset: offset,
@@ -1210,11 +1250,15 @@ impl State {
             payload: outcome_payload,
         };
         let result = (|| {
+            self.stage("q1_append_begin", stage_identity);
             self.wal.append(message).map_err(Error::Storage)?;
             self.wal.append(outcome).map_err(Error::Storage)?;
+            self.stage("q1_append_end", stage_identity);
             #[cfg(feature = "fault-injection")]
             self.test_barrier(TestStage::AfterAppendBeforeSync, token.sequence)?;
+            self.stage("q1_sync_begin", stage_identity);
             self.wal.sync().map_err(Error::Storage)?;
+            self.stage("q1_sync_end", stage_identity);
             #[cfg(feature = "fault-injection")]
             self.test_barrier(TestStage::AfterSyncBeforeReply, token.sequence)?;
             Ok::<_, Error>(())

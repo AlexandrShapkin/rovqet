@@ -65,10 +65,11 @@ offer→send p99, showing that the generator scheduler itself was not uniformly 
 ### What the old traces establish
 
 - D-02 N4 mixed r2/r3: the Q1/Q2 offer→receipt tails are preceded by large
-  **offer→send** tails and many measured messages whose send waited behind a prior ACK
-  on the same publisher. In r3 Q1, 749 measured messages had >1 ms send delay with p99
-  8.989 s; Q1's own send→ACK p99 was only 87.8 ms. The old "mixed tail" therefore
-  contains a generator-publisher serialization component, not only broker commit time.
+  **offer→send** tails and many measured messages whose send waited behind their exact
+  same-publisher predecessor ACK. In r3 Q1, 749 measured messages had >1 ms send delay
+  with p99 8.990 s; Q1's own send→ACK p99 was only 87.8 ms. This is observed overlap, not
+  causal proof. The old "mixed tail" therefore contains a generator-publisher
+  serialization component, not only broker commit time.
 - D-02 N4 mixed r3 Q1/Q2: send→receipt is multi-second (p50 5.313 s Q1 / 38.987 ms Q2;
   p99 6.434 s Q1 / 1.971 s Q2) while send→ACK is short. This is application delivery
   lag after a successful publication ACK, not a publisher ACK tail. The archive cannot
@@ -77,8 +78,8 @@ offer→send p99, showing that the generator scheduler itself was not uniformly 
 - D-02 isolated RF1 r2: the Q1 tail survives isolation (offer→receipt p99 2.175 s), with
   1.380 s offer→send p99 and 760 ms send→ACK p99. Isolation alone does not remove it.
 - D-01 P4-long r3: Q1 `PUB_ACK` p99 1,782.924 ms is reproduced exactly from the raw
-  `(lane,id)` join. Offer→send p99 is 1,600.775 ms; 162 measured messages waited behind
-  a prior ACK. Q2 `PUB_ACK` p99 1,520.563 ms; offer→send p99 1,108.266 ms; consumer ACK
+  `(lane,id)` join. Offer→send p99 is 1,600.775 ms; 163 measured messages waited behind
+  their exact same-publisher predecessor ACK. Q2 `PUB_ACK` p99 1,520.563 ms; offer→send p99 1,108.266 ms; consumer ACK
   p99 867.256 ms. The old report's Q1/Q2 "e2e" p99 is actually **send→receipt** in this
   archive revision, not offer→receipt: the summary p99 equals the raw send→delivery
   p99, not the offer→delivery p99. The D-03 `PUB_ACK` citations are unaffected.
@@ -89,8 +90,9 @@ offer→send p99, showing that the generator scheduler itself was not uniformly 
 
 ### Old missing boundaries
 
-- No per-attempt record: retries/reconnects are collapsed into one `sent` and one final
-  `ack`. A reconnect delay is invisible.
+- No per-attempt record in the old archive: retries/reconnects are collapsed into one
+  `sent` and one final `ack`. A reconnect delay is invisible. The new opt-in journal
+  covers both D-01 and D-02 publisher attempts.
 - No batch membership: consumers fetch a bounded batch but the archive does not record
   which delivery belonged to which fetch or how long the fetch stayed open.
 - No broker-side append/fsync/Raft/apply spans. `/proc/<pid>/io` is aggregate, and the
@@ -163,10 +165,16 @@ subtracted across runs.
 
 - `--diag-journal PATH` on `d01-load`/`d02-load` writes
   `generator/diagnostics.jsonl`: same-process monotonic times, per-attempt
-  publish records, fetch-batch/member records and consumer-ACK attempts. Default off.
+  publish records (both generators), fetch-batch/member records and consumer-ACK
+  attempts. Default off.
 - `--diag-journal PREFIX` on the development server writes
-  `PREFIX.<role>.<pid>.<n>.jsonl`: Q1 route/partition and Q2 route/propose spans with
-  exact semantic identities. Default off. It never uses `server_timestamp`.
+  `PREFIX.<role>.<pid>.<n>.jsonl`: Q1 route/submit/outcome, Q1 append/sync spans from
+  the durable worker, and Q2 route/propose spans with exact semantic identities.
+  Default off. It never uses `server_timestamp`.
+- The analysis join uses an exact same-publisher `(publisher, sequence-1)` predecessor;
+  it does not use `id - publisher`. A blocker is counted only when the prior ACK is
+  after the current offer and no later than the current send. The result is an
+  observed overlap, not causal proof.
 - The record caps are 1,000,000 (generator) and 250,000 (broker). Exhaustion writes a
   `truncated` marker and marks the side evidence failed; the run is `INVALID` on the
   generator path and the marker is checked on the broker path.

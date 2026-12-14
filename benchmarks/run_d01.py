@@ -302,6 +302,12 @@ def metadata_fixture(profile, ports):
     }
 
 
+def diag_flags(args, suffix):
+    if args.diag_journal is None:
+        return []
+    return ["--diag-journal", f"{args.diag_journal}-{suffix}"]
+
+
 def generator_command(profile, endpoint, seed, output, warmup_secs, steady_secs, drain_ms):
     command = [
         "--endpoint", endpoint,
@@ -558,6 +564,7 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
                     str(args.broker), "--listen", f"127.0.0.1:{ports[node]['client']}",
                     "--max-connections", "1024", "--metrics-interval-ms", "250",
                     *q2_node_flags(profile, node, ports, q2_root / f"node{node}", metadata),
+                    *diag_flags(args, f"node{node}"),
                 ]
                 broker = Broker(f"node-{node}", command, env).start()
                 brokers[node] = broker
@@ -565,6 +572,7 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
             node1_extra = q2_node_flags(profile, 1, ports, q2_root / "node1", metadata)
             if lane_rate(profile, "q1") > 0:
                 node1_extra += q1_flags(profile, q1_dir)
+            node1_extra += diag_flags(args, "node1")
             node1 = Broker("node-1", [
                 str(args.broker), "--listen", f"127.0.0.1:{ports[1]['client']}",
                 "--max-connections", "1024", "--metrics-interval-ms", "250", *node1_extra,
@@ -587,6 +595,7 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
             extra = []
             if lane_rate(profile, "q1") > 0:
                 extra += q1_flags(profile, q1_dir)
+            extra += diag_flags(args, "node1")
             idle_connections = int(profile.get("idle_connections", 0))
             max_connections = max(1024, idle_connections + 64) if idle_connections else 1024
             broker, endpoint = start_common_broker(
@@ -637,6 +646,8 @@ def run_one(name, profile, seed, output, args, warmup_secs, steady_secs, drain_m
                 *generator_command(profile, endpoint, seed, generator_output,
                                    warmup_secs, steady_secs, drain_ms),
             ]
+            if args.diag_journal is not None:
+                command += ["--diag-journal", str(generator_output / "diagnostics.jsonl")]
             run["generator_command"] = command
             generator_output.mkdir()
             generator = subprocess.Popen(
@@ -819,6 +830,8 @@ def parse_args():
     parser.add_argument("--drain-ms", type=int)
     parser.add_argument("--sample-interval", type=float, default=0.1)
     parser.add_argument("--timeout", type=float, default=60)
+    parser.add_argument("--diag-journal", type=Path,
+                        help="opt-in diagnostic prefix; default off")
     return parser.parse_args()
 
 

@@ -160,5 +160,118 @@ class StageDiagnosisTests(unittest.TestCase):
             self.assertEqual(result["diagnostics"]["problems"], [])
 
 
+    def multi_publisher(self, prior_ack_at, current_offer_at, current_sent_at):
+        return [
+            event(event="run_start", at_ns=0, config={}),
+            event(event="offer", lane="q1", id=0, publisher=0, sequence=0,
+                  measured=True, scheduled_ns=0, at_ns=0, digest="a" * 64),
+            event(event="sent", lane="q1", id=0, at_ns=1),
+            event(event="ack", lane="q1", id=0, at_ns=prior_ack_at,
+                  outcome="committed_local", offset=0, incarnation=1),
+            event(event="offer", lane="q1", id=1, publisher=1, sequence=0,
+                  measured=True, scheduled_ns=0, at_ns=0, digest="b" * 64),
+            event(event="sent", lane="q1", id=1, at_ns=1),
+            event(event="ack", lane="q1", id=1, at_ns=300,
+                  outcome="committed_local", offset=1, incarnation=1),
+            event(event="offer", lane="q1", id=2, publisher=0, sequence=1,
+                  measured=True, scheduled_ns=40, at_ns=current_offer_at,
+                  digest="c" * 64),
+            event(event="sent", lane="q1", id=2, at_ns=current_sent_at),
+            event(event="ack", lane="q1", id=2, at_ns=current_sent_at + 10,
+                  outcome="committed_local", offset=2, incarnation=1),
+            event(event="run_end", at_ns=1000, outcome="complete"),
+        ]
+
+    def test_exact_multi_publisher_predecessor_positive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # id 2 (publisher 0, sequence 1) waits for id 0's ACK at 100 and is sent
+            # at 200. The delayed publisher-1 ACK at 300 must not be used.
+            write_run(root, self.multi_publisher(100_000_000, 50_000_000, 200_000_000))
+            result = diagnose_stages.diagnose(root)
+            blocked = result["lanes"]["q1"]["blocked_by_prior_ack"]
+            self.assertEqual(blocked["count_gt_1ms"], 1)
+            self.assertEqual(blocked["p99_send_delay"], 150_000_000)
+            self.assertEqual(result["lanes"]["q1"]["per_publisher"]["0"]["blocked"], 1)
+            self.assertEqual(result["lanes"]["q1"]["per_publisher"]["1"]["blocked"], 0)
+
+    def test_exact_multi_publisher_predecessor_negative_gap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Prior ACK is after the current send: no observed overlap.
+            write_run(root, self.multi_publisher(300_000_000, 50_000_000, 200_000_000))
+            result = diagnose_stages.diagnose(root)
+            self.assertEqual(result["lanes"]["q1"]["blocked_by_prior_ack"]["count_gt_1ms"], 0)
+            second = Path(directory) / "second"
+            write_run(second, self.multi_publisher(10_000_000, 50_000_000, 200_000_000))
+            result = diagnose_stages.diagnose(second)
+            # A prior ACK before the offer is not a blocker either.
+            self.assertEqual(result["lanes"]["q1"]["blocked_by_prior_ack"]["count_gt_1ms"], 0)
+
+    def test_wrong_publisher_construction_does_not_create_blocker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # id - publisher would be id 1 (publisher 1), whose ACK is at 300. The
+            # exact predecessor for publisher 0 is id 0, whose ACK is at 10.
+            write_run(root, self.multi_publisher(10_000_000, 50_000_000, 200_000_000))
+            result = diagnose_stages.diagnose(root)
+            self.assertEqual(result["lanes"]["q1"]["blocked_by_prior_ack"]["count_gt_1ms"], 0)
+
+    def test_missing_predecessor_does_not_create_blocker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            events = self.multi_publisher(100, 50, 200)
+            events = [item for item in events if not (item.get("event") == "offer" and item.get("id") == 0)]
+            write_run(root, events)
+            result = diagnose_stages.diagnose(root)
+            self.assertEqual(result["lanes"]["q1"]["blocked_by_prior_ack"]["count_gt_1ms"], 0)
+
+
+    def test_server_stage_lifecycle_allows_submit_race(self):
+        events = [
+            event(event="run_start", at_ns=0, schema="rovqet-stage-diagnostic-v1",
+                  timebase="same_process_server_monotonic_ns", pid=1, role="q1", max_records=100),
+            event(event="q1_route_receive", at_ns=10, request_id=7, message_id="1000000",
+                  producer_id="100000", sequence=0, producer_epoch=0),
+            event(event="q1_durable_stage", at_ns=20, stage="q1_append_begin",
+                  message_id="1000000", producer_id="100000", sequence=0, producer_epoch=0),
+            event(event="q1_durable_stage", at_ns=30, stage="q1_append_end",
+                  message_id="1000000", producer_id="100000", sequence=0, producer_epoch=0),
+            event(event="q1_partition_submit", at_ns=35, request_id=7,
+                  message_id="1000000", producer_id="100000", sequence=0),
+            event(event="q1_durable_stage", at_ns=40, stage="q1_sync_begin",
+                  message_id="1000000", producer_id="100000", sequence=0, producer_epoch=0),
+            event(event="q1_durable_stage", at_ns=50, stage="q1_sync_end",
+                  message_id="1000000", producer_id="100000", sequence=0, producer_epoch=0),
+            event(event="q1_partition_outcome", at_ns=60, request_id=7,
+                  message_id="1000000", producer_id="100000", sequence=0,
+                  outcome="committed_local", offset=0, incarnation="42"),
+            event(event="run_end", at_ns=70, emitted=8, truncated=False, failed=False),
+        ]
+        result = diagnose_stages.validate_server_diagnostics(events)
+        self.assertEqual(result["problems"], [])
+
+    def test_server_stage_lifecycle_rejects_missing_sync_and_failed_end(self):
+        events = [
+            event(event="run_start", at_ns=0, schema="rovqet-stage-diagnostic-v1",
+                  timebase="same_process_server_monotonic_ns", pid=1, role="q1", max_records=100),
+            event(event="q1_route_receive", at_ns=10, request_id=7, message_id="1000000",
+                  producer_id="100000", sequence=0, producer_epoch=0),
+            event(event="q1_partition_submit", at_ns=20, request_id=7,
+                  message_id="1000000", producer_id="100000", sequence=0),
+            event(event="q1_durable_stage", at_ns=30, stage="q1_append_begin",
+                  message_id="1000000", producer_id="100000", sequence=0, producer_epoch=0),
+            event(event="q1_durable_stage", at_ns=40, stage="q1_append_end",
+                  message_id="1000000", producer_id="100000", sequence=0, producer_epoch=0),
+            event(event="q1_partition_outcome", at_ns=50, request_id=7,
+                  message_id="1000000", producer_id="100000", sequence=0,
+                  outcome="committed_local", offset=0, incarnation="42"),
+            event(event="run_end", at_ns=60, emitted=7, truncated=False, failed=True),
+        ]
+        result = diagnose_stages.validate_server_diagnostics(events)
+        self.assertTrue(any("failed or truncated" in problem for problem in result["problems"]))
+        self.assertTrue(any("durable stages" in problem for problem in result["problems"]))
+
+
 if __name__ == "__main__":
     unittest.main()

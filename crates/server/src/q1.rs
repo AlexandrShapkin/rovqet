@@ -384,6 +384,23 @@ impl RouteSlot {
         self.inner.write().ok().and_then(|mut guard| guard.take())
     }
 }
+struct Q1DiagObserver {
+    diag: Arc<Diag>,
+}
+
+impl rovqet_durable::StageObserver for Q1DiagObserver {
+    fn observe(&self, stage: &'static str, identity: rovqet_durable::StageIdentity) {
+        self.diag.record(StageEvent::Q1DurableStage {
+            at_ns: self.diag.now(),
+            stage: stage.into(),
+            producer_id: identity.producer_id.to_string(),
+            producer_epoch: identity.producer_epoch,
+            sequence: identity.sequence,
+            message_id: identity.message_id.to_string(),
+        });
+    }
+}
+
 pub struct Route {
     partition: Partition,
     pub(crate) options: Options,
@@ -581,6 +598,11 @@ impl Route {
             io::Error::other(format!("Q1 recovery failed (history preserved): {e}"))
         })?;
         let diag = Diag::open(options.diag_prefix.as_deref(), "q1").map_err(io::Error::other)?;
+        if let Some(diag) = &diag {
+            partition
+                .set_diagnostic(Arc::new(Q1DiagObserver { diag: diag.clone() }))
+                .map_err(io::Error::other)?;
+        }
         Ok(Self {
             partition,
             options,

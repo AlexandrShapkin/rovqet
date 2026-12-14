@@ -139,6 +139,11 @@ def analyse_lane(lane: str, state: dict[str, Any], start_ns: int, window_ns: int
     bins = collections.defaultdict(lambda: collections.defaultdict(list))
     blocked = []
     per_publisher = collections.defaultdict(lambda: {"n": 0, "blocked": 0, "max_send_delay": 0, "gap_max": None})
+    predecessor_map = {
+        (offer.get("publisher"), offer.get("sequence")): identity
+        for identity, offer in offers.items()
+        if isinstance(offer.get("publisher"), int) and isinstance(offer.get("sequence"), int)
+    }
     for identity in sorted(offers):
         offer = offers[identity]
         sent = state["sent"].get(identity)
@@ -186,21 +191,40 @@ def analyse_lane(lane: str, state: dict[str, Any], start_ns: int, window_ns: int
             else:
                 signs["cack_before_ack"] += 1
         publisher = offer.get("publisher")
+        sequence = offer.get("sequence")
         send_delay = sent["at_ns"] - offer["at_ns"]
         bucket = per_publisher[publisher]
         bucket["n"] += 1
         bucket["max_send_delay"] = max(bucket["max_send_delay"], send_delay)
-        previous = identity - publisher if isinstance(publisher, int) else None
-        if previous in state["ack"] and state["ack"][previous]["at_ns"] > offer["at_ns"]:
-            blocked.append(
-                {
-                    "id": identity,
-                    "publisher": publisher,
-                    "send_delay": send_delay,
-                    "prior_ack_behind": state["ack"][previous]["at_ns"] - offer["at_ns"],
-                }
-            )
-            bucket["blocked"] += 1
+        # Exact predecessor: same lane + publisher + sequence-1. This avoids the
+        # `id - publisher` mistake (which is not the prior item for P > 1 and is the
+        # item itself for publisher 0). No blocker is counted unless the predecessor
+        # is a distinct, earlier offer and its ACK is ordered before this send.
+        predecessor = predecessor_map.get((publisher, sequence - 1)) if isinstance(sequence, int) else None
+        if predecessor is not None and predecessor != identity:
+            prior_offer = offers[predecessor]
+            prior_ack = state["ack"].get(predecessor)
+            if (
+                prior_offer.get("publisher") == publisher
+                and prior_offer.get("sequence") == sequence - 1
+                and prior_offer["at_ns"] <= offer["at_ns"]
+                and prior_ack is not None
+                and prior_ack["at_ns"] > offer["at_ns"]
+                and prior_ack["at_ns"] <= sent["at_ns"]
+            ):
+                blocked.append(
+                    {
+                        "id": identity,
+                        "publisher": publisher,
+                        "sequence": sequence,
+                        "prior_id": predecessor,
+                        "prior_sequence": sequence - 1,
+                        "send_delay": send_delay,
+                        "prior_ack_behind": prior_ack["at_ns"] - offer["at_ns"],
+                        "prior_ack_to_send": sent["at_ns"] - prior_ack["at_ns"],
+                    }
+                )
+                bucket["blocked"] += 1
         if identity in measured_ids:
             slow_stage = {
                 "offer_sent": sent["at_ns"] - offer["at_ns"],
@@ -246,8 +270,7 @@ def analyse_lane(lane: str, state: dict[str, Any], start_ns: int, window_ns: int
                 for delivery in deliveries:
                     bins[bin_index]["delivery_cack"].append(cack["at_ns"] - delivery["at_ns"])
     for entry in blocked:
-        previous = entry["id"] - entry["publisher"]
-        gap = state["sent"][entry["id"]]["at_ns"] - state["ack"][previous]["at_ns"]
+        gap = entry["prior_ack_to_send"]
         publisher = per_publisher[entry["publisher"]]
         publisher["gap_max"] = gap if publisher["gap_max"] is None else max(publisher["gap_max"], gap)
     timeline = []
@@ -378,6 +401,79 @@ def diagnose(run: Path, window_secs: float = 1.0) -> dict[str, Any]:
         "diagnostics": load_diagnostics(run),
     }
 
+
+
+def validate_server_diagnostics(events: list[dict[str, Any]]) -> dict[str, Any]:
+    """Validate the opt-in server stage journal without using request_id as identity.
+
+    Q1 stages are grouped by the exact durable message identity. The route submit
+    record can race with the durable worker, so the validator checks containment and
+    the append/sync order rather than a single global event order. Q2 is grouped by
+    message identity and requires receive -> propose begin -> propose end.
+    """
+    problems = []
+    starts = [event for event in events if event.get("event") == "run_start"]
+    ends = [event for event in events if event.get("event") == "run_end"]
+    if len(starts) != 1:
+        problems.append(f"expected one run_start, found {len(starts)}")
+    if len(ends) != 1:
+        problems.append(f"expected one run_end, found {len(ends)}")
+    if starts:
+        if starts[0].get("schema") != "rovqet-stage-diagnostic-v1":
+            problems.append("unexpected server schema")
+        if starts[0].get("timebase") != "same_process_server_monotonic_ns":
+            problems.append("unexpected server timebase")
+    if ends and (ends[0].get("failed") or ends[0].get("truncated")):
+        problems.append("server journal failed or truncated")
+    q1 = collections.defaultdict(list)
+    q2 = collections.defaultdict(list)
+    for event in events:
+        kind = event.get("event")
+        if kind == "q1_route_receive":
+            q1[event["message_id"]].append(event)
+        elif kind in ("q1_partition_submit", "q1_partition_outcome", "q1_durable_stage"):
+            q1[event["message_id"]].append(event)
+        elif kind in ("q2_route_receive", "q2_propose_begin", "q2_propose_end"):
+            q2[event["message_id"]].append(event)
+    for message_id, rows in q1.items():
+        kinds = [row["event"] for row in rows]
+        for required in ("q1_route_receive", "q1_partition_submit", "q1_partition_outcome"):
+            if kinds.count(required) != 1:
+                problems.append(f"q1 {message_id}: expected one {required}, found {kinds.count(required)}")
+        durable = sorted(
+            (row for row in rows if row.get("event") == "q1_durable_stage"),
+            key=lambda row: row["at_ns"],
+        )
+        if [row["stage"] for row in durable] != [
+            "q1_append_begin",
+            "q1_append_end",
+            "q1_sync_begin",
+            "q1_sync_end",
+        ]:
+            problems.append(f"q1 {message_id}: durable stages incomplete or unordered")
+        if durable:
+            receive = next(row for row in rows if row["event"] == "q1_route_receive")
+            submit = next(row for row in rows if row["event"] == "q1_partition_submit")
+            outcome = next(row for row in rows if row["event"] == "q1_partition_outcome")
+            if not receive["at_ns"] <= min(row["at_ns"] for row in rows):
+                problems.append(f"q1 {message_id}: receive is not first")
+            if not outcome["at_ns"] >= max(row["at_ns"] for row in rows):
+                problems.append(f"q1 {message_id}: outcome is not last")
+            if not receive["at_ns"] <= submit["at_ns"] <= outcome["at_ns"]:
+                problems.append(f"q1 {message_id}: submit outside receive/outcome")
+            if len(durable) == 4 and not durable[0]["at_ns"] <= durable[1]["at_ns"] <= durable[2]["at_ns"] <= durable[3]["at_ns"]:
+                problems.append(f"q1 {message_id}: append/sync stages unordered")
+    for message_id, rows in q2.items():
+        kinds = [row["event"] for row in rows]
+        if kinds.count("q2_route_receive") != 1 or kinds.count("q2_propose_begin") != 1 or kinds.count("q2_propose_end") != 1:
+            problems.append(f"q2 {message_id}: incomplete proposal lifecycle")
+        else:
+            receive = next(row for row in rows if row["event"] == "q2_route_receive")
+            begin = next(row for row in rows if row["event"] == "q2_propose_begin")
+            end = next(row for row in rows if row["event"] == "q2_propose_end")
+            if not receive["at_ns"] <= begin["at_ns"] <= end["at_ns"]:
+                problems.append(f"q2 {message_id}: proposal stages unordered")
+    return {"events": len(events), "q1_messages": len(q1), "q2_messages": len(q2), "problems": problems}
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)

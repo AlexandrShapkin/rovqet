@@ -86,6 +86,7 @@ struct LoadConfig {
 #[derive(Clone)]
 struct Job {
     id: u64,
+    publisher: usize,
     payload: Vec<u8>,
 }
 
@@ -644,60 +645,99 @@ async fn publish_worker(
             id: job.id,
             at_ns: events.now(),
         });
+        events.diag(DiagnosticEvent::PublishAttempt {
+            at_ns: events.now(),
+            lane: lane.as_str().into(),
+            id: job.id,
+            publisher: job.publisher as u64,
+            attempt: 1,
+            phase: Phase::Begin,
+            outcome: None,
+            detail: None,
+        });
+        macro_rules! diag_end {
+            ($outcome:expr) => {
+                events.diag(DiagnosticEvent::PublishAttempt {
+                    at_ns: events.now(),
+                    lane: lane.as_str().into(),
+                    id: job.id,
+                    publisher: job.publisher as u64,
+                    attempt: 1,
+                    phase: Phase::End,
+                    outcome: Some($outcome.into()),
+                    detail: None,
+                });
+            };
+        }
         match lane {
             Lane::Q0 => match core_client.publish(topic.clone(), job.payload.into()).await {
-                Ok(()) => events.emit(D02Event::Ack {
-                    lane,
-                    id: job.id,
-                    at_ns: events.now(),
-                    outcome: D02AckKind::PublishedUnconfirmed,
-                    stream_sequence: None,
-                    duplicate: None,
-                    detail: None,
-                }),
-                Err(error) => events.emit(D02Event::Ack {
-                    lane,
-                    id: job.id,
-                    at_ns: events.now(),
-                    outcome: D02AckKind::Unknown,
-                    stream_sequence: None,
-                    duplicate: None,
-                    detail: Some(format!("core publish: {error}")),
-                }),
-            },
-            Lane::Q1 | Lane::Q2 => {
-                let js = js.as_ref().expect("JetStream context");
-                let published = js.publish(subject.clone(), job.payload.into()).await;
-                match published {
-                    Ok(ack) => match ack.await {
-                        Ok(ack) => events.emit(D02Event::Ack {
-                            lane,
-                            id: job.id,
-                            at_ns: events.now(),
-                            outcome: D02AckKind::Stored,
-                            stream_sequence: Some(ack.sequence),
-                            duplicate: Some(ack.duplicate),
-                            detail: None,
-                        }),
-                        Err(error) => events.emit(D02Event::Ack {
-                            lane,
-                            id: job.id,
-                            at_ns: events.now(),
-                            outcome: D02AckKind::Unknown,
-                            stream_sequence: None,
-                            duplicate: None,
-                            detail: Some(format!("JetStream ack: {error}")),
-                        }),
-                    },
-                    Err(error) => events.emit(D02Event::Ack {
+                Ok(()) => {
+                    diag_end!("published_unconfirmed");
+                    events.emit(D02Event::Ack {
+                        lane,
+                        id: job.id,
+                        at_ns: events.now(),
+                        outcome: D02AckKind::PublishedUnconfirmed,
+                        stream_sequence: None,
+                        duplicate: None,
+                        detail: None,
+                    })
+                }
+                Err(error) => {
+                    diag_end!("unknown");
+                    events.emit(D02Event::Ack {
                         lane,
                         id: job.id,
                         at_ns: events.now(),
                         outcome: D02AckKind::Unknown,
                         stream_sequence: None,
                         duplicate: None,
-                        detail: Some(format!("JetStream publish: {error}")),
-                    }),
+                        detail: Some(format!("core publish: {error}")),
+                    })
+                }
+            },
+            Lane::Q1 | Lane::Q2 => {
+                let js = js.as_ref().expect("JetStream context");
+                let published = js.publish(subject.clone(), job.payload.into()).await;
+                match published {
+                    Ok(ack) => match ack.await {
+                        Ok(ack) => {
+                            diag_end!("stored");
+                            events.emit(D02Event::Ack {
+                                lane,
+                                id: job.id,
+                                at_ns: events.now(),
+                                outcome: D02AckKind::Stored,
+                                stream_sequence: Some(ack.sequence),
+                                duplicate: Some(ack.duplicate),
+                                detail: None,
+                            })
+                        }
+                        Err(error) => {
+                            diag_end!("unknown");
+                            events.emit(D02Event::Ack {
+                                lane,
+                                id: job.id,
+                                at_ns: events.now(),
+                                outcome: D02AckKind::Unknown,
+                                stream_sequence: None,
+                                duplicate: None,
+                                detail: Some(format!("JetStream ack: {error}")),
+                            })
+                        }
+                    },
+                    Err(error) => {
+                        diag_end!("unknown");
+                        events.emit(D02Event::Ack {
+                            lane,
+                            id: job.id,
+                            at_ns: events.now(),
+                            outcome: D02AckKind::Unknown,
+                            stream_sequence: None,
+                            duplicate: None,
+                            detail: Some(format!("JetStream publish: {error}")),
+                        })
+                    }
                 }
             }
         }
@@ -752,6 +792,7 @@ async fn schedule_lane(
         });
         let job = Job {
             id: index,
+            publisher,
             payload: body,
         };
         if queues[publisher].try_send(job).is_err() {
