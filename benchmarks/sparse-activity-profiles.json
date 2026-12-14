@@ -1,0 +1,50 @@
+{
+  "schema": "rovqet-sparse-activity-profiles-v1",
+  "notes": "Predeclared exactly-10,000-session sparse-activity comparison. Idle and active sessions are separate independent generator processes against one broker. Warm-up offers are excluded from measured work. See evidence/sparse-activity-nats-comparison/METHODOLOGY.md.",
+  "profiles": {
+    "S-A-idle-10000": {
+      "kind": "idle",
+      "total_sessions": 10000,
+      "idle_connections": 10000,
+      "idle_hold_secs": 60,
+      "active_publishers": 0,
+      "active_subscribers": 0,
+      "broker_max_connections": 10000,
+      "broker_nats_config": "benchmarks/nats/high-density.conf"
+    },
+    "S-B-95p-5s-9900idle": {
+      "kind": "sparse",
+      "total_sessions": 10000,
+      "idle_connections": 9900,
+      "idle_hold_secs": 100,
+      "active_publishers": 95,
+      "active_subscribers": 5,
+      "rate": 100,
+      "measured_secs": 60,
+      "messages": 6000,
+      "expected_copies": 30000,
+      "payload_bytes": 256,
+      "warmup_messages": 600,
+      "drain_ms": 2000,
+      "broker_max_connections": 10000,
+      "broker_nats_config": "benchmarks/nats/high-density.conf"
+    },
+    "S-C-495p-5s-9500idle": {
+      "kind": "sparse",
+      "total_sessions": 10000,
+      "idle_connections": 9500,
+      "idle_hold_secs": 100,
+      "active_publishers": 495,
+      "active_subscribers": 5,
+      "rate": 100,
+      "measured_secs": 60,
+      "messages": 6000,
+      "expected_copies": 30000,
+      "payload_bytes": 256,
+      "warmup_messages": 600,
+      "drain_ms": 2000,
+      "broker_max_connections": 10000,
+      "broker_nats_config": "benchmarks/nats/high-density.conf"
+    }
+  }
+}
