@@ -1,0 +1,47 @@
+{
+  "config": {
+    "backend": "nats-jetstream",
+    "consumer_base": "d02-n4-isolated-rf3-consumer",
+    "drain_ms": 12000,
+    "durable": {
+      "group_id": 9002,
+      "incarnation": 42,
+      "max_bytes": 65536,
+      "max_messages": 64,
+      "ownership_epoch": 7,
+      "partition_id": 0,
+      "payload_bytes": 256,
+      "producer_base": 100000,
+      "producer_epoch": 0,
+      "publishers": 4,
+      "rate": 10,
+      "tenant_id": 1,
+      "topic": "durable-q2",
+      "topic_id": 3
+    },
+    "evidence_class": "sustained",
+    "lane": "q2",
+    "max_inflight": 2048,
+    "q0": {
+      "payload_bytes": 256,
+      "publishers": 1,
+      "rate": 0,
+      "subscribers": 1
+    },
+    "q0_topic": "demo",
+    "replicas": 3,
+    "second": null,
+    "seed": 42,
+    "steady_secs": 25.0,
+    "stream_base": "d02-n4-isolated-rf3",
+    "subject_base": "d02.n4-isolated-rf3",
+    "warmup_secs": 5.0
+  },
+  "diagnostic_failed": false,
+  "diagnostic_journal": null,
+  "diagnostic_truncated": false,
+  "endpoint": "127.0.0.1:56043",
+  "event_queue_overflow_or_writer_error": false,
+  "schema": "rovqet-d02-run-v1",
+  "status": "COMPLETE"
+}

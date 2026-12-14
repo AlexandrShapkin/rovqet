@@ -253,7 +253,7 @@ harnesses and the new selector (`legacy`) to prove the default path did not regr
 The C-04/C-05/C-06/C-07 harness read paths were extended to observe the fresh schema
 read-only when the v2 marker is present; the legacy `state.json` path is unchanged.
 Those changes are evidence tooling only and are not part of recovery. Every file in this
-revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 911 rows.
+revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 1339 rows.
 
 Exact commands (abbreviated; each campaign's own journal is authoritative):
 
@@ -363,15 +363,18 @@ reported below as a scoped comparison, not a production claim.
 ### Pinned D-02 RF3 with the fresh backend
 
 A bounded `N4-isolated-rf3` D-02 run (pinned NATS 2.11.10, 3 repetitions, same 25 s/
-10 msg/s/256 B workload) used the fresh Q2 backend for the Rovqet side:
+10 msg/s/256 B workload) used the fresh Q2 backend for the Rovqet side. The final
+run was launched at tracked source `283d60c`; `working_tree_dirty` is true only because
+the preserved untracked `.serena/`/rev3 evidence is intentionally not committed.
 
 - All 3 Rovqet and 3 NATS runs COMPLETE; delivery `MATCHED`, replication factor
   `MATCHED`, publication/consumer ACK and durability `PARTIAL` by the existing D-02
   semantics. No equal-durable-ACK implication.
-- Rovqet Q2 ACK p99 24.8–25.5 ms; NATS Rovqet-comparison ACK p99 8.3–781 ms. The NATS
-  side is a stored acknowledgement, not a per-ACK quorum/fsync proof.
-- Raw runs, pair verdicts and the extracted summary are under `d02-rf3-fresh/` and
-  `d02-rf3-fresh/d02-rf3-summary.json`.
+- Rovqet Q2 ACK p99: 24.0 ms / 1,571.0 ms / 23.6 ms. NATS: 7.75 / 7.81 / 8.53 ms.
+  The Rovqet r2 outlier is preserved, not averaged. The NATS side is a stored
+  acknowledgement, not a per-ACK quorum/fsync proof.
+- Raw runs, pair verdicts and extracted summaries are under `d02-rf3-clean/` and
+  `d02-rf3-fresh/`; the earlier dirty-run copy is retained separately.
 
 
 **Still NOT RUN:** mixed P4 bounded diagnostics, recovery/snapshot duration, and
