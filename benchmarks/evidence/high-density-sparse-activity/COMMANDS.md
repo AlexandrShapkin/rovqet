@@ -2,6 +2,8 @@
 
 Measured source: `33ca927c0d58abce82490d1a3bcd574efacab3cf`. Tracked tree clean at measurement: `True`.
 
+The canonical evidence bundle is `benchmarks/evidence/high-density-sparse-activity/`. Raw run commands and `source-index.json` retain the historical results label `benchmarks/results/sparse-activity-nats-comparison`; those raw bytes were not rewritten. The original idle bundle remains at `benchmarks/evidence/high-density-nats-comparison/`.
+
 ## Build and focused checks
 
 ```sh
@@ -88,13 +90,13 @@ python3 benchmarks/run_sparse.py --profiles S-C-495p-5s-9500idle --repetitions 1
 
 ```sh
 python3 benchmarks/reconcile_sparse.py --results-root benchmarks/results/sparse-activity-nats-comparison \
-  --output benchmarks/evidence/sparse-activity-nats-comparison --bundle
+  --output benchmarks/evidence/high-density-sparse-activity --bundle
 ```
 
 ## Verify the evidence bundle
 
 ```sh
-cd benchmarks/evidence/sparse-activity-nats-comparison
+cd benchmarks/evidence/high-density-sparse-activity
 sha256sum -c SHA256SUMS
 tar -tJf raw.tar.xz >/dev/null
 python3 - <<'PY'

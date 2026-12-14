@@ -302,7 +302,7 @@ complete workload. The runner preserves this failure, and replay rejects it.
 ## Sparse-activity exactly-10,000-session comparison
 
 The predeclared packet is in
-[evidence/sparse-activity-nats-comparison/METHODOLOGY.md](evidence/sparse-activity-nats-comparison/METHODOLOGY.md)
+[evidence/high-density-sparse-activity/METHODOLOGY.md](evidence/high-density-sparse-activity/METHODOLOGY.md)
 with [sparse-activity-profiles.json](sparse-activity-profiles.json). A run uses one
 broker process plus an independent idle-session generator and, for B/C, an independent
 active Q0 generator:

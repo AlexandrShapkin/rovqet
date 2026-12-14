@@ -1,6 +1,6 @@
 # Sparse-activity authenticated-session comparison — results
 
-Status: **MEASURED (2026-12-14T12:14:02.885512+00:00)**.
+Status: **MEASURED (2026-12-14T12:26:09.733035+00:00)**.
 Measured source: `33ca927c0d58abce82490d1a3bcd574efacab3cf`. Tracked tree clean: `True`. Working-tree dirty flag (includes preserved untracked evidence): `True`.
 
 All 18 runs were `COMPLETE`; no `INVALID` or `NOT_RUN` entry exists in this canonical bundle.
@@ -15,7 +15,8 @@ PERF/VAL-01 qualification. No idle-only, TLS or general-capacity claim is made.
 - Rovqet broker: `/home/shapkin_as/Projects/rovqet/target/release/rovqet`, SHA-256 `09eac64e2199c841c4c7ba411bdd8b63f9bf7d17a7ddb6410ee7ae724da80d24`.
 - Rovqet testkit: `/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit`, SHA-256 `816c804f396ce1528ca236b9f62d4bb5c1b2cdd9e40f2bdd2642812e9f2e581a`.
 - NATS server: `/tmp/rovqet-nats-server-2.11.10`, version `nats-server: v2.11.10`, SHA-256 `60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3`.
-- Profile file SHA-256 `3f3c38f31e1431f319e3d911269ea87303b22e0cb0a248c0aa652d8709e1d6bd`; NATS config SHA-256 `2b378abd789cc9906724afc2d18c0cdf83736ab0fdc639d5d1d5f85575ee4862`.
+- Profile file SHA-256: measured `3f3c38f31e1431f319e3d911269ea87303b22e0cb0a248c0aa652d8709e1d6bd`, current `d4a7ec3d54cb4ece4b8103319277e85c16f19105fbea6a446e201726871dad15`; NATS config SHA-256 `2b378abd789cc9906724afc2d18c0cdf83736ab0fdc639d5d1d5f85575ee4862`.
+- Canonical evidence path: `benchmarks/evidence/high-density-sparse-activity/`. Raw run provenance retains the historical results label `benchmarks/results/sparse-activity-nats-comparison`; raw bytes were not rewritten. The original idle bundle remains at `benchmarks/evidence/high-density-nats-comparison/`.
 
 Each profile ran three seeds with backend order balanced per seed (42 Rovqet/NATS, 43 NATS/Rovqet, 44 Rovqet/NATS). A used a 60 s idle hold; B/C used a 100 s idle hold with 6 s warm-up (600 offers), 60 s measured at 100 offers/s, 256 B payloads and a 2 s bounded drain. The measured resource window excludes warm-up and the publisher-close transition; all measured receipts, including those in bounded drain, must complete. Idle Rovqet sessions use one protocol Ping/Pong round every 10 s; NATS uses its internal keepalive.
 
@@ -103,7 +104,7 @@ Every run was validated independently from raw journals: exact authenticated ide
 
 The negative-fixture suite covers missing identity evidence, retained count below requested, missing/malformed resource accounting, truncated journal, invalid sampler timing, client-shed/missing copies, wrong digest/duplicate copy, schedule below 98%, heartbeat failure, and `ADMITTED`/`PublishedUnconfirmed` mislabelling.
 
-Raw run directories are in [`raw.tar.xz`](raw.tar.xz) with [`source-index.json`](source-index.json); exact per-run latency buckets are in [`latency-distributions.jsonl.gz`](latency-distributions.jsonl.gz). `graphs/` contains individual-seed bars, never averaged percentiles. Exact reproduction commands are in [`COMMANDS.md`](COMMANDS.md) and [`manifest.json`](manifest.json).
+Raw run directories are in [`raw.tar.xz`](raw.tar.xz) with [`source-index.json`](source-index.json); exact per-run latency buckets are in [`latency-distributions.jsonl.gz`](latency-distributions.jsonl.gz). `graphs/` contains individual-seed bars, never averaged percentiles. Exact reproduction commands are in [`COMMANDS.md`](COMMANDS.md) and [`manifest.json`](manifest.json); the read-only extraction of receipt percentiles, CPU scope and generator split is in [`METRICS.md`](METRICS.md).
 
 ## Limits
 

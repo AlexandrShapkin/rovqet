@@ -28,6 +28,15 @@ SPEC.loader.exec_module(Q0)
 
 MASK = (1 << 64) - 1
 MAGIC = b"RQT1"
+CANONICAL_EVIDENCE_PATH = "benchmarks/evidence/high-density-sparse-activity"
+HISTORICAL_RESULTS_LABEL = "benchmarks/results/sparse-activity-nats-comparison"
+MEASURED_PROFILE_SHA256 = "3f3c38f31e1431f319e3d911269ea87303b22e0cb0a248c0aa652d8709e1d6bd"
+PROFILE_PATH_NOTE = (
+    "Only the evidence-path note in benchmarks/sparse-activity-profiles.json changed "
+    "after measurement; the measured profile values are unchanged and are also embedded "
+    "in every run.json. Raw run provenance retains the historical results label "
+    f"{HISTORICAL_RESULTS_LABEL}."
+)
 
 
 def sha256(path):
@@ -1176,6 +1185,10 @@ def build_summary(runs, results_root):
         "testkit": (first.get("binaries") or {}).get("testkit"),
         "nats_server": first.get("nats_server"),
         "profile_file_sha256": sha256(ROOT / "benchmarks/sparse-activity-profiles.json"),
+        "profile_file_sha256_measured": MEASURED_PROFILE_SHA256,
+        "profile_file_note": PROFILE_PATH_NOTE,
+        "canonical_evidence_path": CANONICAL_EVIDENCE_PATH,
+        "historical_results_label": HISTORICAL_RESULTS_LABEL,
         "nats_config_sha256": sha256(ROOT / "benchmarks/nats/high-density.conf"),
     }
     return {
@@ -1231,7 +1244,8 @@ def write_readme(summary, output):
         f"- Rovqet broker: `{broker.get('path')}`, SHA-256 `{broker.get('sha256')}`.",
         f"- Rovqet testkit: `{testkit.get('path')}`, SHA-256 `{testkit.get('sha256')}`.",
         f"- NATS server: `{nats.get('path')}`, version `{nats.get('version')}`, SHA-256 `{nats.get('sha256')}`.",
-        f"- Profile file SHA-256 `{pins.get('profile_file_sha256')}`; NATS config SHA-256 `{pins.get('nats_config_sha256')}`.",
+        f"- Profile file SHA-256: measured `{pins.get('profile_file_sha256_measured')}`, current `{pins.get('profile_file_sha256')}`; NATS config SHA-256 `{pins.get('nats_config_sha256')}`.",
+        f"- Canonical evidence path: `{pins.get('canonical_evidence_path')}/`. Raw run provenance retains the historical results label `{pins.get('historical_results_label')}`; raw bytes were not rewritten. The original idle bundle remains at `benchmarks/evidence/high-density-nats-comparison/`.",
         "",
         "Each profile ran three seeds with backend order balanced per seed (42 Rovqet/NATS, 43 NATS/Rovqet, 44 Rovqet/NATS). A used a 60 s idle hold; B/C used a 100 s idle hold with 6 s warm-up (600 offers), 60 s measured at 100 offers/s, 256 B payloads and a 2 s bounded drain. The measured resource window excludes warm-up and the publisher-close transition; all measured receipts, including those in bounded drain, must complete. Idle Rovqet sessions use one protocol Ping/Pong round every 10 s; NATS uses its internal keepalive.",
         "",
@@ -1373,7 +1387,8 @@ def write_readme(summary, output):
                  "[`latency-distributions.jsonl.gz`](latency-distributions.jsonl.gz). "
                  "`graphs/` contains individual-seed bars, never averaged percentiles. "
                  "Exact reproduction commands are in [`COMMANDS.md`](COMMANDS.md) and "
-                 "[`manifest.json`](manifest.json).")
+                 "[`manifest.json`](manifest.json); the read-only extraction of receipt percentiles, "
+                 "CPU scope and generator split is in [`METRICS.md`](METRICS.md).")
     lines.append("")
     lines.append("## Limits")
     lines.append("")
@@ -1398,7 +1413,11 @@ def write_manifest(runs, summary, results_root, output):
         "tracked_tree_clean": summary.get("tracked_tree_clean"),
         "profile_file": "benchmarks/sparse-activity-profiles.json",
         "profile_file_sha256": sha256(ROOT / "benchmarks/sparse-activity-profiles.json"),
-        "methodology": "benchmarks/evidence/sparse-activity-nats-comparison/METHODOLOGY.md",
+        "profile_file_sha256_measured": MEASURED_PROFILE_SHA256,
+        "profile_file_note": PROFILE_PATH_NOTE,
+        "canonical_evidence_path": CANONICAL_EVIDENCE_PATH,
+        "historical_results_label": HISTORICAL_RESULTS_LABEL,
+        "methodology": f"{CANONICAL_EVIDENCE_PATH}/METHODOLOGY.md",
         "nats_config": "benchmarks/nats/high-density.conf",
         "nats_config_sha256": sha256(ROOT / "benchmarks/nats/high-density.conf"),
         "environment": first.get("environment"),
@@ -1417,7 +1436,7 @@ def main():
     parser.add_argument("--results-root", type=Path,
                         default=ROOT / "benchmarks/results/sparse-activity-nats-comparison")
     parser.add_argument("--output", type=Path,
-                        default=ROOT / "benchmarks/evidence/sparse-activity-nats-comparison")
+                        default=ROOT / f"{CANONICAL_EVIDENCE_PATH}")
     parser.add_argument("--testkit", type=Path,
                         default=ROOT / "target/release/rovqet-testkit")
     parser.add_argument("--no-replay", action="store_true")
