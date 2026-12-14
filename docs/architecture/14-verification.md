@@ -4,7 +4,7 @@
 
 **Research MVP:** deterministic smoke + relevant integrity tests + measured density/latency against a baseline. Fast enough for each component task. Results state their coverage and do not claim full product certification.
 
-**Product v1:** TEST-001…TEST-017, REL-01…REL-07, PERF-D1/D2/D3/R1/P1/M1/C1, VAL-01, normalized H1 rig, multi-run statistical evidence, security/soak/production packaging from normative requirements.
+**Product v1:** TEST-001…TEST-017, REL-01…REL-07, PERF-D1/D2/D3/R1/P1/M1/C1, VAL-01, normalized H1 rig, multi-run statistical evidence, security/soak/production packaging from normative requirements. The current definition-by-definition traceability and gaps are in the [requirements matrix](../roadmap/requirements-matrix.json) and [audit](../roadmap/requirements-audit.md); `PASS_SCOPED` there is research scope, not production acceptance.
 
 ## Independent oracle design
 

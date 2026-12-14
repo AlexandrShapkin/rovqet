@@ -1,6 +1,6 @@
 # Architecture-to-requirements coverage and prototype deviations
 
-Normative source: [v1.1.1 requirements](../requirements/BROKER_REQUIREMENTS_v1.1.1.en.md). **Architecture coverage is descriptive; it is not proof of implemented compliance.** Chapter numbers refer to [architecture index](../architecture/README.md).
+Normative source: [v1.1.1 requirements](../requirements/BROKER_REQUIREMENTS_v1.1.1.en.md). **Architecture coverage is descriptive; it is not proof of implemented compliance.** Chapter numbers refer to [architecture index](../architecture/README.md). The audited §10.1 traceability evidence is in [requirements-matrix.json](requirements-matrix.json) and [requirements-audit.md](requirements-audit.md).
 
 | Contract group | Architecture | Research MVP | Full product follow-up |
 |---|---|---|---|
