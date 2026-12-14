@@ -350,3 +350,110 @@ analyses; no stores or binaries) are archived at
 `benchmarks/evidence/q2-persistence-2026-12-14/raw-inputs.tar.xz` (SHA-256
 `69ac7c3e9e23932374cd61f2e86f2d50e71bcc34c5e6a72e429baa14c9d71d57`) with a 298-file
 hash list.
+
+## 10. Matched isolated RF3 comparison and final checks (2026-12-14)
+
+Predeclared in `benchmarks/POST-MVP-PERFORMANCE-PLAN.md` §8 (commit `73de8b5`) and run
+after the exact-byte encoder was validated. This is a bounded tested outcome, not a
+superiority, capacity, equivalent-ACK or equivalent-durability claim. Sections 1–9,
+their evidence and the D-03 verdict are unchanged.
+
+### 10.1 Scope and sources
+
+`N4-isolated-rf3`, unchanged: Q2 only, four producers to one durable group, 10 msg/s,
+256 B, 5 s warm-up / 25 s measured / 12 s drain, seeds 42/43/44, same host, loopback,
+fresh stores. Rovqet broker `b94f8425…0ab08` (encoder candidate) from clean tracked
+commits `73de8b5` (diag-off) and `9149565` (diag-on; the D-02 runner now forwards the
+opt-in journal). NATS Server v2.11.10, binary SHA-256 `60138396…26d3`, release archive
+`e99ddaf7…c864e`. The only dirty-tree entry is pre-existing untracked `.serena/`.
+
+### 10.2 All pairs complete and matched
+
+All six side runs were COMPLETE with exactly the expected 250 measured identities
+delivered, zero missing/duplicate/corrupt/unexpected deliveries, and 300/300
+publication outcomes (Rovqet `COMMITTED_QUORUM`, JetStream `stored`). No pair is
+excluded. Publication ACK, consumer ACK and durability remain `PARTIAL`/not equivalent:
+JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof, and
+RF3 is three loopback processes, not three failure domains.
+
+### 10.3 Diag-on tested outcome (250 measured per side)
+
+| Seed | Side | Pub ACK p50 / p99 | cACK p50 / p99 |
+| ---: | --- | ---: | ---: |
+| 42 | Rovqet | 25.845 / 38.073 ms | 27.071 / 55.989 ms |
+| 42 | NATS JS | 5.762 / 8.133 ms | 3.528 / 5.963 ms |
+| 43 | Rovqet | 25.716 / 36.924 ms | 27.016 / 51.637 ms |
+| 43 | NATS JS | 5.822 / 8.383 ms | 4.017 / 6.818 ms |
+| 44 | Rovqet | 24.183 / 36.016 ms | 25.960 / 49.228 ms |
+| 44 | NATS JS | 5.800 / 715.826 ms | 3.586 / 10.333 ms |
+
+The diag-off replicate (all six sides COMPLETE) had Rovqet PubAck p99 37.099–38.351 ms
+and cACK p99 48.897–50.367 ms, within run noise; it is retained but not used for
+persistence. NATS seed 44 shows a 715.8 ms PubAck p99 (max 765.3 ms); no stable
+direction is inferred from one short campaign.
+
+### 10.4 Persistence and populations
+
+Rovqet diag-on: 602 persists per voter = 300 publication applies + 300 consumer-ACK
+applies + 3 membership/noop, with zero class mismatches. State 504,804–505,266 B;
+encoded == written == final `state.json` on every voter; zero containment/order
+violations; same-sample unaccounted p99 0.170–0.425 ms.
+
+| Stage (9 voter-runs) | p50 | p99 |
+| --- | ---: | ---: |
+| persist | 12.86–15.25 ms | 27.74–31.03 ms |
+| encode | 8.11–9.71 ms | 20.04–22.71 ms |
+| sha256 | — | 13.36–13.69 ms |
+| preimage serialization | — | 6.68–8.76 ms |
+| container assembly | — | 0.23–0.79 ms |
+| temp write | — | 0.57–0.99 ms |
+| file fsync | — | 5.40–8.78 ms |
+| rename | — | 0.65–1.06 ms |
+| dir fsync | — | 3.88–5.66 ms |
+| apply | — | 28.38–31.45 ms |
+
+Baseline/candidate E7 context, with 250 measured publication ACKs and 250 measured
+consumer ACKs per run (persistence counters cover all applied entries, H0 502 / H640
+~1,681 per voter):
+
+| Run | Side | Pub ACK p50 / p99 | cACK p50 / p99 |
+| --- | --- | ---: | ---: |
+| H0 r1–r3 | baseline | 24.28–24.41 / 37.09–37.89 ms | 26.33–27.13 / 44.10–45.90 ms |
+| H0 r1–r3 | candidate | 21.70–22.21 / 32.11–35.06 ms | 23.33–24.36 / 45.09–47.34 ms |
+| H160 r2/r3 | baseline | 36.90–37.13 / 56.79–1,653.32 ms | 35.23–38.29 / 69.01–125.49 ms |
+| H160 r2/r3 | candidate | 33.20–34.32 / 52.57–61.76 ms | 32.75–35.18 / 47.93–69.64 ms |
+| H640 r3 | baseline | 71.92 / 2,682.62 ms | 67.31 / 1,218.89 ms |
+| H640 r3 | candidate | 62.26 / 1,254.92 ms | 58.34 / 137.53 ms |
+
+The E8 persist p50 reduction (15–17 % at H0/H640 seed 44, 6–18 % at H160 seeds 43/44)
+stands. Multi-second publication/ACK tails remain in some runs and are not attributed
+to persistence. The two INVALID H640 baseline runs (seeds 42/43) remain preserved and
+excluded from deltas.
+
+### 10.5 Write amplification, resources and recovery timing
+
+Measured userspace `state.json` writes are 151.96–152.17 MB per RF3 voter; process-level
+`/proc` OS write bytes are 180.5–182.5 MB per voter, an observed aggregate ratio of
+1.19–1.20× that includes concurrent Raft log writes and filesystem journaling.
+Per-persist OS bytes and physical-device write amplification are **UNAVAILABLE**.
+Rovqet leader/non-leader CPU means are 27.7–29.8 % / 20.3–22.2 %, RSS max 16.2–19.3 MB.
+NATS CPU mean 0.2–0.6 %, RSS max 20.9–22.2 MB; its IO counters cross a post-run
+SIGKILL/restart with pid substitution, so NATS OS/JetStream disk writes are
+**UNAVAILABLE**. Recovery/startup duration was not measured; recovery correctness is
+covered by the targeted persisted-state, snapshot, payload-loss and three-voter restart
+tests. No NATS idle campaign was run; the §7 feasibility verdict stands. No sha
+acceleration or incremental transaction/checkpoint redesign was made.
+
+### 10.6 Checks and evidence
+
+Local preflight at exact source `9149565` (+ docs/evidence): `cargo test --workspace
+--locked` 451 passed / 0 failed; `cargo fmt --all -- --check`; `cargo check --workspace
+--locked`; benchmark unit tests 46 OK; `verify_d02_evidence.py` PASS (48 runs, 24 pairs,
+48 summaries, 20 checksums); Q2 consumer campaign PASS (12 scenarios, 16 successful
+ACKs/majority proofs); Q2 publish campaign PASS (47 oracle fixtures, 14 scenarios, 11
+committed/11 majority proofs, 2 rejected, 3 unknown); docs checks PASS; `git diff
+--check` clean. Exact-head CI results and job IDs are recorded after the non-force push.
+
+Evidence: `benchmarks/evidence/q2-rf3-comparison-2026-12-14/` (`README.md`,
+`SUMMARY.json`, `raw-inputs.tar.xz`, SHA-256 `5a9f157a…ed881`, 131-file index,
+`SHA256SUMS`). Raw stores, NATS store data and binaries are excluded.

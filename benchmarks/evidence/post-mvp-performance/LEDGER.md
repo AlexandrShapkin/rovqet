@@ -16,7 +16,12 @@
 | Baseline E7 addendum | 7/9 COMPLETE; H640 seeds 42/43 `ack: OutcomeUnknown` preserved (cursors 758 and 843 of 890) | `REPORT.md` §9.3; `corpus.json` |
 | Exact state encoder | **kept**: single serialization, no clone, byte-identical container; persist p50 −15..−17 % at H0/H640 seed 44; encode p50 −23 % H0 | `REPORT.md` §9.4; commit `2399545` |
 | Mixed stall addendum | seed 44 reproduced (139 Q1 / 18 Q2 blocked, proposal p99 836 ms); seeds 42/43 preserved nonreproductions; no replication/CPU attribution | `REPORT.md` §9.6; `../q2-persistence-2026-12-14/mixed-generator-stages-seed*.json` |
-| NATS rerun | **not run**; matched idle needs a new predeclared NATS no-traffic shape | `REPORT.md` §9.5 |
+| NATS idle rerun | **not run**; matched idle needs a new predeclared NATS no-traffic shape | `REPORT.md` §9.5 |
+| Matched RF3 Q2 comparison (E9) | 6/6 sides COMPLETE, all 250 measured identities matched; Rovqet PubAck p99 36.0–38.1 ms vs NATS 8.1–8.4 ms (seed 44 NATS 715.8 ms tail); ACK/durability `PARTIAL`, no superiority claim | `REPORT.md` §10; `../q2-rf3-comparison-2026-12-14/` |
+| RF3 persistence populations | 602 persists/voter = 300 publications + 300 cACKs + 3 other; 0 class mismatches; persist p50 12.86–15.25 ms, p99 27.74–31.03 ms | `REPORT.md` §10.4; `SUMMARY.json` |
+| Write amplification | userspace state 151.96–152.17 MB/voter vs process OS 180.5–182.5 MB/voter (~1.19–1.20× aggregate); per-op/physical UNAVAILABLE | `REPORT.md` §10.5 |
+| Local preflight | workspace 451/451 tests; 46 benchmark tests; D-02 evidence PASS; Q2 consumer/publish campaigns PASS; docs PASS | `REPORT.md` §10.6 |
+| Exact-head CI | pushed non-force; exact run/job IDs recorded after completion | final handoff |
 
 Limits: one loopback host; no production, capacity, physical-failure, TLS or causal
 claim. Preserve the invalid E3 run and the nonreproduced E6 tail as observations.
