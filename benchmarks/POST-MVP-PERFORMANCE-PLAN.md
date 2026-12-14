@@ -198,3 +198,46 @@ reported as observed/non-attributed. Nonreproductions are preserved.
 the existing harness and safety limits only; the current `P6-idle` shape is Rovqet-only
 and the E5 shape always publishes, so a matched NATS no-traffic shape is not predeclared
 and is not run.
+
+## 8. E9 — matched isolated RF3 Q2 comparison after the validated encoder
+
+Predeclared before execution on 2026-12-14, after the exact-byte encoder was validated
+(commit `2399545`). This is a bounded tested-outcome comparison, not a superiority,
+production-capacity or equivalent-durability claim.
+
+**Profile:** the existing `N4-isolated-rf3` D-02 shape, unchanged: Q2 only, four
+producers to one durable group, 10 msg/s, 256 B, three-voter Rovqet group (P3) and a
+JetStream stream with three replicas on a three-node NATS cluster. 5 s warm-up /
+25 s measured / 12 s drain, seeds 42/43/44, same host, fresh stores, no parallel
+campaign.
+
+**Sides and semantics:** the Rovqet side runs the release broker built from this
+predeclaration's committed revision; the NATS side runs the pinned NATS Server 2.11.10
+(`/tmp/rovqet-nats-server-2.11.10`). Rovqet `COMMITTED_QUORUM` publication ACK and
+consumer-ACK commit are **not** claimed equivalent to JetStream PubAck/consumer ACK,
+and neither side's fsync, disk layout, replication path or failure domain is claimed
+equivalent. Both are single-host loopback processes; RF3 here is a process-replica
+arrangement, not three physical failure domains.
+
+**Metrics:** per side and seed, publication offered/acknowledged identities and
+outcomes, delivery completeness by identity, generator-measured publication ACK and
+consumer-ACK latency percentiles (same-process only), Rovqet same-process persistence
+and apply stage percentiles with exact populations (all applied entries: publications,
+consumer ACKs, membership/housekeeping, with class counts), and the existing resource
+sampler. The persisted oracle and its replay remain authoritative; evidence is retained
+in a new directory with checksums and the raw journals/events/resources.
+
+**Pair rule:** a seed pair is latency-comparable only if both sides are COMPLETE, the
+declared workload matches, and the delivered/acknowledged identity sets are exactly the
+expected ones. Otherwise the pair is `INCOMPARABLE` and is preserved. A valid pair
+yields only an observed tested outcome; no percentile is averaged or subtracted across
+sides and no threshold declares a winner from one short campaign.
+
+**Exclusions:** if a side is INVALID, or identity/count equality fails, that pair is
+excluded from latency comparison with the exact reason recorded. The two INVALID H640
+E7 baseline runs are unrelated and remain preserved in §7/§9 evidence; they are not
+silently rerun or replaced.
+
+**Limits:** no NATS idle campaign (the feasibility verdict from §7 stands), no sha
+acceleration, no incremental transaction/checkpoint redesign, and no change to format,
+ordering or recovery contracts.
