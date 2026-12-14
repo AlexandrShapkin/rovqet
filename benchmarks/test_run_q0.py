@@ -57,6 +57,11 @@ class SamplingTests(unittest.TestCase):
             self.assertEqual(result["network"]["rx_bytes_delta"], 20)
             self.assertEqual(result["generator"]["status"], "UNAVAILABLE")
 
+    def test_environment_records_background_pressure(self):
+        environment = RUNNER.environment()
+        self.assertIn("loadavg", environment)
+        self.assertIn("uptime_seconds", environment)
+
     def test_high_density_requires_measured_memory_headroom(self):
         env = {"linux": {"memory": "MemAvailable: 1000000 kB", "memory_limit": "UNAVAILABLE", "memory_current": "UNAVAILABLE"}}
         budget, reason = RUNNER.connection_budget({"broker_max_connections": 10000}, env)

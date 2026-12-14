@@ -180,9 +180,12 @@ def environment():
         "tcp_wmem": "/proc/sys/net/ipv4/tcp_wmem", "port_range": "/proc/sys/net/ipv4/ip_local_port_range",
         "file_max": "/proc/sys/fs/file-max", "sockets": "/proc/net/sockstat",
     }
+    uptime = (read_text("/proc/uptime") or "").split()
     return {"utc": dt.datetime.now(dt.timezone.utc).isoformat(), "platform": platform.platform(),
             "kernel": platform.release(), "machine": platform.machine(), "cpu_model": cpu_model,
             "logical_cpus": os.cpu_count(), "clock_ticks_per_sec": HZ, "page_bytes": PAGE,
+            "loadavg": read_text("/proc/loadavg") or "UNAVAILABLE",
+            "uptime_seconds": uptime[0] if uptime else "UNAVAILABLE",
             "rlimit_nofile": list(resource.getrlimit(resource.RLIMIT_NOFILE)),
             "linux": {name: read_text(path) or "UNAVAILABLE" for name, path in paths.items()},
             "latency_clock": "all generator send/ACK/delivery timestamps share one process monotonic origin; broker clock not subtracted",
