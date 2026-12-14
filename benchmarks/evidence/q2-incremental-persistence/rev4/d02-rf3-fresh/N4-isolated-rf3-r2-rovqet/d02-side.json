@@ -1,0 +1,51 @@
+{
+  "schema": "rovqet-d02-v1",
+  "shape": "N4-isolated-rf3",
+  "side": "rovqet",
+  "backend": "rovqet-sdk",
+  "seed": 43,
+  "status": "COMPLETE",
+  "run_json": "benchmarks/evidence/q2-incremental-persistence/rev4/d02-rf3-fresh/N4-isolated-rf3-r2-rovqet/run.json",
+  "profile": {
+    "description": "ISOLATED FINAL Q2 RF3: 4 producers to 1 durable group, 10 msg/s, 256 B, on a three-process cluster with only the RF3 stream active",
+    "topology": "three-broker",
+    "evidence_class": "exploratory",
+    "q0": {
+      "rate": 0
+    },
+    "q1": {
+      "rate": 0
+    },
+    "q2": {
+      "publishers": 4,
+      "rate": 10,
+      "payload_bytes": 256,
+      "topic": "durable-q2",
+      "tenant_id": 1,
+      "topic_id": 4,
+      "partition_id": 0,
+      "incarnation": 42,
+      "ownership_epoch": 5,
+      "producer_base": 200000,
+      "producer_epoch": 0,
+      "group_id": 9002,
+      "max_messages": 32,
+      "max_bytes": 65536
+    },
+    "drain_ms": 3000,
+    "warmup_secs": 5.0,
+    "steady_secs": 25.0
+  },
+  "server_binary_sha256": "3de50f15c9e6cb55d7ae8d575b90f1bcd3a6ba9220381c7f2c8d7e5d8d064290",
+  "d01_generator_sha256": "dab219ae7719564e488ff38c9e8c7f9647300f0bccbf31faca781d8bfb31cd20",
+  "testkit_sha256": "52bb2629ec249e80ffc01988f73022423a609d0aa2e4c8a24256a8a8d327ad26",
+  "profile_sha256": "3185c2e651340e5ade3b87e92ab4e504752b04eb71621ac9c00e812e4d453af8",
+  "semantics": {
+    "metric_delivery": "MATCHED only when the durable consumer receives every measured copy",
+    "publication_ack": "COMMITTED_QUORUM (Rovqet durable commit)",
+    "consumer_ack": "CONSUMER_ACK_COMMITTED after the documented durable barrier",
+    "replication_factor": "3",
+    "durability": "Rovqet documented local/quorum barrier"
+  },
+  "wall_seconds": null
+}

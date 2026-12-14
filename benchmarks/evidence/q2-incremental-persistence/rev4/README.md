@@ -146,12 +146,18 @@ Rules:
   entry is required;
 - no acknowledged state is rolled back. A corrupt DB is never replaced by `state.json`.
 
-A real crash boundary exists where OpenRaft persists the log purge before the follower's
-state-machine install commit. When the log is already empty, the recovery preflight moves
-the purge pointer back to the validated DB prefix and rebuilds a snapshot at that prefix;
-the route remains `STORAGE_UNAVAILABLE` (`recovering`) until the peer install commits the
-full target `LogId`/membership/image. No acknowledged state is dropped and no stale
-FETCH/ACK is served.
+OpenRaft 0.9.26 queues the full snapshot install and updates `purge_upto` before the
+state-machine worker completes the install (`following_handler`). A kill in that window
+can therefore leave the durable purge ahead of the DB commit.
+
+The adapter now persists the verified full image as `install-pending.image` plus a
+last-written `install-pending.meta.json` (target `LogId`, membership, image SHA-256 and
+size) **before** the install DB transaction. Pre-Raft recovery installs that image when
+the DB is behind the purge, so the voter is at the target full `LogId`/membership before
+`Raft::new`. If the pending image is missing or does not cover the purge, startup fails
+closed **before Raft starts**: no vote, election, replication ACK or Q2 authority exists
+for the unproven prefix. The authoritative purge pointer is never lowered and recovery
+never depends on a purged suffix.
 
 The recorded C-03 snapshot/install/purge scenarios are in
 [`c03-fresh-final/`](c03-fresh-final/); the prior binary's v2-marker failure is in
@@ -210,9 +216,12 @@ follower with the leader's snapshot and an actual log purge:
   the store transaction, writes a reached marker, and is SIGKILLed there;
 - after a normal restart it must recover the same installed image, full `LogId`,
   membership, message identities, group cursor/ACK outcome, and baseline retained
-  messages despite the actual purge.
+  messages despite the actual purge;
+- a second independent restart reproduces the same applied `LogId` and cursor;
+- deleting the pending image after the kill (the residual OpenRaft purge-before-install
+  window) makes the process refuse Q2 before `Raft::new`, with no Q2 authority.
 
-Both boundaries PASS. The journal is
+Both install boundaries and the no-pending fail-closed case PASS. The journal is
 [`q2-snapshot-kill/snapshot-kill.jsonl`](q2-snapshot-kill/snapshot-kill.jsonl). A
 `test-only` recovery repair handles the real ordering where OpenRaft persists the log
 purge before the state-machine install commit: when the log is already empty and the
@@ -232,19 +241,19 @@ harnesses and the new selector (`legacy`) to prove the default path did not regr
 | Rust 1.85 `cargo check -p rovqet-consensus --locked` | PASS | PASS | local output recorded below |
 | Rust 1.85 `cargo check --workspace --locked` | PASS | PASS | local output recorded below |
 | Consensus unit tests | 50 PASS | 50 PASS (fresh subset 7) | `cargo test -p rovqet-consensus --lib` |
-| C-03 Raft storage | 18/18 PASS | 18/18 PASS | `c03-legacy/`, `c03-fresh-postfix/` |
+| C-03 Raft storage | 18/18 PASS | 18/18 PASS | `c03-legacy/`, `c03-fresh-pending/` |
 | C-04 publish | 14 scenarios, 11 committed, 11 majority proofs | same | `c04-legacy/`, `c04-fresh-postfix/` |
-| C-05 consumer | 12/12 PASS, 16 ACKs, 16 majority proofs | same | `c05-legacy/`, `c05-fresh-postfix/` |
+| C-05 consumer | 12/12 PASS, 16 ACKs, 16 majority proofs | same | `c05-legacy/`, `c05-fresh-pending/` |
 | C-06 isolation | 4/4 PASS | 4/4 PASS | `c06-legacy/`, `c06-fresh/` |
 | C-07 fault gate | 5/5 PASS, oracle PASS | 5/5 PASS, oracle PASS | `c07-legacy/`, `c07-fresh-postfix/` |
 | Live startup/runtime/kill state faults | n/a | 5/5 PASS | `q2-state-faults/` |
-| Snapshot install kill points | n/a | 2/2 PASS | `q2-snapshot-kill/` |
+| Snapshot install kill points | n/a | 3/3 PASS | `q2-snapshot-kill/` |
 | Q2-only down stub | unit PASS | unit PASS | `cargo test -p rovqet-server --bin rovqet a_configured_but_down_service` |
 
 The C-04/C-05/C-06/C-07 harness read paths were extended to observe the fresh schema
 read-only when the v2 marker is present; the legacy `state.json` path is unchanged.
 Those changes are evidence tooling only and are not part of recovery. Every file in this
-revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 448 rows.
+revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 911 rows.
 
 Exact commands (abbreviated; each campaign's own journal is authoritative):
 
@@ -341,15 +350,28 @@ checksums. The compact per-run stage summaries are under `e7-stage-summaries/`.
   H0 fresh ~57 MB vs legacy ~116–128 MB; H160 fresh ~104–109 MB vs legacy ~314–334 MB;
   H640 fresh ~326 MB vs legacy ~1.20–1.44 GB. OS write counters are not fsync
   attribution.
-- Deterministic snapshot-install recovery took 0.53 s (`install_before_commit`) and
-  0.61 s (`install_after_commit`) from restart to the leader's applied message count on
-  this host, with full LogId/membership/image and cursor 1 preserved. This is a restart
-  timing, not power-loss recovery.
+- Deterministic snapshot-install recovery took 0.55 s (`install_before_commit`, which
+  uses the pending image) and 0.05 s (`install_after_commit`, DB already at target) from
+  restart to the leader's applied message count on this host, with full
+  LogId/membership/image and cursor 1 preserved. This is a restart timing, not
+  power-loss recovery.
 
-**Still NOT RUN:** a new RF3 performance pair, P4 scheduler isolation, and production
-operations. C-03's 18 scenarios and C-07's 5 scenarios provide the three-voter fault
-coverage; they are not a performance RF3 result. No RF3 performance or production claim
-is made.
+**Still NOT RUN:** P4 scheduler isolation and production operations. C-03's 18 scenarios
+and C-07's 5 scenarios provide three-voter fault coverage; the pinned D-02 RF3 pair is
+reported below as a scoped comparison, not a production claim.
+
+### Pinned D-02 RF3 with the fresh backend
+
+A bounded `N4-isolated-rf3` D-02 run (pinned NATS 2.11.10, 3 repetitions, same 25 s/
+10 msg/s/256 B workload) used the fresh Q2 backend for the Rovqet side:
+
+- All 3 Rovqet and 3 NATS runs COMPLETE; delivery `MATCHED`, replication factor
+  `MATCHED`, publication/consumer ACK and durability `PARTIAL` by the existing D-02
+  semantics. No equal-durable-ACK implication.
+- Rovqet Q2 ACK p99 24.8–25.5 ms; NATS Rovqet-comparison ACK p99 8.3–781 ms. The NATS
+  side is a stored acknowledgement, not a per-ACK quorum/fsync proof.
+- Raw runs, pair verdicts and the extracted summary are under `d02-rf3-fresh/` and
+  `d02-rf3-fresh/d02-rf3-summary.json`.
 
 
 **Still NOT RUN:** mixed P4 bounded diagnostics, recovery/snapshot duration, and

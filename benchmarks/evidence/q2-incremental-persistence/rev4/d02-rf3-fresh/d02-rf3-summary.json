@@ -1,0 +1,120 @@
+{
+  "schema": "rovqet-d02-rf3-summary-v1",
+  "profile": "N4-isolated-rf3",
+  "matched": {
+    "delivery": "MATCHED",
+    "replication_factor": "MATCHED",
+    "publication_ack": "PARTIAL",
+    "consumer_ack": "PARTIAL",
+    "durability": "PARTIAL"
+  },
+  "repetitions": {
+    "1": {
+      "rovqet": {
+        "valid": true,
+        "committed_quorum": 300,
+        "delivered_measured": 250,
+        "consumer_acked": 300,
+        "ack_p50_ns": 19365783,
+        "ack_p99_ns": 24755389,
+        "e2e_p99_ns": 29580035,
+        "broker_write_bytes": 71380992
+      },
+      "nats": {
+        "valid": true,
+        "stored": 300,
+        "delivered_measured": 250,
+        "consumer_acked_confirmed": 300,
+        "ack_p50_ns": 5879381,
+        "ack_p99_ns": 781138786
+      },
+      "pair": {
+        "profile": "N4-isolated-rf3",
+        "metric_delivery": "MATCHED",
+        "publication_ack": "PARTIAL",
+        "consumer_ack": "PARTIAL",
+        "replication_factor": "MATCHED",
+        "durability": "PARTIAL",
+        "reasons": [
+          "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+          "double-ACK confirms server processing; consumer state persistence is asynchronous",
+          "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+        ],
+        "repetition": 1,
+        "seed": 42
+      }
+    },
+    "2": {
+      "rovqet": {
+        "valid": true,
+        "committed_quorum": 300,
+        "delivered_measured": 250,
+        "consumer_acked": 300,
+        "ack_p50_ns": 19096591,
+        "ack_p99_ns": 25450753,
+        "e2e_p99_ns": 30430947,
+        "broker_write_bytes": 69984256
+      },
+      "nats": {
+        "valid": true,
+        "stored": 300,
+        "delivered_measured": 250,
+        "consumer_acked_confirmed": 300,
+        "ack_p50_ns": 5736854,
+        "ack_p99_ns": 8276230
+      },
+      "pair": {
+        "profile": "N4-isolated-rf3",
+        "metric_delivery": "MATCHED",
+        "publication_ack": "PARTIAL",
+        "consumer_ack": "PARTIAL",
+        "replication_factor": "MATCHED",
+        "durability": "PARTIAL",
+        "reasons": [
+          "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+          "double-ACK confirms server processing; consumer state persistence is asynchronous",
+          "post-restart fetch returned a redelivery; ack floor remained complete",
+          "SIGKILL/restart survival on the same store is not a per-ACK fsync proof",
+          "post-restart fetch returned a redelivery; this is recorded, not classified as lost ack progress"
+        ],
+        "repetition": 2,
+        "seed": 43
+      }
+    },
+    "3": {
+      "rovqet": {
+        "valid": true,
+        "committed_quorum": 300,
+        "delivered_measured": 250,
+        "consumer_acked": 300,
+        "ack_p50_ns": 19359222,
+        "ack_p99_ns": 23419233,
+        "e2e_p99_ns": 28486345,
+        "broker_write_bytes": 71409664
+      },
+      "nats": {
+        "valid": true,
+        "stored": 300,
+        "delivered_measured": 250,
+        "consumer_acked_confirmed": 300,
+        "ack_p50_ns": 5401094,
+        "ack_p99_ns": 7535444
+      },
+      "pair": {
+        "profile": "N4-isolated-rf3",
+        "metric_delivery": "MATCHED",
+        "publication_ack": "PARTIAL",
+        "consumer_ack": "PARTIAL",
+        "replication_factor": "MATCHED",
+        "durability": "PARTIAL",
+        "reasons": [
+          "JetStream PubAck is a stored acknowledgement, not a per-ACK fsync or quorum proof",
+          "double-ACK confirms server processing; consumer state persistence is asynchronous",
+          "SIGKILL/restart survival on the same store is not a per-ACK fsync proof"
+        ],
+        "repetition": 3,
+        "seed": 44
+      }
+    }
+  }
+}
