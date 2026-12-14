@@ -191,6 +191,11 @@ def check_idle(run_dir, profile, backend, errors, checks):
             "idle: summary minimum retained below requested")
     require(errors, int(measurement.get("end_retained_connections", -1)) == requested,
             "idle: summary end retained below requested")
+    require(errors, int(measurement.get("heartbeat_failures", -1)) == 0,
+            "idle: protocol heartbeat failures present")
+    if backend == "rovqet" and float(measurement.get("hold_secs", 0) or 0) > 30:
+        require(errors, int(measurement.get("heartbeats_sent", 0) or 0) >= requested,
+                "idle: Rovqet hold exceeds the server heartbeat window without a heartbeat round")
     require(errors, isinstance(summary.get("origin_unix_ns"), int)
             and summary["origin_unix_ns"] > 0, "idle: missing epoch origin")
     events = parse_jsonl(run_dir / "generator-idle/events.jsonl", errors, "idle")
@@ -225,6 +230,8 @@ def check_idle(run_dir, profile, backend, errors, checks):
         "min_retained": int(measurement.get("min_retained_connections", -1)),
         "end_retained": int(measurement.get("end_retained_connections", -1)),
         "identity_distinct": measurement.get("identity_distinct"),
+        "heartbeats_sent": measurement.get("heartbeats_sent"),
+        "heartbeat_failures": measurement.get("heartbeat_failures"),
         "origin_unix_ns": summary["origin_unix_ns"],
     }
     return {

@@ -49,6 +49,15 @@ operation is used, and no non-loopback listener is created. The pre-existing con
 connection envelope (`1,380,352 bytes/configured session`) must fit within 75% of measured
 available/cgroup memory; otherwise the run is `NOT_RUN` with the computed reason.
 
+**Idle liveness:** Rovqet's transport closes a session after a 30 s protocol heartbeat
+window. A real idle client must therefore keep the session alive with protocol Ping/Pong
+control traffic; the harness sends one Ping/Pong round per idle session every 10 s. This
+is control-plane liveness, not application publication/subscription traffic, and it is
+recorded as `heartbeats_sent`/`heartbeat_failures`. NATS uses its own internal protocol
+keepalive. This was added in a pre-measurement amendment after a smoke-only 40 s hold
+showed that a completely silent Rovqet client is disconnected at the 30 s server
+heartbeat boundary; no canonical run had been taken under the silent-client draft.
+
 ## 3. Profiles and execution order
 
 Profile file: `benchmarks/sparse-activity-profiles.json`. Payload bytes are 256. Warm-up
@@ -135,7 +144,10 @@ exact reason; an unsafe host condition is `NOT_RUN`. No failed rule is waived.
 2. **Continuous retention.** During the measured interval, every idle retention sample has
    `retained == requested idle sessions`; the sample immediately before and after the
    measured end and the `hold_end` sample are also full. A hold sample gap above 2 s or a
-   hold that does not span the measured interval invalidates the run.
+   hold that does not span the measured interval invalidates the run. For a Rovqet hold
+   longer than 30 s, at least one protocol heartbeat round must have been sent and
+   `heartbeat_failures` must be zero; a silent client that the server disconnects is not
+   retained even if a local SDK flag still says open.
 3. **Complete measured work (B/C).** Exactly 6,000 measured offers are scheduled, exactly
    6,000 publication outcomes are observed, and exactly 30,000 valid unique
    `(message, subscriber)` copies with the deterministic payload identity and SHA-256
@@ -227,3 +239,5 @@ python3 benchmarks/reconcile_sparse.py
   bytes are never added to broker RSS or called broker-exclusive.
 - The 60 s measured window is bounded; it is not a soak, leak proof or peak-capacity
   claim. No TLS, production security, multi-host or general capacity claim follows.
+- Idle-session retention uses protocol heartbeat control traffic (Rovqet 10 s Ping/Pong;
+  NATS internal keepalive). It is not application workload and is reported separately.

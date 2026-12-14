@@ -299,6 +299,14 @@ impl BenchmarkClient {
             }
         }
     }
+    async fn heartbeat(&mut self) -> Result<(), String> {
+        match self {
+            Self::Rovqet(client) => client.ping().await.map_err(|e| e.to_string()),
+            // async-nats owns its protocol keepalive task; no extra client ping is
+            // required for an idle NATS session in this profile.
+            Self::Nats { .. } => Ok(()),
+        }
+    }
     async fn receive(&mut self) -> Result<Vec<u8>, String> {
         match self {
             Self::Rovqet(client) => client
@@ -567,22 +575,53 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
         let hold_begin = tokio::time::Instant::now();
         let hold_end = hold_begin + Duration::from_secs_f64(c.duration_secs);
         let mut next_sample = hold_begin + Duration::from_millis(500);
+        let mut next_heartbeat = hold_begin + Duration::from_secs(10);
         let mut samples = 1usize;
         let mut min_retained = start_retained;
+        let mut heartbeats_sent = 0u64;
+        let mut heartbeat_failures = 0u64;
         while tokio::time::Instant::now() < hold_end {
-            tokio::time::sleep_until(next_sample.min(hold_end)).await;
-            let retained = retained_now(&clients);
-            min_retained = min_retained.min(retained);
-            samples += 1;
-            events.emit(Event::IdleSessions {
-                backend: c.backend.clone(),
-                phase: "hold_sample".into(),
-                requested: c.idle_connections,
-                established,
-                retained,
-                at_ns: events.now(),
-            });
-            next_sample += Duration::from_millis(500);
+            let wake = next_sample.min(next_heartbeat).min(hold_end);
+            tokio::time::sleep_until(wake).await;
+            let now = tokio::time::Instant::now();
+            if c.backend == "rovqet" && now >= next_heartbeat {
+                for (_, client) in clients.iter_mut() {
+                    match tokio::time::timeout(Duration::from_millis(500), client.heartbeat()).await
+                    {
+                        Ok(Ok(())) => heartbeats_sent += 1,
+                        Ok(Err(error)) => {
+                            heartbeat_failures += 1;
+                            if heartbeat_failures <= 8 {
+                                events.error(format!("idle heartbeat: {error}"));
+                            }
+                        }
+                        Err(_) => {
+                            heartbeat_failures += 1;
+                            if heartbeat_failures <= 8 {
+                                events.error("idle heartbeat timeout");
+                            }
+                        }
+                    }
+                }
+                next_heartbeat += Duration::from_secs(10);
+            }
+            if tokio::time::Instant::now() >= next_sample {
+                let retained = retained_now(&clients);
+                min_retained = min_retained.min(retained);
+                samples += 1;
+                events.emit(Event::IdleSessions {
+                    backend: c.backend.clone(),
+                    phase: "hold_sample".into(),
+                    requested: c.idle_connections,
+                    established,
+                    retained,
+                    at_ns: events.now(),
+                });
+                next_sample += Duration::from_millis(500);
+                if next_sample < tokio::time::Instant::now() {
+                    next_sample = tokio::time::Instant::now() + Duration::from_millis(500);
+                }
+            }
         }
         let end_retained = retained_now(&clients);
         events.emit(Event::IdleSessions {
@@ -600,6 +639,7 @@ async fn execute(c: &Config, events: Events) -> serde_json::Value {
         return json!({"mode":"idle","requested_connections":c.idle_connections,"established_connections":established,"connection_attempts":attempts,"connection_failures":attempts-established,"not_attempted":c.idle_connections-attempts,
             "connection_establishment_secs":setup_secs,"connections_per_sec":established as f64/setup_secs,"disconnect_secs":disconnect.elapsed().as_secs_f64(),"hold_secs":c.duration_secs,
             "retained_hold_samples":samples,"min_retained_connections":min_retained,"end_retained_connections":end_retained,
+            "heartbeats_sent":heartbeats_sent,"heartbeat_failures":heartbeat_failures,"heartbeat_interval_secs":10,
             "identity_distinct":identities.len(),"identity_sample":identity_sample,"auth_required":auth_required.into_iter().next()});
     }
     let (stop, _) = watch::channel(false);

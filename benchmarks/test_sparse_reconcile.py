@@ -138,6 +138,7 @@ def idle_summary():
             "connection_failures": 0, "not_attempted": 0,
             "min_retained_connections": 1, "end_retained_connections": 1,
             "identity_distinct": 1, "hold_secs": 3.0,
+            "heartbeats_sent": 0, "heartbeat_failures": 0,
             "connection_establishment_secs": 0.1, "disconnect_secs": 0.01,
         },
     }
@@ -214,6 +215,13 @@ class SparseReconcileFixtures(unittest.TestCase):
         events[2]["retained"] = 0
         write_jsonl(run / "generator-idle/events.jsonl", events)
         self.assert_invalid(run, "retained")
+
+    def test_heartbeat_failure_is_invalid(self):
+        run = build_fixture(self.root)
+        summary = idle_summary()
+        summary["measurement"]["heartbeat_failures"] = 1
+        write_json(run / "generator-idle/summary.json", summary)
+        self.assert_invalid(run, "heartbeat")
 
     def test_missing_resource_accounting_is_invalid(self):
         run = build_fixture(self.root)

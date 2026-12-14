@@ -500,7 +500,7 @@ impl Client {
                     pong.frame_type = FrameType::Pong;
                     self.send(&pong).await?;
                 }
-                FrameType::Pong => {}
+                FrameType::Pong => return Ok(frame),
                 FrameType::Close | FrameType::Drain => {
                     self.stream = None;
                     return Err(ClientError::Closed);
@@ -518,6 +518,12 @@ impl Client {
         let deadline = Instant::now() + self.config.request_timeout;
         loop {
             let result = self.incoming(Some(deadline)).await?;
+            if result.frame_type == FrameType::Pong {
+                if expected == FrameType::Pong && result.request_id == id {
+                    return Ok(result);
+                }
+                continue;
+            }
             if result.frame_type == FrameType::Message {
                 let delivery = delivery(result)?;
                 let bytes = delivery.payload.len() + delivery.topic.len();
@@ -912,6 +918,17 @@ impl Client {
         self.owed_credit.remove(&id);
         Ok(())
     }
+    /// Protocol-level liveness check. This is control traffic, not an application
+    /// publication, and keeps an otherwise idle session inside the server heartbeat
+    /// window.
+    pub async fn ping(&mut self) -> Result<(), ClientError> {
+        let frame = self.request(FrameType::Ping)?;
+        let result = self.exchange(frame, FrameType::Pong).await?;
+        if result.frame_type != FrameType::Pong {
+            return Err(ClientError::Protocol("expected pong"));
+        }
+        Ok(())
+    }
     pub async fn receive(&mut self) -> Result<Delivery, ClientError> {
         self.replenish().await?;
         if let Some(delivery) = self.pending.pop_front() {
@@ -919,7 +936,13 @@ impl Client {
             self.consumed(&delivery)?;
             return Ok(delivery);
         }
-        let frame = self.incoming(None).await?;
+        let frame = loop {
+            let frame = self.incoming(None).await?;
+            if frame.frame_type == FrameType::Pong {
+                continue;
+            }
+            break frame;
+        };
         if frame.frame_type == FrameType::Error {
             return Err(remote(&frame)?);
         }
