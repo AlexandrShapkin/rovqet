@@ -168,6 +168,35 @@ Q0/Q1 and exposes a `q2::Service` stub with the configured topic/partition/incar
 
 Unit coverage: `a_configured_but_down_service_refuses_definitely`.
 
+### LIVE state-fault isolation
+
+`scripts/test_q2_state_faults.py` (added to the `q2-publish` CI job) runs real broker
+and SDK processes:
+
+- **Startup unavailable:** node 1 is configured with `fresh-sqlite` over a legacy
+  `state.json`; the Q2 route refuses before writing a marker/db. Q0 published and was
+  delivered to a subscriber, Q1 committed and re-read through the external SDK, Q2
+  publish returned `StorageUnavailable` with no success, and Q2 FETCH returned
+  `StorageUnavailable` instead of a batch.
+- **Runtime transaction failure, before commit:** after three healthy Q2 commits, a
+  fault-injection build returns an injected apply error before `COMMIT`. The Q2 client
+  receives `OutcomeUnknown` (never `COMMITTED_QUORUM`), the next FETCH returns
+  `StorageUnavailable` and no old message, and Q0/Q1 still publish and deliver. Restart
+  converges without a duplicate; the failed leader may lack the entry while the majority
+  retains it, which is reported as uncertain, not as a definite rejection.
+- **Runtime transaction failure, after commit:** the transaction returns an error after
+  `COMMIT`; the client is uncertain, the voter is fenced, no stale FETCH is served, and
+  restart recovers the committed entry exactly once.
+- **Deterministic kill points:** `apply_before_commit` and `apply_after_commit` barriers
+  write a reached marker and wait; the parent SIGKILLs the leader there. The client never
+  reports success, and restart yields one consistent prefix without a duplicate.
+
+Exact journal: [`q2-state-faults/faults.jsonl`](q2-state-faults/faults.jsonl). The
+snapshot-install barriers `install_before_commit` / `install_after_commit` are compiled
+into the fault build, but a **live kill at those two install boundaries is NOT RUN**:
+C-03 scenario 12 exercises snapshot install/catch-up, not a kill at the install commit.
+That remains the exact snapshot-kill gap; it is not claimed as crash proof.
+
 ---
 
 ## 6. Executed correctness evidence
@@ -185,12 +214,13 @@ harnesses and the new selector (`legacy`) to prove the default path did not regr
 | C-05 consumer | 12/12 PASS, 16 ACKs, 16 majority proofs | same | `c05-legacy/`, `c05-fresh-final/` |
 | C-06 isolation | 4/4 PASS | 4/4 PASS | `c06-legacy/`, `c06-fresh/` |
 | C-07 fault gate | 5/5 PASS, oracle PASS | 5/5 PASS, oracle PASS | `c07-legacy/`, `c07-fresh-wrapper/` |
+| Live startup/runtime/kill state faults | n/a | 5/5 PASS | `q2-state-faults/` |
 | Q2-only down stub | unit PASS | unit PASS | `cargo test -p rovqet-server --bin rovqet a_configured_but_down_service` |
 
 The C-04/C-05/C-06/C-07 harness read paths were extended to observe the fresh schema
 read-only when the v2 marker is present; the legacy `state.json` path is unchanged.
 Those changes are evidence tooling only and are not part of recovery. Every file in this
-revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 141 rows.
+revision is listed in [`SHA256SUMS`](SHA256SUMS); `sha256sum -c` passes for all 374 rows.
 
 Exact commands (abbreviated; each campaign's own journal is authoritative):
 
@@ -229,27 +259,45 @@ dedicated 1.85 job; that remains a process gap, not a build failure.
 
 ---
 
-## 7. E7 and conditional RF3 — NOT RUN
+## 7. E7 retained-history rerun — partial, not a claim
 
-Correctness gates passed, but the requested E7 rerun is **NOT RUN** in this revision:
+A minimal committed E7 profile set is now
+[`benchmarks/e7-profiles.json`](../../../e7-profiles.json). It uses the existing D-01
+runner and testkit generator, the same release broker binary, and selects the backend
+through `ROVQET_Q2_STATE_BACKEND`. Profiles are Q2-only, three voters, 10 msg/s, 256 B,
+25 s measured, 0/16/64 s preload, 12 s drain, seeds 42/43/44.
 
-- The repository does not contain the committed E7 campaign runner/source that produced
-  `benchmarks/evidence/post-mvp-performance/`. Its `run.json` records
-  `git_sha 668b75b170407ea60e803a810a81778e60750b79` and
-  `working_tree_dirty: true`; the generator binary hash is recorded but the generator
-  source/harness for Q2-H0/H160/H640 is absent from the committed tree.
-- Writing a new matched E7 harness (three seeds, 0/160/640 preload, same voters/rates/
-  windows/consumer work, resource and byte scopes, recovery/snapshot duration, mixed
-  bounded diagnostics) would be a new measurement program, not a rerun of the pinned
-  clean-source E7. That is withheld rather than replaced by a non-matched substitute.
-- Consequently mixed P4-long-conservative and conditional RF3 are **NOT RUN**. No
-  performance or RF3 claim is made.
+Executed on 2026-12-14:
 
-Smallest next fix if E7 is required: commit the exact E7 runner/generator (or a
-deterministic equivalent) at the measured source pin, make it select the backend through
-the same `--q2-state-backend` switch, read the fresh state read-only, and predeclare the
-nine-run acceptance before execution. Do not reuse the post-MVP numbers as a candidate
-comparison.
+- **Fresh:** all 9/9 runs `COMPLETE` and oracle-valid.
+- **Legacy:** 8/9 `COMPLETE`; `Q2-H640-r3` is `INVALID` because the independent replay
+  reports `q2 measured publication 742 did not commit (Unknown)`. The invalid run is
+  preserved in `e7-legacy-2/`; it was not rerun, averaged or hidden.
+- Therefore H0 and H160 are valid matched pairs; **H640 is INCOMPARABLE**. No H640
+  performance claim is made.
+- An earlier legacy attempt is preserved as `e7-legacy/` (raw inputs in
+  `e7-legacy-1-raw.tar.xz`); its H640 runs were `INVALID` because the generator timeout
+  was still 60 s for a 64 s preload. They are retained, not counted.
+
+Representative same-process state-persist distributions (p50/p99, ns; each voter written
+separately, no percentile arithmetic):
+
+| Run | Legacy persist p50 / p99 | Fresh persist (`q2_store_txn`) p50 / p99 |
+| --- | --- | --- |
+| H0 r1 | 11.40–12.22 ms / 23.31–23.80 ms | 8.54–9.76 ms / 14.35–16.39 ms |
+| H160 r1 | 18.50–19.48 ms / 39.38–43.22 ms | 8.58–9.64 ms / 15.21–16.25 ms |
+| H640 r1 | 25.65–26.70 ms / 61.55–66.37 ms | 8.35–9.22 ms / 13.48–13.84 ms |
+
+The fresh backend is materially lower for every valid voter and seed in H0/H160, including
+p99. Per-run `run.json`, `persisted.json`, generator `summary.json`, resource samples and
+metadata are under `e7-legacy-2/` and `e7-fresh/`; the large raw voter/generator/diag
+files are preserved in `e7-legacy-2-raw.tar.xz` and `e7-fresh-raw.tar.xz` with their
+checksums. The compact per-run stage summaries are under `e7-stage-summaries/`.
+
+**Still NOT RUN:** mixed P4 bounded diagnostics, recovery/snapshot duration, and
+conditional RF3. RF3 was gated on a material win; the observed persistence win is
+material for H0/H160, but the H640 pair is invalid and the mixed/RF3 campaigns were not
+executed. No RF3, mixed, ACK-tail or production claim is made.
 
 ---
 
@@ -267,4 +315,5 @@ comparison.
 - No WAL support; WAL is rejected.
 - No online or offline legacy migration; existing legacy directories must stay on the
   legacy backend until a separately reviewed offline tool exists.
-- E7, P4 mixed, conditional RF3, 1.85 CI gating and production operations are NOT RUN.
+- Snapshot install commit kill boundaries, mixed P4, conditional RF3, 1.85 CI gating and
+  production operations are NOT RUN.
