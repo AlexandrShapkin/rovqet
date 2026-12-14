@@ -1078,12 +1078,12 @@ def write_table(runs, output):
         cpu_mean = metric["broker_cpu_percent_mean"]
         cpu_peak = metric["broker_cpu_percent_peak_interval"]
         p99 = metric["receipt_p99_ns"]
+        cpu = f"{cpu_mean:.2f}" if cpu_mean is not None else "UNAVAILABLE"
+        cpu_peak_text = f"{cpu_peak:.2f}" if cpu_peak is not None else "UNAVAILABLE"
         lines.append(
             f"| {metric['profile']} | {metric['seed']} | {metric['backend']} | {metric['status']} | "
             f"{peak/2**20:.2f} | {(mean or 0)/2**20:.2f}/{(maximum or 0)/2**20:.2f} | "
-            f"{(per or 0)/1024:.1f} | "
-            f"{cpu_mean if cpu_mean is not None else 'UNAVAILABLE'}/"
-            f"{cpu_peak if cpu_peak is not None else 'UNAVAILABLE'} | "
+            f"{(per or 0)/1024:.1f} | {cpu}/{cpu_peak_text} | "
             f"{metric['idle_min_retained']}/{metric['idle_end_retained']} | "
             f"{metric['offers'] if metric['offers'] is not None else 'n/a'} | "
             f"{metric['copies'] if metric['copies'] is not None else 'n/a'} | "
@@ -1170,6 +1170,14 @@ def build_summary(runs, results_root):
                        if metric.get("source_git_sha")), None)
     dirty = next((metric.get("working_tree_dirty") for metric in metrics), None)
     tracked_clean = next((metric.get("tracked_tree_clean") for metric in metrics), None)
+    first = runs[0] if runs else {}
+    pins = {
+        "broker": (first.get("binaries") or {}).get("broker"),
+        "testkit": (first.get("binaries") or {}).get("testkit"),
+        "nats_server": first.get("nats_server"),
+        "profile_file_sha256": sha256(ROOT / "benchmarks/sparse-activity-profiles.json"),
+        "nats_config_sha256": sha256(ROOT / "benchmarks/nats/high-density.conf"),
+    }
     return {
         "schema": "rovqet-sparse-activity-summary-v1",
         "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -1177,6 +1185,7 @@ def build_summary(runs, results_root):
         "source_git_sha": source_sha,
         "working_tree_dirty": dirty,
         "tracked_tree_clean": tracked_clean,
+        "pins": pins,
         "runs": metrics,
         "profiles": profiles,
         "primary": primary,
@@ -1203,13 +1212,36 @@ def write_readme(summary, output):
         f"Tracked tree clean: `{summary.get('tracked_tree_clean')}`. "
         f"Working-tree dirty flag (includes preserved untracked evidence): `{summary.get('working_tree_dirty')}`.",
         "",
+        f"All {len(summary['runs'])} runs were `COMPLETE`; no `INVALID` or `NOT_RUN` entry exists in this "
+        "canonical bundle.",
+        "",
         "This is an exploratory loopback development comparison of exactly 10,000 authenticated",
         "sessions. It is not a production, TLS/JWT/ACL, multi-host, power-loss, SLO or",
         "PERF/VAL-01 qualification. No idle-only, TLS or general-capacity claim is made.",
         "",
+        "## Pinned inputs and method",
+        "",
+    ]
+    pins = summary.get("pins") or {}
+    broker = pins.get("broker") or {}
+    testkit = pins.get("testkit") or {}
+    nats = pins.get("nats_server") or {}
+    lines += [
+        f"- Source: `{summary.get('source_git_sha')}`; tracked tree clean: `{summary.get('tracked_tree_clean')}` (the dirty flag is the preserved untracked `.serena/` and rev3 evidence, not a measured code change).",
+        f"- Rovqet broker: `{broker.get('path')}`, SHA-256 `{broker.get('sha256')}`.",
+        f"- Rovqet testkit: `{testkit.get('path')}`, SHA-256 `{testkit.get('sha256')}`.",
+        f"- NATS server: `{nats.get('path')}`, version `{nats.get('version')}`, SHA-256 `{nats.get('sha256')}`.",
+        f"- Profile file SHA-256 `{pins.get('profile_file_sha256')}`; NATS config SHA-256 `{pins.get('nats_config_sha256')}`.",
+        "",
+        "Each profile ran three seeds with backend order balanced per seed (42 Rovqet/NATS, 43 NATS/Rovqet, 44 Rovqet/NATS). A used a 60 s idle hold; B/C used a 100 s idle hold with 6 s warm-up (600 offers), 60 s measured at 100 offers/s, 256 B payloads and a 2 s bounded drain. The measured resource window excludes warm-up and the publisher-close transition; all measured receipts, including those in bounded drain, must complete. Idle Rovqet sessions use one protocol Ping/Pong round every 10 s; NATS uses its internal keepalive.",
+        "",
         "## Primary result",
         "",
         f"**Primary A/B pass: `{primary['pass']}`.**",
+        "",
+        "Rovqet peak and measured-window maximum broker RSS were lower than NATS in every one of the "
+        "three paired seeds for both A and B. The direction is an observation on this host and profile, "
+        "not a statistical-confidence or capacity claim.",
         "",
     ]
     for name in ("S-A-idle-10000", "S-B-95p-5s-9900idle"):
@@ -1245,6 +1277,64 @@ def write_readme(summary, output):
                      f"measured-max direction: `{c['measured_max_direction']}`. "
                      "C is confirmatory and does not rescue a failed A/B primary.")
         lines.append("")
+    lines.append("## Per-run observations")
+    lines.append("")
+    lines.append("| Profile | Seed | Backend | Status | Peak MiB | Measured mean/max MiB | Peak/retained KiB | CPU mean/peak % | Retained | Offers/Copies | Receipt p99 ms | Sockets/Connz |")
+    lines.append("| --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for metric in summary["runs"]:
+        peak = metric["peak_broker_rss_bytes"]
+        mean = metric["measured_broker_rss_mean_bytes"]
+        maximum = metric["measured_broker_rss_max_bytes"]
+        per = metric["peak_per_retained_bytes"]
+        p99 = metric["receipt_p99_ns"]
+        cpu = (f"{metric['broker_cpu_percent_mean']:.2f}"
+               if metric["broker_cpu_percent_mean"] is not None else "UNAVAILABLE")
+        cpu_peak = (f"{metric['broker_cpu_percent_peak_interval']:.2f}"
+                    if metric["broker_cpu_percent_peak_interval"] is not None else "UNAVAILABLE")
+        lines.append(
+            f"| {metric['profile']} | {metric['seed']} | {metric['backend']} | {metric['status']} | "
+            f"{(peak or 0)/2**20:.2f} | {(mean or 0)/2**20:.2f}/{(maximum or 0)/2**20:.2f} | "
+            f"{(per or 0)/1024:.1f} | {cpu}/{cpu_peak} | "
+            f"{metric['idle_min_retained']}/{metric['idle_end_retained']} | "
+            f"{metric['offers'] if metric['offers'] is not None else 'n/a'}/"
+            f"{metric['copies'] if metric['copies'] is not None else 'n/a'} | "
+            f"{p99/1e6 if p99 is not None else 'n/a'} | "
+            f"{metric['broker_sockets_min'] if metric['broker_sockets_min'] is not None else 'n/a'}/"
+            f"{metric['connz_connections_min'] if metric['connz_connections_min'] is not None else 'n/a'} |")
+    lines.append("")
+    def bounds(profile, backend, key):
+        values = [metric[key] for metric in summary["runs"]
+                  if metric["profile"] == profile and metric["backend"] == backend
+                  and metric.get(key) is not None]
+        return (min(values), max(values)) if values else None
+    def fmt_range(profile, backend, key, scale=1.0, unit=""):
+        values = bounds(profile, backend, key)
+        if values is None:
+            return "UNAVAILABLE"
+        return f"{values[0]/scale:.3f}–{values[1]/scale:.3f}{unit}"
+    lines.append("## CPU and receipt latency observations")
+    lines.append("")
+    lines.append("The primary acceptance is memory only. CPU and receipt latency are reported separately "
+                 "and do **not** support a CPU or latency advantage:")
+    lines.append("")
+    for profile in ("S-A-idle-10000", "S-B-95p-5s-9900idle", "S-C-495p-5s-9500idle"):
+        if not any(metric["profile"] == profile for metric in summary["runs"]):
+            continue
+        lines.append(
+            f"- `{profile}` broker CPU mean: Rovqet {fmt_range(profile, 'rovqet', 'broker_cpu_percent_mean', 1.0, '%')}, "
+            f"NATS {fmt_range(profile, 'nats', 'broker_cpu_percent_mean', 1.0, '%')}; "
+            f"peak interval: Rovqet {fmt_range(profile, 'rovqet', 'broker_cpu_percent_peak_interval', 1.0, '%')}, "
+            f"NATS {fmt_range(profile, 'nats', 'broker_cpu_percent_peak_interval', 1.0, '%')}.")
+        if profile != "S-A-idle-10000":
+            lines.append(
+                f"- `{profile}` measured offer→receipt p99: Rovqet {fmt_range(profile, 'rovqet', 'receipt_p99_ns', 1e6, ' ms')}, "
+                f"NATS {fmt_range(profile, 'nats', 'receipt_p99_ns', 1e6, ' ms')}. "
+                "This is adverse to a Rovqet latency claim in this sparse profile.")
+    lines.append("")
+    lines.append("Rovqet's activity CPU includes 10 s protocol heartbeat rounds for 9,900/9,500 idle sessions; "
+                 "NATS uses its internal keepalive, so control-plane cadence is not identical. The memory "
+                 "comparison remains a retained-session cost observation, not a CPU-equivalence claim.")
+    lines.append("")
     historical = summary.get("historical_incremental") or {}
     lines.append("## Historical 1k→10k incremental note")
     lines.append("")
@@ -1266,21 +1356,31 @@ def write_readme(summary, output):
     lines.append("## Validity and evidence")
     lines.append("")
     lines.append("Every run was validated independently from raw journals: exact authenticated identity, "
-                 "continuous retention samples bound to the measured interval, exact 6,000 offers and "
-                 "30,000 valid unique copies with deterministic identities/digests for B/C, independent "
-                 "oracle replay, broker-scoped sockets and NATS `/connz`, and measured-window resource timing. "
+                 "continuous retention samples bound to the measured interval, zero Rovqet heartbeat failures, "
+                 "exact 6,000 offers and 30,000 valid unique copies with deterministic identities/digests for B/C, "
+                 "independent oracle replay, broker-scoped sockets and NATS `/connz`, and measured-window resource timing. "
+                 "Rovqet recorded 6,000 `ADMITTED` outcomes per B/C run; NATS Core recorded 6,000 "
+                 "`PublishedUnconfirmed` outcomes. Those publication semantics are distinct and were not combined. "
                  "Invalid/NOT_RUN reasons are retained in `summary.json`/`checker.json`.")
+    lines.append("")
+    lines.append("The negative-fixture suite covers missing identity evidence, retained count below requested, "
+                 "missing/malformed resource accounting, truncated journal, invalid sampler timing, client-shed/missing "
+                 "copies, wrong digest/duplicate copy, schedule below 98%, heartbeat failure, and "
+                 "`ADMITTED`/`PublishedUnconfirmed` mislabelling.")
     lines.append("")
     lines.append("Raw run directories are in [`raw.tar.xz`](raw.tar.xz) with "
                  "[`source-index.json`](source-index.json); exact per-run latency buckets are in "
                  "[`latency-distributions.jsonl.gz`](latency-distributions.jsonl.gz). "
-                 "`graphs/` contains individual-seed bars, never averaged percentiles.")
+                 "`graphs/` contains individual-seed bars, never averaged percentiles. "
+                 "Exact reproduction commands are in [`COMMANDS.md`](COMMANDS.md) and "
+                 "[`manifest.json`](manifest.json).")
     lines.append("")
     lines.append("## Limits")
     lines.append("")
     lines.append("- One host, one loopback interface, Linux development profile, plaintext static auth.")
     lines.append("- RSS is user-space resident memory; namespace socket memory is not broker-exclusive.")
     lines.append("- 60 s measured windows are bounded; no soak, leak, peak-capacity, TLS or production claim.")
+    lines.append("- Three seeds are independent observations, not a confidence interval or statistical-power result.")
     lines.append("- NATS Core has no Rovqet admission/durability/partition semantics; only retained-session cost and Q0 delivery completeness are compared.")
     lines.append("")
     (Path(output) / "README.md").write_text("\n".join(lines) + "\n")

@@ -1,0 +1,921 @@
+{
+  "schema": "rovqet-sparse-activity-manifest-v2",
+  "generated_utc": "2026-12-14T12:14:02.885512+00:00",
+  "results_root": "benchmarks/results/sparse-activity-nats-comparison",
+  "source_git_sha": "33ca927c0d58abce82490d1a3bcd574efacab3cf",
+  "working_tree_dirty": true,
+  "tracked_tree_clean": true,
+  "profile_file": "benchmarks/sparse-activity-profiles.json",
+  "profile_file_sha256": "3f3c38f31e1431f319e3d911269ea87303b22e0cb0a248c0aa652d8709e1d6bd",
+  "methodology": "benchmarks/evidence/sparse-activity-nats-comparison/METHODOLOGY.md",
+  "nats_config": "benchmarks/nats/high-density.conf",
+  "nats_config_sha256": "2b378abd789cc9906724afc2d18c0cdf83736ab0fdc639d5d1d5f85575ee4862",
+  "environment": null,
+  "binaries": {
+    "broker": {
+      "path": "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+      "sha256": "09eac64e2199c841c4c7ba411bdd8b63f9bf7d17a7ddb6410ee7ae724da80d24"
+    },
+    "testkit": {
+      "path": "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+      "sha256": "816c804f396ce1528ca236b9f62d4bb5c1b2cdd9e40f2bdd2642812e9f2e581a"
+    }
+  },
+  "nats_server": {
+    "path": "/tmp/rovqet-nats-server-2.11.10",
+    "version": "nats-server: v2.11.10",
+    "sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3"
+  },
+  "run_commands": [
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s42",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s42/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:41545",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s42/generator-idle",
+        "--idle-connections",
+        "10000",
+        "--duration-secs",
+        "60",
+        "--backend",
+        "nats"
+      ],
+      "load": null
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s43",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s43/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:46717",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s43/generator-idle",
+        "--idle-connections",
+        "10000",
+        "--duration-secs",
+        "60",
+        "--backend",
+        "nats"
+      ],
+      "load": null
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s44",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s44/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:35995",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s44/generator-idle",
+        "--idle-connections",
+        "10000",
+        "--duration-secs",
+        "60",
+        "--backend",
+        "nats"
+      ],
+      "load": null
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s42",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:38667",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s42/generator-idle",
+        "--idle-connections",
+        "10000",
+        "--duration-secs",
+        "60"
+      ],
+      "load": null
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s43",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:38455",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s43/generator-idle",
+        "--idle-connections",
+        "10000",
+        "--duration-secs",
+        "60"
+      ],
+      "load": null
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s44",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:44437",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s44/generator-idle",
+        "--idle-connections",
+        "10000",
+        "--duration-secs",
+        "60"
+      ],
+      "load": null
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s42",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s42/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:39993",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s42/generator-idle",
+        "--idle-connections",
+        "9900",
+        "--duration-secs",
+        "100",
+        "--backend",
+        "nats"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:39993",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s42/generator-load",
+        "--publishers",
+        "95",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000",
+        "--backend",
+        "nats"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s43",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s43/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:45849",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s43/generator-idle",
+        "--idle-connections",
+        "9900",
+        "--duration-secs",
+        "100",
+        "--backend",
+        "nats"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:45849",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s43/generator-load",
+        "--publishers",
+        "95",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000",
+        "--backend",
+        "nats"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s44",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s44/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:35351",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s44/generator-idle",
+        "--idle-connections",
+        "9900",
+        "--duration-secs",
+        "100",
+        "--backend",
+        "nats"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:35351",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s44/generator-load",
+        "--publishers",
+        "95",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000",
+        "--backend",
+        "nats"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s42",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:43167",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s42/generator-idle",
+        "--idle-connections",
+        "9900",
+        "--duration-secs",
+        "100"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:43167",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s42/generator-load",
+        "--publishers",
+        "95",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s43",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:42195",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s43/generator-idle",
+        "--idle-connections",
+        "9900",
+        "--duration-secs",
+        "100"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:42195",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s43/generator-load",
+        "--publishers",
+        "95",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s44",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:37917",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s44/generator-idle",
+        "--idle-connections",
+        "9900",
+        "--duration-secs",
+        "100"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:37917",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s44/generator-load",
+        "--publishers",
+        "95",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s42",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s42/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:44203",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s42/generator-idle",
+        "--idle-connections",
+        "9500",
+        "--duration-secs",
+        "100",
+        "--backend",
+        "nats"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:44203",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s42/generator-load",
+        "--publishers",
+        "495",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000",
+        "--backend",
+        "nats"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s43",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s43/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:36303",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s43/generator-idle",
+        "--idle-connections",
+        "9500",
+        "--duration-secs",
+        "100",
+        "--backend",
+        "nats"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:36303",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s43/generator-load",
+        "--publishers",
+        "495",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000",
+        "--backend",
+        "nats"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s44",
+      "broker": [
+        "/tmp/rovqet-nats-server-2.11.10",
+        "--config",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s44/nats.conf"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:42609",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s44/generator-idle",
+        "--idle-connections",
+        "9500",
+        "--duration-secs",
+        "100",
+        "--backend",
+        "nats"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:42609",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s44/generator-load",
+        "--publishers",
+        "495",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000",
+        "--backend",
+        "nats"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s42",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:36397",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s42/generator-idle",
+        "--idle-connections",
+        "9500",
+        "--duration-secs",
+        "100"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:36397",
+        "--seed",
+        "42",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s42/generator-load",
+        "--publishers",
+        "495",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s43",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:42719",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s43/generator-idle",
+        "--idle-connections",
+        "9500",
+        "--duration-secs",
+        "100"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:42719",
+        "--seed",
+        "43",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s43/generator-load",
+        "--publishers",
+        "495",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000"
+      ]
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s44",
+      "broker": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet",
+        "--listen",
+        "127.0.0.1:0",
+        "--max-connections",
+        "10000",
+        "--metrics-interval-ms",
+        "250",
+        "--connection-budget-bytes",
+        "13803520000"
+      ],
+      "idle": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:41347",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s44/generator-idle",
+        "--idle-connections",
+        "9500",
+        "--duration-secs",
+        "100"
+      ],
+      "load": [
+        "/home/shapkin_as/Projects/rovqet/target/release/rovqet-testkit",
+        "--endpoint",
+        "127.0.0.1:41347",
+        "--seed",
+        "44",
+        "--output",
+        "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s44/generator-load",
+        "--publishers",
+        "495",
+        "--subscribers",
+        "5",
+        "--messages",
+        "6000",
+        "--rate",
+        "100",
+        "--payload-bytes",
+        "256",
+        "--warmup-messages",
+        "600",
+        "--drain-ms",
+        "2000"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s42",
+      "profile": "S-A-idle-10000",
+      "seed": 42,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s43",
+      "profile": "S-A-idle-10000",
+      "seed": 43,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/nats/S-A-idle-10000-s44",
+      "profile": "S-A-idle-10000",
+      "seed": 44,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s42",
+      "profile": "S-A-idle-10000",
+      "seed": 42,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s43",
+      "profile": "S-A-idle-10000",
+      "seed": 43,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-A-idle-10000/rovqet/S-A-idle-10000-s44",
+      "profile": "S-A-idle-10000",
+      "seed": 44,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s42",
+      "profile": "S-B-95p-5s-9900idle",
+      "seed": 42,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s43",
+      "profile": "S-B-95p-5s-9900idle",
+      "seed": 43,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/nats/S-B-95p-5s-9900idle-s44",
+      "profile": "S-B-95p-5s-9900idle",
+      "seed": 44,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s42",
+      "profile": "S-B-95p-5s-9900idle",
+      "seed": 42,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s43",
+      "profile": "S-B-95p-5s-9900idle",
+      "seed": 43,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-B-95p-5s-9900idle/rovqet/S-B-95p-5s-9900idle-s44",
+      "profile": "S-B-95p-5s-9900idle",
+      "seed": 44,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s42",
+      "profile": "S-C-495p-5s-9500idle",
+      "seed": 42,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s43",
+      "profile": "S-C-495p-5s-9500idle",
+      "seed": 43,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/nats/S-C-495p-5s-9500idle-s44",
+      "profile": "S-C-495p-5s-9500idle",
+      "seed": 44,
+      "backend": "nats",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s42",
+      "profile": "S-C-495p-5s-9500idle",
+      "seed": 42,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s43",
+      "profile": "S-C-495p-5s-9500idle",
+      "seed": 43,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    },
+    {
+      "directory": "benchmarks/results/sparse-activity-nats-comparison/S-C-495p-5s-9500idle/rovqet/S-C-495p-5s-9500idle-s44",
+      "profile": "S-C-495p-5s-9500idle",
+      "seed": 44,
+      "backend": "rovqet",
+      "status": "COMPLETE",
+      "reasons": []
+    }
+  ]
+}
