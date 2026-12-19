@@ -31,6 +31,10 @@ Every code task needs (a) compiling changed code, (b) relevant unit/integration/
 
 Use small commits with purpose and test evidence. Direct main updates are authorized; never rewrite published history. No claim of 'PASS' without actual execution. A failed check is a defect to fix, not a reason to introduce approval bureaucracy.
 
+## Shared build storage
+
+Routine Cargo builds use the single shared disk-backed workspace `target/` (configured by `.cargo/config.toml`). Do not create per-agent or per-grader target directories with `CARGO_TARGET_DIR=target/...`, `CARGO_BUILD_TARGET_DIR`, `CARGO_BUILD_BUILD_DIR`, or `cargo --target-dir target/...`: those accumulate unowned multi-GiB copies and lose incremental reuse. A user or grader must not treat another task's target output as disposable. For one-off isolated builds, use an explicit disk-backed scratch/cache outside the source tree and remove only scratch the task itself created. `scripts/preflight.sh` clears inherited target overrides, verifies `target_directory` is the shared workspace `target/`, and refuses when allocated `target/` bytes exceed 24 GiB (pre/post policy guard, not a filesystem quota; `ROVQET_TARGET_BUDGET_GIB` is owner-tunable and must not be raised to bypass). If over budget, stop and ask the owner to prune rebuildable outputs; never create a per-task target dir or delete another task's artifacts.
+
 ## Agent handoff format
 
 Provide: completed work package IDs; changed paths; short behavioral result; commands/tests run and observed outcome; known limitations; next unblocked IDs. Do not write a long process narrative.
