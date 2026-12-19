@@ -31,6 +31,10 @@ Every code task needs (a) compiling changed code, (b) relevant unit/integration/
 
 Use small commits with purpose and test evidence. Direct main updates are authorized; never rewrite published history. No claim of 'PASS' without actual execution. A failed check is a defect to fix, not a reason to introduce approval bureaucracy.
 
+## Shared build storage
+
+Routine Cargo builds use the single shared disk-backed workspace `target/` (configured by `.cargo/config.toml`). Do not create per-agent or per-grader target directories with `CARGO_TARGET_DIR=target/...`, `CARGO_BUILD_BUILD_DIR`, or `cargo --target-dir target/...`: those accumulate unowned multi-GiB copies and lose incremental reuse. A user or grader must not treat another task's target output as disposable. For one-off isolated builds, use an explicit disk-backed scratch/cache outside the source tree and remove only scratch the task itself created.
+
 ## Agent handoff format
 
 Provide: completed work package IDs; changed paths; short behavioral result; commands/tests run and observed outcome; known limitations; next unblocked IDs. Do not write a long process narrative.
