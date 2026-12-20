@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -753,6 +754,7 @@ def main() -> int:
         for node in (source, target, voter):
             node.stop()
         journal.close()
+        shutil.rmtree(root, ignore_errors=True)
 
     try:
         records = q1_oracle.load(EVIDENCE)

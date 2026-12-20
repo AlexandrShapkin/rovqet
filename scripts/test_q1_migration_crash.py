@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import socket
 import subprocess
@@ -973,6 +974,7 @@ def run_scenario(scenario: Scenario, build: str = "") -> dict:
         for node in (source, target, voter):
             node.stop()
         recorder.finish(result)
+        shutil.rmtree(root, ignore_errors=True)
 
 
 def run_unreachable_successor(build: str = "") -> dict:
@@ -1054,6 +1056,7 @@ def run_unreachable_successor(build: str = "") -> dict:
         for node in (source, target, voter):
             node.stop()
         recorder.finish(result)
+        shutil.rmtree(root, ignore_errors=True)
 
 
 def run_successor_first_commit(build: str = "") -> dict:
@@ -1203,6 +1206,7 @@ def run_successor_first_commit(build: str = "") -> dict:
         for node in (source, target, voter):
             node.stop()
         recorder.finish(result)
+        shutil.rmtree(root, ignore_errors=True)
 
 
 SPECIALS = ("C7-unreachable-successor", "C16-successor-first-commit-interrupted")
