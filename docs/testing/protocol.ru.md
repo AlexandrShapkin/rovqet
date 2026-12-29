@@ -2,7 +2,7 @@
 
 Версия 1.0 · методика и форма регистрации результатов · до выполнения статус NOT_RUN
 
-[Технологическая карта](test-card.ru.md) · [Паспорт кампании](campaign.template.json) · [Спецификация v1.1.1, §§8–10](../requirements/BROKER_REQUIREMENTS_v1.1.1.en.md) · [Правила проверки](../architecture/14-verification.md) · [Матрица требований](../roadmap/requirements-matrix.json)
+[Доказательная база и воспроизведение](reproducibility.ru.md) · [Технологическая карта](test-card.ru.md) · [Паспорт кампании](campaign.template.json) · [Спецификация v1.1.1, §§8–10](../requirements/BROKER_REQUIREMENTS_v1.1.1.en.md) · [Правила проверки](../architecture/14-verification.md) · [Матрица требований](../roadmap/requirements-matrix.json)
 
 ## 1. Что устанавливают испытания
 
