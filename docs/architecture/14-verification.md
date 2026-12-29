@@ -1,5 +1,7 @@
 # 14 — Verification, reproducible evidence and test oracle
 
+[Testing protocol](../testing/protocol.ru.md) · [Operator test card](../testing/test-card.ru.md) · [Campaign template](../testing/campaign.template.json) (Russian methodology, v1.0). These define the comparative procedure, not evidence of execution.
+
 ## Two acceptance tracks
 
 **Research MVP:** deterministic smoke + relevant integrity tests + measured density/latency against a baseline. Fast enough for each component task. Results state their coverage and do not claim full product certification.

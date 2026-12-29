@@ -1,0 +1,117 @@
+{
+  "method": "1.0",
+  "state": "DRAFT",
+  "campaign_id": null,
+  "scope": null,
+  "requirements": [],
+  "fixture_id": null,
+  "primary": {
+    "baseline": null,
+    "reason": null,
+    "metric": null,
+    "threshold": null,
+    "analysis_sha256": null,
+    "rule": "five independent paired blocks; protocol section 6"
+  },
+  "freeze": {
+    "protocol_sha256": null,
+    "card_sha256": null,
+    "trace_sha256": null,
+    "order_sha256": null,
+    "delta_sha256": null,
+    "operator": null,
+    "reviewer": null,
+    "utc": null
+  },
+  "participants": [
+    {
+      "name": "Rovqet",
+      "source_sha": null,
+      "binary_sha256": null,
+      "sdk": null,
+      "config_sha256": null,
+      "commands": {
+        "build": null,
+        "restore": null,
+        "start": null,
+        "run": null,
+        "verify": null,
+        "stop": null
+      },
+      "instrumentation": null,
+      "ack_boundary": null,
+      "failure_model": null,
+      "proof_uri": null
+    },
+    {
+      "name": null,
+      "source_sha": null,
+      "binary_sha256": null,
+      "sdk": null,
+      "config_sha256": null,
+      "commands": {
+        "build": null,
+        "restore": null,
+        "start": null,
+        "run": null,
+        "verify": null,
+        "stop": null
+      },
+      "instrumentation": null,
+      "ack_boundary": null,
+      "failure_model": null,
+      "proof_uri": null
+    }
+  ],
+  "rig": {
+    "fingerprint": null,
+    "hosts": null,
+    "generators": null,
+    "clock_error_ns": null,
+    "max_generator_cpu_pct": 60,
+    "max_generator_nic_pct": 60,
+    "monitoring": null,
+    "stop_limits": null
+  },
+  "plan": {
+    "warmup_s": 600,
+    "steady_s": 1800,
+    "drain_s": null,
+    "blocks": 5,
+    "seeds": [],
+    "fault_repeats": 30,
+    "tuning_budget": null,
+    "profile": null,
+    "session_grid": [],
+    "rate_grid": [],
+    "message_bytes": null,
+    "recipients_sha256": null,
+    "traffic_mix": null,
+    "tls_auth": null,
+    "quotas": null,
+    "retention_ttl": null,
+    "retry_dedup": null,
+    "batching_inflight": null,
+    "compression": null,
+    "initial_state": null,
+    "fault_schedule": null
+  },
+  "limits": {
+    "p99_ms": null,
+    "queue_delta": null,
+    "queue_slope": null,
+    "age_delta": null,
+    "age_slope": null,
+    "ram_bytes": null,
+    "pause_ms": null,
+    "starvation_ms": null,
+    "reject_policy": null,
+    "loss_policy": null,
+    "timeout_ms": null
+  },
+  "archive": {
+    "uri": null,
+    "owner": null,
+    "retain_until": null
+  }
+}
