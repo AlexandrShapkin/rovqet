@@ -54,3 +54,14 @@ OpenRaft remains the external library assumption for Q2, isolated in the future 
 Evidence commands: `CARGO_HOME=/tmp/rovqet-cargo cargo test -p rovqet-protocol --locked --offline` passed 13 unit and 3 golden-vector tests on 2026-11-10. The B-01 filesystem/fault tests validate the selected storage seam; no extended performance study or power-loss claim is part of R0-04. The existing reference defaults are selected on implementation fit and correctness, without a claimed fsync latency distribution.
 
 R0-05 fixes the existing major-1 protocol registry and the B-01 concrete storage contract in [06](06-q1-storage.md). Future producer dedup retention and consumer ACK checkpoint policy remain B-03/B-05 actor concerns; the typed WAL records preserve their recoverable ordering seam.
+
+## M0.1a frozen evaluation methodology (2026-12-31)
+
+[Chapter 17](17-m0-evaluation-methodology.md) freezes the ADR-001…005
+selection rules, semantic-equivalence/baseline-selection rubric, SDK choice,
+primary VAL-01 effect and held-out capacity-model validation points before any
+M0.1b–M0.1f/M0.1 measurement. No ADR winner is selected here. The preliminary
+capacity model and worked forecast are
+[`benchmarks/capacity-model-v1.json`](../../benchmarks/capacity-model-v1.json)
+and [their report](../../benchmarks/evidence/m0-capacity-model/REPORT.md);
+recalibration requires a new model version with fresh validation points.

@@ -92,3 +92,19 @@ explicit terminal processing states until recovery is requested; recovery
 starts at SHED. State and transition counts are exposed. Storage, CPU and p99
 signals are not claimed for this Q0-only implementation. Saturation does not
 alter the Q0 acknowledgment boundary or introduce a durable dependency.
+
+## M0.1a versioned capacity model
+
+The preliminary runnable model is
+[`capacity-model-v1.json`](../../benchmarks/capacity-model-v1.json) with
+[`capacity_model.py`](../../benchmarks/capacity_model.py), focused tests and a
+[worked forecast/report](../../benchmarks/evidence/m0-capacity-model/REPORT.md).
+It applies the equations above to connection/fan-out/RAM/CPU/NIC/disk/fsync/
+backlog/reserve dimensions and exposes the 70/90% thresholds. Coefficients are
+explicitly classified **measured**, **assumed**, **unknown** or **predicted**;
+unknown kernel/TLS/Q1-Q2 CPU inputs are never zero — a scenario must declare
+an explicit assumption or the result fails closed. The frozen evaluation
+method and ADR-001…005 rules are in
+[chapter 17](17-m0-evaluation-methodology.md). Model v1 is preliminary
+predictive evidence only; M0/M1 held-out validation and H1 qualification are
+required before production capacity claims.

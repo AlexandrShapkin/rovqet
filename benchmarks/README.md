@@ -330,3 +330,23 @@ derived graphs. It records the Q1 whole-log sync boundary, E3 publisher-count A/
 E2/E4 segment-count contrast, E6 25 s isolated/mixed tails, Q2 retained-history
 scaling, and the final N1-fanout rule/outcome. The historical D-03 verdict is
 unchanged; no optimization was selected or implemented.
+
+## M0.1a capacity model
+
+The versioned preliminary capacity model is
+[capacity-model-v1.json](capacity-model-v1.json), implemented by
+[capacity_model.py](capacity_model.py) and tested by
+[test_capacity_model.py](test_capacity_model.py). It distinguishes measured,
+assumed, unknown and predicted values and fails closed when unknown kernel/TLS/
+durable-CPU inputs are not explicitly assumed. Run the worked forecast with:
+
+```sh
+python3 benchmarks/capacity_model.py --scenario-id worked_example
+python3 -m unittest benchmarks.test_capacity_model -v
+```
+
+The supporting report, residual explanation and frozen validation points are in
+[evidence/m0-capacity-model/REPORT.md](evidence/m0-capacity-model/REPORT.md);
+the frozen ADR-001…005 and baseline selection methodology is
+[architecture 17](../docs/architecture/17-m0-evaluation-methodology.md). No new
+benchmark was executed by this publication.

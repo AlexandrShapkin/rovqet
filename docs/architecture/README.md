@@ -27,6 +27,7 @@ The [v1.1.1 specification](../requirements/BROKER_REQUIREMENTS_v1.1.1.en.md) is 
 | [14 Verification](14-verification.md) | reference oracle, fixture contracts and evidence |
 | [15 ADR inventory](15-open-decisions.md) | chosen defaults and evidence-gated alternatives |
 | [16 Research MVP](16-mvp-scope.md) | deliverables and deliberate omissions |
+| [17 M0 evaluation methodology](17-m0-evaluation-methodology.md) | frozen ADR-001…005 decision rules, baseline/comparison rubric and held-out validation points |
 | [Protocol registry](protocol-registry.md) | fixed reference wire fields, codes and frame structures |
 | [Inter-node RPC](inter-node-rpc.md) | routing/ownership/transfer messages and retry semantics |
 | [Diagrams](diagrams/) | Structurizr DSL and PlantUML sources |

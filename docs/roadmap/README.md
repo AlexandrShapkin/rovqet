@@ -112,6 +112,17 @@ exact-head fast run
 succeeded in all seven jobs. D-03 is **DONE**; the verdict remains exploratory and makes
 no production claim.
 
+M0.1a is **DONE** as preliminary capacity predictions and experiment design.
+The runnable versioned model is
+[`benchmarks/capacity-model-v1.json`](../../benchmarks/capacity-model-v1.json)
+with a [worked forecast and residual explanation](../../benchmarks/evidence/m0-capacity-model/REPORT.md);
+measured/assumed/unknown/predicted classes, monotonicity, and fail-closed
+missing-input behavior are tested. [Architecture 17](../architecture/17-m0-evaluation-methodology.md)
+freezes ADR-001…005 selection rules, the SDK/baseline rubric and held-out
+validation points before new evaluation. No new qualification experiment,
+H1 run, broker change or ADR winner is claimed; M0.1b is the next eligible
+step after its prerequisite review.
+
 ## Work package ownership rule
 
 A work package describes input contracts, implementation steps, files, tests, and done conditions. If a narrow unforeseen design gap blocks it, update the precise architecture chapter and test and then implement; do not reopen the project-wide design from scratch.

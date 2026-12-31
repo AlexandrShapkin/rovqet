@@ -1,0 +1,537 @@
+{
+  "schema_version": 1,
+  "model_version": "capacity-model-v1.0.0",
+  "published_utc": "2026-12-31",
+  "status": "PRELIMINARY_PREDICTIVE_M0_1A",
+  "scope": "Preliminary resource/capacity model using existing exploratory loopback evidence. Not H1, PERF, VAL-01 or production qualification. Coefficients and planning assumptions are not physical constants.",
+  "classification_legend": {
+    "measured": "Numeric nominal and observed range taken or directly derived from committed evidence reports.",
+    "assumed": "Explicit planning value not established as a general coefficient; always reported with source/notes and must be calibrated.",
+    "unknown": "No broker-exclusive measurement exists. Value is null and must not be treated as zero; a scenario may supply an explicit assumption marked assumed.",
+    "predicted": "Computed result produced by this versioned model, not an observation."
+  },
+  "evidence_refs": [
+    "benchmarks/evidence/a07-2708c7c/REPORT.md",
+    "benchmarks/evidence/q0-f9221b3/REPORT.md",
+    "benchmarks/evidence/high-density-nats-comparison/README.md",
+    "benchmarks/evidence/high-density-sparse-activity/README.md",
+    "benchmarks/evidence/high-density-sparse-activity/METRICS.md",
+    "benchmarks/evidence/d01-selective-reliability/REPORT.md",
+    "benchmarks/evidence/d01-selective-reliability/run-table.md",
+    "benchmarks/evidence/d02-nats-comparison/REPORT.md",
+    "benchmarks/evidence/post-mvp-performance/REPORT.md",
+    "benchmarks/evidence/d03-diagnostic-2026-12-14/REPORT.md",
+    "docs/testing/protocol.ru.md",
+    "docs/testing/test-card.ru.md",
+    "docs/testing/reproducibility.ru.md",
+    "docs/architecture/17-m0-evaluation-methodology.md"
+  ],
+  "coefficients": {
+    "base_process_rss_bytes": {
+      "status": "measured",
+      "value": 6323302,
+      "observed_range": [6131839, 6583892],
+      "unit": "bytes",
+      "source": "Derived from high-density idle 1k/10k peak RSS pairs (106.57/15.92, 106.62/16.03, 105.79/16.23 MiB); high-density-nats-comparison README and historical incremental note.",
+      "notes": "Intercept of linear process-RSS fit across 1,000 and 10,000 authenticated sessions on the measured lab host. Later sparse S-A at the same 10k reach 116.63-117.88 MiB, so commit/process-baseline drift is a validation residual."
+    },
+    "connection_user_rss_bytes": {
+      "status": "measured",
+      "value": 10517,
+      "observed_range": [10434.5, 10561.5],
+      "unit": "bytes_per_connection",
+      "source": "high-density-nats-comparison README: 1k->10k incremental peak RSS 10,562.2/10,554.5/10,434.8 B/session for seeds 42/43/44.",
+      "notes": "Process RSS only, not kernel socket memory. Measured on Intel i3-9100F loopback plaintext host; A-07 10k peak RSS 105.81-106.30 MiB is consistent with the fit."
+    },
+    "idle_cpu_cores_per_connection": {
+      "status": "measured",
+      "value": 2.82e-06,
+      "observed_range": [2.79e-06, 2.85e-06],
+      "unit": "cores_per_connection",
+      "source": "high-density-sparse-activity METRICS.md S-A-idle-10000 60 s broker CPU mean 2.79-2.85% of one logical core at 10,000 idle sessions with 10 s Ping/Pong keepalive.",
+      "notes": "Includes idle protocol heartbeat and broker sampling overhead on the measured host; 100% CPU in source reports means one logical core."
+    },
+    "base_process_fds": {
+      "status": "measured",
+      "value": 10,
+      "observed_range": [10, 10],
+      "unit": "file_descriptors",
+      "source": "A-07 10,000-session runs peaked at 10,010 FDs; q0-f9221b3 idle sweep peaked at sessions+10 FDs.",
+      "notes": "Process-level non-session descriptor overhead on the measured development host."
+    },
+    "q0_cpu_cores_per_delivered_copy": {
+      "status": "assumed",
+      "value": 0.0002,
+      "observed_range": [0.0001799, 0.0002219],
+      "unit": "core_seconds_per_delivered_copy",
+      "source": "Planning value derived from steady 60 s sparse S-B/S-C (500 copies/s) minus S-A idle CPU, and consistent with D-01 P6 active 2,000 copies/s contrast; not a clean isolated steady-state CPU coefficient across payloads/fan-out.",
+      "notes": "Conservative at high fan-out versus short A-07 controlled points; must be validated on frozen held-out points. Includes routing/dispatch/socket fan-out on the measured plaintext host."
+    },
+    "subscription_state_bytes_per_subscription": {
+      "status": "assumed",
+      "value": 256,
+      "unit": "bytes_per_subscription",
+      "source": "M0.1a planning placeholder; no broker-exclusive subscription-index memory measurement exists.",
+      "notes": "Chosen as a small nonzero bound, not zero and not measured."
+    },
+    "wire_overhead_bytes_per_message": {
+      "status": "assumed",
+      "value": 128,
+      "unit": "bytes_per_message",
+      "source": "M0.1a planning placeholder for frame/TLV/TCP/IP overhead; no isolated wire-byte measurement exists for Rovqet Q0 delivery.",
+      "notes": "Used for both ingress and egress planning. TLS record overhead and kernel TCP overhead are not separately estimated; validation must measure actual bytes and revise via a new model version."
+    },
+    "allocator_page_cache_margin_fraction": {
+      "status": "assumed",
+      "value": 0.15,
+      "unit": "fraction_of_ram_components",
+      "source": "M0.1a planning margin over accounted RAM terms for allocator retention, metadata and page-cache pressure.",
+      "notes": "Not measured; page cache and allocator-retained memory require M0/M1 measurement."
+    },
+    "operating_reserve_fraction": {
+      "status": "assumed",
+      "value": 0.10,
+      "unit": "fraction_of_host_budget",
+      "source": "M0.1a planning headroom applied before deriving usable admission budgets.",
+      "notes": "Not a normative constant; combined with runtime PRESSURE/SHED thresholds to keep admission ahead of exhaustion."
+    },
+    "durable_headroom_fraction": {
+      "status": "assumed",
+      "value": 0.20,
+      "unit": "fraction_of_durable_write_demand",
+      "source": "M0.1a planning reserve for snapshot/compaction/manifest/backlog headroom.",
+      "notes": "Not measured; retained as explicit disk headroom in the model."
+    },
+    "q1_wal_sync_p50_ms": {
+      "status": "measured",
+      "value": 4.624,
+      "observed_range": [3.268, 5.451],
+      "unit": "milliseconds",
+      "source": "post-mvp-performance REPORT.md section 2 (E2/E4 direct Wal::sync path, 50 barriers, 256 B payload, preload 0/64/512, 3 seeds): p50 3.268-5.451 ms.",
+      "notes": "Whole-log sync includes segment fsyncs, manifest write/fsync/rename and directory fsync; median nominal 4.624 ms. Measured on ext4 lab host, not H1 NVMe."
+    },
+    "q1_wal_sync_p99_ms": {
+      "status": "measured",
+      "value": 12.31,
+      "observed_range": [4.295, 84.1],
+      "unit": "milliseconds",
+      "source": "post-mvp-performance REPORT.md section 2: p99 4.295-12.310 ms across nine runs plus one 84.100 ms outlier.",
+      "notes": "Nominal uses non-outlier maximum 12.310 ms; the 84.100 ms outlier is retained in observed_range and not hidden. Lower-bound service latency, not a queueing prediction."
+    },
+    "q2_state_persist_p50_ms": {
+      "status": "measured",
+      "value": 15.0,
+      "observed_range": [14.41, 15.76],
+      "unit": "milliseconds",
+      "source": "post-mvp-performance REPORT.md section 9.3 baseline Q2 preload-0 state persist p50 14.41-15.76 ms (three voters, real independent stores).",
+      "notes": "Full state.json temp-write+fsync+rename+dir-fsync grows with history: 19.61-22.45 ms p50 at ~410 entries and 29.34-30.20 ms at ~890 entries. Model uses empty-history nominal and linear state size; validation must include history."
+    },
+    "q2_state_persist_p99_ms": {
+      "status": "measured",
+      "value": 28.0,
+      "observed_range": [27.45, 30.28],
+      "unit": "milliseconds",
+      "source": "post-mvp-performance REPORT.md section 9.3 baseline Q2 preload-0 state persist p99 27.45-30.28 ms.",
+      "notes": "Measured p99 grows to 42.37-49.88 ms at ~410 entries and 74.58-76.67 ms at ~890 entries; nominal here is empty-history only and is a lower bound for large history."
+    },
+    "q2_log_append_p50_ms": {
+      "status": "measured",
+      "value": 1.5,
+      "observed_range": [1.5, 1.5],
+      "unit": "milliseconds",
+      "source": "post-mvp-performance REPORT.md section 5: Q2 Raft log append p50 ~1.5 ms; p99 3.75-123.5 ms across runs.",
+      "notes": "Used as measured service component; the wide p99 range is recorded but not used to extrapolate a queueing prediction."
+    },
+    "q2_state_bytes_per_history_entry": {
+      "status": "measured",
+      "value": 1684,
+      "observed_range": [1683.72, 1683.89],
+      "unit": "bytes_per_retained_entry_per_voter",
+      "source": "post-mvp-performance REPORT.md section 5 / q2-persistence addendum: state.json ~420.6-421.1 KB at 250 entries, ~690.0-690.3 KB at 410, 1,498,310 B at 890 entries; linear slope 1,683.7-1,683.9 B/entry.",
+      "notes": "At 256 B payload; includes payload plus per-entry state metadata. Not validated for other payload sizes or compaction/retention schemes."
+    },
+    "q2_state_writes_per_commit": {
+      "status": "assumed",
+      "value": 1,
+      "unit": "state_file_writes_per_committed_publication",
+      "source": "Current observed implementation persists Q2 state per applied batch; planning assumes one full state write per committed publication in the tested serial profile.",
+      "notes": "Batching/coalescing could reduce writes; not proven as a general coefficient."
+    },
+    "q1_manifest_bytes_per_sync": {
+      "status": "assumed",
+      "value": 512,
+      "unit": "bytes_per_sync",
+      "source": "M0.1a planning placeholder for manifest rewrite/segment overhead per wal.sync().",
+      "notes": "Not measured; actual measured write_bytes delta in E4 was ~434 KB per 50 barriers (~8.7 KB/barrier) with unexplained host/block rounding, so no attribution coefficient is claimed."
+    },
+    "q2_wal_record_overhead_bytes": {
+      "status": "assumed",
+      "value": 128,
+      "unit": "bytes_per_record",
+      "source": "M0.1a planning placeholder for Q2 Raft-entry framing/metadata in local write bytes.",
+      "notes": "Not measured; Q2 state write dominates in the measured history regime."
+    },
+    "disk_ops_per_q1_sync": {
+      "status": "assumed",
+      "value": 5,
+      "unit": "disk_operations_per_sync",
+      "source": "Planning count from Wal::sync_inner path: segment write/fsync, manifest temp write/fsync, directory sync/rename overhead.",
+      "notes": "Not measured as host IOPS; used only to derive a conservative IOPS demand against a declared host budget."
+    },
+    "disk_ops_per_q2_commit": {
+      "status": "assumed",
+      "value": 6,
+      "unit": "disk_operations_per_commit",
+      "source": "Planning count for Q2 log append/fsync plus state temp write/fsync/rename/directory sync.",
+      "notes": "Not measured as host IOPS."
+    },
+    "kernel_socket_bytes_per_connection": {
+      "status": "unknown",
+      "value": null,
+      "unit": "bytes_per_connection",
+      "source": "No broker-exclusive kernel socket memory measurement exists. /proc/net/sockstat values in existing reports are namespace aggregates (for example ~0.67-1.67 MiB total in A-07 at 10k) and cannot be attributed per connection.",
+      "notes": "Must be declared as an explicit planning assumption or measured/calibrated before predicting RAM; never substitute zero."
+    },
+    "tls_state_bytes_per_connection": {
+      "status": "unknown",
+      "value": null,
+      "unit": "bytes_per_connection",
+      "source": "No TLS session resource measurement exists; existing A-07/D-series runs are plaintext loopback.",
+      "notes": "Required only when tls_enabled=true. Supply an explicit assumption for planning or keep the decision undecidable."
+    },
+    "tls_cpu_cores_per_connection": {
+      "status": "unknown",
+      "value": null,
+      "unit": "cores_per_connection",
+      "source": "No TLS crypto/connection CPU measurement exists.",
+      "notes": "Required only when tls_enabled=true; never zero by default."
+    },
+    "q1_cpu_cores_per_commit": {
+      "status": "unknown",
+      "value": null,
+      "unit": "core_seconds_per_commit",
+      "source": "Existing D-01/D-02/Q1 evidence reports latency and memory but no isolated broker CPU coefficient per Q1 durable commit.",
+      "notes": "Planning scenarios must declare an explicit assumption or accept UNDECIDABLE_UNKNOWN_INPUT."
+    },
+    "q2_cpu_cores_per_commit": {
+      "status": "unknown",
+      "value": null,
+      "unit": "core_seconds_per_commit",
+      "source": "Existing Q2 evidence reports latency/state size/CPU proxy spans but no isolated steady-state broker CPU coefficient per Q2 commit.",
+      "notes": "Planning scenarios must declare an explicit assumption or accept UNDECIDABLE_UNKNOWN_INPUT."
+    }
+  },
+  "configured_runtime_snapshot": {
+    "description": "Configured development snapshot read from crates/server, crates/q0, crates/transport and crates/wal at capacity-model-v1 publication. These are configuration bounds, not measured hardware limits.",
+    "source_refs": [
+      "crates/server/src/main.rs",
+      "crates/q0/src/lib.rs",
+      "crates/transport/src/lib.rs",
+      "crates/scheduler/src/lib.rs",
+      "crates/wal/src/lib.rs",
+      "crates/durable/src/lib.rs",
+      "crates/server/src/q1.rs"
+    ],
+    "connection_envelope_bytes": 1380352,
+    "connection_envelope_breakdown_bytes": {
+      "max_frame": 1048576,
+      "outbound": 262144,
+      "protected_control": 4096,
+      "metadata_allocator_margin": 65536
+    },
+    "default_max_connections": 1024,
+    "benchmark_connection_ceiling": 20000,
+    "transport_outbound_messages": 64,
+    "transport_outbound_bytes": 262144,
+    "transport_control_bytes": 4096,
+    "subscription_default_credit_messages": 64,
+    "subscription_default_credit_bytes": 262144,
+    "delivery_gate_max_messages": 128,
+    "delivery_gate_max_bytes": 1048576,
+    "q0_global_ingress_messages": 1024,
+    "q0_global_ingress_bytes": 16777216,
+    "q0_tenant_ingress_bytes": 16777216,
+    "q0_partition_ingress_bytes": 8388608,
+    "q0_session_ingress_bytes": 1048576,
+    "q0_session_ingress_messages": 128,
+    "q0_global_outbound_bytes": 67108864,
+    "q0_tenant_outbound_bytes": 33554432,
+    "q0_topic_outbound_bytes": 16777216,
+    "q0_outbound_messages": 16384,
+    "q0_global_egress_bytes_per_sec": 268435456,
+    "q0_global_egress_deliveries_per_sec": 1000000,
+    "q0_max_subscriptions_per_topic": 4096,
+    "q0_max_partitions": 4096,
+    "q0_overflow_pressure_pct": 70,
+    "q0_overflow_shed_pct": 90,
+    "q0_overflow_pressure_recover_pct": 50,
+    "q0_overflow_shed_recover_pct": 65,
+    "q0_overload_dwell_ms": 100,
+    "q1_queue_messages": 64,
+    "q1_queue_bytes": 4194304,
+    "q1_wal_max_pending_bytes": 4194304,
+    "q1_wal_max_pending_records": 1024,
+    "q1_wal_max_record_bytes": 1048576,
+    "q1_wal_max_segment_bytes": 67108864,
+    "q1_wal_max_segments": 1024,
+    "q1_wal_max_records": 1000000,
+    "q1_wal_record_overhead_bytes": 88,
+    "q1_outcome_payload_bytes": 30,
+    "q1_wal_records_per_publish": 2,
+    "q1_wal_header_bytes": 52,
+    "q1_wal_footer_bytes": 20
+  },
+  "worked_example": {
+    "id": "worked-example-mixed-10k",
+    "description": "Worked forecast using the measured-lab planning envelope (4 logical CPUs, 31.7 GiB total RAM, 1GbE assumed, 500 MB/s disk assumed) with 10,000 sessions, sparse Q0 fan-out, and small Q1/Q2 lanes. Unknown coefficients are supplied as explicitly declared illustrative planning assumptions.",
+    "host": {
+      "ram_bytes": 32506888192,
+      "cpu_cores": 4,
+      "fd_limit": 524288,
+      "nic_ingress_bytes_per_sec": 125000000,
+      "nic_egress_bytes_per_sec": 125000000,
+      "disk_bytes_per_sec": 500000000,
+      "disk_iops": 100000,
+      "disk_parallelism": 1,
+      "fsync_p99_budget_ms": 50.0,
+      "durable_backlog_budget_bytes": 16777216,
+      "connection_budget_bytes": 13803520000
+    },
+    "workload": {
+      "connections": 10000,
+      "idle_connections": 9900,
+      "tls_enabled": false,
+      "cluster_nodes": 1,
+      "active_subscriptions": 5,
+      "control_ingress_bytes_per_sec": 0,
+      "control_egress_bytes_per_sec": 0,
+      "q0": {
+        "offered_rate": 100,
+        "recipients": 5,
+        "payload_bytes": 256,
+        "partitions": 4,
+        "inflight_messages": 1024
+      },
+      "q1": {
+        "committed_rate": 50,
+        "payload_bytes": 256,
+        "partitions": 1,
+        "group_commit_batch": 1,
+        "aux_durable_syncs_per_sec": 0,
+        "aux_durable_bytes_per_sec": 0,
+        "consumer_delivery_copies_per_sec": 50
+      },
+      "q2": {
+        "committed_rate": 10,
+        "payload_bytes": 256,
+        "replication_factor": 3,
+        "shards": 1,
+        "leader": true,
+        "history_entries": 250,
+        "consumer_delivery_copies_per_sec": 10
+      }
+    },
+    "assumptions": {
+      "kernel_socket_bytes_per_connection": 32768,
+      "q1_cpu_cores_per_commit": 0.002,
+      "q2_cpu_cores_per_commit": 0.005
+    }
+  },
+  "validation_acceptance": {
+    "relative_error_bound": 0.25,
+    "resource_dimensions": [
+      "ram_required_bytes",
+      "cpu_required_cores",
+      "nic_ingress_bytes_per_sec",
+      "nic_egress_bytes_per_sec",
+      "disk_write_bytes_per_sec",
+      "disk_service_utilization",
+      "fsync_p99_floor_ms"
+    ],
+    "hard_safety": "Observed runs must show no OOM, no false ACK, no unbounded queue growth; offered/admitted/committed/delivered identities and actual work must be independently reconciled.",
+    "admission_rule": "When a frozen forecast is REJECT_SHED or REJECT_OVER_BUDGET, the validation run must not violate the exceeded resource budget; rejection/drop accounting must be explicit.",
+    "latency_rule": "Model predicts resource demand and the measured fsync-service floor only. General E2E/queue p99 extrapolation is UNKNOWN until calibrated; report measured p99 against frozen requirement bounds without claiming model latency accuracy.",
+    "recalibration_rule": "Do not edit frozen validation points or historical evidence. If an error exceeds the bound or saturation is unexplained, publish capacity-model-v2 with fresh disjoint validation points and preserve v1 results."
+  },
+  "validation_points": [
+    {
+      "id": "V1-idle-6400",
+      "title": "Idle connection scaling at an unmeasured density",
+      "frozen": true,
+      "frozen_utc": "2026-12-31",
+      "measured_lab_class": true,
+      "calibration_disjoint_reason": "6,400 idle sessions is not in measured sets {128, 512, 1024, 2000, 4096, 10000}.",
+      "purpose": "Validate linear process-RAM/CPU/FD prediction and zero active fan-out/durable demand.",
+      "scenario": {
+        "id": "V1-idle-6400",
+        "host": {
+          "ram_bytes": 32506888192,
+          "cpu_cores": 4,
+          "fd_limit": 524288,
+          "nic_ingress_bytes_per_sec": 125000000,
+          "nic_egress_bytes_per_sec": 125000000,
+          "disk_bytes_per_sec": 500000000,
+          "disk_iops": 100000,
+          "disk_parallelism": 1,
+          "fsync_p99_budget_ms": 50.0,
+          "durable_backlog_budget_bytes": 16777216
+        },
+        "workload": {
+          "connections": 6400,
+          "idle_connections": 6400,
+          "tls_enabled": false,
+          "cluster_nodes": 1,
+          "active_subscriptions": 0,
+          "q0": {"offered_rate": 0, "recipients": 0, "payload_bytes": 256, "partitions": 4, "inflight_messages": 0},
+          "q1": {"committed_rate": 0, "payload_bytes": 256, "partitions": 0, "group_commit_batch": 1, "aux_durable_syncs_per_sec": 0, "aux_durable_bytes_per_sec": 0, "consumer_delivery_copies_per_sec": 0},
+          "q2": {"committed_rate": 0, "payload_bytes": 256, "replication_factor": 3, "shards": 1, "leader": true, "history_entries": 0, "consumer_delivery_copies_per_sec": 0}
+        },
+        "assumptions": {"kernel_socket_bytes_per_connection": 32768}
+      }
+    },
+    {
+      "id": "V2-sparse-6400",
+      "title": "Sparse active traffic at 6,400 sessions",
+      "frozen": true,
+      "frozen_utc": "2026-12-31",
+      "measured_lab_class": true,
+      "calibration_disjoint_reason": "6,400 total sessions with 6,300 idle and 50 Q0 offers/s x 5 recipients is not a measured profile.",
+      "purpose": "Validate session RAM plus sparse Q0 CPU/fan-out/egress and heartbeat baseline.",
+      "scenario": {
+        "id": "V2-sparse-6400",
+        "host": {
+          "ram_bytes": 32506888192,
+          "cpu_cores": 4,
+          "fd_limit": 524288,
+          "nic_ingress_bytes_per_sec": 125000000,
+          "nic_egress_bytes_per_sec": 125000000,
+          "disk_bytes_per_sec": 500000000,
+          "disk_iops": 100000,
+          "disk_parallelism": 1,
+          "fsync_p99_budget_ms": 50.0,
+          "durable_backlog_budget_bytes": 16777216
+        },
+        "workload": {
+          "connections": 6400,
+          "idle_connections": 6300,
+          "tls_enabled": false,
+          "cluster_nodes": 1,
+          "active_subscriptions": 5,
+          "q0": {"offered_rate": 50, "recipients": 5, "payload_bytes": 256, "partitions": 4, "inflight_messages": 1024},
+          "q1": {"committed_rate": 0, "payload_bytes": 256, "partitions": 0, "group_commit_batch": 1, "aux_durable_syncs_per_sec": 0, "aux_durable_bytes_per_sec": 0, "consumer_delivery_copies_per_sec": 0},
+          "q2": {"committed_rate": 0, "payload_bytes": 256, "replication_factor": 3, "shards": 1, "leader": true, "history_entries": 0, "consumer_delivery_copies_per_sec": 0}
+        },
+        "assumptions": {"kernel_socket_bytes_per_connection": 32768}
+      }
+    },
+    {
+      "id": "V3-fanout-250x50",
+      "title": "Fan-out 1:250 at 50 offers/s",
+      "frozen": true,
+      "frozen_utc": "2026-12-31",
+      "measured_lab_class": true,
+      "calibration_disjoint_reason": "250 subscribers at 50 offers/s (12,500 copies/s) differs from measured 1,000x20 and sparse 5x100 profiles.",
+      "purpose": "Validate fan-out multiplier, CPU per delivered copy and egress accounting.",
+      "scenario": {
+        "id": "V3-fanout-250x50",
+        "host": {
+          "ram_bytes": 32506888192,
+          "cpu_cores": 4,
+          "fd_limit": 524288,
+          "nic_ingress_bytes_per_sec": 125000000,
+          "nic_egress_bytes_per_sec": 125000000,
+          "disk_bytes_per_sec": 500000000,
+          "disk_iops": 100000,
+          "disk_parallelism": 1,
+          "fsync_p99_budget_ms": 50.0,
+          "durable_backlog_budget_bytes": 16777216
+        },
+        "workload": {
+          "connections": 251,
+          "idle_connections": 251,
+          "tls_enabled": false,
+          "cluster_nodes": 1,
+          "active_subscriptions": 250,
+          "q0": {"offered_rate": 50, "recipients": 250, "payload_bytes": 256, "partitions": 4, "inflight_messages": 1024},
+          "q1": {"committed_rate": 0, "payload_bytes": 256, "partitions": 0, "group_commit_batch": 1, "aux_durable_syncs_per_sec": 0, "aux_durable_bytes_per_sec": 0, "consumer_delivery_copies_per_sec": 0},
+          "q2": {"committed_rate": 0, "payload_bytes": 256, "replication_factor": 3, "shards": 1, "leader": true, "history_entries": 0, "consumer_delivery_copies_per_sec": 0}
+        },
+        "assumptions": {"kernel_socket_bytes_per_connection": 32768}
+      }
+    },
+    {
+      "id": "V4-mixed-durable-3200",
+      "title": "Mixed Q0/Q1/Q2 at 3,200 sessions with bounded history",
+      "frozen": true,
+      "frozen_utc": "2026-12-31",
+      "measured_lab_class": true,
+      "calibration_disjoint_reason": "3,200 sessions with Q0 200/s x2, Q1 20/s, Q2 5/s RF3 and 200 retained Q2 entries is not a measured profile.",
+      "purpose": "Validate fsync service, disk write amplification, durable backlog and mixed-lane reserve budgets.",
+      "scenario": {
+        "id": "V4-mixed-durable-3200",
+        "host": {
+          "ram_bytes": 32506888192,
+          "cpu_cores": 4,
+          "fd_limit": 524288,
+          "nic_ingress_bytes_per_sec": 125000000,
+          "nic_egress_bytes_per_sec": 125000000,
+          "disk_bytes_per_sec": 500000000,
+          "disk_iops": 100000,
+          "disk_parallelism": 1,
+          "fsync_p99_budget_ms": 50.0,
+          "durable_backlog_budget_bytes": 16777216
+        },
+        "workload": {
+          "connections": 3200,
+          "idle_connections": 3000,
+          "tls_enabled": false,
+          "cluster_nodes": 1,
+          "active_subscriptions": 2,
+          "q0": {"offered_rate": 200, "recipients": 2, "payload_bytes": 256, "partitions": 4, "inflight_messages": 1024},
+          "q1": {"committed_rate": 20, "payload_bytes": 256, "partitions": 1, "group_commit_batch": 1, "aux_durable_syncs_per_sec": 0, "aux_durable_bytes_per_sec": 0, "consumer_delivery_copies_per_sec": 20},
+          "q2": {"committed_rate": 5, "payload_bytes": 256, "replication_factor": 3, "shards": 1, "leader": true, "history_entries": 200, "consumer_delivery_copies_per_sec": 5}
+        },
+        "assumptions": {
+          "kernel_socket_bytes_per_connection": 32768,
+          "q1_cpu_cores_per_commit": 0.002,
+          "q2_cpu_cores_per_commit": 0.005
+        }
+      }
+    },
+    {
+      "id": "V5-overload-fanout-1000x30",
+      "title": "Saturation boundary forecast 1:1000 at 30 offers/s",
+      "frozen": true,
+      "frozen_utc": "2026-12-31",
+      "measured_lab_class": true,
+      "calibration_disjoint_reason": "1,000 subscribers at 30 offers/s (30,000 copies/s) is above the measured 20 offers/s fan-out point and is a frozen saturation probe, not a calibrated pass point.",
+      "purpose": "Validate fail-closed admission, SHED behavior and absence of OOM/unbounded queues when demand exceeds the prefrozen model budget.",
+      "scenario": {
+        "id": "V5-overload-fanout-1000x30",
+        "host": {
+          "ram_bytes": 32506888192,
+          "cpu_cores": 4,
+          "fd_limit": 524288,
+          "nic_ingress_bytes_per_sec": 125000000,
+          "nic_egress_bytes_per_sec": 125000000,
+          "disk_bytes_per_sec": 500000000,
+          "disk_iops": 100000,
+          "disk_parallelism": 1,
+          "fsync_p99_budget_ms": 50.0,
+          "durable_backlog_budget_bytes": 16777216
+        },
+        "workload": {
+          "connections": 1001,
+          "idle_connections": 1001,
+          "tls_enabled": false,
+          "cluster_nodes": 1,
+          "active_subscriptions": 1000,
+          "q0": {"offered_rate": 30, "recipients": 1000, "payload_bytes": 256, "partitions": 4, "inflight_messages": 1024},
+          "q1": {"committed_rate": 0, "payload_bytes": 256, "partitions": 0, "group_commit_batch": 1, "aux_durable_syncs_per_sec": 0, "aux_durable_bytes_per_sec": 0, "consumer_delivery_copies_per_sec": 0},
+          "q2": {"committed_rate": 0, "payload_bytes": 256, "replication_factor": 3, "shards": 1, "leader": true, "history_entries": 0, "consumer_delivery_copies_per_sec": 0}
+        },
+        "assumptions": {"kernel_socket_bytes_per_connection": 32768}
+      }
+    }
+  ]
+}
