@@ -35,7 +35,7 @@
       ],
       "evidence": {
         "commit": "734c10e4d19056684b37c68c9324afbbec3e3e4b",
-        "verification": "Chapters 00\u201316, concrete protocol/inter-node RPC appendices, state/flow/C4 diagram sources and failure contracts reviewed; fast documentation check PASS. Diagram renderers not executed.",
+        "verification": "Chapters 00–16, concrete protocol/inter-node RPC appendices, state/flow/C4 diagram sources and failure contracts reviewed; fast documentation check PASS. Diagram renderers not executed.",
         "ci_run": "https://github.com/AlexandrShapkin/rovqet/actions/runs/42143846562"
       }
     },
@@ -1255,7 +1255,7 @@
         ],
         "ci_isolation_job": "The q1-q2-isolation job in .github/workflows/fast.yml (timeout 10 min, modelled on q2-publish) builds the normal broker and SDK examples without --features fault-injection and runs python3 scripts/test_q1_q2_isolation.py. Every pre-existing job is unchanged. The job executed and passed in run 45427293901 for 792cf10 (all five jobs success, gh run watch exited 0). The job passed again in run 45439392719 for 55f5436d5037bd912cf57df306aa85cf93cad51b as part of a five-job green run.",
         "next_action": "No further C-06 work is planned. Per-partition isolation (architecture section 7) stays unverified and D2 terminal reproducibility stays a C-02 item; both are tracked outside C-06.",
-        "remaining_work": "(1) DONE \u2014 the flaky three-voter test was fixed at its real cause: the test read openraft's eventually-consistent `RaftMetrics.last_applied` once, but RaftCore publishes it only after processing the state-machine result (`flush_metrics` at the top of `runtime_loop`), while the state machine feeding the revision watch advances first; under CPU contention the publication lagged past the read (reproduced pre-fix: 2 of 40 stressed runs read `last_applied=Some(6)` with `last_index=12` at the failing assertion, converging ~7 ms later). Fix in `crates/consensus/tests/three_voters.rs`: bounded waits on the observable published index (`wait_for_applied_index`, `wait_for_log_caught_up`) replacing one-shot metric reads, with no retry, no `#[ignore]` and no weakened assertion. Stability evidence after the fix: 20/20 isolated repetitions, 12/12 under 10 CPU hogs on 8 cores, 18/18 with 6 concurrent test processes (50/50 total); `cargo fmt --all -- --check`, `cargo test -p rovqet-consensus --locked` and `cargo test --workspace --locked` all pass. (2) write `scripts/test_q1_q2_isolation.py` covering wrong-class rejection on both routes, class-config conflict, Q1 restart and irrecoverable-loss behaviour, Q1 migration class preservation, Q2 single-node failure and quorum loss, Q1 usability during Q2 quorum loss, Q2 history surviving isolated Q1 storage loss, and cross-partition/consumer isolation; (3) add the cross-class oracle reconciler plus negative fixtures; (4) store evidence under `benchmarks/evidence/c06-q1-q2-isolation/`."
+        "remaining_work": "(1) DONE — the flaky three-voter test was fixed at its real cause: the test read openraft's eventually-consistent `RaftMetrics.last_applied` once, but RaftCore publishes it only after processing the state-machine result (`flush_metrics` at the top of `runtime_loop`), while the state machine feeding the revision watch advances first; under CPU contention the publication lagged past the read (reproduced pre-fix: 2 of 40 stressed runs read `last_applied=Some(6)` with `last_index=12` at the failing assertion, converging ~7 ms later). Fix in `crates/consensus/tests/three_voters.rs`: bounded waits on the observable published index (`wait_for_applied_index`, `wait_for_log_caught_up`) replacing one-shot metric reads, with no retry, no `#[ignore]` and no weakened assertion. Stability evidence after the fix: 20/20 isolated repetitions, 12/12 under 10 CPU hogs on 8 cores, 18/18 with 6 concurrent test processes (50/50 total); `cargo fmt --all -- --check`, `cargo test -p rovqet-consensus --locked` and `cargo test --workspace --locked` all pass. (2) write `scripts/test_q1_q2_isolation.py` covering wrong-class rejection on both routes, class-config conflict, Q1 restart and irrecoverable-loss behaviour, Q1 migration class preservation, Q2 single-node failure and quorum loss, Q1 usability during Q2 quorum loss, Q2 history surviving isolated Q1 storage loss, and cross-partition/consumer isolation; (3) add the cross-class oracle reconciler plus negative fixtures; (4) store evidence under `benchmarks/evidence/c06-q1-q2-isolation/`."
       }
     },
     {
@@ -1425,7 +1425,7 @@
       "depends_on": [
         "D-03"
       ],
-      "status": "TODO",
+      "status": "DONE",
       "architecture": "10",
       "requirements": [
         "NFR-RES-006",
@@ -1436,7 +1436,20 @@
         "benchmarks/",
         "docs/architecture/"
       ],
-      "evidence": null
+      "evidence": {
+        "commit": "fefa8efedd2a2625519abcd4563a6a51372b5913",
+        "artifacts": [
+          "benchmarks/capacity-model-v1.json",
+          "benchmarks/capacity_model.py",
+          "benchmarks/test_capacity_model.py",
+          "benchmarks/evidence/m0-capacity-model/REPORT.md",
+          "docs/architecture/17-m0-evaluation-methodology.md"
+        ],
+        "verification": "PASS: preliminary predictive capacity-model-v1.0.0 published with measured/assumed/unknown/predicted classification, fail-closed missing-input diagnostics, worked forecast and frozen disjoint validation points; ADR-001…005 selection rules, SDK choice, NATS/MQTT rubric and primary VAL-01 effect frozen before new experiments. No new qualification experiment, H1 run, broker behavior change or ADR winner is claimed.",
+        "test_command": "python3 -m py_compile benchmarks/capacity_model.py benchmarks/test_capacity_model.py; python3 -m unittest benchmarks.test_capacity_model -v; python3 -m unittest discover -s benchmarks -p \"test_*.py\"; python3 benchmarks/capacity_model.py --scenario-id worked_example; python3 scripts/check_docs.py; python3 scripts/check_requirements_matrix.py; git diff --check",
+        "observed_result": "PASS: 9/9 focused capacity-model tests passed; 76/76 benchmark unittest discovery passed; worked example returned ADMIT/NORMAL with RAM 515,775,328.9 B, CPU 0.2779 cores, NIC in/out 61,440/222,720 B/s, disk service 0.3962 s/s (0.4402 of usable), durable backlog 8,809,608 B and explicit missing-input fail-closed tests; documentation checks PASS (86 markdown files, 67 roadmap tasks); requirements matrix PASS with unchanged historical counts; git diff --check clean.",
+        "limitations": "No new experiments or H1 run; kernel socket/TLS/Q1-Q2 CPU coefficients remain unknown and require explicit scenario assumptions; active Q0 CPU, wire overhead, margins and disk IOPS/bandwidth are planning values; process RSS baseline drift ~10% on later sparse commits is documented; M0.1 and M1 held-out validation/calibration remain NOT_RUN."
+      }
     },
     {
       "id": "M0.1b",
