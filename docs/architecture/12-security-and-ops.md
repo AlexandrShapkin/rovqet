@@ -69,6 +69,14 @@ Structured stderr logs with request ID, shard/partition, epoch, QoS, reason; cou
 
 Production upgrade adds Prometheus/OTLP, audit events, dashboards and runbooks. Instrumentation records exact test profile and commit SHA.
 
+## Headless deployment and optional dashboard
+
+The default server installation is headless. Building, installing, starting, upgrading and recovering the broker must work without UI assets, a frontend toolchain, a dashboard process or a running metrics collector. The server starts no UI listener. Dashboard availability must never gate readiness, delivery, storage or cluster operation.
+
+In the production profile, operators can perform all supported administrative actions through the secured HTTPS API and use the CLI for FR-API-005 workflows. Headless deployment preserves authentication, authorization, audit, logs and metrics. Supply OBS-004 dashboard definitions and runbooks as separately deployable artifacts. Prefer existing visualization tools. Any optional management UI uses the same documented API, access controls and audit path as other clients. It has no direct storage access or UI-only privileged operations.
+
+For TEST-010, install the server alone on a clean host, verify readiness, client delivery and CLI/API operations, then restart and verify recovery. Attach and stop the optional dashboard during traffic without restarting the broker. Check session continuity, delivery and continued administrative access. Record dashboard state and monitoring overhead in comparisons. Retain TEST-007 dashboard exports from collected measurements even when rendering offline.
+
 ## Safety of test and fault tooling
 
 Chaos scripts operate only on paths under a disposable test root; no global \`rm -rf\` or network-wide iptables modifications. Test harness prints target processes/PIDs, retains oracle, and limits power-loss approximations. SIGKILL tests do **not** establish physical power-cut durability; record the limitation.
