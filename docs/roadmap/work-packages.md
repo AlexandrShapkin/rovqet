@@ -126,16 +126,59 @@ start C-07; the remaining migration/fault matrix is still unproven.
 
 **D-03 — MVP verdict** (depends D-02). Summarize whether design demonstrates differentiated value, observed limitations, likely bottlenecks and next constraints. Explicit 'concept failed/inconclusive' is acceptable scientific outcome. Do not declare production SLO certification.
 
-## P — Post-MVP production work
+## P — Product delivery after D-03
 
-**P-01 — Security and operations.** TLS 1.3/mTLS, JWT/JWKS, ACL, admin HTTPS and audit, production config validation, parser security, secret handling.
-**P-02 — Scalability and QoS hardening.** Full M0-C/M5 tuning, dynamic grouping, QUIC adapter, 50k/150k density scenarios, H1 percentile targets, multi-tenant isolation.
-**P-03 — Release and independent acceptance.** Rolling upgrades, backup/restore, long soak, exact-head test evidence, production TEST-001…017, REL/PERF/VAL-01 and M7 deliverables.
+The [ledger](tasks.json) owns dependency edges, paths, requirement references and executable exit criteria. The three original audit packages remain completion gates. Dotted IDs identify implementation or verification slices, never implicit dependencies on a parent. Use the actual graph. The [matrix](requirements-matrix.json) owns acceptance status. Several tasks may contribute to a requirement. A local test cannot certify the entire requirement.
+
+| Workstream | Task | Working result |
+|---|---|---|
+| M0 | **M0.1a** | Capacity predictions and experiment design |
+| M0 | **M0.1b** | Calibrate the common workload and external oracle |
+| M0 | **M0.1c** | Matched NATS and MQTT pilots |
+| M0 | **M0.1d** | M0-A transport decision |
+| M0 | **M0.1e** | M0-B storage and dedup decision |
+| M0 | **M0.1f** | M0-C placement, grouping and scheduler trials |
+| M0 | **M0.1** | M0 capacity model and decision gate |
+| P-01 | **P-01.1** | Secure client and cluster transports |
+| P-01 | **P-01.1b** | Authentication and tenant authorization |
+| P-03 | **P-03.1** | Wire compatibility and parser verification |
+| P-02 | **P-02.1** | Complete single-node Q0 and SDK behavior |
+| P-02 | **P-02.1b** | Resource enforcement and priority isolation |
+| P-03 | **P-03.1c** | Second SDK and interoperability |
+| P-01 | **P-01.2a** | Secured headless management endpoint |
+| P-02 | **P-02.1c** | Bounded observability |
+| P-03 | **P-03.1b** | M1 secure Q0 gate |
+| P-03 | **P-03.2a** | Close Q1 storage and consumer gaps |
+| P-01 | **P-01.2b** | CLI and end-to-end product demonstration |
+| P-03 | **P-03.2b** | Cluster lifecycle and management routing |
+| P-03 | **P-03.2c** | Q2 isolation and recovery hardening |
+| P-01 | **P-01.2** | Complete administration and operational recovery |
+| P-03 | **P-03.2d** | M2 local durability gate |
+| P-03 | **P-03.2e** | M3 ownership and routing gate |
+| P-03 | **P-03.2** | M4 full durability gate |
+| P-02 | **P-02.2a** | Tune mixed traffic and transport |
+| P-01 | **P-01.3** | Release packaging and external dashboards |
+| P-02 | **P-02.2b** | Freeze and audit the comparison |
+| P-02 | **P-02.2** | H1 full performance qualification |
+| P-03 | **P-03.3** | Evaluate comparative evidence |
+| P-02 | **P-02** | M5 scale and comparative gate |
+| P-03 | **P-03.4** | Production candidate verification |
+| P-01 | **P-01** | M6 security and operations gate |
+| P-03 | **P-03.5** | Independent release reproduction |
+| P-03 | **P-03** | M7 independent product acceptance |
+
+### Execution boundaries
+
+- **M0.1a first.** Start with [A-07](../../benchmarks/evidence/a07-2708c7c/REPORT.md) and [D-02](../../benchmarks/evidence/d02-nats-comparison/REPORT.md). Use actual units, process and kernel accounting and known input limits. Supply one reproducible calculation, missing-input diagnostics, tests and a versioned prediction table. Missing kernel or disk evidence is unknown, never zero. Keep calibration and holdout points disjoint. No full H1 run or production code change here.
+- **M0.1b through M0.1.** Follow the [testing protocol](../testing/protocol.ru.md) and [operator card](../testing/test-card.ru.md). Reuse verified experiments where scope matches. For external runner changes pin both repositories. Separate exploratory decisions from final validation. Do not prescribe an ADR winner before measurements.
+- **Product development.** Deliver the [headless demonstration](../testing/reproducibility.ru.md) in P-01.2b before release qualification. Keep [management entry points](../architecture/12-security-and-ops.md) independent of metadata leadership. Dashboard definitions are optional to deploy. No bespoke web console is required. Preserve isolated defaults until the production controls are verified.
+- **Qualification.** An unavailable physical rig blocks the affected proof only. Record the missing resource and continue eligible branches. Use fresh or demonstrably applicable evidence for the frozen candidate. Recheck affected gates after behavior, configuration or build changes. Preserve failed campaigns and all previous D-series evidence. Follow [§7 of the audit](requirements-audit.md) for environments and normative milestones.
+- **Closure.** A negative comparison completes its analysis, but cannot satisfy VAL-01. If a target fails, record the defect and affected prerequisites, fix and requalify before closing the gate. Do not rewrite targets or mark research PASS_SCOPED as product PASS.
 
 ## Task dependencies and parallelism
 
-A-01/A-03 are parallel after bootstrap; R0-02 can run alongside A-01 once SDK stub exists. Q1 WAL tests can be developed independently of Q0 fan-out after protocol types settle. C-01 metadata RPC can be drafted alongside B-05, but C-02 must not claim Q1 migration without B-04. Parallel agents may own separate crates, not edit the same contract file concurrently.
+Select implementation work by dependency readiness. For a single developer, prefer the first eligible item in ledger order unless its environment is unavailable. At the same milestone, prioritize unblocking the usable server and SDK. Independent tasks may share prerequisites.
 
 ## Per-task record
 
-Each DONE transition records \`commit\`, \`test_command\`, \`observed_result\`, \`limitations\`. Evidence may be a short comment in tasks.json or linked fixture; no PR approval required.
+Every DONE transition records `evidence.commit`, `evidence.verification`, exact test command, observed result and limitations. Update affected matrix entries using their schema and rerun both repository checks. No extra sign-off for routine changes.

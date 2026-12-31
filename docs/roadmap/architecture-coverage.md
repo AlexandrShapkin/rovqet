@@ -23,15 +23,6 @@ Normative source: [v1.1.1 requirements](../requirements/BROKER_REQUIREMENTS_v1.1
 | INV-01…16 | 00, 07–11, 13 | durability, fencing, cursor and bounded memory core | all invariant proofs and reports |
 | ADR-001…006 | 15 | default seams, limited experiments | full M0 evidence and product ADRs |
 
-## Explicitly material gaps until implemented
+## Status after D-03
 
-1. Rust workspace and v1 frame codec now exist and compile; there is still **no live broker listener**, no Q0 dispatch, Q1 WAL or Q2 Raft implementation.
-2. Canonical wire IDs in appendix P have not yet been encoded/decoded by a real fixture; M1 must verify and freeze.
-3. Structurizr/PlantUML diagrams are text sources; CI checks document structure but does not run diagram renderers.
-4. Raft adapter must be compiled against a pinned library version and tested with durable storage; the design does not itself prove a quorum.
-5. Physical power-loss tests, live H1 hardware, actual NATS baselines, and product security qualification have not been performed.
-6. No public listener or real users are authorized under the prototype profile.
-
-## Non-negotiable before claiming complete concept-validation MVP
-
-Correct Q0 ADMITTED semantics, Q1 local fsync and restart, Q2 independent durable quorum, no silent QoS downgrades or Q1/Q2 mixed durable partition, consumer cursor no-gap invariant, producer retry dedup, ownership fencing, bounded resources, independent oracle and actual comparative benchmark.
+The [research verdict](D03-VERDICT.md) supersedes the initial implementation-gap list. Live Q0, Q1 recovery and consumer paths, metadata fencing, Q2 Raft and NATS comparisons have scoped evidence. The [requirements audit](requirements-audit.md) identifies remaining product gaps. Use the [task ledger](tasks.json) for dependencies and the [matrix](requirements-matrix.json) for acceptance evidence. Prototype isolation still applies. Independent hardware faults, H1 performance and production security require their own proofs.

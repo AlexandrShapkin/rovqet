@@ -2,7 +2,7 @@
 
 Rovqet is an experimental, Rust/Tokio message broker focused on dense client connectivity, predictable tail latency, priority isolation and selective durability.
 
-**Status: operational development-only Q0 pub/sub and opt-in Q1 local-durable TCP publishing with restart recovery. Replay, durable consumers, full dedup-window qualification and quantitative validation remain unfinished.** The repository is initialized with the normative v1.1.1 requirements, a deliberately reduced research-MVP delivery profile, detailed component contracts, implementation roadmap and instructions for autonomous AI coding agents. Do not interpret architectural designs or proposed interfaces as implemented features.
+**Status: research MVP complete (D-03), product acceptance pending.** Q0, Q1 and Q2 have scoped research evidence. The [MVP verdict](docs/roadmap/D03-VERDICT.md) records limits and negative results. Follow the [product roadmap](docs/roadmap/README.md) for remaining implementation and qualification. Keep the prototype isolated.
 
 ## Read in this order
 

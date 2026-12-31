@@ -1,6 +1,24 @@
-# Development roadmap — architecture first, fast concept-validation MVP
+# Rovqet development roadmap
 
 This is the **execution plan** for autonomous coding agents. The [requirements](../requirements/BROKER_REQUIREMENTS_v1.1.1.en.md) define the eventual product; the [architecture](../architecture/README.md) defines implementation contracts; the [MVP envelope](../architecture/16-mvp-scope.md) records deferred production features. Tasks are in [work-packages.md](work-packages.md) and machine-readable [tasks.json](tasks.json); contract coverage is tracked in [architecture-coverage.md](architecture-coverage.md). The normative §10.1 traceability matrix and product-gap audit are [requirements-matrix.json](requirements-matrix.json) and [requirements-audit.md](requirements-audit.md); `python3 scripts/check_requirements_matrix.py` checks them.
+
+## Active product plan
+
+The research MVP ends at [D-03](D03-VERDICT.md). Start the post-MVP graph with **M0.1a**, then select eligible tasks from the ledger. M0.1 closes the capacity and design decisions before product implementation. P-01.1 and P-03.1 open the secure transport and wire work. P-01.2b delivers the first repeatable headless product demo. Physical fault and H1 campaigns have separate prerequisites. P-02, P-01 and P-03 now close M5, M6 and M7 respectively. Their numbering identifies scope, not order.
+
+Run from the repository root to list runnable work. Check IN_PROGRESS and BLOCKED entries before selecting new work.
+
+~~~sh
+python3 - <<'PY'
+import json
+from pathlib import Path
+tasks = json.loads(Path("docs/roadmap/tasks.json").read_text())["tasks"]
+done = {t["id"] for t in tasks if t["status"] == "DONE"}
+for t in tasks:
+    if t["status"] == "TODO" and done.issuperset(t["depends_on"]):
+        print(t["id"], t["title"])
+PY
+~~~
 
 ## Delivery order
 
@@ -38,7 +56,7 @@ P: productionization, security hardening, full normative M5–M7 qualification
 | B | M2 subset | true local durable guarantees, recovery, dedup; limited groups/UI |
 | C | M3+M4 subset | fixed three-node topology, true Q2 quorum, basic fencing |
 | D | exploratory M5 subset | honest PoC comparison, not full H1/VAL-01 certification |
-| P | remaining M1–M7 obligations | production security, full stress/fault suite and acceptance |
+| P | remaining M0–M7 obligations | production security, full stress/fault suite and acceptance |
 
 Prototype gates are not production gate substitutions. For final M7 require original full traceability, security and performance evidence.
 
@@ -55,7 +73,7 @@ Prototype gates are not production gate substitutions. For final M7 require orig
 
 No mandatory issues, PRs, external approval or fixed review chain. Agents work dependency-ordered \`READY\` tasks, may commit directly to main after focused tests, and update task state with concrete evidence. For parallel work, use disjoint task-owned paths and short-lived feature branches only when they reduce conflicts. Never use force push to overwrite another agent. No build/release artifacts on routine documentation commits or routine main merges.
 
-## Current status
+## Research evidence history
 
 D0 architecture and agent preparation are **DONE** (source fidelity checked and documentation CI passed). R0-01 Rust workspace and A-01 protocol codec are **DONE** with passing Rust CI (22 tests). A-02/A-03 and the Q0 resource, overflow and SDK-credit slices are implemented with
 real socket tests; exact completion evidence is in tasks.json. R0-02 independent load/oracle and R0-03 pinned NATS Core baseline are DONE. The
@@ -85,7 +103,7 @@ seeds. The 48-side replay audit reports 38 PASS and 10 expected pressure-invalid
 outcomes, with raw journals unchanged. Publication/consumer ACK and durability remain
 PARTIAL because no external per-ACK fsync/quorum proof exists; the original D-02
 measurement-time source bytes are UNVERIFIED and the RF1 topology confound is
-explicit. D-03 has a candidate verdict at
+explicit. D-03 records the research verdict at
 [D03-VERDICT.md](D03-VERDICT.md): **`RESEARCH_MVP_COMPLETE`** for the architecture-16
 research envelope, with competitive value **INCONCLUSIVE independently**, tested receipt
 advantage **FAIL**, and nonproduction confirmed. The verdict is committed at `a17a487`;

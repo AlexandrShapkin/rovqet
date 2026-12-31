@@ -195,27 +195,7 @@ canonical acceptance.
 
 ## 7. Dependency-ordered completion plan
 
-Use the existing `P-01`/`P-02`/`P-03` packages; do not invent a parallel program. The
-true earlier prerequisite is **M0 closure**, not TLS: M0 is the normative milestone before
-M1 and includes the capacity model and ADR-001…005 choices that M1/M5 depend on. TLS is
-therefore the first **M1 security** task, not the first task overall. TLS alone also does
-not complete `SEC-001` (mTLS/issuer validation) or AUTH (`SEC-002`/`SEC-003`); a
-certificate failure is not an AUTH test.
-
-| Order | Package / prerequisite | Work | Exit evidence | External need |
-|---:|---|---|---|---|
-| 0 | Audit (this change) | Accept canonical matrix, checker and gap report | `python3 scripts/check_requirements_matrix.py` PASS | none |
-| 1 | **M0.1 — first development task** | Publish the capacity model (`NFR-RES-006`), freeze ADR-001…005 methodology and record the MQTT-oriented baseline plan | Versioned model with predicted-vs-measured slopes; ADR decisions; baseline methodology | Measured host; H1 validation later |
-| 2 | **P-01.1** | TLS 1.3 data listener, inter-node mTLS identity boundary, plaintext refusal off loopback, config validation | Plaintext non-loopback refuses; TLS handshake completes; required certificate mismatch rejects | Test CA/certificates |
-| 3 | **P-01.1b** | JWT/JWKS validation and ACL decision point; AUTH remains a distinct test | `SEC-002`/`SEC-003` M1 fixtures; unauthenticated data fails closed | JWKS issuer fixture |
-| 4 | **P-03.1** | Freeze wire/error registry, golden vectors and fuzz/property harness (`TEST-001/006`) | Fuzz/property targets and M1 registry fixture PASS | none |
-| 5 | **M1 gate** | Q0 + SEC P0 + no-OOM + 10k smoke + Q0 E2E + TEST-014 | Full M1 exit fixture set | TLS/issuer fixture; 10k-capable host |
-| 6 | **P-01.2 / M6** | Admin HTTPS/OpenAPI, RBAC/dry-run/idempotency, audit, CLI, backup/restore, deployment assets | FR-API-001/002/005, SEC-006/009, TEST-010 | OIDC/test CA, disposable deploy host |
-| 7 | **P-03.2 / M2–M4** | Complete TEST-011/012/013/017, REL-01…07, C-06 full, C-07 fresh two-route, retention/ENOSPC/EIO | Oracles and fault journals at exact SHAs | Three physical hosts, power-cut/torn-write rig |
-| 8 | **P-02.2 / M5** | Scheduler isolation, multi-tenant quotas, QUIC decision, H1 50k/150k | PERF-D1…C1, TEST-014/016 | H1 rig, separate generators, 10GbE, NVMe, three hosts |
-| 9 | **P-03.3 / M5** | VAL-01 preregistered equivalent-semantics comparison | VAL-01 gate plus semantic-delta report | NATS/MQTT/RabbitMQ baselines, five repetitions |
-| 10 | **P-01.3 / P-03.4 / M6** | 72 h soak, security tests, SBOM/dependency audit, dashboards/runbooks | TEST-008/009, §10.4 items 7–8 | Long-lived soak/security environment |
-| 11 | **P-03.5 / M7** | Cross-version, raw-artifact audit, repeat fault matrix, independent review | Traceability PASS with fixture/command/evidence and sign-off | Independent reviewer/host |
+The [task ledger](tasks.json) and [work packages](work-packages.md) now expand the audited P-01, P-02 and P-03 scopes. They supersede the original coarse ordering. M0.1 starts with M0.1a predictions and ends with measured validation. TLS/mTLS and application authentication have separate proofs. Implementation work may progress independently of hardware-specific evidence. Formal gates remain ordered.
 
 ### 7.1 Mandatory gates
 
@@ -257,7 +237,7 @@ These are the normative §8.1 H1 numbers, not invented constraints:
   multi-host network impairment, 72 h soak host.
 - Independent acceptance: separate reviewer/host with raw-artifact access.
 
-### 7.3 Exact first development task
+### 7.3 M0 closure across M0.1a–M0.1f
 
 **M0.1 — publish the capacity model and freeze M0 decisions.** Add the versioned capacity
 model required by `NFR-RES-006` and record the ADR-001…005 methodology/decisions and the
@@ -335,5 +315,4 @@ Changed paths for review:
 - `scripts/preflight.sh`, `.github/workflows/fast.yml` — run the matrix check with the
   existing fast documentation check.
 
-No roadmap task is started. The next unblocked development item is M0.1 above, after
-review of this candidate.
+These observations describe the audited revision. Use the current ledger for readiness.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "AlexandrShapkin/rovqet",
-  "note": "TODO means no implementation or verified test evidence yet; D0 tasks must be audited before marking DONE",
+  "note": "TODO means the scoped proof is pending. Select TODO with all dependencies DONE. P-01, P-02 and P-03 retain their audit identities as completion gates. Requirements are work references, not acceptance results.",
   "tasks": [
     {
       "id": "D0-01",
@@ -1419,47 +1419,834 @@
       }
     },
     {
-      "id": "P-01",
-      "title": "Production security and operations",
-      "phase": "P",
-      "depends_on": [
-        "D-03"
-      ],
-      "status": "TODO",
-      "architecture": "12",
-      "proof": "SEC TEST-009 and operational gates with TLS/JWT/ACL",
-      "paths": [
-        "crates/",
-        "deploy/"
-      ],
-      "evidence": null
-    },
-    {
-      "id": "P-02",
-      "title": "Scale and full PERF qualification",
+      "id": "M0.1a",
+      "title": "Capacity predictions and experiment design",
       "phase": "P",
       "depends_on": [
         "D-03"
       ],
       "status": "TODO",
       "architecture": "10",
-      "proof": "H1 PERF-* and VAL-01 measured under valid methodology",
+      "requirements": [
+        "NFR-RES-006",
+        "VAL-01"
+      ],
+      "proof": "Use existing A-07 and D-series inputs to publish a runnable resource model and a worked forecast. Cover CPU, process/socket RAM, NIC, IOPS/fsync, fan-out, backlog, queues, reserves and admission thresholds. Test units, monotonicity and over-budget rejection. Mark unmeasured coefficients. Freeze held-out points, ADR-001…005 selection rules, SDK choice, NATS/MQTT matching rubric and primary effect before new evaluation.",
+      "paths": [
+        "benchmarks/",
+        "docs/architecture/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "M0.1b",
+      "title": "Calibrate the common workload and external oracle",
+      "phase": "P",
+      "depends_on": [
+        "M0.1a"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "TEST-007",
+        "TEST-016"
+      ],
+      "proof": "Reuse the Rust harness and independent benchmark traces. Reconcile scheduled, sent, admitted, committed and received IDs, clock error, HDR quantiles and generator headroom. Demonstrate rejection of corrupted, duplicate and missing receipts and mismatched timing boundaries on a control receiver.",
+      "paths": [
+        "benchmarks/",
+        "crates/testkit/",
+        "scripts/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "M0.1c",
+      "title": "Matched NATS and MQTT pilots",
+      "phase": "P",
+      "depends_on": [
+        "M0.1b"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "TEST-016",
+        "VAL-01"
+      ],
+      "proof": "Run pinned NATS Core and one MQTT baseline plus Rovqet on a measured lab host. Archive traces, actual sessions, payloads, fan-out, ACK differences, resource slopes, failed attempts and per-run distributions. Keep historical srv0 numbers separate.",
       "paths": [
         "benchmarks/"
       ],
       "evidence": null
     },
     {
-      "id": "P-03",
-      "title": "Independent product acceptance",
+      "id": "M0.1d",
+      "title": "M0-A transport decision",
       "phase": "P",
       "depends_on": [
-        "P-01",
-        "P-02"
+        "M0.1b"
+      ],
+      "status": "TODO",
+      "architecture": "04",
+      "requirements": [
+        "FR-CON-007"
+      ],
+      "proof": "Compare bounded TCP/TLS and QUIC spikes on the frozen transport profiles, including loss and reconnect. Record ADR-001 with resource and tail-latency trade-offs. Keep spikes isolated from production listeners.",
+      "paths": [
+        "benchmarks/",
+        "crates/testkit/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "M0.1e",
+      "title": "M0-B storage and dedup decision",
+      "phase": "P",
+      "depends_on": [
+        "M0.1b"
+      ],
+      "status": "TODO",
+      "architecture": "06",
+      "requirements": [
+        "FR-QOS-004",
+        "FR-STO-005"
+      ],
+      "proof": "Compare WAL-derived state and candidate KV options under cardinality, compaction, crash and flush workloads. Record recovery, write amplification, fsync and memory evidence for ADR-002.",
+      "paths": [
+        "benchmarks/",
+        "crates/testkit/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "M0.1f",
+      "title": "M0-C placement, grouping and scheduler trials",
+      "phase": "P",
+      "depends_on": [
+        "M0.1b"
+      ],
+      "status": "TODO",
+      "architecture": "09",
+      "requirements": [
+        "FR-CLU-004",
+        "FR-CLU-007",
+        "FR-PRI-002"
+      ],
+      "proof": "Measure uniform and hot partitions, metadata churn, Q1 local vs Q2 group costs and catch-up. Compare scheduler candidates on the same mixed trace. Record ADR-003…005 with explicit limits and M5 recheck criteria.",
+      "paths": [
+        "benchmarks/",
+        "crates/testkit/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "M0.1",
+      "title": "M0 capacity model and decision gate",
+      "phase": "P",
+      "depends_on": [
+        "M0.1c",
+        "M0.1d",
+        "M0.1e",
+        "M0.1f"
+      ],
+      "status": "TODO",
+      "architecture": "10",
+      "requirements": [
+        "NFR-RES-006",
+        "VAL-01"
+      ],
+      "proof": "Compare the frozen forecast against held-out load points, explain saturation and errors, derive safe quotas and reserves. Publish ADR-001…005 decisions, raw references and §12 M0 evidence. Recalibration requires fresh validation points.",
+      "paths": [
+        "benchmarks/",
+        "docs/architecture/",
+        "docs/roadmap/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-01.1",
+      "title": "Secure client and cluster transports",
+      "phase": "P",
+      "depends_on": [
+        "M0.1"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "SEC-001",
+        "SEC-007",
+        "FR-CON-001",
+        "FR-CON-003"
+      ],
+      "proof": "Establish TLS 1.3 and inter-node mTLS with validated configuration, separate listeners, bounded handshake budgets and test CA. Reject invalid peer identities and plaintext outside the explicit isolated profile.",
+      "paths": [
+        "crates/server/",
+        "crates/control/",
+        "crates/sdk/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-01.1b",
+      "title": "Authentication and tenant authorization",
+      "phase": "P",
+      "depends_on": [
+        "P-01.1"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "SEC-002",
+        "SEC-003",
+        "SEC-004",
+        "FR-PRI-001",
+        "INV-05"
+      ],
+      "proof": "Test JWT/JWKS refresh, expiry, ACL enforcement for data and replay, tenant and priority isolation. Fail closed on invalid authority. Exercise authentication independently of TLS.",
+      "paths": [
+        "crates/",
+        "scripts/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.1",
+      "title": "Wire compatibility and parser verification",
+      "phase": "P",
+      "depends_on": [
+        "M0.1"
+      ],
+      "status": "TODO",
+      "architecture": "04",
+      "requirements": [
+        "FR-API-006",
+        "FR-CON-002",
+        "SEC-005",
+        "TEST-001",
+        "TEST-002",
+        "TEST-006"
+      ],
+      "proof": "Publish protocol and error registry, golden vectors, version negotiation, property and concurrency checks and reproducible fuzz targets with negative fixtures. Keep existing clients interoperable.",
+      "paths": [
+        "crates/",
+        "docs/architecture/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-02.1",
+      "title": "Complete single-node Q0 and SDK behavior",
+      "phase": "P",
+      "depends_on": [
+        "P-03.1",
+        "P-01.1b"
+      ],
+      "status": "TODO",
+      "architecture": "05",
+      "requirements": [
+        "FR-API-003",
+        "FR-CON-004",
+        "FR-CON-005",
+        "FR-GRP-001",
+        "FR-TOP-001",
+        "FR-TOP-002",
+        "FR-TOP-003",
+        "FR-TOP-004",
+        "FR-TOP-007",
+        "FR-TIM-001",
+        "FR-TIM-002",
+        "FR-TIM-003",
+        "FR-TIM-004",
+        "FR-TIM-005",
+        "FR-STO-001",
+        "FR-QOS-001",
+        "FR-QOS-003",
+        "FR-QOS-005"
+      ],
+      "proof": "Close remaining SDK, topic, pattern, TTL, heartbeat and reconnect gaps. Demonstrate secure live fan-out and bounded wildcard/coalescing behavior with a slow consumer and disconnected subscriber.",
+      "paths": [
+        "crates/",
+        "scripts/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-02.1b",
+      "title": "Resource enforcement and priority isolation",
+      "phase": "P",
+      "depends_on": [
+        "P-02.1"
+      ],
+      "status": "TODO",
+      "architecture": "10",
+      "requirements": [
+        "FR-PRI-002",
+        "FR-PRI-003",
+        "FR-PRI-004",
+        "FR-PRI-005",
+        "FR-PRI-006",
+        "FR-TOP-008",
+        "NFR-RES-001",
+        "NFR-RES-002",
+        "NFR-RES-004",
+        "NFR-RES-005",
+        "INV-04",
+        "INV-06",
+        "INV-10",
+        "TEST-014"
+      ],
+      "proof": "Apply model-derived bounds, tenant isolation and hysteresis. Verify no starvation, no OOM, bounded queues and explicit rejection/egress accounting under burst, fan-out and slow clients.",
+      "paths": [
+        "crates/",
+        "benchmarks/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.1c",
+      "title": "Second SDK and interoperability",
+      "phase": "P",
+      "depends_on": [
+        "P-03.1",
+        "P-02.1"
+      ],
+      "status": "TODO",
+      "architecture": "04",
+      "requirements": [
+        "FR-API-004",
+        "FR-API-006",
+        "TEST-003"
+      ],
+      "proof": "Implement the M0-selected second SDK and verify golden vectors and cross-version publish, subscribe, retry and compatibility failures against the Rust reference.",
+      "paths": [
+        "crates/",
+        "scripts/",
+        "docs/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-01.2a",
+      "title": "Secured headless management endpoint",
+      "phase": "P",
+      "depends_on": [
+        "P-01.1b",
+        "P-03.1"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "FR-API-001",
+        "FR-API-002",
+        "SEC-006",
+        "SEC-009",
+        "INV-15"
+      ],
+      "proof": "Serve separate opt-in HTTPS/OpenAPI, readiness, inspection and audited idempotent mutations with RBAC and dry-run. Deny stale authority. Verify the server starts without UI or collector.",
+      "paths": [
+        "crates/",
+        "docs/architecture/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-02.1c",
+      "title": "Bounded observability",
+      "phase": "P",
+      "depends_on": [
+        "P-01.1b"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "OBS-001",
+        "OBS-002",
+        "OBS-003",
+        "OBS-005",
+        "INV-12"
+      ],
+      "proof": "Export bounded metrics and structured logs. Check cardinality, collector outage, sampling overhead and per-class accounting against external counts.",
+      "paths": [
+        "crates/",
+        "benchmarks/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.1b",
+      "title": "M1 secure Q0 gate",
+      "phase": "P",
+      "depends_on": [
+        "P-02.1b",
+        "P-01.2a",
+        "P-02.1c"
       ],
       "status": "TODO",
       "architecture": "14",
-      "proof": "Normative M7 evidence, REL/TEST/DoD package",
+      "requirements": [
+        "TEST-003",
+        "TEST-014",
+        "SEC-001"
+      ],
+      "proof": "On a 10k-capable host run secure Q0 E2E, smoke, parser, authorization and overload fixtures. Verify all M1 P0 including security, calibrated limits and actual subscriptions. Attach matrix evidence.",
+      "paths": [
+        "benchmarks/",
+        "scripts/",
+        "docs/roadmap/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.2a",
+      "title": "Close Q1 storage and consumer gaps",
+      "phase": "P",
+      "depends_on": [
+        "P-02.1"
+      ],
+      "status": "TODO",
+      "architecture": "06",
+      "requirements": [
+        "FR-STO-002",
+        "FR-STO-003",
+        "FR-STO-004",
+        "FR-STO-005",
+        "FR-STO-006",
+        "FR-STO-007",
+        "FR-STO-008",
+        "FR-STO-010",
+        "FR-GRP-002",
+        "FR-GRP-003",
+        "FR-GRP-004",
+        "FR-GRP-005",
+        "FR-GRP-006",
+        "FR-QOS-002",
+        "FR-QOS-004",
+        "FR-QOS-006",
+        "FR-QOS-007",
+        "FR-QOS-008",
+        "INV-03",
+        "INV-07",
+        "INV-08",
+        "INV-09",
+        "INV-13",
+        "INV-16"
+      ],
+      "proof": "Complete retention, replay, dedup and group rebalance gaps on existing Q1. Verify recovery with intact disk, stale ACK, DLQ, contiguous terminal cursor and mixed-class rejection without requiring Raft.",
+      "paths": [
+        "crates/",
+        "scripts/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-01.2b",
+      "title": "CLI and end-to-end product demonstration",
+      "phase": "P",
+      "depends_on": [
+        "P-01.2a",
+        "P-03.2a"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "FR-API-005",
+        "TEST-003"
+      ],
+      "proof": "Ship read-only and operator workflows for available APIs. Demonstrate Q0 telemetry and Q1 replay after restart before retry, then verify one durable record. Document clean-start commands and example SDK client without a dashboard.",
+      "paths": [
+        "crates/",
+        "scripts/",
+        "docs/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.2b",
+      "title": "Cluster lifecycle and management routing",
+      "phase": "P",
+      "depends_on": [
+        "P-01.2a",
+        "P-03.2a"
+      ],
+      "status": "TODO",
+      "architecture": "09",
+      "requirements": [
+        "FR-CLU-001",
+        "FR-CLU-002",
+        "FR-CLU-006",
+        "FR-CLU-007",
+        "FR-CLU-008",
+        "FR-CLU-009",
+        "FR-CLU-010",
+        "FR-CLU-011",
+        "FR-TOP-005",
+        "FR-TOP-006",
+        "FR-CON-006",
+        "INV-02",
+        "INV-11",
+        "INV-15",
+        "TEST-013"
+      ],
+      "proof": "Complete join, drain, replace, topic policy, placement and bounded migration. Verify one and two management endpoints on four data nodes with three metadata voters. Separate listener loss, host loss and quorum loss. Check fencing, actor identity and retry idempotency.",
+      "paths": [
+        "crates/",
+        "scripts/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.2c",
+      "title": "Q2 isolation and recovery hardening",
+      "phase": "P",
+      "depends_on": [
+        "P-03.2b"
+      ],
+      "status": "TODO",
+      "architecture": "07",
+      "requirements": [
+        "FR-CLU-003",
+        "FR-CLU-004",
+        "FR-CLU-005",
+        "INV-01",
+        "INV-14",
+        "TEST-012",
+        "TEST-017"
+      ],
+      "proof": "Close shared-shard, snapshot, compaction and recovery gaps. Reconcile committed prefixes, no-quorum behavior, follower catch-up and tenant isolation with the external oracle. Preserve LOCAL versus QUORUM boundaries.",
+      "paths": [
+        "crates/",
+        "scripts/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-01.2",
+      "title": "Complete administration and operational recovery",
+      "phase": "P",
+      "depends_on": [
+        "P-01.2b",
+        "P-03.2c"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "FR-API-002",
+        "FR-API-005",
+        "FR-STO-009",
+        "TEST-010"
+      ],
+      "proof": "Cover remaining admin/CLI operations including cluster diagnostics. Ship secure single and three-node configs, service/container probes, backup and restore, rolling upgrade and rollback. Verify restored metadata, payloads and cursors on a disposable deployment.",
+      "paths": [
+        "crates/",
+        "deploy/",
+        "scripts/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.2d",
+      "title": "M2 local durability gate",
+      "phase": "P",
+      "depends_on": [
+        "P-03.1b",
+        "P-03.2a"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "TEST-004",
+        "TEST-011",
+        "TEST-015",
+        "TEST-017",
+        "REL-04",
+        "REL-07"
+      ],
+      "proof": "On dedicated fault storage verify Q1 crash, power loss, torn writes, EIO, ENOSPC, durable ACK, dedup and terminal prefix. Preserve fault boundaries and oracle journals. Process kill alone is insufficient.",
+      "paths": [
+        "scripts/",
+        "benchmarks/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.2e",
+      "title": "M3 ownership and routing gate",
+      "phase": "P",
+      "depends_on": [
+        "P-03.2d",
+        "P-03.2b"
+      ],
+      "status": "TODO",
+      "architecture": "09",
+      "requirements": [
+        "TEST-005",
+        "TEST-013",
+        "TEST-017",
+        "REL-06"
+      ],
+      "proof": "Verify fresh three-node migration, owner loss, old epochs, stale routes, rebalance and every FR-CLU-011 cell including denied mutations. Record evidence on independent hosts.",
+      "paths": [
+        "scripts/",
+        "benchmarks/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.2",
+      "title": "M4 full durability gate",
+      "phase": "P",
+      "depends_on": [
+        "P-03.2e",
+        "P-03.2c"
+      ],
+      "status": "TODO",
+      "architecture": "07",
+      "requirements": [
+        "TEST-011",
+        "TEST-012",
+        "TEST-017",
+        "REL-01",
+        "REL-02",
+        "REL-03",
+        "REL-04",
+        "REL-05",
+        "REL-06",
+        "REL-07"
+      ],
+      "proof": "Reconcile full C-06 and fresh C-07 dual-route scenarios, all REL cases including 30 failovers and million-message retries, independent power failures and quorum loss. No false ACK. Link M2–M4 evidence.",
+      "paths": [
+        "scripts/",
+        "benchmarks/",
+        "docs/roadmap/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-02.2a",
+      "title": "Tune mixed traffic and transport",
+      "phase": "P",
+      "depends_on": [
+        "P-03.2c",
+        "P-02.1b",
+        "P-02.1c"
+      ],
+      "status": "TODO",
+      "architecture": "10",
+      "requirements": [
+        "FR-CON-007",
+        "NFR-RES-003",
+        "NFR-RES-005",
+        "FR-PRI-002",
+        "TEST-014"
+      ],
+      "proof": "Profile receipt latency and Q2 history growth before changes. Validate ADR choices, bounded QUIC adapter, dynamic grouping, batching and isolation under mixed traffic and background maintenance. Preserve negative results and correctness checks.",
+      "paths": [
+        "crates/",
+        "benchmarks/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-01.3",
+      "title": "Release packaging and external dashboards",
+      "phase": "P",
+      "depends_on": [
+        "P-01.2",
+        "P-02.1c"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "SEC-008",
+        "OBS-004",
+        "TEST-009",
+        "TEST-010"
+      ],
+      "proof": "Produce reproducible builds, SBOM, audit and update policy, optional dashboard definitions, alerts and runbooks. Test headless installation and dashboard removal without data interruption.",
+      "paths": [
+        "deploy/",
+        "docs/",
+        "scripts/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-02.2b",
+      "title": "Freeze and audit the comparison",
+      "phase": "P",
+      "depends_on": [
+        "P-02.2a",
+        "P-01.3",
+        "P-03.1c"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "TEST-016",
+        "VAL-01"
+      ],
+      "proof": "Run automated bilateral parity checks on actual driver manifests and journals. Reject unequal ACK, RF, TLS, load, drops or recipients. Pin eligible pairs, candidate, primary endpoint, sample size, seeds and analysis before finals. Keep Kafka throughput/replay separate.",
+      "paths": [
+        "benchmarks/",
+        "scripts/",
+        "docs/testing/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-02.2",
+      "title": "H1 full performance qualification",
+      "phase": "P",
+      "depends_on": [
+        "P-03.2",
+        "P-02.2b"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "TEST-007",
+        "TEST-014",
+        "TEST-016",
+        "PERF-D1",
+        "PERF-D2",
+        "PERF-D3",
+        "PERF-R1",
+        "PERF-P1",
+        "PERF-M1",
+        "PERF-C1"
+      ],
+      "proof": "Use H1, separate generators and three physical hosts. Execute all seven profiles, five independent repetitions minimum, saturation sweep and frozen paired baselines. Archive all attempts, raw timings, counts, dashboard exports and resource data.",
+      "paths": [
+        "benchmarks/",
+        "docs/roadmap/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.3",
+      "title": "Evaluate comparative evidence",
+      "phase": "P",
+      "depends_on": [
+        "P-02.2"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "VAL-01",
+        "TEST-016"
+      ],
+      "proof": "Independently recompute the primary contrast, semantic delta and regressions. Publish PASS, FAIL or INCONCLUSIVE. A completed analysis cannot pass M5 without demonstrated VAL-01.",
+      "paths": [
+        "benchmarks/",
+        "docs/roadmap/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-02",
+      "title": "M5 scale and comparative gate",
+      "phase": "P",
+      "depends_on": [
+        "P-03.3"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "VAL-01",
+        "TEST-007",
+        "TEST-014",
+        "TEST-016"
+      ],
+      "proof": "Verify §12 M5, H1 PERF and equivalent VAL-01 PASS. On failure retain evidence and revisit specialization or implementation before a new frozen campaign.",
+      "paths": [
+        "benchmarks/",
+        "docs/roadmap/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.4",
+      "title": "Production candidate verification",
+      "phase": "P",
+      "depends_on": [
+        "P-01.3",
+        "P-02"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "TEST-008",
+        "TEST-009",
+        "TEST-010"
+      ],
+      "proof": "Run security, deployment, restoration and upgrade checks and at least 72 h mixed soak with rotation and restarts. Record incidents, tail behavior and leak analysis on the candidate.",
+      "paths": [
+        "deploy/",
+        "scripts/",
+        "benchmarks/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-01",
+      "title": "M6 security and operations gate",
+      "phase": "P",
+      "depends_on": [
+        "P-03.4"
+      ],
+      "status": "TODO",
+      "architecture": "12",
+      "requirements": [
+        "TEST-008",
+        "TEST-009",
+        "TEST-010"
+      ],
+      "proof": "Confirm §12 M6, no unresolved critical security or correctness findings, secure configuration, headless operations, diagnostics and recovery evidence.",
+      "paths": [
+        "deploy/",
+        "docs/roadmap/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03.5",
+      "title": "Independent release reproduction",
+      "phase": "P",
+      "depends_on": [
+        "P-01",
+        "P-02",
+        "P-03.1c"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "TEST-003",
+        "TEST-004",
+        "TEST-005"
+      ],
+      "proof": "Independent operator repeats fault matrix and cross-version checks, rebuilds tables from raw data and verifies all §10.4 deliverables on the release revision. Record differences and limitations.",
+      "paths": [
+        "benchmarks/",
+        "docs/",
+        "deploy/"
+      ],
+      "evidence": null
+    },
+    {
+      "id": "P-03",
+      "title": "M7 independent product acceptance",
+      "phase": "P",
+      "depends_on": [
+        "P-01",
+        "P-02",
+        "P-03.5"
+      ],
+      "status": "TODO",
+      "architecture": "14",
+      "requirements": [
+        "VAL-01",
+        "TEST-003"
+      ],
+      "proof": "Require M0–M6 evidence, full §10 traceability and deliverables, independent sign-off and documented limitations. No P0 waivers. Publish the release verdict only after all §12 M7 criteria hold.",
       "paths": [
         "docs/",
         "deploy/"
