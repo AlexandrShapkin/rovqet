@@ -77,6 +77,20 @@ In the production profile, operators can perform all supported administrative ac
 
 For TEST-010, install the server alone on a clean host, verify readiness, client delivery and CLI/API operations, then restart and verify recovery. Attach and stop the optional dashboard during traffic without restarting the broker. Check session continuity, delivery and continued administrative access. Record dashboard state and monitoring overhead in comparisons. Retain TEST-007 dashboard exports from collected measurements even when rendering offline.
 
+## Cluster administration entry points (production design)
+
+Enable the operator-facing HTTPS listener on selected broker nodes independently of data service, metadata voting and Q2 shard placement. A single endpoint provides cluster-wide administration. Nodes without that listener still expose their authorized internal operations over authenticated inter-node channels. Client messages never traverse the administrative endpoint. The [metadata group](09-cluster-control.md) remains authoritative for coordinated changes.
+
+For example, A, B, C and D all serve clients. Only A exposes the admin API. B, C and D vote on metadata. A can accept an operator request without holding a leadership role. Route coordinated changes to the current metadata leader for consensus and node-specific actions to their target under the committed policy. Preserve the authenticated actor, request ID and idempotency key across forwarding and retries. Enforce fresh authorization, RBAC, dry-run and audit (FR-API-002, SEC-006/009). Report missing nodes and stale observations explicitly. An unreachable target cannot count as success.
+
+With a single endpoint, losing its listener cuts off remote administration. For management availability enable a second endpoint, for example on B, and configure the CLI or external UI with both addresses. Both use the same authority and operation history. No separate management election is needed.
+
+Verify these failures independently under TEST-010/013:
+
+- Stop only A's admin listener. Existing data sessions continue. If B also exposes the API, retry an interrupted mutation there with the same key and verify a single effect.
+- Stop A entirely. Verify B/C/D metadata availability and evaluate affected connections, Q1 local storage and Q2 shard quorums separately. A surviving endpoint cannot recover inaccessible Q1 data.
+- Keep A reachable but remove the metadata majority. Reject administrative mutations and apply FR-CLU-011 to data operations. Never promote the entry point to unilateral authority.
+
 ## Safety of test and fault tooling
 
 Chaos scripts operate only on paths under a disposable test root; no global \`rm -rf\` or network-wide iptables modifications. Test harness prints target processes/PIDs, retains oracle, and limits power-loss approximations. SIGKILL tests do **not** establish physical power-cut durability; record the limitation.
