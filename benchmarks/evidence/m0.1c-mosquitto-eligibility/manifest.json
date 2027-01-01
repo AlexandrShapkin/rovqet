@@ -1,0 +1,320 @@
+{
+  "build": [
+    {
+      "argv": [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "-p",
+        "rovqet-server",
+        "-p",
+        "rovqet-testkit"
+      ],
+      "returncode": 0,
+      "shell": "cargo build --release --locked -p rovqet-server -p rovqet-testkit",
+      "stderr_tail": "ver used\n   --> crates/server/src/q2.rs:212:12\n    |\n199 | impl Service {\n    | ------------ associated items in this implementation\n...\n212 |     pub fn from_route(route: Arc<Route>) -> Self {\n    |            ^^^^^^^^^^\n...\n241 |     pub fn incarnation(&self) -> u128 {\n    |            ^^^^^^^^^^^\n...\n245 |     pub fn is_available(&self) -> bool {\n    |            ^^^^^^^^^^^^\n...\n249 |     pub fn unavailable_reason(&self) -> Option<&str> {\n    |            ^^^^^^^^^^^^^^^^^^\n...\n262 |     pub fn applied_revision(&self) -> Option<u64> {\n    |            ^^^^^^^^^^^^^^^^\n\nwarning: variant `NotPrepared` is never constructed\n  --> crates/server/src/transfer.rs:27:5\n   |\n25 | pub enum TransferError {\n   |          ------------- variant in this enum\n26 |     /// The staging area does not exist for this migration.\n27 |     NotPrepared,\n   |     ^^^^^^^^^^^\n   |\n   = note: `TransferError` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis\n\nwarning: methods `migration_id`, `member`, `directory`, and `publish` are never used\n   --> crates/server/src/transfer.rs:243:12\n    |\n 94 | impl TransferStaging {\n    | -------------------- methods in this implementation\n...\n243 |     pub fn migration_id(&self) -> u128 {\n    |            ^^^^^^^^^^^^\n...\n248 |     pub fn member(&self) -> u8 {\n    |            ^^^^^^\n...\n253 |     pub fn directory(&self) -> &Path {\n    |            ^^^^^^^^^\n...\n420 |     pub fn publish(&self) -> Result<Vec<PathBuf>, TransferError> {\n    |            ^^^^^^^\n\nwarning: method `root` is never used\n   --> crates/server/src/transfer.rs:454:12\n    |\n442 | impl TransferManager {\n    | -------------------- method in this implementation\n...\n454 |     pub fn root(&self) -> &Path {\n    |            ^^^^\n\nwarning: `rovqet-server` (bin \"rovqet\") generated 24 warnings (run `cargo fix --bin \"rovqet\" -p rovqet-server` to apply 4 suggestions)\n    Finished `release` profile [optimized] target(s) in 0.15s\n",
+      "stdout_tail": ""
+    },
+    {
+      "argv": [
+        "go",
+        "build",
+        "-C",
+        "benchmarks/m0c/mqtt",
+        "-mod=readonly",
+        "-o",
+        "../../../target/m0c-mqtt-client",
+        "."
+      ],
+      "returncode": 0,
+      "shell": "go build -C benchmarks/m0c/mqtt -mod=readonly -o ../../../target/m0c-mqtt-client .",
+      "stderr_tail": "",
+      "stdout_tail": ""
+    }
+  ],
+  "environment": {
+    "boot_id": "0d4847b5-509f-4a18-9f89-93cdee06f348",
+    "cgroup_cpu_max": "UNAVAILABLE",
+    "cgroup_cpuset_effective": "0-7",
+    "clock_resolution": "tsc hpet acpi_pm",
+    "clock_ticks_per_sec": 100,
+    "clocksource": "tsc",
+    "cpu_affinity_allowed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cpu_governor_cpu0": "schedutil",
+    "cpu_model": "AMD Ryzen 5 PRO 2500U w/ Radeon Vega Mobile Gfx",
+    "filesystem_root": {
+      "fstype": "ext4",
+      "path": "/home/user/Projects/rovqet",
+      "persistent_disk_claim": "YES",
+      "statvfs": {
+        "block_size": 4096,
+        "blocks_available": 5513690,
+        "blocks_free": 6140306,
+        "blocks_total": 60997463
+      }
+    },
+    "hostname": "ThinkPadA285",
+    "kernel": "7.3.11-zen1-2-zen",
+    "latency_clock": "all generator send/ACK/delivery timestamps share one process monotonic origin; broker clock not subtracted",
+    "linux": {
+      "cpu_quota": "UNAVAILABLE",
+      "file_max": "9223372036854775807",
+      "memory": "MemTotal:       15204452 kB\nMemFree:         1471256 kB\nMemAvailable:   10664292 kB\nBuffers:          373300 kB\nCached:          8556932 kB\nSwapCached:            0 kB\nActive:          2674816 kB\nInactive:        9676056 kB\nActive(anon):      40728 kB\nInactive(anon):  3183672 kB\nActive(file):    2634088 kB\nInactive(file):  6492384 kB\nUnevictable:       14308 kB\nMlocked:           14308 kB\nSwapTotal:      12582904 kB\nSwapFree:       12582904 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:             17212 kB\nWriteback:             0 kB\nAnonPages:       3385160 kB\nMapped:          1371848 kB\nShmem:            145080 kB\nKReclaimable:     405180 kB\nSlab:             590260 kB\nSReclaimable:     405180 kB\nSUnreclaim:       185080 kB\nKernelStack:       21408 kB\nPageTables:        43696 kB\nSecPageTables:      2796 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    20185128 kB\nCommitted_AS:   11174744 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       93536 kB\nVmallocChunk:          0 kB\nPercpu:             7360 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:    851968 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    485376 kB\nFilePmdMapped:    333824 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nGPUActive:        460460 kB\nGPUReclaim:        69220 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:     1220680 kB\nDirectMap2M:    14381056 kB\nDirectMap1G:     1048576 kB",
+      "memory_current": "UNAVAILABLE",
+      "memory_limit": "UNAVAILABLE",
+      "port_range": "32768\t60999",
+      "sockets": "sockets: used 1017\nTCP: inuse 34 orphan 0 tw 13 alloc 36 mem 723\nUDP: inuse 24 mem 0\nRAW: inuse 0\nFRAG: inuse 0 memory 0",
+      "somaxconn": "4096",
+      "tcp_rmem": "4096\t131072\t33554432",
+      "tcp_wmem": "4096\t16384\t4194304"
+    },
+    "loadavg": "1.19 2.32 2.88 1/1324 78974",
+    "logical_cpus": 8,
+    "machine": "x86_64",
+    "nics": {
+      "docker0": {
+        "address": "5e:b0:9a:bc:a0:5c",
+        "duplex": "unknown",
+        "mtu": "1500",
+        "operstate": "down",
+        "speed": "-1"
+      },
+      "enp4s0f0": {
+        "address": "98:fa:9b:9c:07:b1",
+        "duplex": "unknown",
+        "mtu": "1500",
+        "operstate": "down",
+        "speed": "-1"
+      },
+      "enp5s0f3u1u2c2": {
+        "address": "6c:1f:f7:d3:2e:78",
+        "duplex": "unknown",
+        "mtu": "1500",
+        "operstate": "up",
+        "speed": "1000"
+      },
+      "happ-xray": {
+        "address": "",
+        "duplex": "full",
+        "mtu": "1500",
+        "operstate": "unknown",
+        "speed": "10000"
+      },
+      "lo": {
+        "address": "00:00:00:00:00:00",
+        "duplex": "UNAVAILABLE",
+        "mtu": "65536",
+        "operstate": "unknown",
+        "speed": "UNAVAILABLE"
+      },
+      "tun0": {
+        "address": "",
+        "duplex": "UNAVAILABLE",
+        "mtu": "1500",
+        "operstate": "up",
+        "speed": "UNAVAILABLE"
+      },
+      "virbr-workvpn": {
+        "address": "52:54:00:85:62:2b",
+        "duplex": "unknown",
+        "mtu": "1500",
+        "operstate": "down",
+        "speed": "-1"
+      },
+      "virbr0": {
+        "address": "52:54:00:b6:57:15",
+        "duplex": "unknown",
+        "mtu": "1500",
+        "operstate": "down",
+        "speed": "-1"
+      },
+      "wlp2s0": {
+        "address": "ac:d5:64:24:e2:3d",
+        "duplex": "UNAVAILABLE",
+        "mtu": "1500",
+        "operstate": "up",
+        "speed": "UNAVAILABLE"
+      }
+    },
+    "numa_online": "0",
+    "page_bytes": 4096,
+    "platform": "Linux-7.3.11-zen1-2-zen-x86_64-with-glibc2.44",
+    "resource_notes": "CPU one core=100%; /proc/net counters share network namespace and may contain unrelated traffic",
+    "rlimit_nofile": [
+      524288,
+      524288
+    ],
+    "telemetry_scope": "single-host loopback accessible rig; shared host namespaces and Docker host networking; not a separate-generator H1 lab and not production",
+    "uptime_seconds": "7921.83",
+    "utc": "2027-01-01T15:44:52.787321+00:00"
+  },
+  "generated_utc": "2027-01-01T15:44:59.275640+00:00",
+  "git": {
+    "head": "fa22365ae897c5291f4e87bfa82d2ef925c59ae7",
+    "status_tracked": "",
+    "tracked_working_tree_clean": true
+  },
+  "pins": {
+    "mosquitto": {
+      "binary_sha256": "931407f3e2a6d23eb82569a80a17ff9e0a58758b77cd00ec02a44c45e407e5d5",
+      "image": "eclipse-mosquitto:2.0.22",
+      "repo_digests": [
+        "eclipse-mosquitto@sha256:212f89e1eaeb2c322d6441b64396e3346026674db8fa9c27beac293405c32b3c"
+      ],
+      "version": "mosquitto version 2.0.22"
+    },
+    "mqtt_client": {
+      "go_mod_sha256": "f25d5e6f4f4e0bccee4c323702ebbb2aa20a70199d7b3a8c846e9e86c5a25ea5",
+      "go_sum_sha256": "d8149669f2d2283166dda962a0379d0625d495ea7a8470144b4bbef4aa884900",
+      "main_go_sha256": "8ff92e7bc32cbeff4844efa8b703e0716a5c0d640ce04ce324b4f8dad8313d03",
+      "module": "github.com/eclipse/paho.mqtt.golang v1.5.1"
+    },
+    "nats": {
+      "binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "path": "/tmp/rovqet-nats-server-2.11.10",
+      "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "release_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+      "source_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "version": "nats-server: v2.11.10"
+    }
+  },
+  "probe": {
+    "commands": {
+      "broker": [
+        [
+          "docker",
+          "run",
+          "--rm",
+          "--name",
+          "m0c-mosquitto-10000-eligibility",
+          "--network",
+          "host",
+          "--user",
+          "1000:1000",
+          "--ulimit",
+          "nofile=65536:65536",
+          "--entrypoint",
+          "/usr/sbin/mosquitto",
+          "-v",
+          "/tmp/opencode/m0c-eligibility-78782/mosquitto-10000-eligibility-mount:/mosquitto/config:ro",
+          "eclipse-mosquitto:2.0.22",
+          "-c",
+          "/mosquitto/config/mosquitto.conf"
+        ]
+      ],
+      "generator": [
+        "/home/user/Projects/rovqet/target/m0c-mqtt-client",
+        "generator",
+        "--backend",
+        "mqtt",
+        "--endpoint",
+        "127.0.0.1:45323",
+        "--topic",
+        "demo",
+        "--seed",
+        "42",
+        "--messages",
+        "1",
+        "--recipients",
+        "1",
+        "--payload-bytes",
+        "256",
+        "--rate",
+        "1",
+        "--first-t0-ns",
+        "50000000",
+        "--publishers",
+        "1",
+        "--max-generator-lateness-ns",
+        "5000000",
+        "--max-delivery-latency-ns",
+        "100000000",
+        "--journal",
+        "benchmarks/evidence/m0.1c-mosquitto-eligibility/runs/mosquitto-10000-eligibility/generator.jsonl",
+        "--sessions-journal",
+        "benchmarks/evidence/m0.1c-mosquitto-eligibility/runs/mosquitto-10000-eligibility/generator.sessions.jsonl",
+        "--control-port",
+        "39203",
+        "--drain-ms",
+        "1500"
+      ],
+      "receiver": [
+        "/home/user/Projects/rovqet/target/m0c-mqtt-client",
+        "receiver",
+        "--backend",
+        "mqtt",
+        "--endpoint",
+        "127.0.0.1:45323",
+        "--topic",
+        "demo",
+        "--seed",
+        "42",
+        "--messages",
+        "1",
+        "--recipients",
+        "1",
+        "--payload-bytes",
+        "256",
+        "--rate",
+        "1",
+        "--first-t0-ns",
+        "50000000",
+        "--publishers",
+        "1",
+        "--max-generator-lateness-ns",
+        "5000000",
+        "--max-delivery-latency-ns",
+        "100000000",
+        "--idle-connections",
+        "9998",
+        "--journal",
+        "benchmarks/evidence/m0.1c-mosquitto-eligibility/runs/mosquitto-10000-eligibility/receiver.jsonl",
+        "--sessions-journal",
+        "benchmarks/evidence/m0.1c-mosquitto-eligibility/runs/mosquitto-10000-eligibility/receiver.sessions.jsonl",
+        "--ready-file",
+        "benchmarks/evidence/m0.1c-mosquitto-eligibility/runs/mosquitto-10000-eligibility/ready.json"
+      ]
+    },
+    "fanout_recipients": 1,
+    "max_connections": 20000,
+    "planned_fanout_max_in_campaign": 100,
+    "profile": {
+      "drain_ms": 1500,
+      "family": "eligibility",
+      "idle_connections": 9998,
+      "messages": 1,
+      "payload_bytes": 256,
+      "publishers": 1,
+      "rate": 1,
+      "recipients": 1
+    },
+    "result_status": "COMPLETE",
+    "sessions": {
+      "generator": {
+        "connection_events": 1,
+        "publisher": 1
+      },
+      "receiver": {
+        "connection_events": 9999,
+        "idle": 9998,
+        "subscriber": 1
+      },
+      "total_sessions": 10000
+    },
+    "total_sessions": 10000,
+    "verdict": "PASS"
+  },
+  "schema": "m0c-mosquitto-eligibility-v1",
+  "scope": "Pinned Mosquitto eligibility probe (>=10,000 authenticated sessions + planned fan-out); not comparative evidence"
+}
