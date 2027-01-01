@@ -1458,7 +1458,7 @@
       "depends_on": [
         "M0.1a"
       ],
-      "status": "TODO",
+      "status": "DONE",
       "architecture": "14",
       "requirements": [
         "TEST-007",
@@ -1470,7 +1470,24 @@
         "crates/testkit/",
         "scripts/"
       ],
-      "evidence": null
+      "evidence": {
+        "commit": "86c35b86894d8dd75b47707921f45af8d0e08492",
+        "artifacts": [
+          "benchmarks/evidence/m0.1b-common-workload/REPORT.md",
+          "benchmarks/evidence/m0.1b-common-workload/verdicts.json",
+          "benchmarks/evidence/m0.1b-common-workload/manifest.json",
+          "benchmarks/evidence/m0.1b-common-workload/checksums.sha256",
+          "benchmarks/m0_common_workload.py",
+          "benchmarks/run_m0_common_workload.py",
+          "benchmarks/test_m0_common_workload.py",
+          "crates/testkit/src/m0b.rs",
+          "crates/testkit/src/bin/m0b-control.rs"
+        ],
+        "verification": "PASS: Rust testkit common-workload module and real separate-process loopback control receiver/generator reuse deterministic payload identity/digest, append-only journals and bounded replay; independent Python oracle recomputes plans, counts, timing metrics, nearest-rank quantiles, HDR bounds/overflow and verdicts from raw journals and matches the Rust verifier in all 6 real scenarios and 24 synthetic vectors. Real runs cover clean delivery, exact 1000 replacement, corrupted digest, foreign message ID, lost response UNKNOWN and late delivery; synthetic vectors also cover scheduled/attempted/sent/admitted/committed/delivered accounting, t0/t1/t2/ta/tr/tc independence, raw vs HDR precision/boundaries/overflow, 1..1000 us p99=990 us and +5ms=5990 us timing shifts, corrupted/duplicate/missing receipts, timing-boundary violations and malformed/truncated journals. No frozen capacity model, historical evidence or broker behavior changed.",
+        "test_command": "python3 scripts/check_docs.py; python3 scripts/check_requirements_matrix.py; cargo fmt --all -- --check; cargo check --workspace --locked; cargo test -p rovqet-testkit --lib --locked; python3 -m unittest benchmarks.test_m0_common_workload -v; python3 -m unittest discover -s benchmarks -p \"test_*.py\"; python3 benchmarks/m0_common_workload.py verify --evidence-dir benchmarks/evidence/m0.1b-common-workload; git diff --check",
+        "observed_result": "PASS: evidence archive 5.5 MiB, 121 files, checksums verified; Python and Rust raw recomputation matched for all 6 real and 24 synthetic cases. Real clean ran 100 publications x 10 recipients over loopback TCP as PASS with 1,000 unique deliveries (zero missing/duplicate/corrupt/unexpected) and clock error bound 31,829 ns; real replace_1000 produced exactly 1,000 delivery events with 999 unique, 1 duplicate and 1 missing (FAIL); corrupt/foreign/late_delivery rejected (FAIL); drop_response left 1 honest UNKNOWN outcome and INCONCLUSIVE. Synthetic vectors included exact 1000 replacement (999 unique, 1 duplicate, 1 missing), 1..1000 us raw p99 990,000 ns (HDR p99 989,951 ns in [989,696, 990,207] ns), +5 ms p99 5,990,000 ns, t0-shift/t2-delay independence, HDR overflow preserved with raw max 20,000,000,000 ns and overflow_count=1, and UNKNOWN/N/A never zeroed. Accessible single-host rig telemetry: 8 logical CPUs, schedutil governor, clean generator CPU mean 10.87% of one core (within 60% headroom), max generator lateness 246 ns, sampler valid; physical NIC headroom/attribution UNKNOWN (loopback has no link-speed denominator and namespace counters are not exclusive). Focused 18 Python M0.1b tests, 47 testkit library tests and 94 benchmark unittest discovery tests passed.",
+        "limitations": "Calibration ran on the accessible single-host loopback rig, not a separate-generator H1 lab; physical NIC utilization/attribution is UNKNOWN, /proc/net/dev and socket memory are namespace aggregates, CPU affinity/governor are recorded but not isolated, and no broker-level H1/PERF/VAL-01, ADR-001…005, M0.1c…f or held-out validation point was run. Real control-receiver scenarios exercise the measurement/oracle path, not broker throughput or production SLOs."
+      }
     },
     {
       "id": "M0.1c",

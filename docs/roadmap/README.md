@@ -4,7 +4,7 @@ This is the **execution plan** for autonomous coding agents. The [requirements](
 
 ## Active product plan
 
-The research MVP ends at [D-03](D03-VERDICT.md). Start the post-MVP graph with **M0.1a**, then select eligible tasks from the ledger. M0.1 closes the capacity and design decisions before product implementation. P-01.1 and P-03.1 open the secure transport and wire work. P-01.2b delivers the first repeatable headless product demo. Physical fault and H1 campaigns have separate prerequisites. P-02, P-01 and P-03 now close M5, M6 and M7 respectively. Their numbering identifies scope, not order.
+The research MVP ends at [D-03](D03-VERDICT.md). Start the post-MVP graph with **M0.1a** then **M0.1b** (both DONE), then select eligible tasks from the ledger. M0.1 closes the capacity and design decisions before product implementation. P-01.1 and P-03.1 open the secure transport and wire work. P-01.2b delivers the first repeatable headless product demo. Physical fault and H1 campaigns have separate prerequisites. P-02, P-01 and P-03 now close M5, M6 and M7 respectively. Their numbering identifies scope, not order.
 
 Run from the repository root to list runnable work. Check IN_PROGRESS and BLOCKED entries before selecting new work.
 
@@ -120,8 +120,22 @@ measured/assumed/unknown/predicted classes, monotonicity, and fail-closed
 missing-input behavior are tested. [Architecture 17](../architecture/17-m0-evaluation-methodology.md)
 freezes ADR-001…005 selection rules, the SDK/baseline rubric and held-out
 validation points before new evaluation. No new qualification experiment,
-H1 run, broker change or ADR winner is claimed; M0.1b is the next eligible
-step after its prerequisite review.
+H1 run, broker change or ADR winner is claimed.
+
+M0.1b is **DONE** as common-workload and external-oracle calibration. The Rust
+testkit common-workload module and separate-process loopback control
+receiver/generator plus independent Python oracle are documented in
+[architecture 14](../architecture/14-verification.md) and
+[`benchmarks/evidence/m0.1b-common-workload/REPORT.md`](../../benchmarks/evidence/m0.1b-common-workload/REPORT.md).
+It demonstrates deterministic IDs/recipients/digests, t0/t1/t2/ta/tr/tc stage
+metrics, honest UNKNOWN outcomes, raw nearest-rank vs HDR bounds/overflow,
+corrupted/duplicate/missing receipt and timing-boundary rejection, exact
+1,000-event replacement accounting, accessible single-host CPU/scheduling
+telemetry with explicit NIC-attribution limitations, and matching Rust/Python
+raw recomputation. Real and synthetic inputs are kept separate. No H1,
+PERF/VAL-01, broker behavior change or ADR winner is claimed; **M0.1c, M0.1d,
+M0.1e and M0.1f are the newly eligible IDs** (M0.1 remains blocked until they
+finish).
 
 ## Work package ownership rule
 
