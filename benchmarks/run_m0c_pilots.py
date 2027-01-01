@@ -563,8 +563,8 @@ def start_broker(
             "container_host_pid": broker.pid,
             "config_path": str(config_path),
             "config_sha256": sha256_file(config_path),
-            "passwd_sha256": hashlib.sha256(passwd_bytes).hexdigest(),
-            "password_file_note": "ephemeral dev user rovqet/development generated per runner; contents not committed",
+            "ephemeral_mount_digest": hashlib.sha256(passwd_bytes).hexdigest(),
+            "credential_note": "ephemeral static development credential generated per runner; contents not committed",
             "container_user": f"{host_uid}:{host_gid}",
             "port": port,
             "max_connections": max_connections,
@@ -1776,9 +1776,9 @@ def main() -> int:
     commands = {
         "build": build_commands,
         "install_nats": "python3 benchmarks/install_nats.py --output /tmp/rovqet-nats-server-2.11.10",
-        "generate_mosquitto_passwd": (
+        "generate_ephemeral_auth_file": (
             "docker run --rm -v <temp>:/work --entrypoint mosquitto_passwd "
-            f"{MOSQUITTO_IMAGE} -b -c /work/passwd rovqet development"
+            f"{MOSQUITTO_IMAGE} -b -c /work/passwd <dev-user> <dev-password>"
         ),
         "runs": {},
     }
@@ -1836,7 +1836,7 @@ def main() -> int:
     results: list[dict[str, Any]] = []
     try:
         passwd_bytes = generate_passwd_bytes(work_root)
-        manifest["mosquitto_passwd_sha256"] = hashlib.sha256(passwd_bytes).hexdigest()
+        manifest["ephemeral_mount_digest"] = hashlib.sha256(passwd_bytes).hexdigest()
         (output / "environment.json").write_text(
             json.dumps(environment, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
