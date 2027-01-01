@@ -350,3 +350,29 @@ The supporting report, residual explanation and frozen validation points are in
 the frozen ADR-001…005 and baseline selection methodology is
 [architecture 17](../docs/architecture/17-m0-evaluation-methodology.md). No new
 benchmark was executed by this publication.
+
+## M0.1b common workload and external oracle calibration
+
+The Rust `rovqet-testkit` common-workload module (`crates/testkit/src/m0b.rs`) and
+`m0b-control` binary provide deterministic IDs/recipients/payload digests, independent
+append-only generator and real loopback-TCP receiver journals, t0/t1/t2/ta/tr/tc
+metrics, honest `UNKNOWN` outcomes, raw nearest-rank quantiles and an explicit
+log-linear HDR-style histogram with precision bounds and overflow/underflow counts.
+`m0_common_workload.py` is an independent Python recomputation of the plan, counts,
+verdicts and quantiles; `run_m0_common_workload.py` runs the real control-receiver
+scenarios and isolated synthetic vectors, writes manifests/checksums and verifies the
+archive:
+
+```sh
+python3 benchmarks/run_m0_common_workload.py
+python3 benchmarks/m0_common_workload.py verify \
+  --evidence-dir benchmarks/evidence/m0.1b-common-workload
+python3 -m unittest benchmarks.test_m0_common_workload -v
+```
+
+Committed evidence and limitations are in
+[evidence/m0.1b-common-workload/REPORT.md](evidence/m0.1b-common-workload/REPORT.md).
+Real runs (`real/`) use two separate processes on the available single-host loopback
+rig; deterministic control vectors (`synthetic/`) are never pooled with them. This is
+exploratory calibration for the common workload and oracle: no H1/PERF/VAL-01 result,
+ADR winner or production claim is made.

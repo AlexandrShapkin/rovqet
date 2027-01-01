@@ -1,0 +1,118 @@
+{
+  "boot_id": "0d4847b5-509f-4a18-9f89-93cdee06f348",
+  "cgroup_cpu_max": "UNAVAILABLE",
+  "cgroup_cpuset_effective": "0-7",
+  "clock_resolution": "tsc hpet acpi_pm",
+  "clock_ticks_per_sec": 100,
+  "clocksource": "tsc",
+  "cpu_affinity_allowed": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "cpu_governor_cpu0": "schedutil",
+  "cpu_model": "AMD Ryzen 5 PRO 2500U w/ Radeon Vega Mobile Gfx",
+  "filesystem_root": {
+    "fstype": "ext4",
+    "path": "/home/user/Projects/rovqet",
+    "persistent_disk_claim": "YES",
+    "statvfs": {
+      "block_size": 4096,
+      "blocks_available": 5691690,
+      "blocks_free": 6318306,
+      "blocks_total": 60997463
+    }
+  },
+  "hostname": "ThinkPadA285",
+  "kernel": "7.3.11-zen1-2-zen",
+  "latency_clock": "all generator send/ACK/delivery timestamps share one process monotonic origin; broker clock not subtracted",
+  "linux": {
+    "cpu_quota": "UNAVAILABLE",
+    "file_max": "9223372036854775807",
+    "memory": "MemTotal:       15204452 kB\nMemFree:         2545708 kB\nMemAvailable:   11129192 kB\nBuffers:          224064 kB\nCached:          8060248 kB\nSwapCached:            0 kB\nActive:          1852980 kB\nInactive:        9822884 kB\nActive(anon):       7820 kB\nInactive(anon):  3085428 kB\nActive(file):    1845160 kB\nInactive(file):  6737456 kB\nUnevictable:       13600 kB\nMlocked:           13600 kB\nSwapTotal:      12582904 kB\nSwapFree:       12582904 kB\nZswap:                 0 kB\nZswapped:              0 kB\nDirty:              8428 kB\nWriteback:             0 kB\nAnonPages:       3396140 kB\nMapped:          1229372 kB\nShmem:             97760 kB\nKReclaimable:     339484 kB\nSlab:             496036 kB\nSReclaimable:     339484 kB\nSUnreclaim:       156552 kB\nKernelStack:       21904 kB\nPageTables:        42784 kB\nSecPageTables:      2792 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:    20185128 kB\nCommitted_AS:   11157900 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:       93564 kB\nVmallocChunk:          0 kB\nPercpu:             7264 kB\nHardwareCorrupted:     0 kB\nAnonHugePages:    714752 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:    585728 kB\nFilePmdMapped:    274432 kB\nCmaTotal:              0 kB\nCmaFree:               0 kB\nUnaccepted:            0 kB\nBalloon:               0 kB\nGPUActive:        144720 kB\nGPUReclaim:        50716 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      505928 kB\nDirectMap2M:    12998656 kB\nDirectMap1G:     3145728 kB",
+    "memory_current": "UNAVAILABLE",
+    "memory_limit": "UNAVAILABLE",
+    "port_range": "32768\t60999",
+    "sockets": "sockets: used 997\nTCP: inuse 41 orphan 0 tw 14 alloc 44 mem 186\nUDP: inuse 23 mem 0\nRAW: inuse 0\nFRAG: inuse 0 memory 0",
+    "somaxconn": "4096",
+    "tcp_rmem": "4096\t131072\t33554432",
+    "tcp_wmem": "4096\t16384\t4194304"
+  },
+  "loadavg": "2.02 1.84 1.43 1/1361 34103",
+  "logical_cpus": 8,
+  "machine": "x86_64",
+  "nics": {
+    "enp4s0f0": {
+      "address": "98:fa:9b:9c:07:b1",
+      "duplex": "unknown",
+      "mtu": "1500",
+      "operstate": "down",
+      "speed": "-1"
+    },
+    "enp5s0f3u1u2c2": {
+      "address": "6c:1f:f7:d3:2e:78",
+      "duplex": "unknown",
+      "mtu": "1500",
+      "operstate": "up",
+      "speed": "1000"
+    },
+    "happ-xray": {
+      "address": "",
+      "duplex": "full",
+      "mtu": "1500",
+      "operstate": "unknown",
+      "speed": "10000"
+    },
+    "lo": {
+      "address": "00:00:00:00:00:00",
+      "duplex": "UNAVAILABLE",
+      "mtu": "65536",
+      "operstate": "unknown",
+      "speed": "UNAVAILABLE"
+    },
+    "tun0": {
+      "address": "",
+      "duplex": "UNAVAILABLE",
+      "mtu": "1500",
+      "operstate": "up",
+      "speed": "UNAVAILABLE"
+    },
+    "virbr-workvpn": {
+      "address": "52:54:00:85:62:2b",
+      "duplex": "unknown",
+      "mtu": "1500",
+      "operstate": "down",
+      "speed": "-1"
+    },
+    "virbr0": {
+      "address": "52:54:00:b6:57:15",
+      "duplex": "unknown",
+      "mtu": "1500",
+      "operstate": "down",
+      "speed": "-1"
+    },
+    "wlp2s0": {
+      "address": "ac:d5:64:24:e2:3d",
+      "duplex": "UNAVAILABLE",
+      "mtu": "1500",
+      "operstate": "up",
+      "speed": "UNAVAILABLE"
+    }
+  },
+  "numa_online": "0",
+  "page_bytes": 4096,
+  "platform": "Linux-7.3.11-zen1-2-zen-x86_64-with-glibc2.44",
+  "resource_notes": "CPU one core=100%; /proc/net counters share network namespace and may contain unrelated traffic",
+  "rlimit_nofile": [
+    524288,
+    524288
+  ],
+  "telemetry_scope": "single-host loopback calibration on the accessible local rig; not a separate-generator H1 lab and not a production qualification",
+  "uptime_seconds": "2895.88",
+  "utc": "2027-01-01T14:21:06.837003+00:00"
+}

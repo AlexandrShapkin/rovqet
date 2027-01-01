@@ -329,3 +329,39 @@ oracle requires that:
 A state observation that carries no request identity cannot prove which proposal it
 contains, so such a journal is `INVALID` rather than a pass: the majority
 acknowledgement would be unverifiable.
+
+## M0.1b common workload and external oracle calibration (executed part)
+
+The common harness adds `crates/testkit/src/m0b.rs`, the `m0b-control` binary, and the
+independent Python oracle `benchmarks/m0_common_workload.py`. It reuses the existing
+Rust testkit payload identity/digest and append-only JSONL journal pattern. A real
+generator process and a separate independent receiver process exchange framed
+workload messages over loopback TCP; each writes its own append-only journal. The
+receiver reconstructs expected IDs, recipients, payload digests and schedule from the
+seed/configuration rather than trusting generator summaries. Clock sync events record
+offset/RTT intervals before and after a run; timing comparisons crossing the recorded
+clock-error interval stay UNKNOWN rather than being clamped.
+
+The journal schema records scheduled (`t0`), attempted (`t1`), sent (`t2`), publication
+outcome (`ta`, including honest `unknown` with no `ta`), receipt (`tr`) and consumer
+ACK (`tc`) events. Reconciliation reports scheduled/attempted/sent/admitted/committed/
+delivered/unknown counts separately, rejects duplicate/foreign/corrupted/missing
+receipts and impossible stage/timing order, and keeps attempts distinct from unique
+useful ID–recipient work. Raw quantiles use sorted nearest-rank `ceil(p*n)`; the HDR
+style histogram reports explicit precision, bucket lower/upper bounds and
+overflow/underflow counters, never silently clamping out-of-range samples. The exact
+100×10 control case with one expected pair replaced by a duplicate of another produces
+1,000 delivery events with 999 unique pairs, one duplicate and one missing pair, and is
+rejected.
+
+The independent Python implementation recomputes plans, counts, verdicts, nearest-rank
+quantiles and histogram results from raw journals; the Rust verifier and Python oracle
+must match. Deterministic positive/negative vectors and synthetic timing shifts are
+stored only under `synthetic/`; real two-process control-receiver runs are stored only
+under `real/` and never pooled with synthetic inputs. Evidence, exact commands,
+accessible host scheduling/CPU/NIC sampling, headroom/attribution limitations and
+checksums are in
+[`benchmarks/evidence/m0.1b-common-workload/REPORT.md`](../../benchmarks/evidence/m0.1b-common-workload/REPORT.md).
+The available rig is a single-host loopback environment, not a separate-generator H1
+lab; no broker behavior, frozen capacity model, held-out validation point or ADR
+decision is changed by this calibration.
