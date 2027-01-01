@@ -1,0 +1,33 @@
+{
+  "backend": "nats",
+  "counts": {
+    "generator": {
+      "connection_events": 5,
+      "publisher": 5
+    },
+    "receiver": {
+      "connection_events": 4091,
+      "idle": 4086,
+      "subscriber": 5
+    },
+    "total_sessions": 4096
+  },
+  "identities": {
+    "count": 4096,
+    "distinct": 4096,
+    "sample": [
+      "client_id:10",
+      "client_id:100",
+      "client_id:1000"
+    ]
+  },
+  "ok": true,
+  "problems": [],
+  "schema": "m0c-session-validation-v1",
+  "windows": {
+    "generator_end_unix_ns": 1798819059631432859,
+    "measurement_start_unix_ns": 1798819048199512368,
+    "receiver_end_unix_ns": 1798819059562741244,
+    "receiver_setup_secs": 6.475204368
+  }
+}

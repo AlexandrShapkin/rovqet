@@ -1,0 +1,54 @@
+{
+  "axes": {
+    "consumer_ack_replay_retention": {
+      "classification": "UNSUPPORTED",
+      "effect": "tc consumer-ACK metrics are N/A for every profile; Q1/Q2 semantics remain outside M0.1c.",
+      "mqtt": "QoS0 clean-session pilot has no consumer ACK/replay/retention.",
+      "nats": "Core NATS has no consumer ACK/replay/retention in this pilot.",
+      "rovqet": "Q0 pilot has no consumer ACK, replay, retention or competing-group operation."
+    },
+    "load": {
+      "classification": "EQUIVALENT",
+      "effect": "Equal offered work and recipient maps; measured deliveries are checked independently; session counts include idle connections on all sides.",
+      "mqtt": "Same deterministic plan and real session counts.",
+      "nats": "Same deterministic plan and real session counts.",
+      "rovqet": "Same deterministic M0.1b plan: seed, IDs, publishers, recipients, 256 B payloads, t0 schedule, offered rate and duration; real sessions match total count."
+    },
+    "outcome_accounting": {
+      "classification": "LIMITED",
+      "effect": "Delivered/missing/duplicate/corrupt pair counts are computed independently for all three; publication outcome labels and native drop counters are not collapsed or treated as equivalent.",
+      "mqtt": "PublishedUnconfirmed/Unknown only; no native per-message counters in this config (UNKNOWN); independent raw receipts authoritative.",
+      "nats": "PublishedUnconfirmed/Unknown only; loopback /varz and /connz expose in/out counters, slow_consumers and authenticated connection identities; independent raw receipts authoritative.",
+      "rovqet": "ADMITTED/Rejected/Unknown publication outcomes; BROKER_METRICS final snapshot exposes offered/admitted/rejected/dropped counters; independent raw receipts authoritative."
+    },
+    "recipient_fanout": {
+      "classification": "EQUIVALENT",
+      "effect": "Exact recipient set and actual broker fan-out are identical per profile; every expected (ID, recipient) pair is checked from raw receipts with digest and identity.",
+      "mqtt": "Real exact-topic subscription per recipient; QoS0 broadcast to clean sessions; no retained messages.",
+      "nats": "Real exact-subject subscription per recipient; Core broadcast to all matching subscriptions; bounded client subscription buffer (64 messages).",
+      "rovqet": "Real exact-topic subscription per recipient; broadcast to all matching sessions; bounded per-subscription delivery credit (64 msgs / 256 KiB) auto-replenished by SDK."
+    },
+    "resources_security": {
+      "classification": "LIMITED",
+      "effect": "TLS/JWT/ACL and multi-host failure domains are untested; buffering/credit/backpressure and container isolation differ; resource slopes are reported per process and namespace attribution is explicitly UNKNOWN.",
+      "mqtt": "Plaintext loopback password_file authentication (allow_anonymous false); single pinned Docker container with host loopback networking and bounded nofile; no TLS/JWT/ACL.",
+      "nats": "Plaintext loopback static user/password authorization; single native process; max_connections configured.",
+      "rovqet": "Plaintext loopback development AUTH method 0 static dev identity; single native process; explicit max_connections and user-space connection budget."
+    },
+    "send_receive": {
+      "classification": "LIMITED",
+      "effect": "Publication outcome latency ta-t2 is not comparable across brokers; only independent raw recipient receipts and delivery timing are compared, and no VAL-01 PASS is claimed.",
+      "mqtt": "QoS0 Publish token completes on local client write (PublishedUnconfirmed); no PUBACK/delivery ACK.",
+      "nats": "Core publish returns after local client enqueue/write (PublishedUnconfirmed); no server admission or delivery ACK; setup echo barrier only, not per-publication ACK.",
+      "rovqet": "Q0 publish returns server ADMITTED (volatile admission); no recipient delivery confirmation to publisher; SDK request timeout 5 s, no automatic retry in pilot."
+    },
+    "storage_durability": {
+      "classification": "EQUIVALENT",
+      "effect": "All three are volatile best-effort Q0 pilots; no durability, fsync, replication or failure-recovery claim.",
+      "mqtt": "QoS0 clean session, non-retained, persistence false.",
+      "nats": "Core NATS with no JetStream/stream persistence.",
+      "rovqet": "Q0 volatile in-memory only; no WAL/Q1/Q2 in this pilot."
+    }
+  },
+  "rubric_version": "architecture-17-2026-12-31 + testing-protocol-1.0"
+}

@@ -592,6 +592,35 @@ def stop_broker(broker: Broker, run_dir: Path) -> dict[str, Any]:
         record["stderr"] = read_optional(str(run_dir / "broker.stderr"))
         record["stdout"] = read_optional(str(run_dir / "broker.stdout"))
     else:
+        if broker.backend == "nats" and broker.http_port:
+            varz = None
+            connz = None
+            try:
+                with urllib.request.urlopen(
+                    f"http://127.0.0.1:{broker.http_port}/varz", timeout=2
+                ) as response:
+                    varz = json.loads(response.read())
+            except Exception as exc:  # noqa: BLE001
+                varz = {"status": "UNAVAILABLE", "reason": str(exc)}
+            try:
+                connz = Q0.nats_connz_sample(broker.monitor_url or "")
+            except Exception as exc:  # noqa: BLE001
+                connz = {"status": "UNAVAILABLE", "reason": str(exc)}
+            (run_dir / "nats_varz.json").write_text(
+                json.dumps(varz, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+            )
+            if isinstance(varz, dict) and "status" not in varz:
+                selected = {
+                    key: varz.get(key) for key in (
+                        "server_id", "version", "connections", "total_connections",
+                        "in_msgs", "out_msgs", "in_bytes", "out_bytes",
+                        "slow_consumers", "subscriptions",
+                    ) if key in varz
+                }
+                record["nats_varz"] = selected
+            else:
+                record["nats_varz"] = varz
+            record["nats_connz"] = connz
         if broker.process is not None:
             try:
                 if broker.backend == "rovqet":
@@ -637,35 +666,6 @@ def stop_broker(broker: Broker, run_dir: Path) -> dict[str, Any]:
                 )
                 record["rovqet_broker_metrics"] = metrics[-1]
                 record["rovqet_metric_samples"] = len(metrics)
-        if broker.backend == "nats" and broker.http_port:
-            varz = None
-            connz = None
-            try:
-                with urllib.request.urlopen(
-                    f"http://127.0.0.1:{broker.http_port}/varz", timeout=2
-                ) as response:
-                    varz = json.loads(response.read())
-            except Exception as exc:  # noqa: BLE001
-                varz = {"status": "UNAVAILABLE", "reason": str(exc)}
-            try:
-                connz = Q0.nats_connz_sample(broker.monitor_url or "")
-            except Exception as exc:  # noqa: BLE001
-                connz = {"status": "UNAVAILABLE", "reason": str(exc)}
-            (run_dir / "nats_varz.json").write_text(
-                json.dumps(varz, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-            )
-            if isinstance(varz, dict) and "status" not in varz:
-                selected = {
-                    key: varz.get(key) for key in (
-                        "server_id", "version", "connections", "total_connections",
-                        "in_msgs", "out_msgs", "in_bytes", "out_bytes",
-                        "slow_consumers", "subscriptions",
-                    ) if key in varz
-                }
-                record["nats_varz"] = selected
-            else:
-                record["nats_varz"] = varz
-            record["nats_connz"] = connz
     for handle in broker.log_handles:
         try:
             handle.close()
@@ -1441,6 +1441,9 @@ def write_report(output: Path, verdicts: dict[str, Any], manifest: dict[str, Any
             f"Prior attempt preserved at `{delta.get('prior_campaign_evidence')}`."
         )
     pins = manifest.get("pins", {})
+    nats_pin = pins.get("nats", {})
+    mosq_pin = pins.get("mosquitto", {})
+    mqtt_pin = pins.get("mqtt_client", {})
     lines.append(
         f"- Rovqet source HEAD `{manifest['git']['head']}` (tracked clean: "
         f"{manifest['git']['tracked_working_tree_clean']}); broker/client binaries: "
@@ -1450,13 +1453,16 @@ def write_report(output: Path, verdicts: dict[str, Any], manifest: dict[str, Any
         ) + "."
     )
     lines.append(
-        f"- NATS Core: `{pins.get('nats_server_version')}`, server binary SHA-256 "
-        f"`{pins.get('nats_binary_sha256')}`, client `{pins.get('nats_client')}`."
+        f"- NATS Core: `{nats_pin.get('version')}`, server binary SHA-256 "
+        f"`{nats_pin.get('binary_sha256')}`, client `async-nats 0.39.0`; release archive "
+        f"`{nats_pin.get('release_archive_sha256')}`, source archive "
+        f"`{nats_pin.get('source_archive_sha256')}`."
     )
     lines.append(
-        f"- Mosquitto: image `{pins.get('mosquitto_image')}` digest "
-        f"`{pins.get('mosquitto_image_digest')}`, broker binary SHA-256 "
-        f"`{pins.get('mosquitto_binary_sha256')}`; MQTT client `{pins.get('mqtt_client')}`."
+        f"- Mosquitto: image `{mosq_pin.get('image')}` digests `{mosq_pin.get('repo_digests')}`, "
+        f"broker binary SHA-256 `{mosq_pin.get('binary_sha256')}`; MQTT client "
+        f"`{mqtt_pin.get('module')}` (go.mod SHA-256 `{mqtt_pin.get('go_mod_sha256')}`, "
+        f"main.go SHA-256 `{mqtt_pin.get('main_go_sha256')}`)."
     )
     eligibility = verdicts.get("mosquitto_eligibility", {})
     lines.append(
@@ -1491,14 +1497,20 @@ def write_report(output: Path, verdicts: dict[str, Any], manifest: dict[str, Any
     lines.append("## Every run (including failed/invalid attempts)")
     lines.append("")
     lines.append(
-        "| Run | Status | Verdict | Offered | Admitted/Unconfirmed/Rejected/Unknown | "
-        "Expected pairs | Unique delivered | Missing | Dup | Corrupt | "
-        "schedule p99 ms | send p99 ms | outcome p99 ms | delivery p99 ms | full p99 ms |"
+        "| Run | Status | Verdict | Sessions actual/expected | Offered | "
+        "Admitted/Unconfirmed/Rejected/Unknown | Expected pairs | Unique delivered | "
+        "Missing | Dup | Corrupt | schedule p99 ms | send p99 ms | outcome p99 ms | "
+        "delivery p99 ms | full p99 ms |"
     )
-    lines.append("|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append(
+        "|---|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
+    )
     for result in verdicts.get("runs", []):
         counts = (result.get("python_recompute") or {}).get("counts", {})
         metrics = (result.get("python_recompute") or {}).get("metrics", {})
+        session_counts = (result.get("sessions") or {}).get("counts", {})
+        actual_sessions = session_counts.get("total_sessions")
+        expected_sessions = result.get("total_sessions")
         def ms(key: str) -> str:
             item = metrics.get(key) or {}
             if item.get("status") != "AVAILABLE" or item.get("p99_ns") is None:
@@ -1506,6 +1518,7 @@ def write_report(output: Path, verdicts: dict[str, Any], manifest: dict[str, Any
             return f"{item['p99_ns'] / 1e6:.3f}"
         lines.append(
             f"| `{result['run_id']}` | {result.get('status')} | {result.get('verdict')} | "
+            f"{actual_sessions}/{expected_sessions} | "
             f"{counts.get('scheduled', 0)} | "
             f"{counts.get('admitted', 0)}/{counts.get('published_unconfirmed', 0)}/"
             f"{counts.get('rejected', 0)}/{counts.get('unknown', 0)} | "
@@ -1611,10 +1624,125 @@ def write_report(output: Path, verdicts: dict[str, Any], manifest: dict[str, Any
     )
     lines.append("")
     lines.append(
+        "| Density pair backend/seed | Broker RSS 1000 MiB | Broker RSS 4096 MiB | "
+        "Δ RSS B/session | Broker FD 1000 | Broker FD 4096 | Receiver RSS 1000 MiB | "
+        "Receiver RSS 4096 MiB |"
+    )
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    by_run = {r["run_id"]: r for r in verdicts.get("runs", [])}
+    seeds = sorted({r.get("seed") for r in verdicts.get("runs", [])})
+    for backend in BACKENDS:
+        for seed in seeds:
+            low = by_run.get(f"density-1000-{backend}-s{seed}")
+            high = by_run.get(f"density-4096-{backend}-s{seed}")
+            if not low or not high:
+                continue
+            def broker_metric(row):
+                value = row.get("resources_measurement_window", {})
+                if not isinstance(value.get("broker"), dict):
+                    value = row.get("resources", {})
+                return value.get("broker", {})
+            lo_b, hi_b = broker_metric(low), broker_metric(high)
+            def recv_metric(row):
+                value = row.get("resources_measurement_window", {})
+                if not isinstance(value.get("receiver"), dict):
+                    value = row.get("resources", {})
+                return value.get("receiver", {})
+            lo_r, hi_r = recv_metric(low), recv_metric(high)
+            rss_lo, rss_hi = lo_b.get("rss_max_bytes"), hi_b.get("rss_max_bytes")
+            fd_lo, fd_hi = lo_b.get("fd_max"), hi_b.get("fd_max")
+            recv_lo, recv_hi = lo_r.get("rss_max_bytes"), hi_r.get("rss_max_bytes")
+            slope = (
+                f"{(rss_hi - rss_lo) / (4096 - 1000):.1f}"
+                if isinstance(rss_lo, (int, float)) and isinstance(rss_hi, (int, float))
+                else "UNKNOWN"
+            )
+            rss_lo_text = f"{rss_lo / 1048576:.2f}" if isinstance(rss_lo, (int, float)) else "UNKNOWN"
+            rss_hi_text = f"{rss_hi / 1048576:.2f}" if isinstance(rss_hi, (int, float)) else "UNKNOWN"
+            recv_lo_text = f"{recv_lo / 1048576:.2f}" if isinstance(recv_lo, (int, float)) else "UNKNOWN"
+            recv_hi_text = f"{recv_hi / 1048576:.2f}" if isinstance(recv_hi, (int, float)) else "UNKNOWN"
+            lines.append(
+                f"| {backend} s{seed} | {rss_lo_text} | {rss_hi_text} | {slope} | "
+                f"{fd_lo if fd_lo is not None else 'UNKNOWN'} | "
+                f"{fd_hi if fd_hi is not None else 'UNKNOWN'} | "
+                f"{recv_lo_text} | {recv_hi_text} |"
+            )
+    lines.append("")
+    lines.append(
         "Generator/receiver CPU headroom is reported against 60% of one logical core per "
         "process; NIC headroom/utilization and exclusive attribution remain **UNKNOWN** "
         "because the accessible rig is loopback with shared namespaces. No H1/PERF claim "
         "is made."
+    )
+    lines.append("")
+    lines.append("## Broker-native counters (not the independent oracle)")
+    lines.append("")
+    lines.append(
+        "These are broker-reported counters retained for context; the independent raw "
+        "journals are authoritative. Mosquitto 2.0.22 reports no native per-message "
+        "admission/drop counters in this config, recorded explicitly as UNKNOWN."
+    )
+    lines.append("")
+    lines.append("| Run | Broker status | Retained key counters |")
+    lines.append("|---|---|---|")
+    for result in verdicts.get("runs", []):
+        metrics = result.get("broker_metrics", {})
+        status = metrics.get("status", "UNKNOWN")
+        if status == "AVAILABLE" and result.get("backend") == "rovqet":
+            snap = metrics.get("snapshot", {})
+            keys = (
+                "offered", "admitted", "rejected", "dropped_overflow", "dropped_expired",
+                "dropped_unsubscribed", "dropped_closed", "dropped_shutdown_ingress",
+                "egress_rejected", "flow_rejected", "delivered", "delivered_bytes",
+                "overload_transitions",
+            )
+            detail = ", ".join(f"{key}={snap.get(key)}" for key in keys if key in snap)
+        elif status == "AVAILABLE" and result.get("backend") == "nats":
+            varz = metrics.get("varz", {})
+            connz = metrics.get("connz", {}) or {}
+            keys = (
+                "connections", "total_connections", "in_msgs", "out_msgs", "in_bytes",
+                "out_bytes", "slow_consumers", "subscriptions",
+            )
+            detail = ", ".join(f"{key}={varz.get(key)}" for key in keys if key in varz)
+            detail += (
+                f", connz_num_connections={connz.get('num_connections')}, "
+                f"connz_distinct_client_ids={connz.get('distinct_client_ids')}"
+            )
+        else:
+            detail = metrics.get("reason", "UNAVAILABLE")
+            if result.get("backend") == "nats":
+                sockets_path = (
+                    output / "runs" / result["run_id"] / "sockets.jsonl"
+                )
+                connz_rows = []
+                if sockets_path.is_file():
+                    for line in sockets_path.read_text(encoding="utf-8").splitlines():
+                        row = json.loads(line)
+                        item = row.get("nats_connz")
+                        if isinstance(item, dict) and item.get("status") == "AVAILABLE":
+                            connz_rows.append(item)
+                if connz_rows:
+                    max_distinct = max(item.get("distinct_client_ids") or 0 for item in connz_rows)
+                    max_conn = max(item.get("num_connections") or 0 for item in connz_rows)
+                    users = sorted({
+                        user for item in connz_rows
+                        for user in (item.get("authorized_users") or {})
+                    })
+                    detail += (
+                        f"; raw /connz samples={len(connz_rows)} max_connections={max_conn} "
+                        f"max_distinct_client_ids={max_distinct} authorized_users={users}"
+                    )
+                else:
+                    detail += "; raw /connz samples unavailable"
+        lines.append(f"| `{result['run_id']}` | {status} | {detail} |")
+    lines.append("")
+    lines.append(
+        "Session validation: every run counts actual authenticated connection events "
+        "(publishers, real subscribed recipients and idle sessions), verifies NATS "
+        "server-issued distinct client IDs and Rovqet server principals, and verifies "
+        "hold-sample retention equals the requested session set; raw `*.sessions.jsonl` "
+        "files retain every connection identity."
     )
     lines.append("")
     lines.append("## Graphs")

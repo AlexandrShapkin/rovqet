@@ -133,9 +133,23 @@ corrupted/duplicate/missing receipt and timing-boundary rejection, exact
 1,000-event replacement accounting, accessible single-host CPU/scheduling
 telemetry with explicit NIC-attribution limitations, and matching Rust/Python
 raw recomputation. Real and synthetic inputs are kept separate. No H1,
-PERF/VAL-01, broker behavior change or ADR winner is claimed; **M0.1c, M0.1d,
-M0.1e and M0.1f are the newly eligible IDs** (M0.1 remains blocked until they
-finish).
+PERF/VAL-01, broker behavior change or ADR winner is claimed; M0.1c, M0.1d, M0.1e
+and M0.1f became eligible after M0.1b.
+
+M0.1c is **DONE** as exploratory matched Rovqet Q0, NATS Core 2.11.10 and Mosquitto
+2.0.22 QoS0 pilots on the accessible loopback rig. The frozen passport/scenarios,
+Mosquitto 10,000-session eligibility probe, six matched traces (active, sparse,
+density-1,000/4,096, fan-out, scaling), real authenticated publisher/subscriber
+sessions, raw generator/receiver/session journals, independent Python+Rust
+recomputation, semantic-delta rubric, resource/headroom slopes and six SVG graphs are
+documented in
+[`benchmarks/evidence/m0.1c-matched-pilots/REPORT.md`](../../benchmarks/evidence/m0.1c-matched-pilots/REPORT.md).
+The preserved attempt 1 (one send-boundary timestamp defect, 35 PASS/1 FAIL) is kept
+separate in `benchmarks/evidence/m0.1c-matched-pilots-attempt1/`; the frozen v2
+correction campaign passed all 36 runs. No H1, PERF/VAL-01, TEST-016 acceptance,
+durability probe, held-out validation point, broker behavior change or ADR winner is
+claimed. **M0.1d, M0.1e and M0.1f are the remaining eligible IDs** (M0.1 stays blocked
+until they finish).
 
 ## Work package ownership rule
 

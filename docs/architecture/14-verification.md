@@ -365,3 +365,37 @@ checksums are in
 The available rig is a single-host loopback environment, not a separate-generator H1
 lab; no broker behavior, frozen capacity model, held-out validation point or ADR
 decision is changed by this calibration.
+
+## M0.1c matched broker pilots (executed part)
+
+M0.1c adds a matched real-broker protocol on top of the M0.1b workload and external
+oracle. `crates/testkit/src/bin/m0c-client.rs` drives Rovqet and pinned NATS Core
+(`async-nats 0.39.0`, `nats-server 2.11.10`); `benchmarks/m0c/mqtt` drives pinned
+Mosquitto (`eclipse-mosquitto:2.0.22`, Eclipse Paho MQTT client v1.5.1) with the same
+deterministic M0.1b plan and JSONL event schema. Every publisher and every recipient is
+a real authenticated network client; recipients are real subscriptions and delivery is
+broker fan-out, never control-receiver expansion. Separate generator and receiver
+processes write raw `generator.jsonl`/`receiver.jsonl` M0.1b journals plus independent
+`*.sessions.jsonl` connection/identity/retention journals; sideband control only
+performs clock sync and shutdown. The independent Python oracle
+(`benchmarks/m0_common_workload.py` and `benchmarks/m0c_oracle.py`) and Rust verifier
+recompute identities, digests, recipients, counts, nearest-rank timing, session counts
+and verdicts from raw bytes. The send boundary `t2` is the logical SDK invocation
+immediately before socket write/enqueue; publication outcomes remain distinct
+(Rovqet `ADMITTED` versus NATS/Mosquitto Q0 local `published_unconfirmed`), consumer
+ACK is N/A, and no durability or VAL-01 equivalence is implied.
+
+A frozen campaign passport and profiles predeclare six matched traces covering active,
+sparse, density (1,000/4,096 sessions), fan-out and scaling loads, pinned versions,
+order, validity rules and the symmetric semantic-delta rubric; Mosquitto eligibility was
+recorded before comparative runs from a 10,000-session authenticated probe. Attempt 1
+is preserved separately after a send-timestamp boundary defect (`t2` recorded after
+async send completion allowed four `delivery_before_send` violations in one Rovqet run)
+was corrected in the adapter; the v2 campaign reran the same frozen profiles and all 36
+runs passed. Evidence, raw per-run journals, commands, checksums, semantic-delta table,
+comparative SVG graphs, resource/headroom slopes, explicit UNKNOWNs and limitations are
+in
+[`benchmarks/evidence/m0.1c-matched-pilots/REPORT.md`](../../benchmarks/evidence/m0.1c-matched-pilots/REPORT.md).
+The accessible rig is a single-host loopback environment; no H1, PERF/VAL-01, TEST-016
+acceptance, Q1/Q2 durability, held-out validation point or ADR decision is claimed, and
+the preserved attempt 1 is never pooled into the canonical results.

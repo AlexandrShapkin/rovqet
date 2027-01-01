@@ -1,0 +1,443 @@
+{
+  "clock": {
+    "clock_error_ns": 43748,
+    "drift_ns": 9223751,
+    "max_sync_rtt_ns": 18702283,
+    "offset_ns": 253754797,
+    "required_for_real": true,
+    "syncs": 10
+  },
+  "counts": {
+    "admitted": 0,
+    "admitted_outcomes": 0,
+    "attempted": 20,
+    "attempts": 20,
+    "committed_local": 0,
+    "committed_local_outcomes": 0,
+    "committed_quorum": 0,
+    "committed_quorum_outcomes": 0,
+    "consumer_ack_errors": 0,
+    "consumer_acks": 0,
+    "corrupt": 0,
+    "delivery_events": 2000,
+    "delivery_without_send": 0,
+    "duplicate_outcomes": 0,
+    "duplicates": 0,
+    "expected_pairs": 2000,
+    "late_delivery": 0,
+    "malformed_payloads": 0,
+    "missing_admitted_pairs": 0,
+    "missing_attempts": 0,
+    "missing_other_pairs": 0,
+    "missing_outcomes": 0,
+    "missing_pairs": 0,
+    "missing_sent": 0,
+    "missing_unknown_pairs": 0,
+    "outcomes": 20,
+    "plan_mismatches": 0,
+    "published_unconfirmed": 20,
+    "rejected": 0,
+    "schedule_late": 0,
+    "scheduled": 20,
+    "scheduled_events": 20,
+    "sent": 20,
+    "sent_attempts": 20,
+    "timing_ambiguous": 0,
+    "timing_violations": 0,
+    "unexpected": 0,
+    "unique_delivered": 2000,
+    "unknown": 0
+  },
+  "data_class": "real",
+  "max_delivery_latency_ns": 100000000,
+  "max_generator_lateness_ns": 5000000,
+  "max_observed_e2e_ns": 1744763,
+  "max_observed_lateness_ns": 1571513,
+  "metrics": {
+    "t1_minus_t0_ns": {
+      "count": 20,
+      "hdr": {
+        "highest_trackable_value": 10000000000,
+        "lowest_discernible_value": 1,
+        "max": {
+          "count": 20,
+          "lower_ns": 1570816,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 1571839,
+          "value_ns": 1571327
+        },
+        "max_relative_error_bound": "0.000977",
+        "overflow_count": 0,
+        "p50": {
+          "count": 20,
+          "lower_ns": 750592,
+          "overflow": false,
+          "rank": 10,
+          "underflow": false,
+          "upper_ns": 751103,
+          "value_ns": 750847
+        },
+        "p95": {
+          "count": 20,
+          "lower_ns": 1412096,
+          "overflow": false,
+          "rank": 19,
+          "underflow": false,
+          "upper_ns": 1413119,
+          "value_ns": 1412607
+        },
+        "p99": {
+          "count": 20,
+          "lower_ns": 1570816,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 1571839,
+          "value_ns": 1571327
+        },
+        "p999": {
+          "count": 20,
+          "lower_ns": 1570816,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 1571839,
+          "value_ns": 1571327
+        },
+        "significant_value_digits": 3,
+        "total_count": 20,
+        "tracked_count": 20,
+        "underflow_count": 0
+      },
+      "max_ns": 1571513,
+      "min_ns": 255796,
+      "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+      "p50_ns": 750612,
+      "p95_ns": 1412865,
+      "p999_ns": 1571513,
+      "p99_ns": 1571513,
+      "status": "AVAILABLE"
+    },
+    "t2_minus_t1_ns": {
+      "count": 20,
+      "hdr": {
+        "highest_trackable_value": 10000000000,
+        "lowest_discernible_value": 1,
+        "max": {
+          "count": 20,
+          "lower_ns": 11856,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 11863,
+          "value_ns": 11859
+        },
+        "max_relative_error_bound": "0.000977",
+        "overflow_count": 0,
+        "p50": {
+          "count": 20,
+          "lower_ns": 7152,
+          "overflow": false,
+          "rank": 10,
+          "underflow": false,
+          "upper_ns": 7155,
+          "value_ns": 7153
+        },
+        "p95": {
+          "count": 20,
+          "lower_ns": 10208,
+          "overflow": false,
+          "rank": 19,
+          "underflow": false,
+          "upper_ns": 10215,
+          "value_ns": 10211
+        },
+        "p99": {
+          "count": 20,
+          "lower_ns": 11856,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 11863,
+          "value_ns": 11859
+        },
+        "p999": {
+          "count": 20,
+          "lower_ns": 11856,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 11863,
+          "value_ns": 11859
+        },
+        "significant_value_digits": 3,
+        "total_count": 20,
+        "tracked_count": 20,
+        "underflow_count": 0
+      },
+      "max_ns": 11862,
+      "min_ns": 5650,
+      "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+      "p50_ns": 7153,
+      "p95_ns": 10209,
+      "p999_ns": 11862,
+      "p99_ns": 11862,
+      "status": "AVAILABLE"
+    },
+    "ta_minus_t2_ns": {
+      "count": 20,
+      "hdr": {
+        "highest_trackable_value": 10000000000,
+        "lowest_discernible_value": 1,
+        "max": {
+          "count": 20,
+          "lower_ns": 8912,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 8919,
+          "value_ns": 8915
+        },
+        "max_relative_error_bound": "0.000977",
+        "overflow_count": 0,
+        "p50": {
+          "count": 20,
+          "lower_ns": 6412,
+          "overflow": false,
+          "rank": 10,
+          "underflow": false,
+          "upper_ns": 6415,
+          "value_ns": 6413
+        },
+        "p95": {
+          "count": 20,
+          "lower_ns": 8672,
+          "overflow": false,
+          "rank": 19,
+          "underflow": false,
+          "upper_ns": 8679,
+          "value_ns": 8675
+        },
+        "p99": {
+          "count": 20,
+          "lower_ns": 8912,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 8919,
+          "value_ns": 8915
+        },
+        "p999": {
+          "count": 20,
+          "lower_ns": 8912,
+          "overflow": false,
+          "rank": 20,
+          "underflow": false,
+          "upper_ns": 8919,
+          "value_ns": 8915
+        },
+        "significant_value_digits": 3,
+        "total_count": 20,
+        "tracked_count": 20,
+        "underflow_count": 0
+      },
+      "max_ns": 8917,
+      "min_ns": 5340,
+      "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+      "p50_ns": 6412,
+      "p95_ns": 8676,
+      "p999_ns": 8917,
+      "p99_ns": 8917,
+      "status": "AVAILABLE"
+    },
+    "tc_minus_t2_ns": {
+      "count": 0,
+      "hdr": {
+        "highest_trackable_value": 10000000000,
+        "lowest_discernible_value": 1,
+        "max": null,
+        "max_relative_error_bound": "0.000977",
+        "overflow_count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "p999": null,
+        "significant_value_digits": 3,
+        "total_count": 0,
+        "tracked_count": 0,
+        "underflow_count": 0
+      },
+      "max_ns": null,
+      "min_ns": null,
+      "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+      "p50_ns": null,
+      "p95_ns": null,
+      "p999_ns": null,
+      "p99_ns": null,
+      "status": "N/A"
+    },
+    "tc_minus_tr_ns": {
+      "count": 0,
+      "hdr": {
+        "highest_trackable_value": 10000000000,
+        "lowest_discernible_value": 1,
+        "max": null,
+        "max_relative_error_bound": "0.000977",
+        "overflow_count": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "p999": null,
+        "significant_value_digits": 3,
+        "total_count": 0,
+        "tracked_count": 0,
+        "underflow_count": 0
+      },
+      "max_ns": null,
+      "min_ns": null,
+      "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+      "p50_ns": null,
+      "p95_ns": null,
+      "p999_ns": null,
+      "p99_ns": null,
+      "status": "N/A"
+    },
+    "tr_minus_t0_ns": {
+      "count": 2000,
+      "hdr": {
+        "highest_trackable_value": 10000000000,
+        "lowest_discernible_value": 1,
+        "max": {
+          "count": 2000,
+          "lower_ns": 3041280,
+          "overflow": false,
+          "rank": 2000,
+          "underflow": false,
+          "upper_ns": 3043327,
+          "value_ns": 3042303
+        },
+        "max_relative_error_bound": "0.000977",
+        "overflow_count": 0,
+        "p50": {
+          "count": 2000,
+          "lower_ns": 1900544,
+          "overflow": false,
+          "rank": 1000,
+          "underflow": false,
+          "upper_ns": 1901567,
+          "value_ns": 1901055
+        },
+        "p95": {
+          "count": 2000,
+          "lower_ns": 2590720,
+          "overflow": false,
+          "rank": 1900,
+          "underflow": false,
+          "upper_ns": 2592767,
+          "value_ns": 2591743
+        },
+        "p99": {
+          "count": 2000,
+          "lower_ns": 2973696,
+          "overflow": false,
+          "rank": 1980,
+          "underflow": false,
+          "upper_ns": 2975743,
+          "value_ns": 2974719
+        },
+        "p999": {
+          "count": 2000,
+          "lower_ns": 3037184,
+          "overflow": false,
+          "rank": 1998,
+          "underflow": false,
+          "upper_ns": 3039231,
+          "value_ns": 3038207
+        },
+        "significant_value_digits": 3,
+        "total_count": 2000,
+        "tracked_count": 2000,
+        "underflow_count": 0
+      },
+      "max_ns": 3042230,
+      "min_ns": 498463,
+      "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+      "p50_ns": 1901117,
+      "p95_ns": 2592161,
+      "p999_ns": 3038734,
+      "p99_ns": 2974383,
+      "status": "AVAILABLE"
+    },
+    "tr_minus_t2_ns": {
+      "count": 2000,
+      "hdr": {
+        "highest_trackable_value": 10000000000,
+        "lowest_discernible_value": 1,
+        "max": {
+          "count": 2000,
+          "lower_ns": 1743872,
+          "overflow": false,
+          "rank": 2000,
+          "underflow": false,
+          "upper_ns": 1744895,
+          "value_ns": 1744383
+        },
+        "max_relative_error_bound": "0.000977",
+        "overflow_count": 0,
+        "p50": {
+          "count": 2000,
+          "lower_ns": 1105920,
+          "overflow": false,
+          "rank": 1000,
+          "underflow": false,
+          "upper_ns": 1106943,
+          "value_ns": 1106431
+        },
+        "p95": {
+          "count": 2000,
+          "lower_ns": 1469440,
+          "overflow": false,
+          "rank": 1900,
+          "underflow": false,
+          "upper_ns": 1470463,
+          "value_ns": 1469951
+        },
+        "p99": {
+          "count": 2000,
+          "lower_ns": 1612800,
+          "overflow": false,
+          "rank": 1980,
+          "underflow": false,
+          "upper_ns": 1613823,
+          "value_ns": 1613311
+        },
+        "p999": {
+          "count": 2000,
+          "lower_ns": 1741824,
+          "overflow": false,
+          "rank": 1998,
+          "underflow": false,
+          "upper_ns": 1742847,
+          "value_ns": 1742335
+        },
+        "significant_value_digits": 3,
+        "total_count": 2000,
+        "tracked_count": 2000,
+        "underflow_count": 0
+      },
+      "max_ns": 1744763,
+      "min_ns": 235233,
+      "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+      "p50_ns": 1105951,
+      "p95_ns": 1470367,
+      "p999_ns": 1742248,
+      "p99_ns": 1613105,
+      "status": "AVAILABLE"
+    }
+  },
+  "plan_digest": "3c78b81ab8f4333baa0e1c0ba0744db137a5932720e668ac7cda2c27d4aa0828",
+  "reasons": [],
+  "verdict": "PASS"
+}
