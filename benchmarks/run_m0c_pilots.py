@@ -523,18 +523,12 @@ def start_broker(
         os.chmod(mount / "mosquitto.conf", 0o644)
         (mount / "passwd").write_bytes(passwd_bytes)
         os.chmod(mount / "passwd", 0o600)
-        chown = subprocess.run(
-            ["docker", "run", "--rm", "--user", "0", "-v", f"{mount}:/work",
-             "--entrypoint", "chown", MOSQUITTO_IMAGE, "1883:1883", "/work/passwd"],
-            capture_output=True, text=True, timeout=30,
-        )
-        if chown.returncode != 0:
-            raise RuntimeError(f"Mosquitto passwd ownership setup failed: {chown.stderr}")
+        host_uid, host_gid = os.getuid(), os.getgid()
         name = f"m0c-{run_dir.name}"[:60]
         subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=15)
         cmd = [
             "docker", "run", "--rm", "--name", name, "--network", "host",
-            "--user", "1883:1883", "--ulimit", "nofile=65536:65536",
+            "--user", f"{host_uid}:{host_gid}", "--ulimit", "nofile=65536:65536",
             "--entrypoint", "/usr/sbin/mosquitto",
             "-v", f"{mount}:/mosquitto/config:ro",
             MOSQUITTO_IMAGE, "-c", "/mosquitto/config/mosquitto.conf",
@@ -571,6 +565,7 @@ def start_broker(
             "config_sha256": sha256_file(config_path),
             "passwd_sha256": hashlib.sha256(passwd_bytes).hexdigest(),
             "password_file_note": "ephemeral dev user rovqet/development generated per runner; contents not committed",
+            "container_user": f"{host_uid}:{host_gid}",
             "port": port,
             "max_connections": max_connections,
             "persistence": False,
