@@ -130,19 +130,22 @@ class M0cPilotTests(unittest.TestCase):
     def test_committed_passport_is_frozen_and_valid(self) -> None:
         profiles_path = ROOT / "benchmarks/m0c-profiles.json"
         profiles = runner.load_profiles(profiles_path)
-        passport_path = ROOT / "benchmarks/m0c-passport.json"
-        passport = runner.validate_passport(passport_path, profiles_path, profiles)
-        self.assertEqual(passport["state"], "FROZEN_BEFORE_COMPARATIVE_MEASUREMENTS")
-        self.assertEqual(len(passport["run_plan"]), 36)
-        self.assertEqual(passport["mosquitto_eligibility"]["decision"], "MOSQUITTO_ELIGIBLE")
-        # Mutating the profile file checksum must be rejected.
-        with tempfile.TemporaryDirectory() as tmp:
-            tmp_profiles = Path(tmp) / "profiles.json"
-            changed = json.loads(profiles_path.read_text(encoding="utf-8"))
-            changed["profiles"]["active"]["messages"] += 1
-            tmp_profiles.write_text(json.dumps(changed), encoding="utf-8")
-            with self.assertRaises(ValueError):
-                runner.validate_passport(passport_path, tmp_profiles, changed)
+        for passport_name in ("m0c-passport.json", "m0c-passport-v2.json"):
+            passport_path = ROOT / "benchmarks" / passport_name
+            if not passport_path.is_file():
+                continue
+            passport = runner.validate_passport(passport_path, profiles_path, profiles)
+            self.assertEqual(passport["state"], "FROZEN_BEFORE_COMPARATIVE_MEASUREMENTS")
+            self.assertEqual(len(passport["run_plan"]), 36)
+            self.assertEqual(passport["mosquitto_eligibility"]["decision"], "MOSQUITTO_ELIGIBLE")
+            # Mutating the profile file checksum must be rejected.
+            with tempfile.TemporaryDirectory() as tmp:
+                tmp_profiles = Path(tmp) / "profiles.json"
+                changed = json.loads(profiles_path.read_text(encoding="utf-8"))
+                changed["profiles"]["active"]["messages"] += 1
+                tmp_profiles.write_text(json.dumps(changed), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    runner.validate_passport(passport_path, tmp_profiles, changed)
 
     def test_session_oracle_accepts_valid_and_rejects_tampering(self) -> None:
         config = runner.profile_config(

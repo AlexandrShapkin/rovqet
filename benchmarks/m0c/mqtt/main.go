@@ -1040,15 +1040,15 @@ func runGenerator(values map[string]string) error {
 					setWorkerErr(err)
 					continue
 				}
+				t2 := elapsedNS(origin)
 				token := client.Publish(topic, 0, false, job.body)
 				outcome := "published_unconfirmed"
 				var ta any = nil
 				waitErr := waitToken(token, 5*time.Second)
-				t2 := elapsedNS(origin)
 				if waitErr != nil {
 					outcome = "unknown"
 				} else {
-					ta = t2
+					ta = elapsedNS(origin)
 				}
 				if err := m0b.emit(map[string]any{
 					"event": "sent", "id": job.id, "attempt": 0,

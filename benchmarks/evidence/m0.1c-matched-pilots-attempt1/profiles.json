@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "campaign": "m0.1c-matched-pilots",
+  "notes": "Predeclared matched broker traces. All profiles use the M0.1b deterministic plan/payload/recipient mapping and are disjoint from the frozen held-out validation points V1..V5. Density profiles vary retained authenticated sessions at fixed sparse traffic; sparse uses a 90% idle / 10% active split; active, fan-out and scaling exercise active connectivity.",
+  "profiles": {
+    "active": {
+      "family": "active",
+      "publishers": 10,
+      "recipients": 10,
+      "idle_connections": 0,
+      "messages": 200,
+      "rate": 100,
+      "payload_bytes": 256,
+      "drain_ms": 1500
+    },
+    "sparse": {
+      "family": "sparse",
+      "publishers": 90,
+      "recipients": 10,
+      "idle_connections": 900,
+      "messages": 100,
+      "rate": 10,
+      "payload_bytes": 256,
+      "drain_ms": 1500
+    },
+    "density-1000": {
+      "family": "density",
+      "publishers": 5,
+      "recipients": 5,
+      "idle_connections": 990,
+      "messages": 50,
+      "rate": 5,
+      "payload_bytes": 256,
+      "drain_ms": 1500
+    },
+    "density-4096": {
+      "family": "density",
+      "publishers": 5,
+      "recipients": 5,
+      "idle_connections": 4086,
+      "messages": 50,
+      "rate": 5,
+      "payload_bytes": 256,
+      "drain_ms": 1500
+    },
+    "fan-out": {
+      "family": "fan-out",
+      "publishers": 1,
+      "recipients": 100,
+      "idle_connections": 0,
+      "messages": 20,
+      "rate": 10,
+      "payload_bytes": 256,
+      "drain_ms": 1500
+    },
+    "scaling": {
+      "family": "scaling",
+      "publishers": 50,
+      "recipients": 50,
+      "idle_connections": 0,
+      "messages": 100,
+      "rate": 20,
+      "payload_bytes": 256,
+      "drain_ms": 1500
+    }
+  }
+}

@@ -522,8 +522,8 @@ impl Client {
         rovqet_protocol::encode(&frame, self.limits)
             .map_err(|_| ClientError::Protocol("invalid request"))?;
         let id = frame.request_id;
-        self.send(&frame).await?;
         after_send();
+        self.send(&frame).await?;
         let deadline = Instant::now() + self.config.request_timeout;
         loop {
             let result = self.incoming(Some(deadline)).await?;
@@ -574,10 +574,10 @@ impl Client {
             .await
     }
 
-    /// Q0 publish with a caller-observed boundary after the request frame has been
-    /// written and before waiting for the server publication answer. The callback
-    /// executes only when the local send itself succeeded; it changes no broker or
-    /// protocol behavior and is used to report send and ACK stages separately.
+    /// Q0 publish with a caller-observed logical send boundary immediately before
+    /// the encoded request frame is written to the socket. The callback changes no
+    /// broker or protocol behavior; it avoids attributing network receipt time to
+    /// post-send task rescheduling by marking the send invocation boundary.
     pub async fn publish_with_observer<F: FnOnce()>(
         &mut self,
         topic: &str,
@@ -1155,7 +1155,7 @@ mod tests {
         write_frame(stream, &ok, Limits::default()).await.unwrap();
     }
     #[tokio::test]
-    async fn publish_observer_runs_after_send_before_ack() {
+    async fn publish_observer_runs_before_ack_at_logical_send_boundary() {
         use std::sync::Arc;
         use std::sync::atomic::{AtomicUsize, Ordering};
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();

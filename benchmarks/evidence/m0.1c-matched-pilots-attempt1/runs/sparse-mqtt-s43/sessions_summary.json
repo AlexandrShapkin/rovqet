@@ -1,0 +1,33 @@
+{
+  "backend": "mqtt",
+  "counts": {
+    "generator": {
+      "connection_events": 90,
+      "publisher": 90
+    },
+    "receiver": {
+      "connection_events": 910,
+      "idle": 900,
+      "subscriber": 10
+    },
+    "total_sessions": 1000
+  },
+  "identities": {
+    "count": 1000,
+    "distinct": 1000,
+    "sample": [
+      "mqtt-client-id:m0c-idle-0-81115",
+      "mqtt-client-id:m0c-idle-1-81115",
+      "mqtt-client-id:m0c-idle-10-81115"
+    ]
+  },
+  "ok": true,
+  "problems": [],
+  "schema": "m0c-session-validation-v1",
+  "windows": {
+    "generator_end_unix_ns": 1798818397604980579,
+    "measurement_start_unix_ns": 1798818385882970110,
+    "receiver_end_unix_ns": 1798818397535953881,
+    "receiver_setup_secs": null
+  }
+}

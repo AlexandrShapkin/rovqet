@@ -1,0 +1,317 @@
+{
+  "analysis_plan": {
+    "comparison_scope": "Per-run and per-profile/backend tables and graphs; no aggregate percentile averaging; resource slopes from density-1000 to density-4096; explicit semantic delta and limitations",
+    "decision_scope": "Exploratory M0.1c pilot only; no H1, PERF, VAL-01 PASS, TEST-016 final audit or ADR-001..005 winner",
+    "independent_recompute": "benchmarks/m0_common_workload.py reconcile + Rust m0b-control verify + benchmarks/m0c_oracle.py session validation from raw JSONL only",
+    "reported_stages": "t0 scheduled, t1 attempt start, t2 logical send completion, ta publication outcome, tr full receipt before digest, tc consumer ACK N/A"
+  },
+  "campaign": "m0.1c-matched-pilots",
+  "exclusions": [
+    "No TLS/JWT/ACL, no multi-host/cluster, no Q1/Q2 durability, no overload/saturation boundary, no PERF/H1 and no ADR selection.",
+    "No modification of frozen capacity model, architecture-17 methodology or historical evidence."
+  ],
+  "frozen_utc": "2027-01-01T22:45:00Z",
+  "mosquitto_eligibility": {
+    "alternatives_not_selected": "EMQX not required because Mosquitto satisfies all criteria; no performance-based selection was made.",
+    "criteria": {
+      "a_sessions_fanout": "max_connections=20000 and bounded nofile=65536 support the planned 4,096-session max and 1:100 fan-out; real probe at 10,000 authenticated sessions completed PASS (10,000 connection events, 0 failures, retention min=10,000).",
+      "b_tls_auth_config": "supports TLS and password-file/ACL configuration; pilot uses explicit password_file with allow_anonymous false on loopback plaintext only.",
+      "c_qos0_persistent_qos1": "supports QoS0 clean-session delivery and configurable persistent QoS1; pilot compares only QoS0 clean-session non-persistent, and QoS1 is not treated as Q1 durability.",
+      "d_pinned_release": "checksum-pinned container image digest sha256:212f89e1eaeb2c322d6441b64396e3346026674db8fa9c27beac293405c32b3c and broker binary SHA-256 931407f3e2a6d23eb82569a80a17ff9e0a58758b77cd00ec02a44c45e407e5d5; offline/reproducible from locked image plus documented ephemeral dev password generation.",
+      "e_observability": "Linux /proc process RSS/CPU/FD, broker-scoped socket samples, loopback counters and container logs are accessible; Mosquitto lacks native per-message counters in this config and that is recorded as UNKNOWN rather than zero.",
+      "f_no_external_services": "single local container, loopback-only listener, no external services or cloud dependencies."
+    },
+    "decision": "MOSQUITTO_ELIGIBLE",
+    "probe": {
+      "evidence_dir": "benchmarks/evidence/m0.1c-mosquitto-eligibility",
+      "manifest_sha256": "b692a6de3173668d0fbdd091cceaff44081965e6464fc6d5ea3657f4f0e5d470",
+      "max_connections": 20000,
+      "result_sha256": "b13d9067bb2c016272217c743e2b4965446bf51de9f7066a15392dfe40442a36",
+      "run_id": "mosquitto-10000-eligibility",
+      "source_commit": "fa22365ae897c5291f4e87bfa82d2ef925c59ae7",
+      "status": "COMPLETE",
+      "total_sessions": 10000,
+      "verdict": "PASS"
+    },
+    "selected": "Mosquitto 2.0.22 (eclipse-mosquitto:2.0.22)",
+    "summary": "Mosquitto satisfies all frozen criteria (a)-(f); preferred Mosquitto selected before comparative runs. Probe: 10,000 authenticated sessions (9,998 idle + 1 subscriber + 1 publisher), 20,000 max_connections, nofile=65536, one message PASS."
+  },
+  "order_policy": "profile-major, then seed, then backend rotated by (profile_index + seed_index) % 3; every run uses fresh broker, fresh receiver and generator processes and a new directory; no run is replaced or selected.",
+  "pins": {
+    "mosquitto_binary_sha256": "931407f3e2a6d23eb82569a80a17ff9e0a58758b77cd00ec02a44c45e407e5d5",
+    "mosquitto_image": "eclipse-mosquitto:2.0.22",
+    "mosquitto_image_digest": "sha256:212f89e1eaeb2c322d6441b64396e3346026674db8fa9c27beac293405c32b3c",
+    "mqtt_client": "github.com/eclipse/paho.mqtt.golang v1.5.1",
+    "mqtt_client_provenance": "AlexandrShapkin/message-broker-benchmark commit 9f40909eb95767d7ddb893035d928be9b886b93d versions.lock.yaml / go.mod pin",
+    "nats_binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+    "nats_client": "async-nats = \"=0.39.0\"",
+    "nats_release_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+    "nats_release_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+    "nats_server_version": "nats-server: v2.11.10",
+    "nats_source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+    "nats_source_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+    "rovqet_broker": "workspace rovqet-server release binary at tracked HEAD",
+    "rovqet_sdk": "workspace rovqet-sdk at tracked HEAD"
+  },
+  "profile_order": [
+    "active",
+    "sparse",
+    "density-1000",
+    "density-4096",
+    "fan-out",
+    "scaling"
+  ],
+  "profiles_file": "benchmarks/m0c-profiles.json",
+  "profiles_sha256": "05325b5dd17e6e379737a5d6ec4096347091fceddb9b4389ad5fdd70f40e7436",
+  "run_plan": [
+    {
+      "backend": "rovqet",
+      "profile": "active",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "active",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "active",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "active",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "active",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "active",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "sparse",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "sparse",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "sparse",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "sparse",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "sparse",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "sparse",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "density-1000",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "density-1000",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "density-1000",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "density-1000",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "density-1000",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "density-1000",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "density-4096",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "density-4096",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "density-4096",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "density-4096",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "density-4096",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "density-4096",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "fan-out",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "fan-out",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "fan-out",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "fan-out",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "fan-out",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "fan-out",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "scaling",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "scaling",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "scaling",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "scaling",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "scaling",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "scaling",
+      "seed": 43
+    }
+  ],
+  "schema": "m0c-campaign-passport-v1",
+  "scope": "Exploratory matched Rovqet Q0 / NATS Core / Mosquitto QoS0 pilots on a single-host loopback rig; not H1, PERF/VAL-01, TEST-016 final audit, capacity validation or ADR winner.",
+  "seeds": [
+    42,
+    43
+  ],
+  "semantic_delta": {
+    "axes": {
+      "consumer_ack_replay_retention": {
+        "classification": "UNSUPPORTED",
+        "effect": "tc consumer-ACK metrics are N/A for every profile; Q1/Q2 semantics remain outside M0.1c.",
+        "mqtt": "QoS0 clean-session pilot has no consumer ACK/replay/retention.",
+        "nats": "Core NATS has no consumer ACK/replay/retention in this pilot.",
+        "rovqet": "Q0 pilot has no consumer ACK, replay, retention or competing-group operation."
+      },
+      "load": {
+        "classification": "EQUIVALENT",
+        "effect": "Equal offered work and recipient maps; measured deliveries are checked independently; session counts include idle connections on all sides.",
+        "mqtt": "Same deterministic plan and real session counts.",
+        "nats": "Same deterministic plan and real session counts.",
+        "rovqet": "Same deterministic M0.1b plan: seed, IDs, publishers, recipients, 256 B payloads, t0 schedule, offered rate and duration; real sessions match total count."
+      },
+      "outcome_accounting": {
+        "classification": "LIMITED",
+        "effect": "Delivered/missing/duplicate/corrupt pair counts are computed independently for all three; publication outcome labels and native drop counters are not collapsed or treated as equivalent.",
+        "mqtt": "PublishedUnconfirmed/Unknown only; no native per-message counters in this config (UNKNOWN); independent raw receipts authoritative.",
+        "nats": "PublishedUnconfirmed/Unknown only; loopback /varz and /connz expose in/out counters, slow_consumers and authenticated connection identities; independent raw receipts authoritative.",
+        "rovqet": "ADMITTED/Rejected/Unknown publication outcomes; BROKER_METRICS final snapshot exposes offered/admitted/rejected/dropped counters; independent raw receipts authoritative."
+      },
+      "recipient_fanout": {
+        "classification": "EQUIVALENT",
+        "effect": "Exact recipient set and actual broker fan-out are identical per profile; every expected (ID, recipient) pair is checked from raw receipts with digest and identity.",
+        "mqtt": "Real exact-topic subscription per recipient; QoS0 broadcast to clean sessions; no retained messages.",
+        "nats": "Real exact-subject subscription per recipient; Core broadcast to all matching subscriptions; bounded client subscription buffer (64 messages).",
+        "rovqet": "Real exact-topic subscription per recipient; broadcast to all matching sessions; bounded per-subscription delivery credit (64 msgs / 256 KiB) auto-replenished by SDK."
+      },
+      "resources_security": {
+        "classification": "LIMITED",
+        "effect": "TLS/JWT/ACL and multi-host failure domains are untested; buffering/credit/backpressure and container isolation differ; resource slopes are reported per process and namespace attribution is explicitly UNKNOWN.",
+        "mqtt": "Plaintext loopback password_file authentication (allow_anonymous false); single pinned Docker container with host loopback networking and bounded nofile; no TLS/JWT/ACL.",
+        "nats": "Plaintext loopback static user/password authorization; single native process; max_connections configured.",
+        "rovqet": "Plaintext loopback development AUTH method 0 static dev identity; single native process; explicit max_connections and user-space connection budget."
+      },
+      "send_receive": {
+        "classification": "LIMITED",
+        "effect": "Publication outcome latency ta-t2 is not comparable across brokers; only independent raw recipient receipts and delivery timing are compared, and no VAL-01 PASS is claimed.",
+        "mqtt": "QoS0 Publish token completes on local client write (PublishedUnconfirmed); no PUBACK/delivery ACK.",
+        "nats": "Core publish returns after local client enqueue/write (PublishedUnconfirmed); no server admission or delivery ACK; setup echo barrier only, not per-publication ACK.",
+        "rovqet": "Q0 publish returns server ADMITTED (volatile admission); no recipient delivery confirmation to publisher; SDK request timeout 5 s, no automatic retry in pilot."
+      },
+      "storage_durability": {
+        "classification": "EQUIVALENT",
+        "effect": "All three are volatile best-effort Q0 pilots; no durability, fsync, replication or failure-recovery claim.",
+        "mqtt": "QoS0 clean session, non-retained, persistence false.",
+        "nats": "Core NATS with no JetStream/stream persistence.",
+        "rovqet": "Q0 volatile in-memory only; no WAL/Q1/Q2 in this pilot."
+      }
+    },
+    "rubric_version": "architecture-17-2026-12-31 + testing-protocol-1.0"
+  },
+  "state": "FROZEN_BEFORE_COMPARATIVE_MEASUREMENTS",
+  "validity_rules": [
+    "Every planned run is attempted in frozen order; no best-of selection, outlier removal or replacement of a failed run.",
+    "A run is COMPLETE only when broker/receiver/generator exit 0, Python and Rust raw recomputation match on all verdict/count/timing/HDR fields, session journals validate actual authenticated session counts/identities/retention, and raw journals are intact.",
+    "A run with Python/Rust recomputation PASS but broker delivery missing/duplicate/corrupt is preserved with its FAIL verdict; an INVALID/FAILED attempt remains recorded.",
+    "Held-out model validation points V1-idle-6400, V2-sparse-6400, V3-fanout-250x50, V4-mixed-durable-3200 and V5-overload-fanout-1000x30 are not executed and no capacity-model-v1 coefficients are recalibrated.",
+    "Historical srv0 and D-series evidence are never pooled into this campaign.",
+    "Timing percentiles are nearest-rank from raw distributions per run; percentiles are never averaged across runs; missing metrics are UNKNOWN/N/A, never zero."
+  ]
+}

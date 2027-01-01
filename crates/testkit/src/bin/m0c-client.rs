@@ -446,10 +446,10 @@ impl PubSender {
             }
             PubClient::Nats(client) => {
                 let timeout = Duration::from_secs(5);
+                let t2 = elapsed_ns(origin);
                 let result =
                     tokio::time::timeout(timeout, client.publish(topic.to_string(), body.into()))
                         .await;
-                let t2 = elapsed_ns(origin);
                 match result {
                     Ok(Ok(())) => (
                         Some(t2),

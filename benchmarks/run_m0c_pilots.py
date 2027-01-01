@@ -1434,6 +1434,12 @@ def write_report(output: Path, verdicts: dict[str, Any], manifest: dict[str, Any
     lines.append(
         f"- Profiles: `{verdicts['profiles_file']}` SHA-256 `{verdicts['profiles_sha256']}`."
     )
+    delta = manifest.get("adapter_version_delta")
+    if delta:
+        lines.append(
+            f"- Campaign version delta: {delta.get('id')} — {delta.get('reason')} "
+            f"Prior attempt preserved at `{delta.get('prior_campaign_evidence')}`."
+        )
     pins = manifest.get("pins", {})
     lines.append(
         f"- Rovqet source HEAD `{manifest['git']['head']}` (tracked clean: "
@@ -1511,9 +1517,11 @@ def write_report(output: Path, verdicts: dict[str, Any], manifest: dict[str, Any
     lines.append("")
     lines.append(
         "Stage semantics: `t1_minus_t0_ns` is generator scheduling/queue lateness "
-        "(t1 attempt start − t0 plan); `t2_minus_t1_ns` is SDK logical send completion; "
-        "`ta_minus_t2_ns` is the publication outcome latency; `tr_minus_t2_ns` is delivery "
-        "after send (full payload received before digest processing); `tr_minus_t0_ns` is "
+        "(t1 attempt start − t0 plan); `t2_minus_t1_ns` is the SDK logical send invocation "
+        "boundary (after attempt start, immediately before socket write/enqueue); "
+        "`ta_minus_t2_ns` is the publication outcome call latency including send/write and "
+        "server admission where applicable; `tr_minus_t2_ns` is delivery after the send "
+        "boundary (full payload received before digest processing); `tr_minus_t0_ns` is "
         "full plan-to-receipt latency; consumer ACK `tc` is N/A for all Q0 profiles because "
         "no consumer acknowledgement exists in this pilot. Publication outcome semantics are "
         "**not equivalent**: Rovqet `ADMITTED` is a server Q0 admission response, while NATS "
@@ -1833,6 +1841,8 @@ def main() -> int:
         "run_plan": passport["run_plan"],
         "runs": [],
     }
+    if passport.get("adapter_version_delta"):
+        manifest["adapter_version_delta"] = passport["adapter_version_delta"]
     results: list[dict[str, Any]] = []
     try:
         passwd_bytes = generate_passwd_bytes(work_root)

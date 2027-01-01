@@ -1,0 +1,777 @@
+{
+  "binaries": [
+    {
+      "path": "target/release/rovqet",
+      "sha256": "3a955b32b22948a59c7e86d83e8d903000d523ab6d9b5e4b4a9db0e2f8bf2f01"
+    },
+    {
+      "path": "target/release/m0c-client",
+      "sha256": "30b673e3572d28a766eaed327b99f8fdc36c879838e2f782ce03608c0880fb2f"
+    },
+    {
+      "path": "target/release/m0b-control",
+      "sha256": "035980059513cb4c203ce3df64449c8da4aa17d04de1470f46a222dd21bac4c6"
+    },
+    {
+      "path": "target/m0c-mqtt-client",
+      "sha256": "2d8911accbd13efa55bf1709166934e683c975ec7851d1b349b6c1172e8c17dc"
+    }
+  ],
+  "campaign": "m0.1c-matched-pilots",
+  "checks": {
+    "all_oracle_verdicts_pass": false,
+    "all_runs_complete": true,
+    "every_planned_run_present": true,
+    "held_out_validation_points_run": false,
+    "python_rust_raw_recompute_matches": true,
+    "srv0_historical_numbers_pooled": false
+  },
+  "completed_utc": "2027-01-01T15:50:58.444246+00:00",
+  "ephemeral_mount_digest": "0079d1ff5c70dbedbb97b1851a2c7d9a42bb6755343ce6635a08f5173a3c7138",
+  "generated_utc": "2027-01-01T15:45:20.490913+00:00",
+  "generator_command": "python3 benchmarks/run_m0c_pilots.py",
+  "git": {
+    "head": "813f91eb6259b7751abe48c084f7f8644c0bb090",
+    "status_tracked": "",
+    "tracked_working_tree_clean": true
+  },
+  "limitations": [
+    "Single-host loopback accessible rig; shared host namespaces and Docker host networking, not a separate-generator H1 lab.",
+    "Two exploratory seeds per profile/backend; not the five-block VAL-01 final rule or H1 PERF qualification.",
+    "Plaintext development/static authentication on isolated loopback only; no TLS/JWT/ACL or multi-host failure-domain claim.",
+    "Physical NIC utilization/headroom and exclusive socket/namespace attribution are UNKNOWN (loopback has no link speed; /proc counters are namespace aggregates).",
+    "Mosquitto 2.0.22 exposes no native per-message admission/drop counters in this config; broker summary counters are UNKNOWN and independent raw receipts are authoritative.",
+    "Rovqet/ NATS/Mosquitto publication outcomes are not equivalent (ADMITTED vs local PublishedUnconfirmed); publication ACK latency is not comparable and no VAL-01 PASS is claimed.",
+    "MQTT QoS0 is clean-session non-persistent; no Q1/Q2 durability pilot is included in M0.1c (historical D-series remains separate).",
+    "No held-out validation point V1..V5 or H1 run was executed; no ADR winner was selected."
+  ],
+  "measurement_scope": {
+    "comparative_runs": 36,
+    "frozen_capacity_model_changed": false,
+    "frozen_methodology_changed": false,
+    "held_out_validation_points_run": false,
+    "historical_srv0_numbers_pooled": false,
+    "production_broker_behavior_changed": false
+  },
+  "passport": {
+    "path": "benchmarks/m0c-passport.json",
+    "sha256": "beaf233a556267eee525496d0c253b94473cd95c1778d421b6c3a32bffcbccec"
+  },
+  "pins": {
+    "mosquitto": {
+      "binary_sha256": "931407f3e2a6d23eb82569a80a17ff9e0a58758b77cd00ec02a44c45e407e5d5",
+      "image": "eclipse-mosquitto:2.0.22",
+      "repo_digests": [
+        "eclipse-mosquitto@sha256:212f89e1eaeb2c322d6441b64396e3346026674db8fa9c27beac293405c32b3c"
+      ],
+      "version": "mosquitto version 2.0.22"
+    },
+    "mqtt_client": {
+      "go_mod_sha256": "f25d5e6f4f4e0bccee4c323702ebbb2aa20a70199d7b3a8c846e9e86c5a25ea5",
+      "go_sum_sha256": "d8149669f2d2283166dda962a0379d0625d495ea7a8470144b4bbef4aa884900",
+      "main_go_sha256": "8ff92e7bc32cbeff4844efa8b703e0716a5c0d640ce04ce324b4f8dad8313d03",
+      "module": "github.com/eclipse/paho.mqtt.golang v1.5.1"
+    },
+    "nats": {
+      "binary_sha256": "60138396dbd173a2f1661132ea6aa3c06aaa937f332eb55a32e6e35107ee26d3",
+      "path": "/tmp/rovqet-nats-server-2.11.10",
+      "release_archive_sha256": "e99ddaf76e0de2cce90e22d6cbe78d52f003e5e97d45b934d287af2f867c864e",
+      "release_url": "https://github.com/nats-io/nats-server/releases/download/v2.11.10/nats-server-v2.11.10-linux-amd64.tar.gz",
+      "source_archive_sha256": "66eea97ada71acff86f52f3e56c53f5e04867e556f863a60e0a7108d9836c3e7",
+      "source_url": "https://github.com/nats-io/nats-server/archive/refs/tags/v2.11.10.tar.gz",
+      "version": "nats-server: v2.11.10"
+    }
+  },
+  "profiles": {
+    "active": {
+      "drain_ms": 1500,
+      "family": "active",
+      "idle_connections": 0,
+      "messages": 200,
+      "payload_bytes": 256,
+      "publishers": 10,
+      "rate": 100,
+      "recipients": 10
+    },
+    "density-1000": {
+      "drain_ms": 1500,
+      "family": "density",
+      "idle_connections": 990,
+      "messages": 50,
+      "payload_bytes": 256,
+      "publishers": 5,
+      "rate": 5,
+      "recipients": 5
+    },
+    "density-4096": {
+      "drain_ms": 1500,
+      "family": "density",
+      "idle_connections": 4086,
+      "messages": 50,
+      "payload_bytes": 256,
+      "publishers": 5,
+      "rate": 5,
+      "recipients": 5
+    },
+    "fan-out": {
+      "drain_ms": 1500,
+      "family": "fan-out",
+      "idle_connections": 0,
+      "messages": 20,
+      "payload_bytes": 256,
+      "publishers": 1,
+      "rate": 10,
+      "recipients": 100
+    },
+    "scaling": {
+      "drain_ms": 1500,
+      "family": "scaling",
+      "idle_connections": 0,
+      "messages": 100,
+      "payload_bytes": 256,
+      "publishers": 50,
+      "rate": 20,
+      "recipients": 50
+    },
+    "sparse": {
+      "drain_ms": 1500,
+      "family": "sparse",
+      "idle_connections": 900,
+      "messages": 100,
+      "payload_bytes": 256,
+      "publishers": 90,
+      "rate": 10,
+      "recipients": 10
+    }
+  },
+  "profiles_file": "benchmarks/m0c-profiles.json",
+  "profiles_sha256": "05325b5dd17e6e379737a5d6ec4096347091fceddb9b4389ad5fdd70f40e7436",
+  "run_plan": [
+    {
+      "backend": "rovqet",
+      "profile": "active",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "active",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "active",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "active",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "active",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "active",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "sparse",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "sparse",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "sparse",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "sparse",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "sparse",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "sparse",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "density-1000",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "density-1000",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "density-1000",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "density-1000",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "density-1000",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "density-1000",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "density-4096",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "density-4096",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "density-4096",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "density-4096",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "density-4096",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "density-4096",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "fan-out",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "fan-out",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "fan-out",
+      "seed": 42
+    },
+    {
+      "backend": "mqtt",
+      "profile": "fan-out",
+      "seed": 43
+    },
+    {
+      "backend": "rovqet",
+      "profile": "fan-out",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "fan-out",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "scaling",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "scaling",
+      "seed": 42
+    },
+    {
+      "backend": "nats",
+      "profile": "scaling",
+      "seed": 42
+    },
+    {
+      "backend": "rovqet",
+      "profile": "scaling",
+      "seed": 43
+    },
+    {
+      "backend": "nats",
+      "profile": "scaling",
+      "seed": 43
+    },
+    {
+      "backend": "mqtt",
+      "profile": "scaling",
+      "seed": 43
+    }
+  ],
+  "runs": [
+    {
+      "backend": "rovqet",
+      "family": "active",
+      "order_index": 0,
+      "profile": "active",
+      "raw_dir": "runs/active-rovqet-s42",
+      "run_id": "active-rovqet-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "FAIL",
+      "wall_seconds": 3.7117358300001797
+    },
+    {
+      "backend": "nats",
+      "family": "active",
+      "order_index": 1,
+      "profile": "active",
+      "raw_dir": "runs/active-nats-s42",
+      "run_id": "active-nats-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 3.7578061739995974
+    },
+    {
+      "backend": "mqtt",
+      "family": "active",
+      "order_index": 2,
+      "profile": "active",
+      "raw_dir": "runs/active-mqtt-s42",
+      "run_id": "active-mqtt-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 4.696616223000092
+    },
+    {
+      "backend": "nats",
+      "family": "active",
+      "order_index": 3,
+      "profile": "active",
+      "raw_dir": "runs/active-nats-s43",
+      "run_id": "active-nats-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 3.7567194450002717
+    },
+    {
+      "backend": "mqtt",
+      "family": "active",
+      "order_index": 4,
+      "profile": "active",
+      "raw_dir": "runs/active-mqtt-s43",
+      "run_id": "active-mqtt-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 4.565391269000429
+    },
+    {
+      "backend": "rovqet",
+      "family": "active",
+      "order_index": 5,
+      "profile": "active",
+      "raw_dir": "runs/active-rovqet-s43",
+      "run_id": "active-rovqet-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 3.7459931200000938
+    },
+    {
+      "backend": "nats",
+      "family": "sparse",
+      "order_index": 6,
+      "profile": "sparse",
+      "raw_dir": "runs/sparse-nats-s42",
+      "run_id": "sparse-nats-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 13.288098297999568
+    },
+    {
+      "backend": "mqtt",
+      "family": "sparse",
+      "order_index": 7,
+      "profile": "sparse",
+      "raw_dir": "runs/sparse-mqtt-s42",
+      "run_id": "sparse-mqtt-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 12.529896105999796
+    },
+    {
+      "backend": "rovqet",
+      "family": "sparse",
+      "order_index": 8,
+      "profile": "sparse",
+      "raw_dir": "runs/sparse-rovqet-s42",
+      "run_id": "sparse-rovqet-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 12.030519060000188
+    },
+    {
+      "backend": "mqtt",
+      "family": "sparse",
+      "order_index": 9,
+      "profile": "sparse",
+      "raw_dir": "runs/sparse-mqtt-s43",
+      "run_id": "sparse-mqtt-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 13.047765041000275
+    },
+    {
+      "backend": "rovqet",
+      "family": "sparse",
+      "order_index": 10,
+      "profile": "sparse",
+      "raw_dir": "runs/sparse-rovqet-s43",
+      "run_id": "sparse-rovqet-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 12.041232118999687
+    },
+    {
+      "backend": "nats",
+      "family": "sparse",
+      "order_index": 11,
+      "profile": "sparse",
+      "raw_dir": "runs/sparse-nats-s43",
+      "run_id": "sparse-nats-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 13.270910631000334
+    },
+    {
+      "backend": "mqtt",
+      "family": "density",
+      "order_index": 12,
+      "profile": "density-1000",
+      "raw_dir": "runs/density-1000-mqtt-s42",
+      "run_id": "density-1000-mqtt-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 12.869168257000638
+    },
+    {
+      "backend": "rovqet",
+      "family": "density",
+      "order_index": 13,
+      "profile": "density-1000",
+      "raw_dir": "runs/density-1000-rovqet-s42",
+      "run_id": "density-1000-rovqet-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 11.991185715000029
+    },
+    {
+      "backend": "nats",
+      "family": "density",
+      "order_index": 14,
+      "profile": "density-1000",
+      "raw_dir": "runs/density-1000-nats-s42",
+      "run_id": "density-1000-nats-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 13.158460399000433
+    },
+    {
+      "backend": "rovqet",
+      "family": "density",
+      "order_index": 15,
+      "profile": "density-1000",
+      "raw_dir": "runs/density-1000-rovqet-s43",
+      "run_id": "density-1000-rovqet-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 11.988709915000072
+    },
+    {
+      "backend": "nats",
+      "family": "density",
+      "order_index": 16,
+      "profile": "density-1000",
+      "raw_dir": "runs/density-1000-nats-s43",
+      "run_id": "density-1000-nats-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 13.153653914000643
+    },
+    {
+      "backend": "mqtt",
+      "family": "density",
+      "order_index": 17,
+      "profile": "density-1000",
+      "raw_dir": "runs/density-1000-mqtt-s43",
+      "run_id": "density-1000-mqtt-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 12.929909297999984
+    },
+    {
+      "backend": "rovqet",
+      "family": "density",
+      "order_index": 18,
+      "profile": "density-4096",
+      "raw_dir": "runs/density-4096-rovqet-s42",
+      "run_id": "density-4096-rovqet-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 12.989168316999894
+    },
+    {
+      "backend": "nats",
+      "family": "density",
+      "order_index": 19,
+      "profile": "density-4096",
+      "raw_dir": "runs/density-4096-nats-s42",
+      "run_id": "density-4096-nats-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 18.13411010799973
+    },
+    {
+      "backend": "mqtt",
+      "family": "density",
+      "order_index": 20,
+      "profile": "density-4096",
+      "raw_dir": "runs/density-4096-mqtt-s42",
+      "run_id": "density-4096-mqtt-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 13.540030846999798
+    },
+    {
+      "backend": "nats",
+      "family": "density",
+      "order_index": 21,
+      "profile": "density-4096",
+      "raw_dir": "runs/density-4096-nats-s43",
+      "run_id": "density-4096-nats-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 18.112025421999533
+    },
+    {
+      "backend": "mqtt",
+      "family": "density",
+      "order_index": 22,
+      "profile": "density-4096",
+      "raw_dir": "runs/density-4096-mqtt-s43",
+      "run_id": "density-4096-mqtt-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 13.612543376999383
+    },
+    {
+      "backend": "rovqet",
+      "family": "density",
+      "order_index": 23,
+      "profile": "density-4096",
+      "raw_dir": "runs/density-4096-rovqet-s43",
+      "run_id": "density-4096-rovqet-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 13.065882644999874
+    },
+    {
+      "backend": "nats",
+      "family": "fan-out",
+      "order_index": 24,
+      "profile": "fan-out",
+      "raw_dir": "runs/fan-out-nats-s42",
+      "run_id": "fan-out-nats-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 3.8591321370004152
+    },
+    {
+      "backend": "mqtt",
+      "family": "fan-out",
+      "order_index": 25,
+      "profile": "fan-out",
+      "raw_dir": "runs/fan-out-mqtt-s42",
+      "run_id": "fan-out-mqtt-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 4.569112094000957
+    },
+    {
+      "backend": "rovqet",
+      "family": "fan-out",
+      "order_index": 26,
+      "profile": "fan-out",
+      "raw_dir": "runs/fan-out-rovqet-s42",
+      "run_id": "fan-out-rovqet-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 3.7159892229992693
+    },
+    {
+      "backend": "mqtt",
+      "family": "fan-out",
+      "order_index": 27,
+      "profile": "fan-out",
+      "raw_dir": "runs/fan-out-mqtt-s43",
+      "run_id": "fan-out-mqtt-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 4.578387571998974
+    },
+    {
+      "backend": "rovqet",
+      "family": "fan-out",
+      "order_index": 28,
+      "profile": "fan-out",
+      "raw_dir": "runs/fan-out-rovqet-s43",
+      "run_id": "fan-out-rovqet-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 3.7021512430001167
+    },
+    {
+      "backend": "nats",
+      "family": "fan-out",
+      "order_index": 29,
+      "profile": "fan-out",
+      "raw_dir": "runs/fan-out-nats-s43",
+      "run_id": "fan-out-nats-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 3.8654285020002135
+    },
+    {
+      "backend": "mqtt",
+      "family": "scaling",
+      "order_index": 30,
+      "profile": "scaling",
+      "raw_dir": "runs/scaling-mqtt-s42",
+      "run_id": "scaling-mqtt-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 7.633250955999756
+    },
+    {
+      "backend": "rovqet",
+      "family": "scaling",
+      "order_index": 31,
+      "profile": "scaling",
+      "raw_dir": "runs/scaling-rovqet-s42",
+      "run_id": "scaling-rovqet-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 6.702794961000109
+    },
+    {
+      "backend": "nats",
+      "family": "scaling",
+      "order_index": 32,
+      "profile": "scaling",
+      "raw_dir": "runs/scaling-nats-s42",
+      "run_id": "scaling-nats-s42",
+      "seed": 42,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 6.871839618999729
+    },
+    {
+      "backend": "rovqet",
+      "family": "scaling",
+      "order_index": 33,
+      "profile": "scaling",
+      "raw_dir": "runs/scaling-rovqet-s43",
+      "run_id": "scaling-rovqet-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 6.7065766119994805
+    },
+    {
+      "backend": "nats",
+      "family": "scaling",
+      "order_index": 34,
+      "profile": "scaling",
+      "raw_dir": "runs/scaling-nats-s43",
+      "run_id": "scaling-nats-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 6.829100651000772
+    },
+    {
+      "backend": "mqtt",
+      "family": "scaling",
+      "order_index": 35,
+      "profile": "scaling",
+      "raw_dir": "runs/scaling-mqtt-s43",
+      "run_id": "scaling-mqtt-s43",
+      "seed": 43,
+      "status": "COMPLETE",
+      "verdict": "PASS",
+      "wall_seconds": 7.876637995999772
+    }
+  ],
+  "schema": "m0.1c-evidence-v1",
+  "scope": "M0.1c exploratory matched Rovqet/NATS Core/Mosquitto pilots; not H1, PERF/VAL-01, TEST-016 final audit, capacity validation or ADR winner",
+  "status": "PILOT_COMPLETE_WITH_NEGATIVE_RESULTS",
+  "tooling": {
+    "cargo": "cargo 1.101.0 (6b5fa4792 2026-12-16) (Arch Linux rust 1:1.101.0-1)",
+    "docker": "Docker version 29.10.2, build 57d3ebd50e",
+    "go": "go version go1.27.5-X:nodwarf5 linux/amd64",
+    "kernel": "7.3.11-zen1-2-zen",
+    "platform": "Linux-7.3.11-zen1-2-zen-x86_64-with-glibc2.44",
+    "python": "3.14.10",
+    "rustc": "rustc 1.101.0 (4fe83d837 2026-12-22) (Arch Linux rust 1:1.101.0-1)"
+  }
+}

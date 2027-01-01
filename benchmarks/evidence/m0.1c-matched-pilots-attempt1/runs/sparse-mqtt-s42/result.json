@@ -1,0 +1,1354 @@
+{
+  "backend": "mqtt",
+  "broker_info": {
+    "binary_sha256": "931407f3e2a6d23eb82569a80a17ff9e0a58758b77cd00ec02a44c45e407e5d5",
+    "config_path": "/home/user/Projects/rovqet/benchmarks/evidence/m0.1c-matched-pilots/runs/sparse-mqtt-s42/mosquitto.conf",
+    "config_sha256": "2c60dabeaace34de7c098d11413107cf2dc105926351e7bfd364fe907f42f1d1",
+    "container_host_pid": 80786,
+    "container_name": "m0c-sparse-mqtt-s42",
+    "container_user": "1000:1000",
+    "credential_note": "ephemeral static development credential generated per runner; contents not committed",
+    "ephemeral_mount_digest": "0079d1ff5c70dbedbb97b1851a2c7d9a42bb6755343ce6635a08f5173a3c7138",
+    "image": "eclipse-mosquitto:2.0.22",
+    "image_digest": "sha256:212f89e1eaeb2c322d6441b64396e3346026674db8fa9c27beac293405c32b3c",
+    "max_connections": 1000,
+    "nofile": 65536,
+    "persistence": false,
+    "port": 37451,
+    "qos": 0
+  },
+  "broker_metrics": {
+    "reason": "Mosquitto 2.0.22 has no native per-message admission/drop counters exposed by this config; independent raw receipts and broker socket samples are used. No broker summary counter is trusted as the oracle.",
+    "status": "UNAVAILABLE"
+  },
+  "broker_stop": {
+    "commands": [],
+    "docker_cleanup": {
+      "container_existed_at_cleanup": true,
+      "name": "m0c-sparse-mqtt-s42",
+      "stop_returncode": 0,
+      "stop_stderr": ""
+    },
+    "docker_cli_exit": 0,
+    "stderr": "",
+    "stdout": "1798818360: mosquitto version 2.0.22 starting\n1798818360: Config loaded from /mosquitto/config/mosquitto.conf.\n1798818360: Opening ipv4 listen socket on port 37451.\n1798818360: mosquitto version 2.0.22 running\n1798818372: mosquitto version 2.0.22 terminating"
+  },
+  "campaign": "m0.1c-matched-pilots",
+  "commands": {
+    "broker": [
+      [
+        "docker",
+        "run",
+        "--rm",
+        "--name",
+        "m0c-sparse-mqtt-s42",
+        "--network",
+        "host",
+        "--user",
+        "1000:1000",
+        "--ulimit",
+        "nofile=65536:65536",
+        "--entrypoint",
+        "/usr/sbin/mosquitto",
+        "-v",
+        "/tmp/opencode/m0c-runner-79678/sparse-mqtt-s42-mount:/mosquitto/config:ro",
+        "eclipse-mosquitto:2.0.22",
+        "-c",
+        "/mosquitto/config/mosquitto.conf"
+      ]
+    ],
+    "generator": [
+      "/home/user/Projects/rovqet/target/m0c-mqtt-client",
+      "generator",
+      "--backend",
+      "mqtt",
+      "--endpoint",
+      "127.0.0.1:37451",
+      "--topic",
+      "demo",
+      "--seed",
+      "42",
+      "--messages",
+      "100",
+      "--recipients",
+      "10",
+      "--payload-bytes",
+      "256",
+      "--rate",
+      "10",
+      "--first-t0-ns",
+      "50000000",
+      "--publishers",
+      "90",
+      "--max-generator-lateness-ns",
+      "5000000",
+      "--max-delivery-latency-ns",
+      "100000000",
+      "--journal",
+      "/home/user/Projects/rovqet/benchmarks/evidence/m0.1c-matched-pilots/runs/sparse-mqtt-s42/generator.jsonl",
+      "--sessions-journal",
+      "/home/user/Projects/rovqet/benchmarks/evidence/m0.1c-matched-pilots/runs/sparse-mqtt-s42/generator.sessions.jsonl",
+      "--control-port",
+      "46551",
+      "--drain-ms",
+      "1500"
+    ],
+    "receiver": [
+      "/home/user/Projects/rovqet/target/m0c-mqtt-client",
+      "receiver",
+      "--backend",
+      "mqtt",
+      "--endpoint",
+      "127.0.0.1:37451",
+      "--topic",
+      "demo",
+      "--seed",
+      "42",
+      "--messages",
+      "100",
+      "--recipients",
+      "10",
+      "--payload-bytes",
+      "256",
+      "--rate",
+      "10",
+      "--first-t0-ns",
+      "50000000",
+      "--publishers",
+      "90",
+      "--max-generator-lateness-ns",
+      "5000000",
+      "--max-delivery-latency-ns",
+      "100000000",
+      "--idle-connections",
+      "900",
+      "--journal",
+      "/home/user/Projects/rovqet/benchmarks/evidence/m0.1c-matched-pilots/runs/sparse-mqtt-s42/receiver.jsonl",
+      "--sessions-journal",
+      "/home/user/Projects/rovqet/benchmarks/evidence/m0.1c-matched-pilots/runs/sparse-mqtt-s42/receiver.sessions.jsonl",
+      "--ready-file",
+      "/home/user/Projects/rovqet/benchmarks/evidence/m0.1c-matched-pilots/runs/sparse-mqtt-s42/ready.json"
+    ]
+  },
+  "config": {
+    "first_t0_ns": 50000000,
+    "interval_ns": 100000000,
+    "max_delivery_latency_ns": 100000000,
+    "max_generator_lateness_ns": 5000000,
+    "messages": 100,
+    "payload_bytes": 256,
+    "publishers": 90,
+    "rate": 10,
+    "recipients": 10,
+    "seed": 42
+  },
+  "endpoint": "127.0.0.1:37451",
+  "family": "sparse",
+  "headroom": {
+    "cpu": {
+      "broker_mean_percent_one_core": 0.17307602889959023,
+      "broker_peak_percent_one_core": 9.001420001009427,
+      "client_aggregate_mean_percent_host": 0.30288305057428266,
+      "client_aggregate_mean_percent_one_core": 2.4230644045942613,
+      "generator_mean_percent_one_core": 0.4326900722489752,
+      "generator_peak_percent_one_core": 9.047285056320613,
+      "generator_within_60pct_one_core": true,
+      "headroom_target_percent_each_client_one_core": 60,
+      "logical_cpus": 8,
+      "receiver_mean_percent_one_core": 1.9903743323452863,
+      "receiver_peak_percent_one_core": 63.05256963856817,
+      "receiver_within_60pct_one_core": false
+    },
+    "limitations": [
+      "single-host loopback with shared host namespaces; no dedicated second generator machine",
+      "no exclusive CPU pinning/cgroups for broker or clients; host background activity not excluded",
+      "physical NIC utilization and headroom are UNKNOWN (loopback has no link speed)",
+      "namespace loopback/socket counters are not broker-exclusive",
+      "Mosquitto runs in pinned Docker image with host networking and explicit nofile limit"
+    ],
+    "network": {
+      "application_frame_bytes_per_message_5B_header": 26100,
+      "application_payload_bytes_per_copy": 256,
+      "attribution_status": "UNKNOWN",
+      "expected_delivery_payload_bytes": 256000,
+      "interface": "lo",
+      "loopback_rx_bytes_delta": 450371,
+      "loopback_tx_bytes_delta": 450371,
+      "physical_nic_headroom_reason": "loopback has no physical link-speed denominator; /proc/net/dev counters are network-namespace aggregates and may include unrelated host traffic",
+      "physical_nic_headroom_status": "UNKNOWN",
+      "physical_nic_speed": "UNAVAILABLE",
+      "physical_nic_utilization_percent": null
+    },
+    "processes": {
+      "broker": {
+        "cpu_percent_mean_one_core": 0.17307602889959023,
+        "cpu_percent_peak_one_core": 9.001420001009427,
+        "fd_max": 1006,
+        "rss_max_bytes": 5095424,
+        "status": "AVAILABLE"
+      },
+      "generator": {
+        "cpu_percent_mean_one_core": 0.4326900722489752,
+        "cpu_percent_peak_one_core": 9.047285056320613,
+        "fd_max": 99,
+        "rss_max_bytes": 19111936,
+        "status": "AVAILABLE"
+      },
+      "receiver": {
+        "cpu_percent_mean_one_core": 1.9903743323452863,
+        "cpu_percent_peak_one_core": 63.05256963856817,
+        "fd_max": 920,
+        "rss_max_bytes": 49856512,
+        "status": "AVAILABLE"
+      }
+    },
+    "resource_window": "measurement window from generator measurement_start through both session_end timestamps",
+    "scheduling": {
+      "lateness_bound_ns": 5000000,
+      "max_generator_lateness_ns": 1048671,
+      "schedule_late_count": 0,
+      "schedule_valid": true
+    },
+    "scope": "single-host loopback shared host namespaces/Docker host networking; per-process /proc CPU one core=100%; not separate-generator H1",
+    "window_sampler_valid": true
+  },
+  "max_connections": 1000,
+  "order_index": 7,
+  "plan_digest": "4562224c7fa45aba8ec3234bf8bcba3a4710c46a3ab529062d070fd5770fa96b",
+  "processes": {
+    "broker_pid": 80786,
+    "generator_exit": 0,
+    "generator_pid": 80826,
+    "receiver_exit": 0,
+    "receiver_pid": 80815
+  },
+  "profile": "sparse",
+  "profile_definition": {
+    "drain_ms": 1500,
+    "family": "sparse",
+    "idle_connections": 900,
+    "messages": 100,
+    "payload_bytes": 256,
+    "publishers": 90,
+    "rate": 10,
+    "recipients": 10
+  },
+  "python_recompute": {
+    "clock": {
+      "clock_error_ns": 43371,
+      "drift_ns": 25132,
+      "max_sync_rtt_ns": 216703,
+      "offset_ns": 246404471,
+      "required_for_real": true,
+      "syncs": 10
+    },
+    "counts": {
+      "admitted": 0,
+      "admitted_outcomes": 0,
+      "attempted": 100,
+      "attempts": 100,
+      "committed_local": 0,
+      "committed_local_outcomes": 0,
+      "committed_quorum": 0,
+      "committed_quorum_outcomes": 0,
+      "consumer_ack_errors": 0,
+      "consumer_acks": 0,
+      "corrupt": 0,
+      "delivery_events": 1000,
+      "delivery_without_send": 0,
+      "duplicate_outcomes": 0,
+      "duplicates": 0,
+      "expected_pairs": 1000,
+      "late_delivery": 0,
+      "malformed_payloads": 0,
+      "missing_admitted_pairs": 0,
+      "missing_attempts": 0,
+      "missing_other_pairs": 0,
+      "missing_outcomes": 0,
+      "missing_pairs": 0,
+      "missing_sent": 0,
+      "missing_unknown_pairs": 0,
+      "outcomes": 100,
+      "plan_mismatches": 0,
+      "published_unconfirmed": 100,
+      "rejected": 0,
+      "schedule_late": 0,
+      "scheduled": 100,
+      "scheduled_events": 100,
+      "sent": 100,
+      "sent_attempts": 100,
+      "timing_ambiguous": 0,
+      "timing_violations": 0,
+      "unexpected": 0,
+      "unique_delivered": 1000,
+      "unknown": 0
+    },
+    "data_class": "real",
+    "max_delivery_latency_ns": 100000000,
+    "max_generator_lateness_ns": 5000000,
+    "max_observed_e2e_ns": 806194,
+    "max_observed_lateness_ns": 1048671,
+    "metrics": {
+      "t1_minus_t0_ns": {
+        "count": 100,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 100,
+            "lower_ns": 1048576,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 1049599,
+            "value_ns": 1049087
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 100,
+            "lower_ns": 478464,
+            "overflow": false,
+            "rank": 50,
+            "underflow": false,
+            "upper_ns": 478719,
+            "value_ns": 478591
+          },
+          "p95": {
+            "count": 100,
+            "lower_ns": 1020928,
+            "overflow": false,
+            "rank": 95,
+            "underflow": false,
+            "upper_ns": 1021439,
+            "value_ns": 1021183
+          },
+          "p99": {
+            "count": 100,
+            "lower_ns": 1029120,
+            "overflow": false,
+            "rank": 99,
+            "underflow": false,
+            "upper_ns": 1029631,
+            "value_ns": 1029375
+          },
+          "p999": {
+            "count": 100,
+            "lower_ns": 1048576,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 1049599,
+            "value_ns": 1049087
+          },
+          "significant_value_digits": 3,
+          "total_count": 100,
+          "tracked_count": 100,
+          "underflow_count": 0
+        },
+        "max_ns": 1048671,
+        "min_ns": 31055,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 478573,
+        "p95_ns": 1021176,
+        "p999_ns": 1048671,
+        "p99_ns": 1029629,
+        "status": "AVAILABLE"
+      },
+      "t2_minus_t1_ns": {
+        "count": 100,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 100,
+            "lower_ns": 255488,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 255615,
+            "value_ns": 255551
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 100,
+            "lower_ns": 161664,
+            "overflow": false,
+            "rank": 50,
+            "underflow": false,
+            "upper_ns": 161791,
+            "value_ns": 161727
+          },
+          "p95": {
+            "count": 100,
+            "lower_ns": 216704,
+            "overflow": false,
+            "rank": 95,
+            "underflow": false,
+            "upper_ns": 216831,
+            "value_ns": 216767
+          },
+          "p99": {
+            "count": 100,
+            "lower_ns": 242944,
+            "overflow": false,
+            "rank": 99,
+            "underflow": false,
+            "upper_ns": 243071,
+            "value_ns": 243007
+          },
+          "p999": {
+            "count": 100,
+            "lower_ns": 255488,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 255615,
+            "value_ns": 255551
+          },
+          "significant_value_digits": 3,
+          "total_count": 100,
+          "tracked_count": 100,
+          "underflow_count": 0
+        },
+        "max_ns": 255514,
+        "min_ns": 109163,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 161711,
+        "p95_ns": 216813,
+        "p999_ns": 255514,
+        "p99_ns": 243051,
+        "status": "AVAILABLE"
+      },
+      "ta_minus_t2_ns": {
+        "count": 100,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 50,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "p95": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 95,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "p99": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 99,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "p999": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "significant_value_digits": 3,
+          "total_count": 100,
+          "tracked_count": 100,
+          "underflow_count": 0
+        },
+        "max_ns": 0,
+        "min_ns": 0,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 0,
+        "p95_ns": 0,
+        "p999_ns": 0,
+        "p99_ns": 0,
+        "status": "AVAILABLE"
+      },
+      "tc_minus_t2_ns": {
+        "count": 0,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": null,
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "p999": null,
+          "significant_value_digits": 3,
+          "total_count": 0,
+          "tracked_count": 0,
+          "underflow_count": 0
+        },
+        "max_ns": null,
+        "min_ns": null,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null,
+        "status": "N/A"
+      },
+      "tc_minus_tr_ns": {
+        "count": 0,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": null,
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "p999": null,
+          "significant_value_digits": 3,
+          "total_count": 0,
+          "tracked_count": 0,
+          "underflow_count": 0
+        },
+        "max_ns": null,
+        "min_ns": null,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null,
+        "status": "N/A"
+      },
+      "tr_minus_t0_ns": {
+        "count": 1000,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 1000,
+            "lower_ns": 1832960,
+            "overflow": false,
+            "rank": 1000,
+            "underflow": false,
+            "upper_ns": 1833983,
+            "value_ns": 1833471
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 1000,
+            "lower_ns": 1036800,
+            "overflow": false,
+            "rank": 500,
+            "underflow": false,
+            "upper_ns": 1037311,
+            "value_ns": 1037055
+          },
+          "p95": {
+            "count": 1000,
+            "lower_ns": 1572864,
+            "overflow": false,
+            "rank": 950,
+            "underflow": false,
+            "upper_ns": 1573887,
+            "value_ns": 1573375
+          },
+          "p99": {
+            "count": 1000,
+            "lower_ns": 1743872,
+            "overflow": false,
+            "rank": 990,
+            "underflow": false,
+            "upper_ns": 1744895,
+            "value_ns": 1744383
+          },
+          "p999": {
+            "count": 1000,
+            "lower_ns": 1821696,
+            "overflow": false,
+            "rank": 999,
+            "underflow": false,
+            "upper_ns": 1822719,
+            "value_ns": 1822207
+          },
+          "significant_value_digits": 3,
+          "total_count": 1000,
+          "tracked_count": 1000,
+          "underflow_count": 0
+        },
+        "max_ns": 1833920,
+        "min_ns": 395988,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 1037156,
+        "p95_ns": 1573850,
+        "p999_ns": 1822681,
+        "p99_ns": 1744689,
+        "status": "AVAILABLE"
+      },
+      "tr_minus_t2_ns": {
+        "count": 1000,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 1000,
+            "lower_ns": 805888,
+            "overflow": false,
+            "rank": 1000,
+            "underflow": false,
+            "upper_ns": 806399,
+            "value_ns": 806143
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 1000,
+            "lower_ns": 336384,
+            "overflow": false,
+            "rank": 500,
+            "underflow": false,
+            "upper_ns": 336639,
+            "value_ns": 336511
+          },
+          "p95": {
+            "count": 1000,
+            "lower_ns": 572928,
+            "overflow": false,
+            "rank": 950,
+            "underflow": false,
+            "upper_ns": 573439,
+            "value_ns": 573183
+          },
+          "p99": {
+            "count": 1000,
+            "lower_ns": 697856,
+            "overflow": false,
+            "rank": 990,
+            "underflow": false,
+            "upper_ns": 698367,
+            "value_ns": 698111
+          },
+          "p999": {
+            "count": 1000,
+            "lower_ns": 801792,
+            "overflow": false,
+            "rank": 999,
+            "underflow": false,
+            "upper_ns": 802303,
+            "value_ns": 802047
+          },
+          "significant_value_digits": 3,
+          "total_count": 1000,
+          "tracked_count": 1000,
+          "underflow_count": 0
+        },
+        "max_ns": 806194,
+        "min_ns": 107395,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 336441,
+        "p95_ns": 572960,
+        "p999_ns": 802175,
+        "p99_ns": 698183,
+        "status": "AVAILABLE"
+      }
+    },
+    "plan_digest": "4562224c7fa45aba8ec3234bf8bcba3a4710c46a3ab529062d070fd5770fa96b",
+    "reasons": [],
+    "verdict": "PASS"
+  },
+  "python_rust_recompute": {
+    "differences": [],
+    "keys_compared": [
+      "verdict",
+      "reasons",
+      "counts",
+      "metrics",
+      "clock",
+      "data_class",
+      "plan_digest",
+      "max_generator_lateness_ns",
+      "max_delivery_latency_ns",
+      "max_observed_lateness_ns",
+      "max_observed_e2e_ns"
+    ],
+    "matches": true
+  },
+  "raw": {
+    "generator_journal": "generator.jsonl",
+    "generator_sessions": "generator.sessions.jsonl",
+    "python_recompute": "python_recompute.json",
+    "ready": "ready.json",
+    "receiver_journal": "receiver.jsonl",
+    "receiver_sessions": "receiver.sessions.jsonl",
+    "resources": "resources.jsonl",
+    "rust_recompute": "rust_recompute.json",
+    "sessions_summary": "sessions_summary.json",
+    "sockets": "sockets.jsonl"
+  },
+  "ready": {
+    "backend": "mqtt",
+    "control_port": 46551,
+    "established": 910,
+    "origin_unix_ns": 1798818360791251749,
+    "pid": 80815
+  },
+  "resources": {
+    "broker": {
+      "cpu_percent_mean": 1.7521815825904006,
+      "cpu_percent_peak_interval": 73.3565640122857,
+      "cpu_seconds_delta": 0.21000000000000002,
+      "fd_max": 1006,
+      "io": {
+        "rchar_delta": 80070,
+        "read_bytes_delta": 0,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution",
+        "syscr_delta": 4520,
+        "syscw_delta": 0,
+        "wchar_delta": 0,
+        "write_bytes_delta": 0
+      },
+      "rss_max_bytes": 5095424,
+      "rss_min_bytes": 4026368,
+      "sampled_seconds": 11.985059202,
+      "samples": 109
+    },
+    "generator": {
+      "cpu_percent_mean": 0.8492535192096413,
+      "cpu_percent_peak_interval": 27.633261194862765,
+      "cpu_seconds_delta": 0.1,
+      "fd_max": 99,
+      "io": {
+        "rchar_delta": 1632,
+        "read_bytes_delta": 0,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution",
+        "syscr_delta": 465,
+        "syscw_delta": 495,
+        "wchar_delta": 97107,
+        "write_bytes_delta": 69632
+      },
+      "rss_max_bytes": 19111936,
+      "rss_min_bytes": 14303232,
+      "sampled_seconds": 11.775046878,
+      "samples": 107
+    },
+    "network": {
+      "interface": "lo",
+      "rx_bytes_delta": 1064673,
+      "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+      "tcp_socket_memory_max_bytes": 2867200,
+      "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE",
+      "tx_bytes_delta": 1064673
+    },
+    "receiver": {
+      "cpu_percent_mean": 3.8707169629064917,
+      "cpu_percent_peak_interval": 146.71312802457138,
+      "cpu_seconds_delta": 0.45999999999999996,
+      "fd_max": 920,
+      "io": {
+        "rchar_delta": 270645,
+        "read_bytes_delta": 0,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution",
+        "syscr_delta": 7542,
+        "syscw_delta": 1002,
+        "wchar_delta": 332279,
+        "write_bytes_delta": 311296
+      },
+      "rss_max_bytes": 49856512,
+      "rss_min_bytes": 0,
+      "sampled_seconds": 11.88410324,
+      "samples": 108
+    },
+    "sampler_timing": {
+      "interval_secs": 0.1,
+      "max_gap_secs": 0.120643273,
+      "monotonic": true,
+      "samples": 109,
+      "scope": "runner monotonic samples; gaps above three intervals invalidate phase accounting",
+      "span_secs": 11.985059202,
+      "valid": true
+    }
+  },
+  "resources_measurement_window": {
+    "broker": {
+      "cpu_percent_mean": 0.17307602889959023,
+      "cpu_percent_peak_interval": 9.001420001009427,
+      "cpu_seconds_delta": 0.020000000000000018,
+      "fd_max": 1006,
+      "io": {
+        "rchar_delta": 26235,
+        "read_bytes_delta": 0,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution",
+        "syscr_delta": 396,
+        "syscw_delta": 0,
+        "wchar_delta": 0,
+        "write_bytes_delta": 0
+      },
+      "rss_max_bytes": 5095424,
+      "rss_min_bytes": 5095424,
+      "sampled_seconds": 11.555615256,
+      "samples": 105
+    },
+    "generator": {
+      "cpu_percent_mean": 0.4326900722489752,
+      "cpu_percent_peak_interval": 9.047285056320613,
+      "cpu_seconds_delta": 0.05,
+      "fd_max": 99,
+      "io": {
+        "rchar_delta": 1095,
+        "read_bytes_delta": 0,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution",
+        "syscr_delta": 131,
+        "syscw_delta": 316,
+        "wchar_delta": 48889,
+        "write_bytes_delta": 20480
+      },
+      "rss_max_bytes": 19111936,
+      "rss_min_bytes": 19111936,
+      "sampled_seconds": 11.555615256,
+      "samples": 105
+    },
+    "network": {
+      "interface": "lo",
+      "rx_bytes_delta": 450371,
+      "scope": "loopback network-namespace counters; sockstat memory may include host activity",
+      "tcp_socket_memory_max_bytes": 2867200,
+      "tcp_socket_memory_status": "AVAILABLE_NAMESPACE_AGGREGATE",
+      "tx_bytes_delta": 450371
+    },
+    "receiver": {
+      "cpu_percent_mean": 1.9903743323452863,
+      "cpu_percent_peak_interval": 63.05256963856817,
+      "cpu_seconds_delta": 0.23000000000000004,
+      "fd_max": 920,
+      "io": {
+        "rchar_delta": 265677,
+        "read_bytes_delta": 0,
+        "scope": "per-process /proc/<pid>/io cumulative counters; not network or fsync attribution",
+        "syscr_delta": 5369,
+        "syscw_delta": 524,
+        "wchar_delta": 201619,
+        "write_bytes_delta": 200704
+      },
+      "rss_max_bytes": 49856512,
+      "rss_min_bytes": 49856512,
+      "sampled_seconds": 11.555615256,
+      "samples": 105
+    },
+    "sampler_timing": {
+      "interval_secs": 0.1,
+      "max_gap_secs": 0.120643273,
+      "monotonic": true,
+      "samples": 105,
+      "scope": "runner monotonic samples; gaps above three intervals invalidate phase accounting",
+      "span_secs": 11.555615256,
+      "valid": true
+    },
+    "samples": 105,
+    "window_end_unix_ns": 1798818372517569347,
+    "window_start_unix_ns": 1798818360864811242
+  },
+  "run_id": "sparse-mqtt-s42",
+  "rust_recompute": {
+    "clock": {
+      "clock_error_ns": 43371,
+      "drift_ns": 25132,
+      "max_sync_rtt_ns": 216703,
+      "offset_ns": 246404471,
+      "required_for_real": true,
+      "syncs": 10
+    },
+    "counts": {
+      "admitted": 0,
+      "admitted_outcomes": 0,
+      "attempted": 100,
+      "attempts": 100,
+      "committed_local": 0,
+      "committed_local_outcomes": 0,
+      "committed_quorum": 0,
+      "committed_quorum_outcomes": 0,
+      "consumer_ack_errors": 0,
+      "consumer_acks": 0,
+      "corrupt": 0,
+      "delivery_events": 1000,
+      "delivery_without_send": 0,
+      "duplicate_outcomes": 0,
+      "duplicates": 0,
+      "expected_pairs": 1000,
+      "late_delivery": 0,
+      "malformed_payloads": 0,
+      "missing_admitted_pairs": 0,
+      "missing_attempts": 0,
+      "missing_other_pairs": 0,
+      "missing_outcomes": 0,
+      "missing_pairs": 0,
+      "missing_sent": 0,
+      "missing_unknown_pairs": 0,
+      "outcomes": 100,
+      "plan_mismatches": 0,
+      "published_unconfirmed": 100,
+      "rejected": 0,
+      "schedule_late": 0,
+      "scheduled": 100,
+      "scheduled_events": 100,
+      "sent": 100,
+      "sent_attempts": 100,
+      "timing_ambiguous": 0,
+      "timing_violations": 0,
+      "unexpected": 0,
+      "unique_delivered": 1000,
+      "unknown": 0
+    },
+    "data_class": "real",
+    "max_delivery_latency_ns": 100000000,
+    "max_generator_lateness_ns": 5000000,
+    "max_observed_e2e_ns": 806194,
+    "max_observed_lateness_ns": 1048671,
+    "metrics": {
+      "t1_minus_t0_ns": {
+        "count": 100,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 100,
+            "lower_ns": 1048576,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 1049599,
+            "value_ns": 1049087
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 100,
+            "lower_ns": 478464,
+            "overflow": false,
+            "rank": 50,
+            "underflow": false,
+            "upper_ns": 478719,
+            "value_ns": 478591
+          },
+          "p95": {
+            "count": 100,
+            "lower_ns": 1020928,
+            "overflow": false,
+            "rank": 95,
+            "underflow": false,
+            "upper_ns": 1021439,
+            "value_ns": 1021183
+          },
+          "p99": {
+            "count": 100,
+            "lower_ns": 1029120,
+            "overflow": false,
+            "rank": 99,
+            "underflow": false,
+            "upper_ns": 1029631,
+            "value_ns": 1029375
+          },
+          "p999": {
+            "count": 100,
+            "lower_ns": 1048576,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 1049599,
+            "value_ns": 1049087
+          },
+          "significant_value_digits": 3,
+          "total_count": 100,
+          "tracked_count": 100,
+          "underflow_count": 0
+        },
+        "max_ns": 1048671,
+        "min_ns": 31055,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 478573,
+        "p95_ns": 1021176,
+        "p999_ns": 1048671,
+        "p99_ns": 1029629,
+        "status": "AVAILABLE"
+      },
+      "t2_minus_t1_ns": {
+        "count": 100,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 100,
+            "lower_ns": 255488,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 255615,
+            "value_ns": 255551
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 100,
+            "lower_ns": 161664,
+            "overflow": false,
+            "rank": 50,
+            "underflow": false,
+            "upper_ns": 161791,
+            "value_ns": 161727
+          },
+          "p95": {
+            "count": 100,
+            "lower_ns": 216704,
+            "overflow": false,
+            "rank": 95,
+            "underflow": false,
+            "upper_ns": 216831,
+            "value_ns": 216767
+          },
+          "p99": {
+            "count": 100,
+            "lower_ns": 242944,
+            "overflow": false,
+            "rank": 99,
+            "underflow": false,
+            "upper_ns": 243071,
+            "value_ns": 243007
+          },
+          "p999": {
+            "count": 100,
+            "lower_ns": 255488,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 255615,
+            "value_ns": 255551
+          },
+          "significant_value_digits": 3,
+          "total_count": 100,
+          "tracked_count": 100,
+          "underflow_count": 0
+        },
+        "max_ns": 255514,
+        "min_ns": 109163,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 161711,
+        "p95_ns": 216813,
+        "p999_ns": 255514,
+        "p99_ns": 243051,
+        "status": "AVAILABLE"
+      },
+      "ta_minus_t2_ns": {
+        "count": 100,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 50,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "p95": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 95,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "p99": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 99,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "p999": {
+            "count": 100,
+            "lower_ns": 0,
+            "overflow": false,
+            "rank": 100,
+            "underflow": false,
+            "upper_ns": 0,
+            "value_ns": 0
+          },
+          "significant_value_digits": 3,
+          "total_count": 100,
+          "tracked_count": 100,
+          "underflow_count": 0
+        },
+        "max_ns": 0,
+        "min_ns": 0,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 0,
+        "p95_ns": 0,
+        "p999_ns": 0,
+        "p99_ns": 0,
+        "status": "AVAILABLE"
+      },
+      "tc_minus_t2_ns": {
+        "count": 0,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": null,
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "p999": null,
+          "significant_value_digits": 3,
+          "total_count": 0,
+          "tracked_count": 0,
+          "underflow_count": 0
+        },
+        "max_ns": null,
+        "min_ns": null,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null,
+        "status": "N/A"
+      },
+      "tc_minus_tr_ns": {
+        "count": 0,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": null,
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "p999": null,
+          "significant_value_digits": 3,
+          "total_count": 0,
+          "tracked_count": 0,
+          "underflow_count": 0
+        },
+        "max_ns": null,
+        "min_ns": null,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": null,
+        "p95_ns": null,
+        "p999_ns": null,
+        "p99_ns": null,
+        "status": "N/A"
+      },
+      "tr_minus_t0_ns": {
+        "count": 1000,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 1000,
+            "lower_ns": 1832960,
+            "overflow": false,
+            "rank": 1000,
+            "underflow": false,
+            "upper_ns": 1833983,
+            "value_ns": 1833471
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 1000,
+            "lower_ns": 1036800,
+            "overflow": false,
+            "rank": 500,
+            "underflow": false,
+            "upper_ns": 1037311,
+            "value_ns": 1037055
+          },
+          "p95": {
+            "count": 1000,
+            "lower_ns": 1572864,
+            "overflow": false,
+            "rank": 950,
+            "underflow": false,
+            "upper_ns": 1573887,
+            "value_ns": 1573375
+          },
+          "p99": {
+            "count": 1000,
+            "lower_ns": 1743872,
+            "overflow": false,
+            "rank": 990,
+            "underflow": false,
+            "upper_ns": 1744895,
+            "value_ns": 1744383
+          },
+          "p999": {
+            "count": 1000,
+            "lower_ns": 1821696,
+            "overflow": false,
+            "rank": 999,
+            "underflow": false,
+            "upper_ns": 1822719,
+            "value_ns": 1822207
+          },
+          "significant_value_digits": 3,
+          "total_count": 1000,
+          "tracked_count": 1000,
+          "underflow_count": 0
+        },
+        "max_ns": 1833920,
+        "min_ns": 395988,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 1037156,
+        "p95_ns": 1573850,
+        "p999_ns": 1822681,
+        "p99_ns": 1744689,
+        "status": "AVAILABLE"
+      },
+      "tr_minus_t2_ns": {
+        "count": 1000,
+        "hdr": {
+          "highest_trackable_value": 10000000000,
+          "lowest_discernible_value": 1,
+          "max": {
+            "count": 1000,
+            "lower_ns": 805888,
+            "overflow": false,
+            "rank": 1000,
+            "underflow": false,
+            "upper_ns": 806399,
+            "value_ns": 806143
+          },
+          "max_relative_error_bound": "0.000977",
+          "overflow_count": 0,
+          "p50": {
+            "count": 1000,
+            "lower_ns": 336384,
+            "overflow": false,
+            "rank": 500,
+            "underflow": false,
+            "upper_ns": 336639,
+            "value_ns": 336511
+          },
+          "p95": {
+            "count": 1000,
+            "lower_ns": 572928,
+            "overflow": false,
+            "rank": 950,
+            "underflow": false,
+            "upper_ns": 573439,
+            "value_ns": 573183
+          },
+          "p99": {
+            "count": 1000,
+            "lower_ns": 697856,
+            "overflow": false,
+            "rank": 990,
+            "underflow": false,
+            "upper_ns": 698367,
+            "value_ns": 698111
+          },
+          "p999": {
+            "count": 1000,
+            "lower_ns": 801792,
+            "overflow": false,
+            "rank": 999,
+            "underflow": false,
+            "upper_ns": 802303,
+            "value_ns": 802047
+          },
+          "significant_value_digits": 3,
+          "total_count": 1000,
+          "tracked_count": 1000,
+          "underflow_count": 0
+        },
+        "max_ns": 806194,
+        "min_ns": 107395,
+        "nearest_rank_rule": "sort ascending; rank=ceil(p*n); 1-based",
+        "p50_ns": 336441,
+        "p95_ns": 572960,
+        "p999_ns": 802175,
+        "p99_ns": 698183,
+        "status": "AVAILABLE"
+      }
+    },
+    "plan_digest": "4562224c7fa45aba8ec3234bf8bcba3a4710c46a3ab529062d070fd5770fa96b",
+    "reasons": [],
+    "verdict": "PASS"
+  },
+  "schema": "m0c-run-v1",
+  "seed": 42,
+  "sessions": {
+    "backend": "mqtt",
+    "counts": {
+      "generator": {
+        "connection_events": 90,
+        "publisher": 90
+      },
+      "receiver": {
+        "connection_events": 910,
+        "idle": 900,
+        "subscriber": 10
+      },
+      "total_sessions": 1000
+    },
+    "identities": {
+      "count": 1000,
+      "distinct": 1000,
+      "sample": [
+        "mqtt-client-id:m0c-idle-0-80815",
+        "mqtt-client-id:m0c-idle-1-80815",
+        "mqtt-client-id:m0c-idle-10-80815"
+      ]
+    },
+    "ok": true,
+    "problems": [],
+    "schema": "m0c-session-validation-v1",
+    "windows": {
+      "generator_end_unix_ns": 1798818372585868845,
+      "measurement_start_unix_ns": 1798818360864811242,
+      "receiver_end_unix_ns": 1798818372517569347,
+      "receiver_setup_secs": null
+    }
+  },
+  "started_utc": "2027-01-01T15:46:00.299224+00:00",
+  "status": "COMPLETE",
+  "total_sessions": 1000,
+  "verdict": "PASS",
+  "wall_seconds": 12.529896105999796
+}
