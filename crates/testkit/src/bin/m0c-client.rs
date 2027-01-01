@@ -658,6 +658,7 @@ async fn receiver(
         let subscriber_live = subscriber_live.clone();
         let error_count = error_count.clone();
         receiver_tasks.spawn(async move {
+            let mut dropped = false;
             loop {
                 let delivery = tokio::select! {
                     biased;
@@ -687,6 +688,7 @@ async fn receiver(
                                     *slot = Some(error);
                                 }
                             }
+                            dropped = true;
                             break;
                         }
                     }
@@ -695,6 +697,7 @@ async fn receiver(
                             break;
                         }
                         error_count.fetch_add(1, Ordering::Relaxed);
+                        dropped = true;
                         let _ = writer.record(&M0bEvent::Error {
                             message: format!("receive sub-{recipient}: {error}"),
                             at_local_ns: elapsed_ns(origin),
@@ -703,7 +706,9 @@ async fn receiver(
                     }
                 }
             }
-            subscriber_live.fetch_sub(1, Ordering::Relaxed);
+            if dropped {
+                subscriber_live.fetch_sub(1, Ordering::Relaxed);
+            }
         });
     }
     let idle_task = {
