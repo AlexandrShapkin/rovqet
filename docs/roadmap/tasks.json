@@ -35,7 +35,7 @@
       ],
       "evidence": {
         "commit": "734c10e4d19056684b37c68c9324afbbec3e3e4b",
-        "verification": "Chapters 00–16, concrete protocol/inter-node RPC appendices, state/flow/C4 diagram sources and failure contracts reviewed; fast documentation check PASS. Diagram renderers not executed.",
+        "verification": "Chapters 00\u201316, concrete protocol/inter-node RPC appendices, state/flow/C4 diagram sources and failure contracts reviewed; fast documentation check PASS. Diagram renderers not executed.",
         "ci_run": "https://github.com/AlexandrShapkin/rovqet/actions/runs/42143846562"
       }
     },
@@ -1255,7 +1255,7 @@
         ],
         "ci_isolation_job": "The q1-q2-isolation job in .github/workflows/fast.yml (timeout 10 min, modelled on q2-publish) builds the normal broker and SDK examples without --features fault-injection and runs python3 scripts/test_q1_q2_isolation.py. Every pre-existing job is unchanged. The job executed and passed in run 45427293901 for 792cf10 (all five jobs success, gh run watch exited 0). The job passed again in run 45439392719 for 55f5436d5037bd912cf57df306aa85cf93cad51b as part of a five-job green run.",
         "next_action": "No further C-06 work is planned. Per-partition isolation (architecture section 7) stays unverified and D2 terminal reproducibility stays a C-02 item; both are tracked outside C-06.",
-        "remaining_work": "(1) DONE — the flaky three-voter test was fixed at its real cause: the test read openraft's eventually-consistent `RaftMetrics.last_applied` once, but RaftCore publishes it only after processing the state-machine result (`flush_metrics` at the top of `runtime_loop`), while the state machine feeding the revision watch advances first; under CPU contention the publication lagged past the read (reproduced pre-fix: 2 of 40 stressed runs read `last_applied=Some(6)` with `last_index=12` at the failing assertion, converging ~7 ms later). Fix in `crates/consensus/tests/three_voters.rs`: bounded waits on the observable published index (`wait_for_applied_index`, `wait_for_log_caught_up`) replacing one-shot metric reads, with no retry, no `#[ignore]` and no weakened assertion. Stability evidence after the fix: 20/20 isolated repetitions, 12/12 under 10 CPU hogs on 8 cores, 18/18 with 6 concurrent test processes (50/50 total); `cargo fmt --all -- --check`, `cargo test -p rovqet-consensus --locked` and `cargo test --workspace --locked` all pass. (2) write `scripts/test_q1_q2_isolation.py` covering wrong-class rejection on both routes, class-config conflict, Q1 restart and irrecoverable-loss behaviour, Q1 migration class preservation, Q2 single-node failure and quorum loss, Q1 usability during Q2 quorum loss, Q2 history surviving isolated Q1 storage loss, and cross-partition/consumer isolation; (3) add the cross-class oracle reconciler plus negative fixtures; (4) store evidence under `benchmarks/evidence/c06-q1-q2-isolation/`."
+        "remaining_work": "(1) DONE \u2014 the flaky three-voter test was fixed at its real cause: the test read openraft's eventually-consistent `RaftMetrics.last_applied` once, but RaftCore publishes it only after processing the state-machine result (`flush_metrics` at the top of `runtime_loop`), while the state machine feeding the revision watch advances first; under CPU contention the publication lagged past the read (reproduced pre-fix: 2 of 40 stressed runs read `last_applied=Some(6)` with `last_index=12` at the failing assertion, converging ~7 ms later). Fix in `crates/consensus/tests/three_voters.rs`: bounded waits on the observable published index (`wait_for_applied_index`, `wait_for_log_caught_up`) replacing one-shot metric reads, with no retry, no `#[ignore]` and no weakened assertion. Stability evidence after the fix: 20/20 isolated repetitions, 12/12 under 10 CPU hogs on 8 cores, 18/18 with 6 concurrent test processes (50/50 total); `cargo fmt --all -- --check`, `cargo test -p rovqet-consensus --locked` and `cargo test --workspace --locked` all pass. (2) write `scripts/test_q1_q2_isolation.py` covering wrong-class rejection on both routes, class-config conflict, Q1 restart and irrecoverable-loss behaviour, Q1 migration class preservation, Q2 single-node failure and quorum loss, Q1 usability during Q2 quorum loss, Q2 history surviving isolated Q1 storage loss, and cross-partition/consumer isolation; (3) add the cross-class oracle reconciler plus negative fixtures; (4) store evidence under `benchmarks/evidence/c06-q1-q2-isolation/`."
       }
     },
     {
@@ -1431,7 +1431,7 @@
         "NFR-RES-006",
         "VAL-01"
       ],
-      "proof": "Use existing A-07 and D-series inputs to publish a runnable resource model and a worked forecast. Cover CPU, process/socket RAM, NIC, IOPS/fsync, fan-out, backlog, queues, reserves and admission thresholds. Test units, monotonicity and over-budget rejection. Mark unmeasured coefficients. Freeze held-out points, ADR-001…005 selection rules, SDK choice, NATS/MQTT matching rubric and primary effect before new evaluation.",
+      "proof": "Use existing A-07 and D-series inputs to publish a runnable resource model and a worked forecast. Cover CPU, process/socket RAM, NIC, IOPS/fsync, fan-out, backlog, queues, reserves and admission thresholds. Test units, monotonicity and over-budget rejection. Mark unmeasured coefficients. Freeze held-out points, ADR-001\u2026005 selection rules, SDK choice, NATS/MQTT matching rubric and primary effect before new evaluation.",
       "paths": [
         "benchmarks/",
         "docs/architecture/"
@@ -1445,7 +1445,7 @@
           "benchmarks/evidence/m0-capacity-model/REPORT.md",
           "docs/architecture/17-m0-evaluation-methodology.md"
         ],
-        "verification": "PASS: preliminary predictive capacity-model-v1.0.0 published with measured/assumed/unknown/predicted classification, fail-closed missing-input diagnostics, worked forecast and frozen disjoint validation points; ADR-001…005 selection rules, SDK choice, NATS/MQTT rubric and primary VAL-01 effect frozen before new experiments. No new qualification experiment, H1 run, broker behavior change or ADR winner is claimed.",
+        "verification": "PASS: preliminary predictive capacity-model-v1.0.0 published with measured/assumed/unknown/predicted classification, fail-closed missing-input diagnostics, worked forecast and frozen disjoint validation points; ADR-001\u2026005 selection rules, SDK choice, NATS/MQTT rubric and primary VAL-01 effect frozen before new experiments. No new qualification experiment, H1 run, broker behavior change or ADR winner is claimed.",
         "test_command": "python3 -m py_compile benchmarks/capacity_model.py benchmarks/test_capacity_model.py; python3 -m unittest benchmarks.test_capacity_model -v; python3 -m unittest discover -s benchmarks -p \"test_*.py\"; python3 benchmarks/capacity_model.py --scenario-id worked_example; python3 scripts/check_docs.py; python3 scripts/check_requirements_matrix.py; git diff --check",
         "observed_result": "PASS: 9/9 focused capacity-model tests passed; 76/76 benchmark unittest discovery passed; worked example returned ADMIT/NORMAL with RAM 515,775,328.9 B, CPU 0.2779 cores, NIC in/out 61,440/222,720 B/s, disk service 0.3962 s/s (0.4402 of usable), durable backlog 8,809,608 B and explicit missing-input fail-closed tests; documentation checks PASS (86 markdown files, 67 roadmap tasks); requirements matrix PASS with unchanged historical counts; git diff --check clean.",
         "limitations": "No new experiments or H1 run; kernel socket/TLS/Q1-Q2 CPU coefficients remain unknown and require explicit scenario assumptions; active Q0 CPU, wire overhead, margins and disk IOPS/bandwidth are planning values; process RSS baseline drift ~10% on later sparse commits is documented; M0.1 and M1 held-out validation/calibration remain NOT_RUN."
@@ -1486,7 +1486,7 @@
         "verification": "PASS: Rust testkit common-workload module and real separate-process loopback control receiver/generator reuse deterministic payload identity/digest, append-only journals and bounded replay; independent Python oracle recomputes plans, counts, timing metrics, nearest-rank quantiles, HDR bounds/overflow and verdicts from raw journals and matches the Rust verifier in all 6 real scenarios and 24 synthetic vectors. Real runs cover clean delivery, exact 1000 replacement, corrupted digest, foreign message ID, lost response UNKNOWN and late delivery; synthetic vectors also cover scheduled/attempted/sent/admitted/committed/delivered accounting, t0/t1/t2/ta/tr/tc independence, raw vs HDR precision/boundaries/overflow, 1..1000 us p99=990 us and +5ms=5990 us timing shifts, corrupted/duplicate/missing receipts, timing-boundary violations and malformed/truncated journals. No frozen capacity model, historical evidence or broker behavior changed.",
         "test_command": "python3 scripts/check_docs.py; python3 scripts/check_requirements_matrix.py; cargo fmt --all -- --check; cargo check --workspace --locked; cargo test -p rovqet-testkit --lib --locked; python3 -m unittest benchmarks.test_m0_common_workload -v; python3 -m unittest discover -s benchmarks -p \"test_*.py\"; python3 benchmarks/m0_common_workload.py verify --evidence-dir benchmarks/evidence/m0.1b-common-workload; git diff --check",
         "observed_result": "PASS: evidence archive 5.5 MiB, 121 files, checksums verified; Python and Rust raw recomputation matched for all 6 real and 24 synthetic cases. Real clean ran 100 publications x 10 recipients over loopback TCP as PASS with 1,000 unique deliveries (zero missing/duplicate/corrupt/unexpected) and clock error bound 31,829 ns; real replace_1000 produced exactly 1,000 delivery events with 999 unique, 1 duplicate and 1 missing (FAIL); corrupt/foreign/late_delivery rejected (FAIL); drop_response left 1 honest UNKNOWN outcome and INCONCLUSIVE. Synthetic vectors included exact 1000 replacement (999 unique, 1 duplicate, 1 missing), 1..1000 us raw p99 990,000 ns (HDR p99 989,951 ns in [989,696, 990,207] ns), +5 ms p99 5,990,000 ns, t0-shift/t2-delay independence, HDR overflow preserved with raw max 20,000,000,000 ns and overflow_count=1, and UNKNOWN/N/A never zeroed. Accessible single-host rig telemetry: 8 logical CPUs, schedutil governor, clean generator CPU mean 10.87% of one core (within 60% headroom), max generator lateness 246 ns, sampler valid; physical NIC headroom/attribution UNKNOWN (loopback has no link-speed denominator and namespace counters are not exclusive). Focused 18 Python M0.1b tests, 47 testkit library tests and 94 benchmark unittest discovery tests passed.",
-        "limitations": "Calibration ran on the accessible single-host loopback rig, not a separate-generator H1 lab; physical NIC utilization/attribution is UNKNOWN, /proc/net/dev and socket memory are namespace aggregates, CPU affinity/governor are recorded but not isolated, and no broker-level H1/PERF/VAL-01, ADR-001…005, M0.1c…f or held-out validation point was run. Real control-receiver scenarios exercise the measurement/oracle path, not broker throughput or production SLOs."
+        "limitations": "Calibration ran on the accessible single-host loopback rig, not a separate-generator H1 lab; physical NIC utilization/attribution is UNKNOWN, /proc/net/dev and socket memory are namespace aggregates, CPU affinity/governor are recorded but not isolated, and no broker-level H1/PERF/VAL-01, ADR-001\u2026005, M0.1c\u2026f or held-out validation point was run. Real control-receiver scenarios exercise the measurement/oracle path, not broker throughput or production SLOs."
       }
     },
     {
@@ -1496,7 +1496,7 @@
       "depends_on": [
         "M0.1b"
       ],
-      "status": "TODO",
+      "status": "DONE",
       "architecture": "14",
       "requirements": [
         "TEST-016",
@@ -1506,7 +1506,39 @@
       "paths": [
         "benchmarks/"
       ],
-      "evidence": null
+      "evidence": {
+        "commit": "fa17335ffcd72a4603174a91c9f56522247e8073",
+        "artifacts": [
+          "benchmarks/evidence/m0.1c-matched-pilots/REPORT.md",
+          "benchmarks/evidence/m0.1c-matched-pilots/verdicts.json",
+          "benchmarks/evidence/m0.1c-matched-pilots/manifest.json",
+          "benchmarks/evidence/m0.1c-matched-pilots/checksums.sha256",
+          "benchmarks/evidence/m0.1c-matched-pilots/campaign_passport.json",
+          "benchmarks/evidence/m0.1c-matched-pilots/semantic-delta.json",
+          "benchmarks/evidence/m0.1c-mosquitto-eligibility/manifest.json",
+          "benchmarks/evidence/m0.1c-matched-pilots-attempt1/REPORT.md",
+          "benchmarks/m0c-profiles.json",
+          "benchmarks/m0c-passport.json",
+          "benchmarks/m0c-passport-v2.json",
+          "benchmarks/run_m0c_pilots.py",
+          "benchmarks/m0c_oracle.py",
+          "benchmarks/m0c_plot.py",
+          "benchmarks/m0_common_workload.py",
+          "benchmarks/m0c/mqtt/main.go",
+          "benchmarks/m0c/mqtt/go.mod",
+          "benchmarks/m0c/nats.conf.tmpl",
+          "benchmarks/m0c/mosquitto.conf",
+          "crates/testkit/src/bin/m0c-client.rs",
+          "crates/testkit/src/bin/m0b-control.rs",
+          "crates/testkit/src/m0b.rs",
+          "crates/sdk/src/lib.rs",
+          "docs/architecture/14-verification.md"
+        ],
+        "verification": "PASS: frozen v2 campaign ran 36/36 matched real-session runs COMPLETE and PASS across Rovqet Q0, pinned NATS Core 2.11.10 and pinned Mosquitto 2.0.22 QoS0 using deterministic M0.1b plans over active, sparse, density-1000, density-4096, fan-out and scaling traces; every recipient is a real subscribed network client and every publication traverses broker fan-out. Independent Python m0_common_workload and Rust m0b-control raw recomputation matched in all 36 runs, session journals validated exact authenticated publisher/subscriber/idle counts, identities and retention, and all runs had zero missing/duplicate/corrupt/unexpected deliveries. Frozen passport v2 (profiles SHA-256 05325b5d..., pins, order, semantics, validity rules) was committed before comparative runs; preserved attempt 1 recorded 35 PASS/1 FAIL due a send-boundary timestamp defect and is not selected. Mosquitto eligibility was recorded before comparative runs from a pinned 10,000-authenticated-session probe PASS. No held-out validation point, H1/PERF/VAL-01/TEST-016 acceptance, Q1/Q2 durability run, broker behavior change or ADR winner is claimed.",
+        "test_command": "python3 scripts/check_docs.py; python3 scripts/check_requirements_matrix.py; cargo fmt --all -- --check; cargo check --workspace --locked; cargo test -p rovqet-testkit --lib --locked; cargo test -p rovqet-sdk --lib --locked; go test -C benchmarks/m0c/mqtt -mod=readonly ./...; python3 -m unittest benchmarks.test_m0c_pilots -v; python3 -m unittest discover -s benchmarks -p \"test_*.py\"; python3 benchmarks/m0c_oracle.py verify --evidence-dir benchmarks/evidence/m0.1c-matched-pilots; python3 benchmarks/m0c_oracle.py verify --evidence-dir benchmarks/evidence/m0.1c-matched-pilots-attempt1; git diff --check",
+        "observed_result": "PASS: v2 canonical evidence archive 31 MiB, 675 files, checksums and independent raw recomputation verified; 36/36 runs COMPLETE/PASS with counts matching expected copies (active 2,000; sparse 1,000; density-1000 250; density-4096 250; fan-out 2,000; scaling 5,000 per run). Per-run delivery (tr-t2) p99 ranges: active Rovqet 0.783-0.867 ms/NATS 0.648-0.676/Mosquitto 0.764-0.891; sparse Rovqet 0.836-0.991/NATS 0.860-0.987/Mosquitto 0.741-0.829; density-1000 Rovqet 0.751-0.822/NATS 0.492-0.538/Mosquitto 0.569-0.731; density-4096 Rovqet 0.613-0.654/NATS 0.497-0.539/Mosquitto 0.669-0.674; fan-out Rovqet 3.586-3.779/NATS 1.613-4.112/Mosquitto 4.127-4.556; scaling Rovqet 2.053-2.111/NATS 1.534-1.861/Mosquitto 2.250-2.278 (nearest-rank per run; not averaged). Density resource slope per session (RSS): Rovqet 10,481-10,652 B (15.6->47.0 MiB), NATS 56,578-59,030 B (85.7-87.8->254.9-260.0 MiB), Mosquitto 812-896 B (4.8-5.0->7.4-7.5 MiB); FDs 1006-1010 -> 4102-4106. All generator/receiver CPU means and peaks stayed within the 60%-of-one-core headroom target; range e.g. active receiver up to 6.65%, scaling receiver up to 7.81%. Rovqet broker counters reported zero rejected/dropped for all runs; NATS /connz raw samples retained (max 4,096 distinct authenticated client IDs at density-4096) while /varz end snapshot was unavailable; Mosquitto native per-message counters are UNKNOWN; physical NIC utilization/attribution UNKNOWN. Preserved attempt-1 archive verified separately (35 PASS, active-rovqet-s42 FAIL with 4 delivery_before_send timing violations, 2,000 copies delivered). Mosquitto 10,000-session eligibility probe PASS (10,000 authenticated sessions, 0 failures, retention 10,000). Focused checks: 47 testkit lib tests, 25 SDK lib tests, 5 M0.1c tests, 99 benchmark unittests, Go MQTT tests, docs and requirements-matrix checks PASS, cargo fmt/check and git diff --check clean, both evidence archives verify PASS.",
+        "limitations": "Single-host loopback accessible rig with shared host namespaces and Docker host networking, not a separate-generator H1 lab; two exploratory seeds per profile/backend, not the five-block VAL-01 final rule or H1 PERF qualification; plaintext development/static auth only (no TLS/JWT/ACL/multi-host failure domains); Mosquitto QoS0 clean-session non-persistent and no Q1/Q2 durability pilot; publication outcome semantics differ (Rovqet ADMITTED vs local PublishedUnconfirmed) so ta-t2 is not a broker ACK comparison; physical NIC utilization/headroom and exclusive counter attribution UNKNOWN; Mosquitto native per-message drop counters UNKNOWN; NATS /varz end snapshot unavailable in this archive although raw /connz samples are retained; attempt 1 preserved separately due a send-boundary timestamp defect and not selected; no held-out validation point V1-V5, H1 run, TEST-016 final audit, VAL-01 PASS or ADR winner."
+      }
     },
     {
       "id": "M0.1d",
@@ -1561,7 +1593,7 @@
         "FR-CLU-007",
         "FR-PRI-002"
       ],
-      "proof": "Measure uniform and hot partitions, metadata churn, Q1 local vs Q2 group costs and catch-up. Compare scheduler candidates on the same mixed trace. Record ADR-003…005 with explicit limits and M5 recheck criteria.",
+      "proof": "Measure uniform and hot partitions, metadata churn, Q1 local vs Q2 group costs and catch-up. Compare scheduler candidates on the same mixed trace. Record ADR-003\u2026005 with explicit limits and M5 recheck criteria.",
       "paths": [
         "benchmarks/",
         "crates/testkit/"
@@ -1584,7 +1616,7 @@
         "NFR-RES-006",
         "VAL-01"
       ],
-      "proof": "Compare the frozen forecast against held-out load points, explain saturation and errors, derive safe quotas and reserves. Publish ADR-001…005 decisions, raw references and §12 M0 evidence. Recalibration requires fresh validation points.",
+      "proof": "Compare the frozen forecast against held-out load points, explain saturation and errors, derive safe quotas and reserves. Publish ADR-001\u2026005 decisions, raw references and \u00a712 M0 evidence. Recalibration requires fresh validation points.",
       "paths": [
         "benchmarks/",
         "docs/architecture/",
@@ -2042,7 +2074,7 @@
         "REL-06",
         "REL-07"
       ],
-      "proof": "Reconcile full C-06 and fresh C-07 dual-route scenarios, all REL cases including 30 failovers and million-message retries, independent power failures and quorum loss. No false ACK. Link M2–M4 evidence.",
+      "proof": "Reconcile full C-06 and fresh C-07 dual-route scenarios, all REL cases including 30 failovers and million-message retries, independent power failures and quorum loss. No false ACK. Link M2\u2013M4 evidence.",
       "paths": [
         "scripts/",
         "benchmarks/",
@@ -2186,7 +2218,7 @@
         "TEST-014",
         "TEST-016"
       ],
-      "proof": "Verify §12 M5, H1 PERF and equivalent VAL-01 PASS. On failure retain evidence and revisit specialization or implementation before a new frozen campaign.",
+      "proof": "Verify \u00a712 M5, H1 PERF and equivalent VAL-01 PASS. On failure retain evidence and revisit specialization or implementation before a new frozen campaign.",
       "paths": [
         "benchmarks/",
         "docs/roadmap/"
@@ -2230,7 +2262,7 @@
         "TEST-009",
         "TEST-010"
       ],
-      "proof": "Confirm §12 M6, no unresolved critical security or correctness findings, secure configuration, headless operations, diagnostics and recovery evidence.",
+      "proof": "Confirm \u00a712 M6, no unresolved critical security or correctness findings, secure configuration, headless operations, diagnostics and recovery evidence.",
       "paths": [
         "deploy/",
         "docs/roadmap/"
@@ -2253,7 +2285,7 @@
         "TEST-004",
         "TEST-005"
       ],
-      "proof": "Independent operator repeats fault matrix and cross-version checks, rebuilds tables from raw data and verifies all §10.4 deliverables on the release revision. Record differences and limitations.",
+      "proof": "Independent operator repeats fault matrix and cross-version checks, rebuilds tables from raw data and verifies all \u00a710.4 deliverables on the release revision. Record differences and limitations.",
       "paths": [
         "benchmarks/",
         "docs/",
@@ -2276,7 +2308,7 @@
         "VAL-01",
         "TEST-003"
       ],
-      "proof": "Require M0–M6 evidence, full §10 traceability and deliverables, independent sign-off and documented limitations. No P0 waivers. Publish the release verdict only after all §12 M7 criteria hold.",
+      "proof": "Require M0\u2013M6 evidence, full \u00a710 traceability and deliverables, independent sign-off and documented limitations. No P0 waivers. Publish the release verdict only after all \u00a712 M7 criteria hold.",
       "paths": [
         "docs/",
         "deploy/"
