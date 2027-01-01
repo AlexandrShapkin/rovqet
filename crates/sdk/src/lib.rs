@@ -510,11 +510,20 @@ impl Client {
         }
     }
     async fn exchange(&mut self, frame: Frame, expected: FrameType) -> Result<Frame, ClientError> {
+        self.exchange_with_observer(frame, expected, || {}).await
+    }
+    async fn exchange_with_observer<F: FnOnce()>(
+        &mut self,
+        frame: Frame,
+        expected: FrameType,
+        after_send: F,
+    ) -> Result<Frame, ClientError> {
         // Local encoding failures must not be confused with an uncertain send.
         rovqet_protocol::encode(&frame, self.limits)
             .map_err(|_| ClientError::Protocol("invalid request"))?;
         let id = frame.request_id;
         self.send(&frame).await?;
+        after_send();
         let deadline = Instant::now() + self.config.request_timeout;
         loop {
             let result = self.incoming(Some(deadline)).await?;
@@ -561,6 +570,21 @@ impl Client {
         payload: &[u8],
         options: PublishOptions,
     ) -> Result<PublishOutcome, ClientError> {
+        self.publish_with_observer(topic, payload, options, || {})
+            .await
+    }
+
+    /// Q0 publish with a caller-observed boundary after the request frame has been
+    /// written and before waiting for the server publication answer. The callback
+    /// executes only when the local send itself succeeded; it changes no broker or
+    /// protocol behavior and is used to report send and ACK stages separately.
+    pub async fn publish_with_observer<F: FnOnce()>(
+        &mut self,
+        topic: &str,
+        payload: &[u8],
+        options: PublishOptions,
+        after_send: F,
+    ) -> Result<PublishOutcome, ClientError> {
         if payload.len() > self.limits.max_payload_bytes
             || options.key.len() > self.limits.max_header_bytes
             || topic.is_empty()
@@ -590,7 +614,7 @@ impl Client {
         rovqet_protocol::encode(&frame, self.limits)
             .map_err(|_| ClientError::Protocol("invalid publish"))?;
         let result = self
-            .exchange(frame, FrameType::PubAck)
+            .exchange_with_observer(frame, FrameType::PubAck, after_send)
             .await
             .map_err(|e| match e {
                 remote @ ClientError::Remote { .. } => remote,
@@ -1129,6 +1153,52 @@ mod tests {
         ok.fields
             .push(Field::required(f::PRINCIPAL_ID, 1u64.to_be_bytes()));
         write_frame(stream, &ok, Limits::default()).await.unwrap();
+    }
+    #[tokio::test]
+    async fn publish_observer_runs_after_send_before_ack() {
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let config = ClientConfig {
+            endpoint: listener.local_addr().unwrap(),
+            ..Default::default()
+        };
+        let observed = Arc::new(AtomicUsize::new(0));
+        let server_observed = observed.clone();
+        let server = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            handshake(&mut stream).await;
+            let publish = read_frame(&mut stream, Limits::default())
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(publish.frame_type, FrameType::Publish);
+            let mut waited = 0;
+            while server_observed.load(Ordering::SeqCst) == 0 && waited < 1000 {
+                tokio::time::sleep(Duration::from_millis(1)).await;
+                waited += 1;
+            }
+            assert_eq!(server_observed.load(Ordering::SeqCst), 1);
+            let mut ack = Frame::new(FrameType::PubAck, publish.request_id);
+            ack.fields = vec![
+                Field::required(f::QOS, [0]),
+                Field::required(f::PUB_OUTCOME, [1]),
+            ];
+            write_frame(&mut stream, &ack, Limits::default())
+                .await
+                .unwrap();
+        });
+        let mut client = Client::connect(config).await.unwrap();
+        let callback_observed = observed.clone();
+        let outcome = client
+            .publish_with_observer("demo", b"x", PublishOptions::default(), move || {
+                callback_observed.fetch_add(1, Ordering::SeqCst);
+            })
+            .await
+            .unwrap();
+        assert_eq!(outcome, PublishOutcome::Admitted);
+        assert_eq!(observed.load(Ordering::SeqCst), 1);
+        server.await.unwrap();
     }
     #[tokio::test]
     async fn socket_loss_after_publish_is_unknown() {
