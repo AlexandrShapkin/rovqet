@@ -9,6 +9,7 @@ pub mod d01;
 pub mod d02;
 pub mod diag;
 pub mod journal;
+pub mod m0b;
 pub mod validity;
 
 use serde::{Deserialize, Serialize};
