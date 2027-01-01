@@ -239,7 +239,7 @@ def verify_runtime_pins(args: argparse.Namespace) -> dict[str, Any]:
         raise RuntimeError(f"pinned Mosquitto image unavailable: {inspect.stderr}")
     digests = json.loads(inspect.stdout)
     pinned_digest = MOSQUITTO_IMAGE_DIGEST
-    if pinned_digest not in digests:
+    if not any(digest.endswith("@" + pinned_digest) or digest == pinned_digest for digest in digests):
         raise RuntimeError(f"Mosquitto image digests {digests} lack {pinned_digest}")
     binary_sha = subprocess.run(
         ["docker", "run", "--rm", "--entrypoint", "sha256sum", MOSQUITTO_IMAGE,
