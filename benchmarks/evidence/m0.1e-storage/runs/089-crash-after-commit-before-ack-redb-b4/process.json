@@ -1,0 +1,60 @@
+{
+  "block": 4,
+  "candidate": "redb",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "crash-child",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/089-crash-after-commit-before-ack-redb-b4/data",
+        "--ack-journal",
+        "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/ack.jsonl"
+      ],
+      "duration_ns": 26296234,
+      "name": "crash-child",
+      "returncode": -9,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/crash-child.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/crash_stdout.jsonl",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/089-crash-after-commit-before-ack-redb-b4/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4"
+      ],
+      "duration_ns": 16253782,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": {
+    "barrier_batch": 5,
+    "barrier_event": {
+      "batch": 5,
+      "event": "barrier",
+      "message_count": 8,
+      "window": "after_commit_before_ack"
+    },
+    "barrier_observed": true,
+    "killed_by_sigkill": true,
+    "returncode": -9,
+    "timed_out": false,
+    "window": "after_commit_before_ack"
+  },
+  "profile": "crash-after-commit-before-ack",
+  "run_id": "089-crash-after-commit-before-ack-redb-b4",
+  "schema": 1,
+  "seed": 46
+}

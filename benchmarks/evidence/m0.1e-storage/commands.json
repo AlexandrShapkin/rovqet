@@ -1,0 +1,3997 @@
+{
+  "campaign": "m0.1e-storage",
+  "invocation": [
+    "benchmarks/run_m0e_storage.py",
+    "--evidence-dir",
+    "benchmarks/evidence/m0.1e-storage",
+    "--profiles",
+    "benchmarks/m0e-profiles.json",
+    "--passport",
+    "benchmarks/m0e-passport.json",
+    "--binary",
+    "target/release/m0e-storage"
+  ],
+  "runs": {
+    "000-cardinality-64-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/000-cardinality-64-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/000-cardinality-64-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/000-cardinality-64-wal_derived-b0"
+        ],
+        "duration_ns": 665402448,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/000-cardinality-64-wal_derived-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/000-cardinality-64-wal_derived-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/000-cardinality-64-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/000-cardinality-64-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/000-cardinality-64-wal_derived-b0"
+        ],
+        "duration_ns": 264693866,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/000-cardinality-64-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/000-cardinality-64-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "001-cardinality-64-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/001-cardinality-64-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/001-cardinality-64-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/001-cardinality-64-redb-b0"
+        ],
+        "duration_ns": 615382190,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/001-cardinality-64-redb-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/001-cardinality-64-redb-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/001-cardinality-64-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/001-cardinality-64-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/001-cardinality-64-redb-b0"
+        ],
+        "duration_ns": 164430791,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/001-cardinality-64-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/001-cardinality-64-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "002-cardinality-64-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/002-cardinality-64-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/002-cardinality-64-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/002-cardinality-64-redb-b1"
+        ],
+        "duration_ns": 715848957,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/002-cardinality-64-redb-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/002-cardinality-64-redb-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/002-cardinality-64-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/002-cardinality-64-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/002-cardinality-64-redb-b1"
+        ],
+        "duration_ns": 114496706,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/002-cardinality-64-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/002-cardinality-64-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "003-cardinality-64-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/003-cardinality-64-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/003-cardinality-64-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/003-cardinality-64-wal_derived-b1"
+        ],
+        "duration_ns": 715208237,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/003-cardinality-64-wal_derived-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/003-cardinality-64-wal_derived-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/003-cardinality-64-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/003-cardinality-64-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/003-cardinality-64-wal_derived-b1"
+        ],
+        "duration_ns": 264957583,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/003-cardinality-64-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/003-cardinality-64-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "004-cardinality-64-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/004-cardinality-64-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/004-cardinality-64-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/004-cardinality-64-wal_derived-b2"
+        ],
+        "duration_ns": 716128973,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/004-cardinality-64-wal_derived-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/004-cardinality-64-wal_derived-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/004-cardinality-64-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/004-cardinality-64-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/004-cardinality-64-wal_derived-b2"
+        ],
+        "duration_ns": 264639973,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/004-cardinality-64-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/004-cardinality-64-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "005-cardinality-64-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/005-cardinality-64-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/005-cardinality-64-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/005-cardinality-64-redb-b2"
+        ],
+        "duration_ns": 715487531,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/005-cardinality-64-redb-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/005-cardinality-64-redb-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/005-cardinality-64-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/005-cardinality-64-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/005-cardinality-64-redb-b2"
+        ],
+        "duration_ns": 114247765,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/005-cardinality-64-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/005-cardinality-64-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "006-cardinality-64-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/006-cardinality-64-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/006-cardinality-64-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/006-cardinality-64-redb-b3"
+        ],
+        "duration_ns": 615318032,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/006-cardinality-64-redb-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/006-cardinality-64-redb-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/006-cardinality-64-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/006-cardinality-64-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/006-cardinality-64-redb-b3"
+        ],
+        "duration_ns": 214956319,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/006-cardinality-64-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/006-cardinality-64-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "007-cardinality-64-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/007-cardinality-64-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/007-cardinality-64-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/007-cardinality-64-wal_derived-b3"
+        ],
+        "duration_ns": 664927954,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/007-cardinality-64-wal_derived-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/007-cardinality-64-wal_derived-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/007-cardinality-64-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/007-cardinality-64-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/007-cardinality-64-wal_derived-b3"
+        ],
+        "duration_ns": 264653607,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/007-cardinality-64-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/007-cardinality-64-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "008-cardinality-64-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/008-cardinality-64-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/008-cardinality-64-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/008-cardinality-64-wal_derived-b4"
+        ],
+        "duration_ns": 665960401,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/008-cardinality-64-wal_derived-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/008-cardinality-64-wal_derived-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/008-cardinality-64-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/008-cardinality-64-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/008-cardinality-64-wal_derived-b4"
+        ],
+        "duration_ns": 264847572,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/008-cardinality-64-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/008-cardinality-64-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "009-cardinality-64-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/009-cardinality-64-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/009-cardinality-64-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/009-cardinality-64-redb-b4"
+        ],
+        "duration_ns": 715394591,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/009-cardinality-64-redb-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/009-cardinality-64-redb-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/009-cardinality-64-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/009-cardinality-64-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/009-cardinality-64-redb-b4"
+        ],
+        "duration_ns": 164764258,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/009-cardinality-64-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/009-cardinality-64-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "010-cardinality-512-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/010-cardinality-512-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/010-cardinality-512-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/010-cardinality-512-redb-b0"
+        ],
+        "duration_ns": 515039665,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/010-cardinality-512-redb-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/010-cardinality-512-redb-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/010-cardinality-512-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/010-cardinality-512-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/010-cardinality-512-redb-b0"
+        ],
+        "duration_ns": 164556876,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/010-cardinality-512-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/010-cardinality-512-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "011-cardinality-512-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/011-cardinality-512-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/011-cardinality-512-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/011-cardinality-512-wal_derived-b0"
+        ],
+        "duration_ns": 716642433,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/011-cardinality-512-wal_derived-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/011-cardinality-512-wal_derived-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/011-cardinality-512-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/011-cardinality-512-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/011-cardinality-512-wal_derived-b0"
+        ],
+        "duration_ns": 264773862,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/011-cardinality-512-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/011-cardinality-512-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "012-cardinality-512-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/012-cardinality-512-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/012-cardinality-512-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/012-cardinality-512-wal_derived-b1"
+        ],
+        "duration_ns": 715542195,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/012-cardinality-512-wal_derived-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/012-cardinality-512-wal_derived-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/012-cardinality-512-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/012-cardinality-512-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/012-cardinality-512-wal_derived-b1"
+        ],
+        "duration_ns": 264414914,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/012-cardinality-512-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/012-cardinality-512-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "013-cardinality-512-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/013-cardinality-512-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/013-cardinality-512-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/013-cardinality-512-redb-b1"
+        ],
+        "duration_ns": 515234962,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/013-cardinality-512-redb-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/013-cardinality-512-redb-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/013-cardinality-512-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/013-cardinality-512-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/013-cardinality-512-redb-b1"
+        ],
+        "duration_ns": 164981687,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/013-cardinality-512-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/013-cardinality-512-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "014-cardinality-512-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/014-cardinality-512-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/014-cardinality-512-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/014-cardinality-512-redb-b2"
+        ],
+        "duration_ns": 514904287,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/014-cardinality-512-redb-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/014-cardinality-512-redb-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/014-cardinality-512-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/014-cardinality-512-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/014-cardinality-512-redb-b2"
+        ],
+        "duration_ns": 165122142,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/014-cardinality-512-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/014-cardinality-512-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "015-cardinality-512-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/015-cardinality-512-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/015-cardinality-512-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/015-cardinality-512-wal_derived-b2"
+        ],
+        "duration_ns": 665517336,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/015-cardinality-512-wal_derived-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/015-cardinality-512-wal_derived-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/015-cardinality-512-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/015-cardinality-512-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/015-cardinality-512-wal_derived-b2"
+        ],
+        "duration_ns": 264834043,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/015-cardinality-512-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/015-cardinality-512-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "016-cardinality-512-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/016-cardinality-512-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/016-cardinality-512-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/016-cardinality-512-wal_derived-b3"
+        ],
+        "duration_ns": 614986215,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/016-cardinality-512-wal_derived-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/016-cardinality-512-wal_derived-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/016-cardinality-512-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/016-cardinality-512-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/016-cardinality-512-wal_derived-b3"
+        ],
+        "duration_ns": 264621632,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/016-cardinality-512-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/016-cardinality-512-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "017-cardinality-512-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/017-cardinality-512-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/017-cardinality-512-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/017-cardinality-512-redb-b3"
+        ],
+        "duration_ns": 515060789,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/017-cardinality-512-redb-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/017-cardinality-512-redb-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/017-cardinality-512-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/017-cardinality-512-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/017-cardinality-512-redb-b3"
+        ],
+        "duration_ns": 214843634,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/017-cardinality-512-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/017-cardinality-512-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "018-cardinality-512-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/018-cardinality-512-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4"
+        ],
+        "duration_ns": 515283108,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/018-cardinality-512-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4"
+        ],
+        "duration_ns": 164468356,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "019-cardinality-512-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/019-cardinality-512-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/019-cardinality-512-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/019-cardinality-512-wal_derived-b4"
+        ],
+        "duration_ns": 815713364,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/019-cardinality-512-wal_derived-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/019-cardinality-512-wal_derived-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/019-cardinality-512-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/019-cardinality-512-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/019-cardinality-512-wal_derived-b4"
+        ],
+        "duration_ns": 264666135,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/019-cardinality-512-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/019-cardinality-512-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "020-cardinality-4096-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/020-cardinality-4096-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/020-cardinality-4096-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/020-cardinality-4096-wal_derived-b0"
+        ],
+        "duration_ns": 614843732,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/020-cardinality-4096-wal_derived-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/020-cardinality-4096-wal_derived-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/020-cardinality-4096-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/020-cardinality-4096-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/020-cardinality-4096-wal_derived-b0"
+        ],
+        "duration_ns": 264429888,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/020-cardinality-4096-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/020-cardinality-4096-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "021-cardinality-4096-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/021-cardinality-4096-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/021-cardinality-4096-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/021-cardinality-4096-redb-b0"
+        ],
+        "duration_ns": 465251137,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/021-cardinality-4096-redb-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/021-cardinality-4096-redb-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/021-cardinality-4096-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/021-cardinality-4096-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/021-cardinality-4096-redb-b0"
+        ],
+        "duration_ns": 164602439,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/021-cardinality-4096-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/021-cardinality-4096-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "022-cardinality-4096-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/022-cardinality-4096-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/022-cardinality-4096-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/022-cardinality-4096-redb-b1"
+        ],
+        "duration_ns": 465005033,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/022-cardinality-4096-redb-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/022-cardinality-4096-redb-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/022-cardinality-4096-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/022-cardinality-4096-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/022-cardinality-4096-redb-b1"
+        ],
+        "duration_ns": 164294518,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/022-cardinality-4096-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/022-cardinality-4096-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "023-cardinality-4096-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/023-cardinality-4096-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/023-cardinality-4096-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/023-cardinality-4096-wal_derived-b1"
+        ],
+        "duration_ns": 666371118,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/023-cardinality-4096-wal_derived-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/023-cardinality-4096-wal_derived-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/023-cardinality-4096-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/023-cardinality-4096-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/023-cardinality-4096-wal_derived-b1"
+        ],
+        "duration_ns": 264976709,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/023-cardinality-4096-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/023-cardinality-4096-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "024-cardinality-4096-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/024-cardinality-4096-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/024-cardinality-4096-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/024-cardinality-4096-wal_derived-b2"
+        ],
+        "duration_ns": 614968342,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/024-cardinality-4096-wal_derived-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/024-cardinality-4096-wal_derived-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/024-cardinality-4096-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/024-cardinality-4096-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/024-cardinality-4096-wal_derived-b2"
+        ],
+        "duration_ns": 264447189,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/024-cardinality-4096-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/024-cardinality-4096-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "025-cardinality-4096-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/025-cardinality-4096-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/025-cardinality-4096-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/025-cardinality-4096-redb-b2"
+        ],
+        "duration_ns": 467062192,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/025-cardinality-4096-redb-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/025-cardinality-4096-redb-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/025-cardinality-4096-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/025-cardinality-4096-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/025-cardinality-4096-redb-b2"
+        ],
+        "duration_ns": 164699721,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/025-cardinality-4096-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/025-cardinality-4096-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "026-cardinality-4096-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/026-cardinality-4096-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/026-cardinality-4096-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/026-cardinality-4096-redb-b3"
+        ],
+        "duration_ns": 414563459,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/026-cardinality-4096-redb-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/026-cardinality-4096-redb-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/026-cardinality-4096-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/026-cardinality-4096-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/026-cardinality-4096-redb-b3"
+        ],
+        "duration_ns": 214364836,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/026-cardinality-4096-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/026-cardinality-4096-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "027-cardinality-4096-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/027-cardinality-4096-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/027-cardinality-4096-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/027-cardinality-4096-wal_derived-b3"
+        ],
+        "duration_ns": 815160159,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/027-cardinality-4096-wal_derived-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/027-cardinality-4096-wal_derived-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/027-cardinality-4096-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/027-cardinality-4096-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/027-cardinality-4096-wal_derived-b3"
+        ],
+        "duration_ns": 264405780,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/027-cardinality-4096-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/027-cardinality-4096-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "028-cardinality-4096-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/028-cardinality-4096-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/028-cardinality-4096-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/028-cardinality-4096-wal_derived-b4"
+        ],
+        "duration_ns": 764946897,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/028-cardinality-4096-wal_derived-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/028-cardinality-4096-wal_derived-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/028-cardinality-4096-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/028-cardinality-4096-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/028-cardinality-4096-wal_derived-b4"
+        ],
+        "duration_ns": 266760603,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/028-cardinality-4096-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/028-cardinality-4096-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "029-cardinality-4096-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/029-cardinality-4096-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/029-cardinality-4096-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/029-cardinality-4096-redb-b4"
+        ],
+        "duration_ns": 515544862,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/029-cardinality-4096-redb-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/029-cardinality-4096-redb-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/029-cardinality-4096-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/029-cardinality-4096-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/029-cardinality-4096-redb-b4"
+        ],
+        "duration_ns": 164575576,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/029-cardinality-4096-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/029-cardinality-4096-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "030-flush-batch-1-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/030-flush-batch-1-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0"
+        ],
+        "duration_ns": 515324685,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/030-flush-batch-1-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0"
+        ],
+        "duration_ns": 16740301,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "031-flush-batch-1-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/031-flush-batch-1-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/031-flush-batch-1-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/031-flush-batch-1-wal_derived-b0"
+        ],
+        "duration_ns": 1015561206,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/031-flush-batch-1-wal_derived-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/031-flush-batch-1-wal_derived-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/031-flush-batch-1-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/031-flush-batch-1-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/031-flush-batch-1-wal_derived-b0"
+        ],
+        "duration_ns": 32320142,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/031-flush-batch-1-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/031-flush-batch-1-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "032-flush-batch-1-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/032-flush-batch-1-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/032-flush-batch-1-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/032-flush-batch-1-wal_derived-b1"
+        ],
+        "duration_ns": 1065920319,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/032-flush-batch-1-wal_derived-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/032-flush-batch-1-wal_derived-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/032-flush-batch-1-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/032-flush-batch-1-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/032-flush-batch-1-wal_derived-b1"
+        ],
+        "duration_ns": 32074358,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/032-flush-batch-1-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/032-flush-batch-1-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "033-flush-batch-1-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/033-flush-batch-1-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/033-flush-batch-1-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/033-flush-batch-1-redb-b1"
+        ],
+        "duration_ns": 465213928,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/033-flush-batch-1-redb-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/033-flush-batch-1-redb-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/033-flush-batch-1-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/033-flush-batch-1-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/033-flush-batch-1-redb-b1"
+        ],
+        "duration_ns": 146818365,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/033-flush-batch-1-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/033-flush-batch-1-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "034-flush-batch-1-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/034-flush-batch-1-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/034-flush-batch-1-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/034-flush-batch-1-redb-b2"
+        ],
+        "duration_ns": 314940372,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/034-flush-batch-1-redb-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/034-flush-batch-1-redb-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/034-flush-batch-1-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/034-flush-batch-1-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/034-flush-batch-1-redb-b2"
+        ],
+        "duration_ns": 32455478,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/034-flush-batch-1-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/034-flush-batch-1-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "035-flush-batch-1-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/035-flush-batch-1-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/035-flush-batch-1-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/035-flush-batch-1-wal_derived-b2"
+        ],
+        "duration_ns": 1116322011,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/035-flush-batch-1-wal_derived-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/035-flush-batch-1-wal_derived-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/035-flush-batch-1-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/035-flush-batch-1-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/035-flush-batch-1-wal_derived-b2"
+        ],
+        "duration_ns": 32020467,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/035-flush-batch-1-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/035-flush-batch-1-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "036-flush-batch-1-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/036-flush-batch-1-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/036-flush-batch-1-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/036-flush-batch-1-wal_derived-b3"
+        ],
+        "duration_ns": 1316151132,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/036-flush-batch-1-wal_derived-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/036-flush-batch-1-wal_derived-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/036-flush-batch-1-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/036-flush-batch-1-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/036-flush-batch-1-wal_derived-b3"
+        ],
+        "duration_ns": 32945192,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/036-flush-batch-1-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/036-flush-batch-1-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "037-flush-batch-1-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/037-flush-batch-1-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/037-flush-batch-1-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/037-flush-batch-1-redb-b3"
+        ],
+        "duration_ns": 565378489,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/037-flush-batch-1-redb-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/037-flush-batch-1-redb-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/037-flush-batch-1-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/037-flush-batch-1-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/037-flush-batch-1-redb-b3"
+        ],
+        "duration_ns": 16009001,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/037-flush-batch-1-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/037-flush-batch-1-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "038-flush-batch-1-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/038-flush-batch-1-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/038-flush-batch-1-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/038-flush-batch-1-redb-b4"
+        ],
+        "duration_ns": 614856280,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/038-flush-batch-1-redb-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/038-flush-batch-1-redb-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/038-flush-batch-1-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/038-flush-batch-1-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/038-flush-batch-1-redb-b4"
+        ],
+        "duration_ns": 16193499,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/038-flush-batch-1-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/038-flush-batch-1-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "039-flush-batch-1-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/039-flush-batch-1-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/039-flush-batch-1-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/039-flush-batch-1-wal_derived-b4"
+        ],
+        "duration_ns": 865356805,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/039-flush-batch-1-wal_derived-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/039-flush-batch-1-wal_derived-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/039-flush-batch-1-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/039-flush-batch-1-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/039-flush-batch-1-wal_derived-b4"
+        ],
+        "duration_ns": 32881712,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/039-flush-batch-1-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/039-flush-batch-1-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "040-flush-batch-16-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/040-flush-batch-16-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/040-flush-batch-16-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/040-flush-batch-16-wal_derived-b0"
+        ],
+        "duration_ns": 465183748,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/040-flush-batch-16-wal_derived-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/040-flush-batch-16-wal_derived-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/040-flush-batch-16-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/040-flush-batch-16-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/040-flush-batch-16-wal_derived-b0"
+        ],
+        "duration_ns": 64722750,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/040-flush-batch-16-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/040-flush-batch-16-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "041-flush-batch-16-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/041-flush-batch-16-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/041-flush-batch-16-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/041-flush-batch-16-redb-b0"
+        ],
+        "duration_ns": 214967459,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/041-flush-batch-16-redb-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/041-flush-batch-16-redb-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/041-flush-batch-16-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/041-flush-batch-16-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/041-flush-batch-16-redb-b0"
+        ],
+        "duration_ns": 64734371,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/041-flush-batch-16-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/041-flush-batch-16-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "042-flush-batch-16-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/042-flush-batch-16-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/042-flush-batch-16-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/042-flush-batch-16-redb-b1"
+        ],
+        "duration_ns": 214493345,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/042-flush-batch-16-redb-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/042-flush-batch-16-redb-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/042-flush-batch-16-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/042-flush-batch-16-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/042-flush-batch-16-redb-b1"
+        ],
+        "duration_ns": 64251841,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/042-flush-batch-16-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/042-flush-batch-16-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "043-flush-batch-16-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/043-flush-batch-16-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1"
+        ],
+        "duration_ns": 464808951,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/043-flush-batch-16-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1"
+        ],
+        "duration_ns": 64177160,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "044-flush-batch-16-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/044-flush-batch-16-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/044-flush-batch-16-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/044-flush-batch-16-wal_derived-b2"
+        ],
+        "duration_ns": 464718880,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/044-flush-batch-16-wal_derived-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/044-flush-batch-16-wal_derived-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/044-flush-batch-16-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/044-flush-batch-16-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/044-flush-batch-16-wal_derived-b2"
+        ],
+        "duration_ns": 32113672,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/044-flush-batch-16-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/044-flush-batch-16-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "045-flush-batch-16-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/045-flush-batch-16-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/045-flush-batch-16-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/045-flush-batch-16-redb-b2"
+        ],
+        "duration_ns": 214374090,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/045-flush-batch-16-redb-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/045-flush-batch-16-redb-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/045-flush-batch-16-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/045-flush-batch-16-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/045-flush-batch-16-redb-b2"
+        ],
+        "duration_ns": 64694557,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/045-flush-batch-16-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/045-flush-batch-16-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "046-flush-batch-16-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/046-flush-batch-16-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/046-flush-batch-16-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/046-flush-batch-16-redb-b3"
+        ],
+        "duration_ns": 214603673,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/046-flush-batch-16-redb-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/046-flush-batch-16-redb-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/046-flush-batch-16-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/046-flush-batch-16-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/046-flush-batch-16-redb-b3"
+        ],
+        "duration_ns": 64805075,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/046-flush-batch-16-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/046-flush-batch-16-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "047-flush-batch-16-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/047-flush-batch-16-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/047-flush-batch-16-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/047-flush-batch-16-wal_derived-b3"
+        ],
+        "duration_ns": 765849247,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/047-flush-batch-16-wal_derived-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/047-flush-batch-16-wal_derived-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/047-flush-batch-16-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/047-flush-batch-16-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/047-flush-batch-16-wal_derived-b3"
+        ],
+        "duration_ns": 64346269,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/047-flush-batch-16-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/047-flush-batch-16-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "048-flush-batch-16-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/048-flush-batch-16-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/048-flush-batch-16-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/048-flush-batch-16-wal_derived-b4"
+        ],
+        "duration_ns": 614829085,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/048-flush-batch-16-wal_derived-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/048-flush-batch-16-wal_derived-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/048-flush-batch-16-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/048-flush-batch-16-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/048-flush-batch-16-wal_derived-b4"
+        ],
+        "duration_ns": 64126354,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/048-flush-batch-16-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/048-flush-batch-16-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "049-flush-batch-16-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/049-flush-batch-16-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/049-flush-batch-16-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/049-flush-batch-16-redb-b4"
+        ],
+        "duration_ns": 364944423,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/049-flush-batch-16-redb-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/049-flush-batch-16-redb-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/049-flush-batch-16-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/049-flush-batch-16-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/049-flush-batch-16-redb-b4"
+        ],
+        "duration_ns": 64315882,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/049-flush-batch-16-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/049-flush-batch-16-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "050-flush-batch-64-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/050-flush-batch-64-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/050-flush-batch-64-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/050-flush-batch-64-redb-b0"
+        ],
+        "duration_ns": 164945732,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/050-flush-batch-64-redb-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/050-flush-batch-64-redb-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/050-flush-batch-64-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/050-flush-batch-64-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/050-flush-batch-64-redb-b0"
+        ],
+        "duration_ns": 64588586,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/050-flush-batch-64-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/050-flush-batch-64-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "051-flush-batch-64-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/051-flush-batch-64-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/051-flush-batch-64-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/051-flush-batch-64-wal_derived-b0"
+        ],
+        "duration_ns": 264894787,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/051-flush-batch-64-wal_derived-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/051-flush-batch-64-wal_derived-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/051-flush-batch-64-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/051-flush-batch-64-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/051-flush-batch-64-wal_derived-b0"
+        ],
+        "duration_ns": 64517171,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/051-flush-batch-64-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/051-flush-batch-64-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "052-flush-batch-64-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/052-flush-batch-64-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/052-flush-batch-64-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/052-flush-batch-64-wal_derived-b1"
+        ],
+        "duration_ns": 214577072,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/052-flush-batch-64-wal_derived-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/052-flush-batch-64-wal_derived-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/052-flush-batch-64-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/052-flush-batch-64-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/052-flush-batch-64-wal_derived-b1"
+        ],
+        "duration_ns": 64469762,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/052-flush-batch-64-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/052-flush-batch-64-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "053-flush-batch-64-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/053-flush-batch-64-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/053-flush-batch-64-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/053-flush-batch-64-redb-b1"
+        ],
+        "duration_ns": 265130892,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/053-flush-batch-64-redb-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/053-flush-batch-64-redb-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/053-flush-batch-64-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/053-flush-batch-64-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/053-flush-batch-64-redb-b1"
+        ],
+        "duration_ns": 32127769,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/053-flush-batch-64-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/053-flush-batch-64-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "054-flush-batch-64-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/054-flush-batch-64-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/054-flush-batch-64-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/054-flush-batch-64-redb-b2"
+        ],
+        "duration_ns": 114081455,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/054-flush-batch-64-redb-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/054-flush-batch-64-redb-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/054-flush-batch-64-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/054-flush-batch-64-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/054-flush-batch-64-redb-b2"
+        ],
+        "duration_ns": 16050058,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/054-flush-batch-64-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/054-flush-batch-64-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "055-flush-batch-64-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/055-flush-batch-64-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/055-flush-batch-64-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/055-flush-batch-64-wal_derived-b2"
+        ],
+        "duration_ns": 114263298,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/055-flush-batch-64-wal_derived-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/055-flush-batch-64-wal_derived-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/055-flush-batch-64-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/055-flush-batch-64-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/055-flush-batch-64-wal_derived-b2"
+        ],
+        "duration_ns": 32053007,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/055-flush-batch-64-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/055-flush-batch-64-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "056-flush-batch-64-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/056-flush-batch-64-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/056-flush-batch-64-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/056-flush-batch-64-wal_derived-b3"
+        ],
+        "duration_ns": 114173198,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/056-flush-batch-64-wal_derived-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/056-flush-batch-64-wal_derived-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/056-flush-batch-64-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/056-flush-batch-64-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/056-flush-batch-64-wal_derived-b3"
+        ],
+        "duration_ns": 32173676,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/056-flush-batch-64-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/056-flush-batch-64-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "057-flush-batch-64-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/057-flush-batch-64-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/057-flush-batch-64-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/057-flush-batch-64-redb-b3"
+        ],
+        "duration_ns": 114166044,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/057-flush-batch-64-redb-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/057-flush-batch-64-redb-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/057-flush-batch-64-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/057-flush-batch-64-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/057-flush-batch-64-redb-b3"
+        ],
+        "duration_ns": 35223831,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/057-flush-batch-64-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/057-flush-batch-64-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "058-flush-batch-64-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/058-flush-batch-64-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/058-flush-batch-64-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/058-flush-batch-64-redb-b4"
+        ],
+        "duration_ns": 64215121,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/058-flush-batch-64-redb-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/058-flush-batch-64-redb-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/058-flush-batch-64-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/058-flush-batch-64-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/058-flush-batch-64-redb-b4"
+        ],
+        "duration_ns": 32382019,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/058-flush-batch-64-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/058-flush-batch-64-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "059-flush-batch-64-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/059-flush-batch-64-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4"
+        ],
+        "duration_ns": 114179470,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/059-flush-batch-64-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4"
+        ],
+        "duration_ns": 32046075,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "060-maintenance-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/060-maintenance-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0"
+        ],
+        "duration_ns": 415065776,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/060-maintenance-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0"
+        ],
+        "duration_ns": 114423019,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/060-maintenance-wal_derived-b0/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/snapshot_out"
+        ],
+        "duration_ns": 164826877,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/060-maintenance-wal_derived-b0/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "061-maintenance-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/061-maintenance-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0"
+        ],
+        "duration_ns": 364773808,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/061-maintenance-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0"
+        ],
+        "duration_ns": 64127707,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/061-maintenance-redb-b0/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/snapshot_out"
+        ],
+        "duration_ns": 164223578,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/061-maintenance-redb-b0/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "062-maintenance-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/062-maintenance-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1"
+        ],
+        "duration_ns": 364501565,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/062-maintenance-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1"
+        ],
+        "duration_ns": 64147153,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/062-maintenance-redb-b1/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/snapshot_out"
+        ],
+        "duration_ns": 114366142,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "063-maintenance-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/063-maintenance-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1"
+        ],
+        "duration_ns": 415241707,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/063-maintenance-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1"
+        ],
+        "duration_ns": 114592659,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/063-maintenance-wal_derived-b1/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/snapshot_out"
+        ],
+        "duration_ns": 114241246,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/063-maintenance-wal_derived-b1/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "064-maintenance-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/064-maintenance-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2"
+        ],
+        "duration_ns": 364636618,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/064-maintenance-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2"
+        ],
+        "duration_ns": 114210076,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/064-maintenance-wal_derived-b2/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/snapshot_out"
+        ],
+        "duration_ns": 164079245,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "065-maintenance-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/065-maintenance-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2"
+        ],
+        "duration_ns": 464660103,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/065-maintenance-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2"
+        ],
+        "duration_ns": 64080587,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/065-maintenance-redb-b2/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/snapshot_out"
+        ],
+        "duration_ns": 64331701,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/065-maintenance-redb-b2/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "066-maintenance-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/066-maintenance-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3"
+        ],
+        "duration_ns": 264525156,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/066-maintenance-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3"
+        ],
+        "duration_ns": 114232569,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/066-maintenance-redb-b3/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/snapshot_out"
+        ],
+        "duration_ns": 114468204,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/066-maintenance-redb-b3/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "067-maintenance-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/067-maintenance-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3"
+        ],
+        "duration_ns": 417047472,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/067-maintenance-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3"
+        ],
+        "duration_ns": 114490726,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/067-maintenance-wal_derived-b3/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/snapshot_out"
+        ],
+        "duration_ns": 165288667,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/067-maintenance-wal_derived-b3/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "068-maintenance-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/068-maintenance-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4"
+        ],
+        "duration_ns": 364597142,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/068-maintenance-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4"
+        ],
+        "duration_ns": 164592804,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/068-maintenance-wal_derived-b4/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/snapshot_out"
+        ],
+        "duration_ns": 214656419,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/068-maintenance-wal_derived-b4/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "069-maintenance-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "workload",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/069-maintenance-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4"
+        ],
+        "duration_ns": 466008084,
+        "name": "workload",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/workload.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/workload.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/069-maintenance-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4"
+        ],
+        "duration_ns": 64382807,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/recover.stdout",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/069-maintenance-redb-b4/snapshot",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/snapshot_out"
+        ],
+        "duration_ns": 64784214,
+        "name": "snapshot_recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/snapshot_recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/069-maintenance-redb-b4/snapshot_recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "070-crash-before-commit-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/070-crash-before-commit-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/070-crash-before-commit-redb-b0/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/070-crash-before-commit-redb-b0/ack.jsonl"
+        ],
+        "duration_ns": 87652579,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/070-crash-before-commit-redb-b0/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/070-crash-before-commit-redb-b0/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/070-crash-before-commit-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/070-crash-before-commit-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/070-crash-before-commit-redb-b0"
+        ],
+        "duration_ns": 16100564,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/070-crash-before-commit-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/070-crash-before-commit-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "071-crash-before-commit-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/071-crash-before-commit-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/071-crash-before-commit-wal_derived-b0/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/071-crash-before-commit-wal_derived-b0/ack.jsonl"
+        ],
+        "duration_ns": 37665529,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/071-crash-before-commit-wal_derived-b0/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/071-crash-before-commit-wal_derived-b0/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/071-crash-before-commit-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/071-crash-before-commit-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/071-crash-before-commit-wal_derived-b0"
+        ],
+        "duration_ns": 16533340,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/071-crash-before-commit-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/071-crash-before-commit-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "072-crash-before-commit-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/072-crash-before-commit-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/072-crash-before-commit-wal_derived-b1/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/072-crash-before-commit-wal_derived-b1/ack.jsonl"
+        ],
+        "duration_ns": 36536277,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/072-crash-before-commit-wal_derived-b1/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/072-crash-before-commit-wal_derived-b1/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/072-crash-before-commit-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/072-crash-before-commit-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/072-crash-before-commit-wal_derived-b1"
+        ],
+        "duration_ns": 16152682,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/072-crash-before-commit-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/072-crash-before-commit-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "073-crash-before-commit-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/073-crash-before-commit-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/073-crash-before-commit-redb-b1/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/073-crash-before-commit-redb-b1/ack.jsonl"
+        ],
+        "duration_ns": 152633565,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/073-crash-before-commit-redb-b1/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/073-crash-before-commit-redb-b1/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/073-crash-before-commit-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/073-crash-before-commit-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/073-crash-before-commit-redb-b1"
+        ],
+        "duration_ns": 16004923,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/073-crash-before-commit-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/073-crash-before-commit-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "074-crash-before-commit-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/074-crash-before-commit-redb-b2/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/ack.jsonl"
+        ],
+        "duration_ns": 63935572,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/074-crash-before-commit-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2"
+        ],
+        "duration_ns": 15952554,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "075-crash-before-commit-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/075-crash-before-commit-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/075-crash-before-commit-wal_derived-b2/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/075-crash-before-commit-wal_derived-b2/ack.jsonl"
+        ],
+        "duration_ns": 29752747,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/075-crash-before-commit-wal_derived-b2/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/075-crash-before-commit-wal_derived-b2/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/075-crash-before-commit-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/075-crash-before-commit-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/075-crash-before-commit-wal_derived-b2"
+        ],
+        "duration_ns": 15921736,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/075-crash-before-commit-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/075-crash-before-commit-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "076-crash-before-commit-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/076-crash-before-commit-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/076-crash-before-commit-wal_derived-b3/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/076-crash-before-commit-wal_derived-b3/ack.jsonl"
+        ],
+        "duration_ns": 31566028,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/076-crash-before-commit-wal_derived-b3/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/076-crash-before-commit-wal_derived-b3/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/076-crash-before-commit-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/076-crash-before-commit-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/076-crash-before-commit-wal_derived-b3"
+        ],
+        "duration_ns": 16371514,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/076-crash-before-commit-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/076-crash-before-commit-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "077-crash-before-commit-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/077-crash-before-commit-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/077-crash-before-commit-redb-b3/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/077-crash-before-commit-redb-b3/ack.jsonl"
+        ],
+        "duration_ns": 24052339,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/077-crash-before-commit-redb-b3/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/077-crash-before-commit-redb-b3/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/077-crash-before-commit-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/077-crash-before-commit-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/077-crash-before-commit-redb-b3"
+        ],
+        "duration_ns": 16242701,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/077-crash-before-commit-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/077-crash-before-commit-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "078-crash-before-commit-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/078-crash-before-commit-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/078-crash-before-commit-redb-b4/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/078-crash-before-commit-redb-b4/ack.jsonl"
+        ],
+        "duration_ns": 20336807,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/078-crash-before-commit-redb-b4/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/078-crash-before-commit-redb-b4/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/078-crash-before-commit-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/078-crash-before-commit-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/078-crash-before-commit-redb-b4"
+        ],
+        "duration_ns": 16654489,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/078-crash-before-commit-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/078-crash-before-commit-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "079-crash-before-commit-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/079-crash-before-commit-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/079-crash-before-commit-wal_derived-b4/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/079-crash-before-commit-wal_derived-b4/ack.jsonl"
+        ],
+        "duration_ns": 29774587,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/079-crash-before-commit-wal_derived-b4/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/079-crash-before-commit-wal_derived-b4/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/079-crash-before-commit-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/079-crash-before-commit-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/079-crash-before-commit-wal_derived-b4"
+        ],
+        "duration_ns": 16237211,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/079-crash-before-commit-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/079-crash-before-commit-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "080-crash-after-commit-before-ack-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/080-crash-after-commit-before-ack-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/080-crash-after-commit-before-ack-wal_derived-b0/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/080-crash-after-commit-before-ack-wal_derived-b0/ack.jsonl"
+        ],
+        "duration_ns": 34074672,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/080-crash-after-commit-before-ack-wal_derived-b0/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/080-crash-after-commit-before-ack-wal_derived-b0/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/080-crash-after-commit-before-ack-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/080-crash-after-commit-before-ack-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/080-crash-after-commit-before-ack-wal_derived-b0"
+        ],
+        "duration_ns": 16058774,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/080-crash-after-commit-before-ack-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/080-crash-after-commit-before-ack-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "081-crash-after-commit-before-ack-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/081-crash-after-commit-before-ack-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/081-crash-after-commit-before-ack-redb-b0/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/081-crash-after-commit-before-ack-redb-b0/ack.jsonl"
+        ],
+        "duration_ns": 22556136,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/081-crash-after-commit-before-ack-redb-b0/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/081-crash-after-commit-before-ack-redb-b0/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/081-crash-after-commit-before-ack-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/081-crash-after-commit-before-ack-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/081-crash-after-commit-before-ack-redb-b0"
+        ],
+        "duration_ns": 16069745,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/081-crash-after-commit-before-ack-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/081-crash-after-commit-before-ack-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "082-crash-after-commit-before-ack-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/082-crash-after-commit-before-ack-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/082-crash-after-commit-before-ack-redb-b1/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/082-crash-after-commit-before-ack-redb-b1/ack.jsonl"
+        ],
+        "duration_ns": 22758418,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/082-crash-after-commit-before-ack-redb-b1/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/082-crash-after-commit-before-ack-redb-b1/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/082-crash-after-commit-before-ack-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/082-crash-after-commit-before-ack-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/082-crash-after-commit-before-ack-redb-b1"
+        ],
+        "duration_ns": 16067010,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/082-crash-after-commit-before-ack-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/082-crash-after-commit-before-ack-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "083-crash-after-commit-before-ack-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/083-crash-after-commit-before-ack-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/083-crash-after-commit-before-ack-wal_derived-b1/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/083-crash-after-commit-before-ack-wal_derived-b1/ack.jsonl"
+        ],
+        "duration_ns": 35494241,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/083-crash-after-commit-before-ack-wal_derived-b1/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/083-crash-after-commit-before-ack-wal_derived-b1/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/083-crash-after-commit-before-ack-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/083-crash-after-commit-before-ack-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/083-crash-after-commit-before-ack-wal_derived-b1"
+        ],
+        "duration_ns": 16408254,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/083-crash-after-commit-before-ack-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/083-crash-after-commit-before-ack-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "084-crash-after-commit-before-ack-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/084-crash-after-commit-before-ack-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/084-crash-after-commit-before-ack-wal_derived-b2/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/084-crash-after-commit-before-ack-wal_derived-b2/ack.jsonl"
+        ],
+        "duration_ns": 39016267,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/084-crash-after-commit-before-ack-wal_derived-b2/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/084-crash-after-commit-before-ack-wal_derived-b2/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/084-crash-after-commit-before-ack-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/084-crash-after-commit-before-ack-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/084-crash-after-commit-before-ack-wal_derived-b2"
+        ],
+        "duration_ns": 16445885,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/084-crash-after-commit-before-ack-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/084-crash-after-commit-before-ack-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "085-crash-after-commit-before-ack-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/085-crash-after-commit-before-ack-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/085-crash-after-commit-before-ack-redb-b2/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/085-crash-after-commit-before-ack-redb-b2/ack.jsonl"
+        ],
+        "duration_ns": 25694508,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/085-crash-after-commit-before-ack-redb-b2/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/085-crash-after-commit-before-ack-redb-b2/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/085-crash-after-commit-before-ack-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/085-crash-after-commit-before-ack-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/085-crash-after-commit-before-ack-redb-b2"
+        ],
+        "duration_ns": 16358770,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/085-crash-after-commit-before-ack-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/085-crash-after-commit-before-ack-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "086-crash-after-commit-before-ack-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/086-crash-after-commit-before-ack-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/086-crash-after-commit-before-ack-redb-b3/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/086-crash-after-commit-before-ack-redb-b3/ack.jsonl"
+        ],
+        "duration_ns": 29400943,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/086-crash-after-commit-before-ack-redb-b3/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/086-crash-after-commit-before-ack-redb-b3/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/086-crash-after-commit-before-ack-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/086-crash-after-commit-before-ack-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/086-crash-after-commit-before-ack-redb-b3"
+        ],
+        "duration_ns": 17278246,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/086-crash-after-commit-before-ack-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/086-crash-after-commit-before-ack-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "087-crash-after-commit-before-ack-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/087-crash-after-commit-before-ack-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/087-crash-after-commit-before-ack-wal_derived-b3/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/087-crash-after-commit-before-ack-wal_derived-b3/ack.jsonl"
+        ],
+        "duration_ns": 41258619,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/087-crash-after-commit-before-ack-wal_derived-b3/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/087-crash-after-commit-before-ack-wal_derived-b3/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/087-crash-after-commit-before-ack-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/087-crash-after-commit-before-ack-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/087-crash-after-commit-before-ack-wal_derived-b3"
+        ],
+        "duration_ns": 16806596,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/087-crash-after-commit-before-ack-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/087-crash-after-commit-before-ack-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "088-crash-after-commit-before-ack-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/088-crash-after-commit-before-ack-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/088-crash-after-commit-before-ack-wal_derived-b4/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/088-crash-after-commit-before-ack-wal_derived-b4/ack.jsonl"
+        ],
+        "duration_ns": 39246171,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/088-crash-after-commit-before-ack-wal_derived-b4/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/088-crash-after-commit-before-ack-wal_derived-b4/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/088-crash-after-commit-before-ack-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/088-crash-after-commit-before-ack-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/088-crash-after-commit-before-ack-wal_derived-b4"
+        ],
+        "duration_ns": 16453940,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/088-crash-after-commit-before-ack-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/088-crash-after-commit-before-ack-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "089-crash-after-commit-before-ack-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/089-crash-after-commit-before-ack-redb-b4/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/ack.jsonl"
+        ],
+        "duration_ns": 26296234,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/089-crash-after-commit-before-ack-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4"
+        ],
+        "duration_ns": 16253782,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/089-crash-after-commit-before-ack-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "090-crash-after-ack-redb-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/090-crash-after-ack-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/090-crash-after-ack-redb-b0/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/090-crash-after-ack-redb-b0/ack.jsonl"
+        ],
+        "duration_ns": 27986083,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/090-crash-after-ack-redb-b0/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/090-crash-after-ack-redb-b0/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/090-crash-after-ack-redb-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/090-crash-after-ack-redb-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/090-crash-after-ack-redb-b0"
+        ],
+        "duration_ns": 32544665,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/090-crash-after-ack-redb-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/090-crash-after-ack-redb-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "091-crash-after-ack-wal_derived-b0": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/091-crash-after-ack-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/091-crash-after-ack-wal_derived-b0/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/091-crash-after-ack-wal_derived-b0/ack.jsonl"
+        ],
+        "duration_ns": 39846164,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/091-crash-after-ack-wal_derived-b0/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/091-crash-after-ack-wal_derived-b0/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/091-crash-after-ack-wal_derived-b0/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/091-crash-after-ack-wal_derived-b0/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/091-crash-after-ack-wal_derived-b0"
+        ],
+        "duration_ns": 16307403,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/091-crash-after-ack-wal_derived-b0/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/091-crash-after-ack-wal_derived-b0/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "092-crash-after-ack-wal_derived-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/092-crash-after-ack-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/092-crash-after-ack-wal_derived-b1/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/092-crash-after-ack-wal_derived-b1/ack.jsonl"
+        ],
+        "duration_ns": 40710906,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/092-crash-after-ack-wal_derived-b1/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/092-crash-after-ack-wal_derived-b1/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/092-crash-after-ack-wal_derived-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/092-crash-after-ack-wal_derived-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/092-crash-after-ack-wal_derived-b1"
+        ],
+        "duration_ns": 16595868,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/092-crash-after-ack-wal_derived-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/092-crash-after-ack-wal_derived-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "093-crash-after-ack-redb-b1": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/093-crash-after-ack-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/093-crash-after-ack-redb-b1/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/093-crash-after-ack-redb-b1/ack.jsonl"
+        ],
+        "duration_ns": 27274850,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/093-crash-after-ack-redb-b1/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/093-crash-after-ack-redb-b1/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/093-crash-after-ack-redb-b1/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/093-crash-after-ack-redb-b1/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/093-crash-after-ack-redb-b1"
+        ],
+        "duration_ns": 16131963,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/093-crash-after-ack-redb-b1/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/093-crash-after-ack-redb-b1/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "094-crash-after-ack-redb-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/094-crash-after-ack-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/094-crash-after-ack-redb-b2/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/094-crash-after-ack-redb-b2/ack.jsonl"
+        ],
+        "duration_ns": 24658784,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/094-crash-after-ack-redb-b2/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/094-crash-after-ack-redb-b2/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/094-crash-after-ack-redb-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/094-crash-after-ack-redb-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/094-crash-after-ack-redb-b2"
+        ],
+        "duration_ns": 32271580,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/094-crash-after-ack-redb-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/094-crash-after-ack-redb-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "095-crash-after-ack-wal_derived-b2": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/095-crash-after-ack-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/095-crash-after-ack-wal_derived-b2/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/095-crash-after-ack-wal_derived-b2/ack.jsonl"
+        ],
+        "duration_ns": 37100462,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/095-crash-after-ack-wal_derived-b2/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/095-crash-after-ack-wal_derived-b2/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/095-crash-after-ack-wal_derived-b2/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/095-crash-after-ack-wal_derived-b2/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/095-crash-after-ack-wal_derived-b2"
+        ],
+        "duration_ns": 16270093,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/095-crash-after-ack-wal_derived-b2/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/095-crash-after-ack-wal_derived-b2/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "096-crash-after-ack-wal_derived-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/096-crash-after-ack-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/096-crash-after-ack-wal_derived-b3/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/096-crash-after-ack-wal_derived-b3/ack.jsonl"
+        ],
+        "duration_ns": 40348351,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/096-crash-after-ack-wal_derived-b3/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/096-crash-after-ack-wal_derived-b3/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/096-crash-after-ack-wal_derived-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/096-crash-after-ack-wal_derived-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/096-crash-after-ack-wal_derived-b3"
+        ],
+        "duration_ns": 16267768,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/096-crash-after-ack-wal_derived-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/096-crash-after-ack-wal_derived-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "097-crash-after-ack-redb-b3": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/097-crash-after-ack-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/097-crash-after-ack-redb-b3/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/097-crash-after-ack-redb-b3/ack.jsonl"
+        ],
+        "duration_ns": 26433443,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/097-crash-after-ack-redb-b3/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/097-crash-after-ack-redb-b3/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/097-crash-after-ack-redb-b3/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/097-crash-after-ack-redb-b3/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/097-crash-after-ack-redb-b3"
+        ],
+        "duration_ns": 16279321,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/097-crash-after-ack-redb-b3/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/097-crash-after-ack-redb-b3/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "098-crash-after-ack-redb-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/098-crash-after-ack-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/098-crash-after-ack-redb-b4/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/098-crash-after-ack-redb-b4/ack.jsonl"
+        ],
+        "duration_ns": 27234865,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/098-crash-after-ack-redb-b4/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/098-crash-after-ack-redb-b4/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/098-crash-after-ack-redb-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/098-crash-after-ack-redb-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/098-crash-after-ack-redb-b4"
+        ],
+        "duration_ns": 16440434,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/098-crash-after-ack-redb-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/098-crash-after-ack-redb-b4/recover.stdout",
+        "timed_out": false
+      }
+    ],
+    "099-crash-after-ack-wal_derived-b4": [
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "crash-child",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/099-crash-after-ack-wal_derived-b4/data",
+          "--ack-journal",
+          "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/ack.jsonl"
+        ],
+        "duration_ns": 39771953,
+        "name": "crash-child",
+        "returncode": -9,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/crash-child.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/crash_stdout.jsonl",
+        "timed_out": false
+      },
+      {
+        "argv": [
+          "target/release/m0e-storage",
+          "recover",
+          "--config",
+          "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/config.json",
+          "--data-dir",
+          "/var/tmp/rovqet-m0e-work/099-crash-after-ack-wal_derived-b4/data",
+          "--out-dir",
+          "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4"
+        ],
+        "duration_ns": 16435736,
+        "name": "recover",
+        "returncode": 0,
+        "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/recover.stderr",
+        "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/recover.stdout",
+        "timed_out": false
+      }
+    ]
+  },
+  "schema": 1
+}

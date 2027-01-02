@@ -1,0 +1,47 @@
+{
+  "block": 4,
+  "candidate": "wal_derived",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "workload",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/059-flush-batch-64-wal_derived-b4/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4"
+      ],
+      "duration_ns": 114179470,
+      "name": "workload",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/workload.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/workload.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/059-flush-batch-64-wal_derived-b4/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4"
+      ],
+      "duration_ns": 32046075,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/059-flush-batch-64-wal_derived-b4/recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": null,
+  "profile": "flush-batch-64",
+  "run_id": "059-flush-batch-64-wal_derived-b4",
+  "schema": 1,
+  "seed": 46
+}

@@ -148,8 +148,28 @@ The preserved attempt 1 (one send-boundary timestamp defect, 35 PASS/1 FAIL) is 
 separate in `benchmarks/evidence/m0.1c-matched-pilots-attempt1/`; the frozen v2
 correction campaign passed all 36 runs. No H1, PERF/VAL-01, TEST-016 acceptance,
 durability probe, held-out validation point, broker behavior change or ADR winner is
-claimed. **M0.1d, M0.1e and M0.1f are the remaining eligible IDs** (M0.1 stays blocked
-until they finish).
+claimed.
+
+M0.1d is **IN_PROGRESS** in the ledger (not an eligible TODO): 126/126 preregistered
+safe transport profiles passed with provisional ADR-001, while mandatory actual
+NAT/mobile-radio transport profiles remain **NOT_RUN** with exact blockers and kernel
+per-connection memory attribution is AMBIGUOUS. M0.1d mandatory proof is therefore not
+claimed complete; M0.1d is not runnable TODO work and stays IN_PROGRESS.
+
+M0.1e is **DONE** as the exploratory storage/dedup decision: 100/100 preregistered
+cardinality, flush, maintenance and deterministic SIGKILL crash runs passed independent
+oracle verification for the existing WAL-derived reference and a testkit-only
+`redb =5.0.1` KV candidate. Under provisional ADR-002 the simpler WAL-derived reference
+is retained (redb faster at recovery/snapshot restore but consistently slower dedup
+lookup tail and higher memory/storage/write amplification); RocksDB is conditional
+NOT_RUN (no system RocksDB/libclang dependency), optional hybrid is not required, and
+power-cut/H1/VAL-01/TEST-016 are not claimed. Attempts 1–2 are preserved separately as
+invalid packaging/reporting evidence. Evidence is in
+[`benchmarks/evidence/m0.1e-storage/REPORT.md`](../../benchmarks/evidence/m0.1e-storage/REPORT.md)
+and [ADR-002](../architecture/adr-002-storage-dedup.md).
+
+**M0.1f is the only remaining eligible TODO** (M0.1 remains blocked until M0.1d and
+M0.1f finish).
 
 ## Work package ownership rule
 

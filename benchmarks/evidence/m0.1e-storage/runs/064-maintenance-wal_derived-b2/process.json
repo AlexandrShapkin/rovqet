@@ -1,0 +1,65 @@
+{
+  "block": 2,
+  "candidate": "wal_derived",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "workload",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/064-maintenance-wal_derived-b2/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2"
+      ],
+      "duration_ns": 364636618,
+      "name": "workload",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/workload.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/workload.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/064-maintenance-wal_derived-b2/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2"
+      ],
+      "duration_ns": 114210076,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/recover.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/064-maintenance-wal_derived-b2/snapshot",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/snapshot_out"
+      ],
+      "duration_ns": 164079245,
+      "name": "snapshot_recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/snapshot_recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/064-maintenance-wal_derived-b2/snapshot_recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": null,
+  "profile": "maintenance",
+  "run_id": "064-maintenance-wal_derived-b2",
+  "schema": 1,
+  "seed": 44
+}

@@ -1,0 +1,60 @@
+{
+  "block": 4,
+  "candidate": "wal_derived",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "crash-child",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/099-crash-after-ack-wal_derived-b4/data",
+        "--ack-journal",
+        "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/ack.jsonl"
+      ],
+      "duration_ns": 39771953,
+      "name": "crash-child",
+      "returncode": -9,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/crash-child.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/crash_stdout.jsonl",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/099-crash-after-ack-wal_derived-b4/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4"
+      ],
+      "duration_ns": 16435736,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/099-crash-after-ack-wal_derived-b4/recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": {
+    "barrier_batch": 5,
+    "barrier_event": {
+      "batch": 5,
+      "event": "barrier",
+      "message_count": 8,
+      "window": "after_ack"
+    },
+    "barrier_observed": true,
+    "killed_by_sigkill": true,
+    "returncode": -9,
+    "timed_out": false,
+    "window": "after_ack"
+  },
+  "profile": "crash-after-ack",
+  "run_id": "099-crash-after-ack-wal_derived-b4",
+  "schema": 1,
+  "seed": 46
+}

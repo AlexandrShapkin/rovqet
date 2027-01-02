@@ -1,0 +1,47 @@
+{
+  "block": 1,
+  "candidate": "wal_derived",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "workload",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/043-flush-batch-16-wal_derived-b1/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1"
+      ],
+      "duration_ns": 464808951,
+      "name": "workload",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/workload.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/workload.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/043-flush-batch-16-wal_derived-b1/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1"
+      ],
+      "duration_ns": 64177160,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/043-flush-batch-16-wal_derived-b1/recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": null,
+  "profile": "flush-batch-16",
+  "run_id": "043-flush-batch-16-wal_derived-b1",
+  "schema": 1,
+  "seed": 43
+}

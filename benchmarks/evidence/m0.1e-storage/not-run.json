@@ -1,0 +1,71 @@
+{
+  "campaign": "m0.1e-storage",
+  "entries": [
+    {
+      "blocker": {
+        "libclang_files": [
+          "/usr/lib/libclang-cpp.so",
+          "/usr/lib/libclang-cpp.so.23.1",
+          "/usr/lib/libclang.so",
+          "/usr/lib/libclang.so.23.1",
+          "/usr/lib/libclang.so.23.1.7",
+          "/usr/lib64/libclang-cpp.so",
+          "/usr/lib64/libclang-cpp.so.23.1",
+          "/usr/lib64/libclang.so",
+          "/usr/lib64/libclang.so.23.1",
+          "/usr/lib64/libclang.so.23.1.7"
+        ],
+        "libclang_pkg_config": {
+          "argv": [
+            "pkg-config",
+            "--exists",
+            "libclang"
+          ],
+          "returncode": 1,
+          "stderr": "",
+          "stdout": ""
+        },
+        "librocksdb_files": [],
+        "rocksdb_pkg_config": {
+          "argv": [
+            "pkg-config",
+            "--exists",
+            "rocksdb"
+          ],
+          "returncode": 1,
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "candidate": "rocksdb",
+      "id": "rocksdb-candidate",
+      "reason": "RocksDB candidate is conditional on an acceptable native dependency (architecture 17 ADR-002). This host has no system RocksDB package/headers/libs and no libclang for Rust binding generation, and the isolated benchmark adds no native/C++ build dependency; bundled C++ RocksDB was deliberately not built or substituted.",
+      "status": "NOT_RUN"
+    },
+    {
+      "candidate": "wal_derived+redb",
+      "id": "wal-redb-hybrid",
+      "reason": "Optional two-tier/hybrid candidate is not mandatory by chapter 17; no candidate demonstrated need before measurements and the frozen campaign tests the WAL-derived reference and pure-Rust redb KV candidate only.",
+      "status": "NOT_RUN"
+    },
+    {
+      "candidate": "wal_derived,redb",
+      "id": "physical-power-cut",
+      "reason": "Hardware power-cut/flush-honesty simulation is unavailable on this single-host VM; campaign uses deterministic process SIGKILL barriers and existing WAL fault tests, not power-loss hardware evidence.",
+      "status": "NOT_RUN"
+    },
+    {
+      "candidate": "redb",
+      "id": "test-011-redb-consumer-terminal",
+      "reason": "redb is an experimental storage candidate only; full Q1 consumer ACK/terminal disposition fixtures (TEST-011) are not ported to redb and are not required unless redb is accepted. Existing WAL-derived reference retains its normal test suite.",
+      "status": "NOT_RUN"
+    },
+    {
+      "candidate": "all",
+      "id": "h1-multihost-soak",
+      "reason": "Single-host exploratory storage spike only; no H1 separate-generator/multi-host qualification, long soak, production security or VAL-01/TEST-016 acceptance.",
+      "status": "NOT_RUN"
+    }
+  ],
+  "schema": 1
+}

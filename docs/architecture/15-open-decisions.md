@@ -65,3 +65,19 @@ capacity model and worked forecast are
 [`benchmarks/capacity-model-v1.json`](../../benchmarks/capacity-model-v1.json)
 and [their report](../../benchmarks/evidence/m0-capacity-model/REPORT.md);
 recalibration requires a new model version with fresh validation points.
+
+## M0.1e storage/dedup record (2027-01-02)
+
+[ADR-002](adr-002-storage-dedup.md) records the provisional exploratory outcome:
+both the existing WAL-derived reference and the testkit-only `redb =5.0.1` KV
+candidate passed 100/100 preregistered runs (cardinality, flush, maintenance,
+and three SIGKILL crash windows), but redb regressed dedup lookup tail at high
+producer cardinality, memory, stored bytes and write amplification while improving
+recovery and snapshot/restore times. Under the frozen ADR-002 rule the simpler
+existing WAL-derived reference is retained; redb stays experimental, RocksDB is
+conditional `NOT_RUN` (unavailable native/libclang dependency) and optional hybrid
+storage remains `NOT_RUN`. No broker storage/behavior change, production
+acceptance, power-cut proof, H1/VAL-01/TEST-016 or held-out capacity-model change
+is claimed; attempts 1–2 are preserved separately as invalid packaging/reporting
+evidence and never pooled. Evidence is in
+[`benchmarks/evidence/m0.1e-storage/REPORT.md`](../../benchmarks/evidence/m0.1e-storage/REPORT.md).

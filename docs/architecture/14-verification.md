@@ -434,3 +434,35 @@ The provisional ADR-001 outcome retains simple TCP/TLS 1.3 as the default candid
 QUIC as a tested experimental adapter; NAT traversal/mobile radio, H1/multi-host and
 production identity remain explicit NOT_RUN/UNKNOWN, held-out capacity points and frozen
 methodology are unchanged, and no production default was switched.
+
+
+## M0.1e isolated WAL-derived vs redb storage/dedup spike (executed part)
+
+M0.1e adds testkit-only `crates/testkit/src/m0e.rs` and the `m0e-storage` binary
+comparing the existing append-only WAL with bounded WAL-derived producer/outcome state
+against a pure-Rust `redb =5.0.1` KV candidate (`RECORDS`, `DEDUP`, `PRODUCERS` tables,
+`Durability::Immediate`); no broker storage/listener, protocol contract or dependency
+changed. A frozen passport (`benchmarks/m0e-passport.json`, attempt 3,
+`benchmarks/m0e-profiles.json`) and independent Python oracle (`benchmarks/m0e_oracle.py`,
+boundary tests in `benchmarks/test_m0e_storage.py`) predeclare and verify 100 runs:
+5 paired blocks for 3 producer-cardinality profiles (64/512/4096), 3 flush batch sizes
+(1/16/64), maintenance (forced WAL rotation, redb compaction, file-copy snapshot/fresh
+restore) and 3 crash windows (`before_commit`, `after_commit_before_ack`, `after_ack`)
+with an external fsynced ACK journal. Every run uses a fresh process and disk-backed ext4
+scratch under `/var/tmp/rovqet-m0e-work` (`/tmp` is tmpfs and is not used for fsync
+evidence). Raw journals distinguish ingest/probe/recovery lookups, durable commit/barrier
+timings, recovered message identities/order, dedup duplicate/conflict/gap/fenced probes,
+process CPU/RSS and `/proc/self/io` deltas; the oracle recomputes traces, counts, quantiles
+and verdicts independently. All 100 runs passed; both candidates qualified. redb was
+faster at recovery scan/total and snapshot restore but consistently worse at
+high-cardinality dedup lookup tail, memory, stored bytes and write amplification, so the
+provisional ADR-002 outcome retains the simpler WAL-derived reference and leaves redb
+experimental. RocksDB is conditional `NOT_RUN` (no system RocksDB/libclang; bundled C++
+not accepted), optional hybrid is not required; power-cut, H1/multi-host, production
+identity, full redb TEST-011/015 migration and VAL-01/TEST-016 remain explicit
+NOT_RUN/UNSUPPORTED. Attempts 1–2 are preserved separately as invalid packaging/reporting
+evidence and never pooled, and held-out capacity points/frozen methodology are unchanged.
+Raw evidence, exact commands, semantic delta, NOT_RUN blockers and sealed checksums are
+under
+[`benchmarks/evidence/m0.1e-storage/REPORT.md`](../../benchmarks/evidence/m0.1e-storage/REPORT.md)
+and [ADR-002](adr-002-storage-dedup.md).

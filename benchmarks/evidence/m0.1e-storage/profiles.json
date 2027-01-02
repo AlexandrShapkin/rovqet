@@ -1,0 +1,129 @@
+{
+  "campaign": "m0.1e-storage",
+  "schema": 1,
+  "seeds": [42, 43, 44, 45, 46],
+  "blocks_per_profile": 5,
+  "candidates": ["wal_derived", "redb"],
+  "profile_order": [
+    "cardinality-64",
+    "cardinality-512",
+    "cardinality-4096",
+    "flush-batch-1",
+    "flush-batch-16",
+    "flush-batch-64",
+    "maintenance",
+    "crash-before-commit",
+    "crash-after-commit-before-ack",
+    "crash-after-ack"
+  ],
+  "defaults": {
+    "mode": "workload",
+    "payload_bytes": 256,
+    "lookup_probes": 1024,
+    "max_outcomes": 100000,
+    "max_producers": 100000,
+    "max_segment_bytes": 67108864,
+    "maintenance": false,
+    "snapshot_restore": false,
+    "crash_window": null,
+    "crash_barrier_batch": null
+  },
+  "notes": "Frozen M0.1e storage/dedup profiles. Both candidates execute identical deterministic traces and crash/flush/maintenance profiles. WAL-derived state keeps bounded producer/outcome maps; redb uses on-disk KV tables. RocksDB is conditional on native dependency acceptance and is recorded NOT_RUN if unavailable; optional two-tier hybrid is not required. No broker storage/listener, production security or H1/PERF/VAL-01 behavior is exercised.",
+  "profiles": {
+    "cardinality-64": {
+      "mode": "workload",
+      "producers": 64,
+      "records": 4096,
+      "payload_bytes": 256,
+      "batch_size": 64,
+      "lookup_probes": 1024,
+      "max_segment_bytes": 67108864
+    },
+    "cardinality-512": {
+      "mode": "workload",
+      "producers": 512,
+      "records": 4096,
+      "payload_bytes": 256,
+      "batch_size": 64,
+      "lookup_probes": 1024,
+      "max_segment_bytes": 67108864
+    },
+    "cardinality-4096": {
+      "mode": "workload",
+      "producers": 4096,
+      "records": 4096,
+      "payload_bytes": 256,
+      "batch_size": 64,
+      "lookup_probes": 1024,
+      "max_segment_bytes": 67108864
+    },
+    "flush-batch-1": {
+      "mode": "workload",
+      "producers": 64,
+      "records": 256,
+      "payload_bytes": 256,
+      "batch_size": 1,
+      "lookup_probes": 256,
+      "max_segment_bytes": 67108864
+    },
+    "flush-batch-16": {
+      "mode": "workload",
+      "producers": 64,
+      "records": 256,
+      "payload_bytes": 256,
+      "batch_size": 16,
+      "lookup_probes": 256,
+      "max_segment_bytes": 67108864
+    },
+    "flush-batch-64": {
+      "mode": "workload",
+      "producers": 64,
+      "records": 256,
+      "payload_bytes": 256,
+      "batch_size": 64,
+      "lookup_probes": 256,
+      "max_segment_bytes": 67108864
+    },
+    "maintenance": {
+      "mode": "workload",
+      "producers": 128,
+      "records": 1024,
+      "payload_bytes": 512,
+      "batch_size": 32,
+      "lookup_probes": 256,
+      "max_segment_bytes": 262144,
+      "maintenance": true,
+      "snapshot_restore": true
+    },
+    "crash-before-commit": {
+      "mode": "crash",
+      "producers": 32,
+      "records": 96,
+      "payload_bytes": 256,
+      "batch_size": 8,
+      "lookup_probes": 64,
+      "crash_window": "before_commit",
+      "crash_barrier_batch": 5
+    },
+    "crash-after-commit-before-ack": {
+      "mode": "crash",
+      "producers": 32,
+      "records": 96,
+      "payload_bytes": 256,
+      "batch_size": 8,
+      "lookup_probes": 64,
+      "crash_window": "after_commit_before_ack",
+      "crash_barrier_batch": 5
+    },
+    "crash-after-ack": {
+      "mode": "crash",
+      "producers": 32,
+      "records": 96,
+      "payload_bytes": 256,
+      "batch_size": 8,
+      "lookup_probes": 64,
+      "crash_window": "after_ack",
+      "crash_barrier_batch": 5
+    }
+  }
+}
