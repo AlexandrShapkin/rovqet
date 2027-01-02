@@ -495,6 +495,75 @@ class TransportOracleBoundaryTests(unittest.TestCase):
             ok, errors = oracle.verify_evidence(evidence)
             self.assertFalse(ok)
 
+    def test_live_socket_memory_is_attributed_per_role_and_connection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = build_reliable_fixture(Path(tmp))
+            root = write_fixture(Path(tmp) / "run", fixture)
+            network = json.loads((root / "network.json").read_text(encoding="utf-8"))
+            network["live_socket_memory"] = {
+                "schema": "m0d-live-socket-memory-v1",
+                "availability": "MEASURED",
+                "checkpoints": [{
+                    "phase": "live_before_stop",
+                    "at_t_ns": 100,
+                    "roles": {"server": 10, "receiver": 11},
+                    "data_port": 50000,
+                    "ss_tcp": {
+                        "command": ["ss", "-tinmp"], "returncode": 0, "stderr": "",
+                        "stdout": (
+                            "State Recv-Q Send-Q Local Address:Port Peer Address:Port\n"
+                            'ESTAB 0 0 127.0.0.1:50000 127.0.0.1:40000 users:(("m0d-transport",pid=10,fd=4))\n'
+                            "\t skmem:(r100,rb131072,t0,tb1000,f20,w30,o0,bl0,d0)\n"
+                            'ESTAB 0 0 127.0.0.1:40000 127.0.0.1:50000 users:(("m0d-transport",pid=11,fd=4))\n'
+                            "\t skmem:(r200,rb131072,t0,tb1000,f40,w50,o0,bl0,d0)\n"
+                            'ESTAB 0 0 127.0.0.1:40001 127.0.0.1:60000 users:(("m0d-transport",pid=11,fd=5))\n'
+                            "\t skmem:(r999,rb999,t0,tb999,f999,w999,o0,bl0,d0)\n"
+                        ),
+                    },
+                    "ss_udp": {"command": ["ss", "-uanmp"], "returncode": 0, "stdout": "", "stderr": ""},
+                }],
+            }
+            (root / "network.json").write_text(json.dumps(network) + "\n", encoding="utf-8")
+            verdict = oracle.reconcile_run(root)
+            self.assertTrue(verdict["valid"], verdict["reasons"])
+            live = verdict["resources"]["live_socket_memory"]
+            self.assertEqual(live["availability"], "MEASURED")
+            self.assertEqual(live["server_kernel_socket_allocated_bytes_per_connection"], 150.0)
+            self.assertEqual(live["server_kernel_socket_buffer_limit_bytes_per_connection"], 132072.0)
+            self.assertEqual(live["roles"]["receiver"]["allocated_bytes"], 290)
+
+    def test_live_socket_memory_missing_socket_or_skmem_field_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fixture = build_reliable_fixture(Path(tmp))
+            root = write_fixture(Path(tmp) / "run", fixture)
+            network = json.loads((root / "network.json").read_text(encoding="utf-8"))
+            network["live_socket_memory"] = {
+                "schema": "m0d-live-socket-memory-v1",
+                "availability": "MEASURED",
+                "checkpoints": [{
+                    "phase": "live_before_stop",
+                    "roles": {"server": 10, "receiver": 11},
+                    "data_port": 50000,
+                    "ss_tcp": {
+                        "command": ["ss", "-tinmp"], "returncode": 0, "stderr": "",
+                        "stdout": (
+                            'ESTAB 0 0 127.0.0.1:50000 127.0.0.1:40000 users:(("m0d-transport",pid=10,fd=4))\n'
+                            "\t skmem:(r100,rb131072,t0,tb1000,f20,w30,o0,bl0,d0)\n"
+                            'ESTAB 0 0 127.0.0.1:40000 127.0.0.1:50000 users:(("m0d-transport",pid=11,fd=4))\n'
+                            "\t skmem:(r200,rb131072,t0)\n"
+                        ),
+                    },
+                    "ss_udp": {"command": ["ss", "-uanmp"], "returncode": 0, "stdout": "", "stderr": ""},
+                }],
+            }
+            (root / "network.json").write_text(json.dumps(network) + "\n", encoding="utf-8")
+            verdict = oracle.reconcile_run(root)
+            self.assertFalse(verdict["valid"])
+            self.assertTrue(
+                any("live_socket_memory" in reason and "skmem" in reason for reason in verdict["reasons"]),
+                verdict["reasons"],
+            )
+
     def test_tc_command_is_isolated_loopback_netem_only(self):
         import run_m0d_transport as runner
         self.assertIsNone(runner.build_tc_command({"qdisc": "none"}))

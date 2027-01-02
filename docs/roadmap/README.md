@@ -151,10 +151,13 @@ durability probe, held-out validation point, broker behavior change or ADR winne
 claimed.
 
 M0.1d is **IN_PROGRESS** in the ledger (not an eligible TODO): 126/126 preregistered
-safe transport profiles passed with provisional ADR-001, while mandatory actual
-NAT/mobile-radio transport profiles remain **NOT_RUN** with exact blockers and kernel
-per-connection memory attribution is AMBIGUOUS. M0.1d mandatory proof is therefore not
-claimed complete; M0.1d is not runnable TODO work and stays IN_PROGRESS.
+safe transport profiles passed with provisional ADR-001; supplemental preregistered
+campaigns v2 and v3 added live per-role kernel socket-memory attribution (115
+`MEASURED`/11 `NOT_APPLICABLE` runs each, sealed and oracle-verified, each attempt with
+one preserved generator-lateness FAIL and no replacement), resolving the safe-rig kernel
+attribution ambiguity. Mandatory actual NAT/mobile-radio transport profiles remain
+**NOT_RUN** with exact blockers, so M0.1d mandatory proof is not claimed complete;
+M0.1d is not runnable TODO work and stays IN_PROGRESS.
 
 M0.1e is **DONE** as the exploratory storage/dedup decision: 100/100 preregistered
 cardinality, flush, maintenance and deterministic SIGKILL crash runs passed independent

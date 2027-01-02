@@ -1,0 +1,104 @@
+{
+ "block": 4,
+ "commands": {
+  "receiver": [
+   "target/release/m0d-transport",
+   "receiver",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/039-idle-quic_stream-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/039-idle-quic_stream-b4/receiver.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/039-idle-quic_stream-b4/receiver.ready",
+   "--server-addr",
+   "127.0.0.1:46826",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "receiver_stop": [
+   "control_stop",
+   "45129"
+  ],
+  "server": [
+   "target/release/m0d-transport",
+   "server",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/039-idle-quic_stream-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/039-idle-quic_stream-b4/server.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/039-idle-quic_stream-b4/server.ready",
+   "--bind",
+   "127.0.0.1:0",
+   "--cert",
+   "/tmp/opencode/m0d-pki/server.pem",
+   "--key",
+   "/tmp/opencode/m0d-pki/server.key"
+  ],
+  "server_stop": [
+   "control_stop",
+   "42877"
+  ]
+ },
+ "duration_ns": 3954373436,
+ "errors": [],
+ "exit_codes": {
+  "receiver": 0,
+  "server": 0
+ },
+ "mode": "idle",
+ "orchestration_completed": true,
+ "orchestration_ok": true,
+ "phase_cpu": {
+  "receiver": [
+   {
+    "cpu_system_ticks": 92,
+    "cpu_user_ticks": 178,
+    "phase": "ready",
+    "process_starttime_ticks": 3143071
+   },
+   {
+    "cpu_system_ticks": 92,
+    "cpu_user_ticks": 178,
+    "phase": "before_stop",
+    "process_starttime_ticks": 3143071
+   }
+  ],
+  "server": [
+   {
+    "cpu_system_ticks": 46,
+    "cpu_user_ticks": 143,
+    "phase": "ready",
+    "process_starttime_ticks": 3143063
+   },
+   {
+    "cpu_system_ticks": 48,
+    "cpu_user_ticks": 145,
+    "phase": "before_stop",
+    "process_starttime_ticks": 3143063
+   }
+  ]
+ },
+ "profile": "idle",
+ "receiver_ready": {
+  "control_port": 45129,
+  "idle_connections": 1000,
+  "pid": 186993,
+  "session_port": 45129,
+  "sessions_established": 1000,
+  "subscribed": 0,
+  "transport": "quic_stream"
+ },
+ "seed": 46,
+ "server_ready": {
+  "addr": "127.0.0.1:46826",
+  "control_port": 42877,
+  "pid": 186982,
+  "transport": "quic_stream"
+ },
+ "timed_out": {
+  "receiver": false,
+  "server": false
+ },
+ "transport": "quic_stream"
+}

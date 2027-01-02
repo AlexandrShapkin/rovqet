@@ -1,0 +1,370 @@
+{
+ "address_family": "ipv4",
+ "block": 3,
+ "clock": {
+  "after_syncs": 5,
+  "before_syncs": 5,
+  "clock_error_ns": 39710,
+  "drift_ns": 104072,
+  "max_sync_rtt_ns": 256825,
+  "offset_ns": 33639711,
+  "syncs": 10
+ },
+ "counts": {
+  "admitted_expected_pairs": 1000,
+  "attempted": 100,
+  "corrupt_receipts": 0,
+  "duplicate_pairs": 0,
+  "foreign_receipts": 0,
+  "missing_reliable_pairs": 0,
+  "observed_pairs": 1000,
+  "observed_receipts": 1000,
+  "outcome_admitted": 100,
+  "outcome_rejected": 0,
+  "outcome_unknown": 0,
+  "potential_pairs": 1000,
+  "scheduled": 100,
+  "send_completed": 100,
+  "send_failed": 0,
+  "send_invoked": 100,
+  "send_unknown": 0,
+  "server_admissions": 100,
+  "server_datagram_drops": 0
+ },
+ "journals": {
+  "generator": 523,
+  "receiver": 1022,
+  "server": 132
+ },
+ "mode": "workload",
+ "network": {
+  "app_frame_payload_bytes_attempted": 25600,
+  "app_frames_attempted": 100,
+  "bytes_per_attempted_message_tx": 7598.31,
+  "bytes_per_delivered_pair_tx": 759.831,
+  "clk_tck": 100,
+  "delta": {
+   "rx_bytes": 759831,
+   "rx_compressed": 0,
+   "rx_drop": 0,
+   "rx_errs": 0,
+   "rx_fifo": 0,
+   "rx_frame": 0,
+   "rx_multicast": 0,
+   "rx_packets": 2358,
+   "tx_bytes": 759831,
+   "tx_carrier": 0,
+   "tx_colls": 0,
+   "tx_compressed": 0,
+   "tx_drop": 0,
+   "tx_errs": 0,
+   "tx_fifo": 0,
+   "tx_packets": 2358
+  },
+  "note": "lo tx/rx include handshake, control sideband (separate loopback), transport overhead and retransmissions; not equivalent to application delivery bytes",
+  "page_size": 4096,
+  "qdisc_after": "qdisc netem 8099: root refcnt 2 limit 10000 seed 13828566370635475901\n Sent 792843 bytes 2358 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n  delayed 0 dropped 0 corrupted 0 duplicated 0 reordered 0 ecn_marked 0\n",
+  "qdisc_applied": true,
+  "qdisc_command": [
+   "tc",
+   "qdisc",
+   "replace",
+   "dev",
+   "lo",
+   "root",
+   "netem",
+   "limit",
+   "10000",
+   "loss",
+   "0%"
+  ],
+  "sockstat_after": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 40,
+    "inuse": 0,
+    "mem": 0,
+    "orphan": 0,
+    "tw": 6
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 635
+   }
+  },
+  "sockstat_before": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 41,
+    "inuse": 0,
+    "mem": 0,
+    "orphan": 0,
+    "tw": 0
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 635
+   }
+  }
+ },
+ "profile": "loss-0",
+ "reasons": [],
+ "resources": {
+  "aggregate": {
+   "connections": 20,
+   "cpu_ns_per_1k_connections": 17500000000.0,
+   "kernel_socket_memory_approx_bytes": 2600960,
+   "kernel_socket_memory_attribution_scope": "shared_udp_endpoint_aggregate",
+   "kernel_socket_memory_note": "legacy /proc/net/sockstat mem counters are host-global and not role attributable; see live_socket_memory for live per-role socket attribution",
+   "process_rss_bytes_per_connection": 6836224.0,
+   "server_kernel_socket_allocated_bytes_per_connection": 409.6,
+   "server_kernel_socket_buffer_limit_bytes_per_connection": 42598.4,
+   "tcp_sockstat_mem_pages": 0,
+   "total_cpu_ns": 350000000.0,
+   "total_cpu_ticks": 35,
+   "total_process_max_rss_kb": 133520,
+   "udp_sockstat_mem_pages": 635
+  },
+  "live_socket_memory": {
+   "allocation_scope": "shared_udp_endpoint_aggregate",
+   "availability": "MEASURED",
+   "checkpoint_phase": "live_before_stop",
+   "data_port": 48455,
+   "definition": "allocated_bytes = ss skmem r+w+f+o+bl per attributed data socket; buffer_limit_bytes = configured rb+tb; excludes kernel struct sock overhead not exposed by socket diagnostics",
+   "errors": [],
+   "expected_live_sessions": 10,
+   "legacy_sockstat_note": "/proc/net/sockstat tcp/udp mem counters are host-global, not netns/role attributable, and are retained only as context",
+   "roles": {
+    "receiver": {
+     "allocated_bytes": 40960,
+     "allocated_bytes_per_connection": 4096.0,
+     "buffer_limit_bytes": 4259840,
+     "buffer_limit_bytes_per_connection": 425984.0,
+     "raw_skmem_totals": {
+      "bl": 0,
+      "d": 0,
+      "f": 40960,
+      "o": 0,
+      "r": 0,
+      "rb": 2129920,
+      "t": 0,
+      "tb": 2129920,
+      "w": 0
+     },
+     "tcp_sockets": 0,
+     "udp_sockets": 10
+    },
+    "server": {
+     "allocated_bytes": 4096,
+     "allocated_bytes_per_connection": 409.6,
+     "buffer_limit_bytes": 425984,
+     "buffer_limit_bytes_per_connection": 42598.4,
+     "raw_skmem_totals": {
+      "bl": 0,
+      "d": 0,
+      "f": 4096,
+      "o": 0,
+      "r": 0,
+      "rb": 212992,
+      "t": 0,
+      "tb": 212992,
+      "w": 0
+     },
+     "tcp_sockets": 0,
+     "udp_sockets": 1
+    }
+   },
+   "server_kernel_socket_allocated_bytes_per_connection": 409.6,
+   "server_kernel_socket_buffer_limit_bytes_per_connection": 42598.4,
+   "shared_endpoint_note": "QUIC server uses one shared UDP socket; server per-connection values are aggregate shared-endpoint values divided by live sessions, not isolated per-connection kernel allocations",
+   "transport": "quic_stream"
+  },
+  "roles": {
+   "generator": {
+    "cpu_system_ticks": 4,
+    "cpu_user_ticks": 4,
+    "max_rss_kb": 43788,
+    "process_starttime_ticks": 3228939,
+    "sampler_last_cpu_ticks": 8,
+    "sampler_last_fd_count": 10,
+    "sampler_max_rss_kb": 43868,
+    "sampler_samples": 99
+   },
+   "receiver": {
+    "cpu_system_ticks": 7,
+    "cpu_user_ticks": 5,
+    "max_rss_kb": 45956,
+    "process_starttime_ticks": 3228936,
+    "sampler_last_cpu_ticks": 12,
+    "sampler_last_fd_count": 20,
+    "sampler_max_rss_kb": 45956,
+    "sampler_samples": 109
+   },
+   "server": {
+    "cpu_system_ticks": 6,
+    "cpu_user_ticks": 9,
+    "max_rss_kb": 43776,
+    "process_starttime_ticks": 3228927,
+    "sampler_last_cpu_ticks": 15,
+    "sampler_last_fd_count": 10,
+    "sampler_max_rss_kb": 43856,
+    "sampler_samples": 112
+   }
+  },
+  "samples": 320
+ },
+ "run": "m0d-loss-0-quic_stream-b3-s45",
+ "run_dir": "runs/056-loss-0-quic_stream-b3",
+ "seed": 45,
+ "sessions": {
+  "client": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 20,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 4757261,
+    "max": 10346963,
+    "min": 2833089,
+    "n": 20,
+    "negative_count": 0,
+    "p50": 5589702,
+    "p95": 9822864,
+    "p99": 10346963,
+    "p99_9": 10346963
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 4757261,
+    "max": 10346963,
+    "min": 2833089,
+    "n": 20,
+    "negative_count": 0,
+    "p50": 5589702,
+    "p95": 9822864,
+    "p99": 10346963,
+    "p99_9": 10346963
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 20
+  },
+  "server": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 20,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 2355527,
+    "max": 5414061,
+    "min": 1880650,
+    "n": 20,
+    "negative_count": 0,
+    "p50": 3058534,
+    "p95": 4757762,
+    "p99": 5414061,
+    "p99_9": 5414061
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 2597684,
+    "max": 4828175,
+    "min": 1166792,
+    "n": 20,
+    "negative_count": 0,
+    "p50": 2230491,
+    "p95": 4203105,
+    "p99": 4828175,
+    "p99_9": 4828175
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 20
+  }
+ },
+ "status": "PASS",
+ "timing": {
+  "causal_invocation_violations": 0,
+  "e2e_send_completion_to_complete_receipt": {
+   "jitter_p99_minus_p50": 355281,
+   "max": 1027275,
+   "min": 313116,
+   "n": 1000,
+   "negative_count": 0,
+   "p50": 528473,
+   "p95": 748849,
+   "p99": 883754,
+   "p99_9": 977621
+  },
+  "invocation_to_complete_receipt": {
+   "jitter_p99_minus_p50": 364429,
+   "max": 1041071,
+   "min": 328204,
+   "n": 1000,
+   "negative_count": 0,
+   "p50": 544603,
+   "p95": 764648,
+   "p99": 909032,
+   "p99_9": 991417
+  },
+  "negative_e2e_beyond_clock_error_observation": 0,
+  "negative_e2e_within_clock_error": 0,
+  "publication_outcome_latency": {
+   "jitter_p99_minus_p50": 373525,
+   "max": 803718,
+   "min": 261954,
+   "n": 100,
+   "negative_count": 0,
+   "p50": 374457,
+   "p95": 563905,
+   "p99": 747982,
+   "p99_9": 803718
+  },
+  "schedule_lateness": {
+   "jitter_p99_minus_p50": 497794,
+   "max": 1264192,
+   "min": 277063,
+   "n": 100,
+   "negative_count": 0,
+   "p50": 762087,
+   "p95": 1215625,
+   "p99": 1259881,
+   "p99_9": 1264192
+  },
+  "send_completion_duration": {
+   "jitter_p99_minus_p50": 23805,
+   "max": 53240,
+   "min": 9648,
+   "n": 100,
+   "negative_count": 0,
+   "p50": 14858,
+   "p95": 31459,
+   "p99": 38663,
+   "p99_9": 53240
+  }
+ },
+ "transport": "quic_stream",
+ "valid": true
+}

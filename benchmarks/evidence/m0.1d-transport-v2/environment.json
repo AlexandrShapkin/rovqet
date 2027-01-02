@@ -1,0 +1,33 @@
+{
+ "binary_sha256": "15288fe8da823c836b9e5013dad216a32d800f2fd81738782f0cf555fb7439ec",
+ "created_utc": "2027-01-02T11:44:11.127948+00:00",
+ "git": {
+  "branch": "main",
+  "dirty": true,
+  "head": "f7ddc83864580577623a515985e86c3f1a701739",
+  "status_short": "M benchmarks/m0d_oracle.py\n M benchmarks/run_m0d_transport.py\n M benchmarks/test_m0d_transport.py\n?? benchmarks/evidence/m0.1d-transport-v2/\n?? benchmarks/m0d-passport-v2.json"
+ },
+ "host": {
+  "clk_tck": 100,
+  "cpu_count": 8,
+  "docker": "/usr/bin/docker",
+  "ip": "/usr/bin/ip",
+  "kernel": "7.3.11-zen1-2-zen",
+  "page_size": 4096,
+  "platform": "Linux-7.3.11-zen1-2-zen-x86_64-with-glibc2.44",
+  "python": "3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810]",
+  "ss": "/usr/bin/ss",
+  "tc": "/usr/bin/tc",
+  "uid": 1000,
+  "unshare": "/usr/bin/unshare"
+ },
+ "isolation_probe": "each run uses unprivileged unshare -Urn user+network namespace and loopback qdisc only",
+ "oracle_sha256": "168ac1a6894d871467622d693d2ed254ecf85fc73e35e96dc545384f81b80172",
+ "pki": {
+  "ca_cert_sha256": "02af57e99de388f76baee8f4c0e64f2ddd49fcd6c36a506b0f2f57e248c0b822",
+  "server_cert_sha256": "835944b48a1777b98b974160867a5e517574101176cc20451dad093958182beb",
+  "server_public_key_pem_sha256": "4a42361d66fe4e0f90951e654a68cbacd2cc6dbb4ad62d6546cc1b9ca97ec47f"
+ },
+ "runner_sha256": "83229f85a9a37888df6451635789f4e90a8e8b744aae98a5837a23028773998d",
+ "shared_networking_untouched": true
+}

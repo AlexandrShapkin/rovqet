@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -422,6 +423,268 @@ def parse_sockstat(text: str) -> dict[str, dict[str, int]]:
     return out
 
 
+def parse_ss_skmem(text: str) -> dict[str, int]:
+    match = re.search(r"skmem:\(([^)]*)\)", text)
+    if not match:
+        return {}
+    fields: dict[str, int] = {}
+    for key, value in re.findall(r"([a-z]+)(\d+)", match.group(1)):
+        fields[key] = int(value)
+    return fields
+
+
+def parse_ss_sockets(text: str) -> list[dict[str, Any]]:
+    sockets: list[dict[str, Any]] = []
+    current: dict[str, Any] | None = None
+    for raw in text.splitlines():
+        if not raw.strip():
+            continue
+        if raw[0].isspace():
+            if current is not None and not current.get("skmem"):
+                fields = parse_ss_skmem(raw)
+                if fields:
+                    current["skmem"] = fields
+            continue
+        tokens = raw.split()
+        if len(tokens) < 5 or tokens[0] == "State":
+            continue
+        state, recv_q, send_q, local, peer = tokens[:5]
+        current = {
+            "state": state,
+            "recv_q": recv_q,
+            "send_q": send_q,
+            "local": local,
+            "peer": peer,
+            "pids": sorted({int(x) for x in re.findall(r"pid=(\d+)", raw)}),
+            "skmem": parse_ss_skmem(raw),
+        }
+        sockets.append(current)
+    return sockets
+
+
+def _address_port(address: str) -> int | None:
+    if address.startswith("["):
+        marker = address.rfind("]:")
+        if marker < 0:
+            return None
+        port = address[marker + 2:]
+    else:
+        if ":" not in address:
+            return None
+        port = address.rsplit(":", 1)[1]
+    try:
+        return int(port)
+    except ValueError:
+        return None
+
+
+def _data_port_from_result(result_info: dict[str, Any]) -> int | None:
+    ready = result_info.get("server_ready")
+    if not isinstance(ready, dict):
+        return None
+    address = ready.get("addr")
+    if not isinstance(address, str):
+        return None
+    return _address_port(address)
+
+
+_SKMEM_REQUIRED = ("r", "rb", "f", "w", "o", "bl", "tb")
+
+
+def attribute_live_socket_memory(
+    config: dict[str, Any],
+    result_info: dict[str, Any],
+    network: dict[str, Any],
+) -> tuple[dict[str, Any] | None, list[str]]:
+    """Independently attribute live socket memory from raw ss snapshots.
+
+    Allocated bytes = rmem_alloc (r) + wmem_queued (w) + fwd_alloc (f) +
+    opt_mem (o) + backlog (bl). Configured buffer limits are reported
+    separately as rb + tb; t (wmem_alloc refcount on this kernel) and d
+    (drop counter) are retained in raw checkpoint output but not treated as
+    bytes or cumulative memory.
+    """
+    lsm = network.get("live_socket_memory")
+    if lsm is None:
+        return None, []
+    if not isinstance(lsm, dict):
+        return None, ["live_socket_memory not object"]
+    errors: list[str] = []
+    if lsm.get("schema") != "m0d-live-socket-memory-v1":
+        errors.append("live_socket_memory schema mismatch")
+    availability = lsm.get("availability")
+    if availability == "NOT_APPLICABLE":
+        checkpoints = lsm.get("checkpoints")
+        if checkpoints not in (None, []):
+            errors.append("NOT_APPLICABLE live_socket_memory has checkpoints")
+        return {
+            "availability": "NOT_APPLICABLE",
+            "note": lsm.get("note"),
+            "errors": errors,
+        }, errors
+    if availability != "MEASURED":
+        errors.append(f"live_socket_memory availability {availability!r} invalid")
+        return None, errors
+    checkpoints = lsm.get("checkpoints")
+    if not isinstance(checkpoints, list) or not checkpoints:
+        errors.append("live_socket_memory has no checkpoints")
+        return None, errors
+    selected = [cp for cp in checkpoints if isinstance(cp, dict) and cp.get("phase") == "live_before_stop"]
+    if not selected:
+        errors.append("live_socket_memory missing live_before_stop checkpoint")
+        return None, errors
+    cp = selected[-1]
+    roles_raw = cp.get("roles")
+    if not isinstance(roles_raw, dict) or not roles_raw:
+        errors.append("live_socket_memory checkpoint missing role pids")
+        return None, errors
+    pid_roles: dict[int, str] = {}
+    for role, pid in roles_raw.items():
+        if not isinstance(role, str) or not isinstance(pid, int):
+            errors.append("live_socket_memory invalid role pid mapping")
+            return None, errors
+        pid_roles[pid] = role
+    data_port = cp.get("data_port")
+    if not isinstance(data_port, int):
+        data_port = _data_port_from_result(result_info)
+    if not isinstance(data_port, int):
+        errors.append("live_socket_memory missing data port")
+        return None, errors
+    expected_sessions = int(config.get("recipients", 0)) + int(config.get("idle_connections", 0))
+    if expected_sessions <= 0:
+        errors.append("live_socket_memory expected live sessions is not positive")
+        return None, errors
+    transport = config.get("transport")
+    role_stats: dict[str, dict[str, Any]] = {}
+    for role in sorted(set(pid_roles.values())):
+        role_stats[role] = {
+            "tcp_sockets": 0,
+            "udp_sockets": 0,
+            "allocated_bytes": 0,
+            "buffer_limit_bytes": 0,
+            "raw_skmem_totals": {},
+        }
+    for key, family in (("ss_tcp", "tcp"), ("ss_udp", "udp")):
+        raw_obj = cp.get(key)
+        if not isinstance(raw_obj, dict):
+            errors.append(f"live_socket_memory missing {key}")
+            continue
+        if raw_obj.get("returncode") != 0:
+            errors.append(f"live_socket_memory {key} returncode {raw_obj.get('returncode')!r}")
+        stdout = raw_obj.get("stdout")
+        if not isinstance(stdout, str):
+            errors.append(f"live_socket_memory {key} stdout missing")
+            continue
+        for sock in parse_ss_sockets(stdout):
+            socket_roles = sorted({pid_roles[p] for p in sock["pids"] if p in pid_roles})
+            if not socket_roles:
+                continue
+            if len(socket_roles) > 1:
+                errors.append(f"live_socket_memory socket owned by multiple roles {socket_roles}")
+                continue
+            local_port = _address_port(sock["local"])
+            peer_port = _address_port(sock["peer"])
+            if family == "tcp":
+                if sock["state"] == "LISTEN":
+                    continue
+                if local_port != data_port and peer_port != data_port:
+                    continue
+            else:
+                if "server" in socket_roles and local_port != data_port:
+                    continue
+            skmem = sock.get("skmem") or {}
+            missing = [name for name in _SKMEM_REQUIRED if name not in skmem]
+            if missing:
+                errors.append(
+                    f"live_socket_memory {family} socket missing skmem fields {missing}"
+                )
+                continue
+            allocated = (
+                int(skmem.get("r", 0))
+                + int(skmem.get("w", 0))
+                + int(skmem.get("f", 0))
+                + int(skmem.get("o", 0))
+                + int(skmem.get("bl", 0))
+            )
+            buffer_limit = int(skmem.get("rb", 0)) + int(skmem.get("tb", 0))
+            for role in socket_roles:
+                stats = role_stats[role]
+                stats[f"{family}_sockets"] += 1
+                stats["allocated_bytes"] += allocated
+                stats["buffer_limit_bytes"] += buffer_limit
+                totals = stats["raw_skmem_totals"]
+                for field, value in skmem.items():
+                    totals[field] = totals.get(field, 0) + int(value)
+    server = role_stats.get("server")
+    receiver = role_stats.get("receiver")
+    if server is None or receiver is None:
+        errors.append("live_socket_memory missing server or receiver role")
+    else:
+        if transport == "tcp_tls13":
+            if server["tcp_sockets"] != expected_sessions:
+                errors.append(
+                    f"live_socket_memory server tcp sockets {server['tcp_sockets']} != {expected_sessions}"
+                )
+            if receiver["tcp_sockets"] != expected_sessions:
+                errors.append(
+                    f"live_socket_memory receiver tcp sockets {receiver['tcp_sockets']} != {expected_sessions}"
+                )
+            if server["udp_sockets"] or receiver["udp_sockets"]:
+                errors.append("live_socket_memory unexpected udp sockets for tcp_tls13")
+            scope = "per_accepted_tcp_socket"
+        elif transport in ("quic_stream", "quic_datagram"):
+            if server["udp_sockets"] != 1:
+                errors.append(
+                    f"live_socket_memory shared server udp sockets {server['udp_sockets']} != 1"
+                )
+            if receiver["udp_sockets"] != expected_sessions:
+                errors.append(
+                    f"live_socket_memory receiver udp sockets {receiver['udp_sockets']} != {expected_sessions}"
+                )
+            if server["tcp_sockets"] or receiver["tcp_sockets"]:
+                errors.append("live_socket_memory unexpected tcp data sockets for quic transport")
+            scope = "shared_udp_endpoint_aggregate"
+        else:
+            errors.append(f"live_socket_memory unsupported transport {transport!r}")
+            scope = "unknown"
+    server_alloc = None
+    server_limit = None
+    if server is not None:
+        server_alloc = server["allocated_bytes"] / expected_sessions
+        server_limit = server["buffer_limit_bytes"] / expected_sessions
+        for stats in role_stats.values():
+            stats["allocated_bytes_per_connection"] = stats["allocated_bytes"] / expected_sessions
+            stats["buffer_limit_bytes_per_connection"] = stats["buffer_limit_bytes"] / expected_sessions
+    result = {
+        "availability": "MEASURED",
+        "checkpoint_phase": cp.get("phase"),
+        "expected_live_sessions": expected_sessions,
+        "data_port": data_port,
+        "transport": transport,
+        "allocation_scope": scope,
+        "roles": role_stats,
+        "server_kernel_socket_allocated_bytes_per_connection": server_alloc,
+        "server_kernel_socket_buffer_limit_bytes_per_connection": server_limit,
+        "definition": (
+            "allocated_bytes = ss skmem r+w+f+o+bl per attributed data socket; "
+            "buffer_limit_bytes = configured rb+tb; excludes kernel struct sock "
+            "overhead not exposed by socket diagnostics"
+        ),
+        "shared_endpoint_note": (
+            "QUIC server uses one shared UDP socket; server per-connection values are "
+            "aggregate shared-endpoint values divided by live sessions, not isolated "
+            "per-connection kernel allocations"
+            if transport in ("quic_stream", "quic_datagram") else None
+        ),
+        "legacy_sockstat_note": (
+            "/proc/net/sockstat tcp/udp mem counters are host-global, not netns/role "
+            "attributable, and are retained only as context"
+        ),
+        "errors": errors,
+    }
+    return result, errors
+
+
 def resource_summary(
     run_dir: Path,
     role_journals: dict[str, list[dict[str, Any]]],
@@ -640,6 +903,28 @@ def reconcile_run(run_dir: str | Path) -> dict[str, Any]:
                         "kernel attribution remains AMBIGUOUS"
                     ),
                 }
+        live_socket, live_errors = attribute_live_socket_memory(config, process_info, network)
+        if live_socket is not None and "resources" in result:
+            result["resources"]["live_socket_memory"] = live_socket
+        if live_errors:
+            reasons.extend(f"live_socket_memory: {error}" for error in live_errors)
+        if live_socket is not None and "resources" in result:
+            aggregate = result["resources"].get("aggregate")
+            if isinstance(aggregate, dict):
+                aggregate["kernel_socket_memory_note"] = (
+                    "legacy /proc/net/sockstat mem counters are host-global and not role "
+                    "attributable; see live_socket_memory for live per-role socket attribution"
+                )
+                if live_socket.get("availability") == "MEASURED":
+                    aggregate["server_kernel_socket_allocated_bytes_per_connection"] = (
+                        live_socket.get("server_kernel_socket_allocated_bytes_per_connection")
+                    )
+                    aggregate["server_kernel_socket_buffer_limit_bytes_per_connection"] = (
+                        live_socket.get("server_kernel_socket_buffer_limit_bytes_per_connection")
+                    )
+                    aggregate["kernel_socket_memory_attribution_scope"] = live_socket.get(
+                        "allocation_scope"
+                    )
     except Exception as exc:
         reasons.append(f"network: {exc}")
 

@@ -1,0 +1,205 @@
+{
+ "address_family": "ipv4",
+ "block": 4,
+ "counts": {
+  "client_attempts": 150,
+  "expected_attempts": 150,
+  "successes": 150
+ },
+ "journals": {
+  "reconnect": 152,
+  "server": 152
+ },
+ "mode": "reconnect",
+ "network": {
+  "clk_tck": 100,
+  "delta": {
+   "rx_bytes": 323548,
+   "rx_compressed": 0,
+   "rx_drop": 0,
+   "rx_errs": 0,
+   "rx_fifo": 0,
+   "rx_frame": 0,
+   "rx_multicast": 0,
+   "rx_packets": 2483,
+   "tx_bytes": 323548,
+   "tx_carrier": 0,
+   "tx_colls": 0,
+   "tx_compressed": 0,
+   "tx_drop": 0,
+   "tx_errs": 0,
+   "tx_fifo": 0,
+   "tx_packets": 2483
+  },
+  "page_size": 4096,
+  "qdisc_after": "qdisc noqueue 0: root refcnt 2 \n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n",
+  "qdisc_applied": false,
+  "qdisc_command": null,
+  "sockstat_after": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 42,
+    "inuse": 0,
+    "mem": 0,
+    "orphan": 0,
+    "tw": 152
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 377
+   }
+  },
+  "sockstat_before": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 42,
+    "inuse": 0,
+    "mem": 0,
+    "orphan": 0,
+    "tw": 0
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 377
+   }
+  }
+ },
+ "profile": "reconnect",
+ "reasons": [],
+ "resources": {
+  "aggregate": {
+   "connections": 150,
+   "cpu_ns_per_1k_connections": 1933333333.3333333,
+   "kernel_socket_memory_approx_bytes": 1544192,
+   "kernel_socket_memory_note": "legacy /proc/net/sockstat mem counters are host-global and not role attributable; see live_socket_memory for live per-role socket attribution",
+   "process_rss_bytes_per_connection": 597333.3333333334,
+   "tcp_sockstat_mem_pages": 0,
+   "total_cpu_ns": 290000000.0,
+   "total_cpu_ticks": 29,
+   "total_process_max_rss_kb": 87500,
+   "udp_sockstat_mem_pages": 377
+  },
+  "live_socket_memory": {
+   "availability": "NOT_APPLICABLE",
+   "errors": [],
+   "note": "mode reconnect has no live session checkpoint in this orchestration; per-connection resource metric applies to idle/workload/mobility profiles"
+  },
+  "roles": {
+   "reconnect": {
+    "cpu_system_ticks": 4,
+    "cpu_user_ticks": 14,
+    "max_rss_kb": 43740,
+    "process_starttime_ticks": 3255292,
+    "sampler_last_cpu_ticks": 18,
+    "sampler_last_fd_count": 10,
+    "sampler_max_rss_kb": 43740,
+    "sampler_samples": 7
+   },
+   "server": {
+    "cpu_system_ticks": 3,
+    "cpu_user_ticks": 8,
+    "max_rss_kb": 43760,
+    "process_starttime_ticks": 3255284,
+    "sampler_last_cpu_ticks": 11,
+    "sampler_last_fd_count": 10,
+    "sampler_max_rss_kb": 43760,
+    "sampler_samples": 9
+   }
+  },
+  "samples": 16
+ },
+ "run": "m0d-reconnect-tcp_tls13-b4-s46",
+ "run_dir": "runs/104-reconnect-tcp_tls13-b4",
+ "seed": 46,
+ "sessions": {
+  "client": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 150,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 9511836,
+    "max": 14384865,
+    "min": 1203983,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 4516687,
+    "p95": 12831423,
+    "p99": 14028523,
+    "p99_9": 14384865
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 8554960,
+    "max": 13073309,
+    "min": 1114153,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 3571853,
+    "p95": 10016610,
+    "p99": 12126813,
+    "p99_9": 13073309
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 150
+  },
+  "server": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 150,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 9084178,
+    "max": 14221457,
+    "min": 1116478,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 4668684,
+    "p95": 12320379,
+    "p99": 13752862,
+    "p99_9": 14221457
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 9394596,
+    "max": 13761800,
+    "min": 1097341,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 4053552,
+    "p95": 12255386,
+    "p99": 13448148,
+    "p99_9": 13761800
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 150
+  }
+ },
+ "status": "PASS",
+ "transport": "tcp_tls13",
+ "valid": true
+}

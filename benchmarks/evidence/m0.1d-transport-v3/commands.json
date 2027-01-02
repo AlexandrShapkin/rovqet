@@ -1,0 +1,31 @@
+{
+ "campaign_command": [
+  "python3",
+  "benchmarks/run_m0d_transport.py",
+  "--evidence-dir",
+  "benchmarks/evidence/m0.1d-transport-v3",
+  "--profiles",
+  "benchmarks/m0d-profiles.json",
+  "--passport",
+  "benchmarks/m0d-passport-v3.json",
+  "--pki-dir",
+  "/tmp/opencode/m0d-pki",
+  "--binary",
+  "target/release/m0d-transport"
+ ],
+ "note": "Per-run exact binary, ip/tc and control commands are stored in each run result.json; generated run order is in campaign_passport.json.",
+ "single_run_command_template": [
+  "unshare",
+  "-Urn",
+  "python3",
+  "benchmarks/run_m0d_transport.py",
+  "--single-run",
+  "runs/.../spec.json"
+ ],
+ "verify_command": [
+  "python3",
+  "benchmarks/m0d_oracle.py verify",
+  "--evidence-dir",
+  "benchmarks/evidence/m0.1d-transport-v3"
+ ]
+}

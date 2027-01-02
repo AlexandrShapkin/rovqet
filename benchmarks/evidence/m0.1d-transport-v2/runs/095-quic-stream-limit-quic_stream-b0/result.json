@@ -1,0 +1,70 @@
+{
+ "block": 0,
+ "commands": {
+  "boundary": [
+   "target/release/m0d-transport",
+   "boundary",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/095-quic-stream-limit-quic_stream-b0/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/095-quic-stream-limit-quic_stream-b0/boundary.jsonl",
+   "--server-addr",
+   "127.0.0.1:52969",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "server": [
+   "target/release/m0d-transport",
+   "server",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/095-quic-stream-limit-quic_stream-b0/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/095-quic-stream-limit-quic_stream-b0/server.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/095-quic-stream-limit-quic_stream-b0/server.ready",
+   "--bind",
+   "127.0.0.1:0",
+   "--cert",
+   "/tmp/opencode/m0d-pki/server.pem",
+   "--key",
+   "/tmp/opencode/m0d-pki/server.key"
+  ],
+  "server_stop": [
+   "control_stop",
+   "44821"
+  ]
+ },
+ "duration_ns": 827844995,
+ "errors": [],
+ "exit_codes": {
+  "boundary": 0,
+  "server": 0
+ },
+ "mode": "boundary",
+ "orchestration_completed": true,
+ "orchestration_ok": true,
+ "phase_cpu": {
+  "server": [
+   {
+    "cpu_system_ticks": 1,
+    "cpu_user_ticks": 0,
+    "phase": "before_stop",
+    "process_starttime_ticks": 3177881
+   }
+  ]
+ },
+ "profile": "quic-stream-limit",
+ "receiver_ready": {},
+ "seed": 42,
+ "server_ready": {
+  "addr": "127.0.0.1:52969",
+  "control_port": 44821,
+  "pid": 190639,
+  "transport": "quic_stream"
+ },
+ "timed_out": {
+  "boundary": false,
+  "server": false
+ },
+ "transport": "quic_stream"
+}

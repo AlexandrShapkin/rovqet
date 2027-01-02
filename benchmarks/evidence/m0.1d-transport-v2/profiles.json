@@ -1,0 +1,361 @@
+{
+  "campaign": "m0.1d-transport",
+  "defaults": {
+    "clients": 1,
+    "drain_ms": 1500,
+    "first_t0_ns": 500000000,
+    "handshake_timeout_ms": 10000,
+    "io_timeout_ms": 15000,
+    "max_delivery_latency_ns": 5000000000,
+    "max_frame_bytes": 70000,
+    "max_generator_lateness_ns": 5000000,
+    "max_inflight": 32,
+    "max_sessions": 2048,
+    "queue_depth": 512,
+    "quic_datagram_receive_buffer_bytes": 65536,
+    "quic_datagram_send_buffer_bytes": 65536,
+    "quic_max_concurrent_bidi_streams": 16,
+    "quic_max_concurrent_uni_streams": 0,
+    "quic_receive_window": 1048576,
+    "quic_send_window": 1048576,
+    "rebind_after_id": null,
+    "reconnect_attempts": 1,
+    "reconnect_backoff_ms": 0,
+    "setup_concurrency": 128,
+    "tcp_recv_buffer_bytes": 262144,
+    "tcp_send_buffer_bytes": 262144
+  },
+  "notes": "Frozen M0.1d transport-spike profiles. Identical frame codec, deterministic M0.1b payload identities and complete payload validation across TCP/TLS 1.3 and QUIC reliable streams; QUIC unreliable datagrams are a separate series. Impairment uses an isolated user+network namespace loopback qdisc only; no shared host/VPN/physical networking changes.",
+  "profiles": {
+    "concurrent": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2000,
+      "idle_connections": 0,
+      "impairment": {
+        "qdisc": "none"
+      },
+      "interval_ns": 10000000,
+      "messages": 200,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 20,
+      "rate": 100,
+      "recipients": 20,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "datagram-0": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2000,
+      "idle_connections": 0,
+      "impairment": {
+        "delay_ms": 0,
+        "jitter_ms": 0,
+        "loss_percent": 0.0,
+        "qdisc": "netem",
+        "rate_mbps": null
+      },
+      "interval_ns": 40000000,
+      "messages": 50,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 1,
+      "rate": 25,
+      "recipients": 10,
+      "transports": [
+        "quic_datagram"
+      ]
+    },
+    "datagram-loss-1": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2000,
+      "idle_connections": 0,
+      "impairment": {
+        "delay_ms": 0,
+        "jitter_ms": 0,
+        "loss_percent": 1.0,
+        "qdisc": "netem",
+        "rate_mbps": null
+      },
+      "interval_ns": 40000000,
+      "messages": 50,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 1,
+      "rate": 25,
+      "recipients": 10,
+      "transports": [
+        "quic_datagram"
+      ]
+    },
+    "fanout": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2000,
+      "idle_connections": 0,
+      "impairment": {
+        "qdisc": "none"
+      },
+      "interval_ns": 20000000,
+      "messages": 100,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 1,
+      "rate": 50,
+      "recipients": 50,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "idle": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 1000,
+      "idle_connections": 1000,
+      "impairment": {
+        "qdisc": "none"
+      },
+      "interval_ns": 1000000000,
+      "messages": 0,
+      "mode": "idle",
+      "payload_bytes": 64,
+      "publishers": 0,
+      "rate": 1,
+      "recipients": 0,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "ipv6": {
+      "address_family": "ipv6",
+      "blocks": 5,
+      "drain_ms": 1500,
+      "idle_connections": 0,
+      "impairment": {
+        "qdisc": "none"
+      },
+      "interval_ns": 20000000,
+      "messages": 100,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 10,
+      "rate": 50,
+      "recipients": 10,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "loss-0": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2500,
+      "idle_connections": 0,
+      "impairment": {
+        "delay_ms": 0,
+        "jitter_ms": 0,
+        "loss_percent": 0.0,
+        "qdisc": "netem",
+        "rate_mbps": null
+      },
+      "interval_ns": 20000000,
+      "messages": 100,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 10,
+      "rate": 50,
+      "recipients": 10,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "loss-0.1": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2500,
+      "idle_connections": 0,
+      "impairment": {
+        "delay_ms": 0,
+        "jitter_ms": 0,
+        "loss_percent": 0.1,
+        "qdisc": "netem",
+        "rate_mbps": null
+      },
+      "interval_ns": 20000000,
+      "messages": 100,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 10,
+      "rate": 50,
+      "recipients": 10,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "loss-1": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2500,
+      "idle_connections": 0,
+      "impairment": {
+        "delay_ms": 0,
+        "jitter_ms": 0,
+        "loss_percent": 1.0,
+        "qdisc": "netem",
+        "rate_mbps": null
+      },
+      "interval_ns": 20000000,
+      "messages": 100,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 10,
+      "rate": 50,
+      "recipients": 10,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "loss-3": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2500,
+      "idle_connections": 0,
+      "impairment": {
+        "delay_ms": 0,
+        "jitter_ms": 0,
+        "loss_percent": 3.0,
+        "qdisc": "netem",
+        "rate_mbps": null
+      },
+      "interval_ns": 20000000,
+      "messages": 100,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 10,
+      "rate": 50,
+      "recipients": 10,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "mobility": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 1500,
+      "idle_connections": 0,
+      "impairment": {
+        "qdisc": "none"
+      },
+      "interval_ns": 50000000,
+      "messages": 20,
+      "mode": "mobility",
+      "payload_bytes": 256,
+      "publishers": 1,
+      "rate": 20,
+      "rebind_after_id": 5,
+      "recipients": 10,
+      "transports": [
+        "quic_stream"
+      ]
+    },
+    "quic-stream-limit": {
+      "address_family": "ipv4",
+      "blocks": 1,
+      "drain_ms": 200,
+      "idle_connections": 0,
+      "impairment": {
+        "qdisc": "none"
+      },
+      "interval_ns": 1000000000,
+      "messages": 0,
+      "mode": "boundary",
+      "payload_bytes": 64,
+      "publishers": 1,
+      "quic_max_concurrent_bidi_streams": 1,
+      "rate": 1,
+      "recipients": 0,
+      "transports": [
+        "quic_stream"
+      ]
+    },
+    "reconnect": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "clients": 50,
+      "drain_ms": 500,
+      "idle_connections": 0,
+      "impairment": {
+        "qdisc": "none"
+      },
+      "interval_ns": 1000000000,
+      "messages": 0,
+      "mode": "reconnect",
+      "payload_bytes": 64,
+      "publishers": 0,
+      "rate": 1,
+      "recipients": 0,
+      "reconnect_attempts": 3,
+      "reconnect_backoff_ms": 20,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "sparse-90": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 1500,
+      "idle_connections": 180,
+      "impairment": {
+        "qdisc": "none"
+      },
+      "interval_ns": 20000000,
+      "messages": 100,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 10,
+      "rate": 50,
+      "recipients": 10,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    },
+    "wan-rtt-bw": {
+      "address_family": "ipv4",
+      "blocks": 5,
+      "drain_ms": 2000,
+      "idle_connections": 0,
+      "impairment": {
+        "delay_ms": 10,
+        "jitter_ms": 2,
+        "loss_percent": 0.0,
+        "qdisc": "netem",
+        "rate_mbps": 20
+      },
+      "interval_ns": 20000000,
+      "messages": 100,
+      "mode": "workload",
+      "payload_bytes": 256,
+      "publishers": 5,
+      "rate": 50,
+      "recipients": 5,
+      "transports": [
+        "tcp_tls13",
+        "quic_stream"
+      ]
+    }
+  },
+  "schema_version": 1
+}

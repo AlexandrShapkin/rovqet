@@ -1,0 +1,108 @@
+{
+ "clk_tck": 100,
+ "impairment": {
+  "delay_ms": 10,
+  "jitter_ms": 2,
+  "loss_percent": 0.0,
+  "qdisc": "netem",
+  "rate_mbps": 20
+ },
+ "isolation": "unshare -Urn user+network namespace loopback only",
+ "live_socket_memory": {
+  "availability": "MEASURED",
+  "checkpoints": [
+   {
+    "at_t_ns": 5244262864,
+    "data_port": 40319,
+    "phase": "live_before_stop",
+    "roles": {
+     "receiver": 200448,
+     "server": 200438
+    },
+    "ss_tcp": {
+     "command": [
+      "ss",
+      "-tinmp"
+     ],
+     "returncode": 0,
+     "stderr": "",
+     "stdout": "State Recv-Q Send-Q Local Address:Port  Peer Address:Port Process                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \nESTAB 0      0          127.0.0.1:40319    127.0.0.1:52954 users:((\"m0d-transport\",pid=200438,fd=12))\n\t skmem:(r0,rb131072,t0,tb2626560,f0,w0,o0,bl0,d0) cubic wscale:3,10 rto:222 rtt:21.167/1.095 ato:43 mss:65483 pmtu:65535 rcvmss:536 advmss:65483 cwnd:10 bytes_sent:30823 bytes_acked:30823 bytes_received:346 segs_out:100 segs_in:103 data_segs_out:98 data_segs_in:3 send 247490906bps lastsnd:2283 lastrcv:5115 lastack:2261 pacing_rate 494964272bps delivery_rate 30895488bps delivered:99 app_limited busy:2113ms rcv_space:65483 rcv_ssthresh:65483 minrtt:16.956 snd_wnd:231472 rcv_wnd:65536\nESTAB 0      0          127.0.0.1:40319    127.0.0.1:52956 users:((\"m0d-transport\",pid=200438,fd=13))\n\t skmem:(r0,rb131072,t0,tb2626560,f0,w0,o0,bl0,d0) cubic wscale:3,10 rto:222 rtt:21.391/0.731 ato:40 mss:65483 pmtu:65535 rcvmss:536 advmss:65483 cwnd:10 bytes_sent:30822 bytes_acked:30822 bytes_received:346 segs_out:100 segs_in:103 data_segs_out:98 data_segs_in:3 send 244899257bps lastsnd:2276 lastrcv:5115 lastack:2255 pacing_rate 489795648bps delivery_rate 30574528bps delivered:99 app_limited busy:2114ms rcv_space:65483 rcv_ssthresh:65483 minrtt:17.134 snd_wnd:231472 rcv_wnd:65536\nESTAB 0      0          127.0.0.1:40319    127.0.0.1:52980 users:((\"m0d-transport\",pid=200438,fd=15))\n\t skmem:(r0,rb131072,t0,tb2626560,f0,w0,o0,bl0,d0) cubic wscale:3,10 rto:222 rtt:21.239/0.851 ato:40 mss:65483 pmtu:65535 rcvmss:536 advmss:65483 cwnd:10 bytes_sent:30823 bytes_acked:30823 bytes_received:346 segs_out:100 segs_in:103 data_segs_out:98 data_segs_in:3 send 246651914bps lastsnd:2280 lastrcv:5117 lastack:2259 pacing_rate 493300920bps delivery_rate 30508648bps delivered:99 app_limited busy:2112ms rcv_space:65483 rcv_ssthresh:65483 minrtt:17.171 snd_wnd:231472 rcv_wnd:65536\nESTAB 0      0          127.0.0.1:40319    127.0.0.1:52978 users:((\"m0d-transport\",pid=200438,fd=14))\n\t skmem:(r0,rb131072,t0,tb2626560,f0,w0,o0,bl0,d0) cubic wscale:3,10 rto:222 rtt:21.01/1.417 ato:40 mss:65483 pmtu:65535 rcvmss:536 advmss:65483 cwnd:10 bytes_sent:30823 bytes_acked:30823 bytes_received:346 segs_out:100 segs_in:103 data_segs_out:98 data_segs_in:3 send 249340314bps lastsnd:2265 lastrcv:5117 lastack:2247 pacing_rate 498659856bps delivery_rate 28598312bps delivered:99 app_limited busy:2125ms rcv_space:65483 rcv_ssthresh:65483 minrtt:18.318 snd_wnd:231472 rcv_wnd:65536 \nESTAB 0      0          127.0.0.1:40319    127.0.0.1:52990 users:((\"m0d-transport\",pid=200438,fd=16))\n\t skmem:(r0,rb131072,t0,tb2626560,f0,w0,o0,bl0,d0) cubic wscale:3,10 rto:221 rtt:20.961/0.791 ato:42 mss:65483 pmtu:65535 rcvmss:536 advmss:65483 cwnd:10 bytes_sent:30822 bytes_acked:30822 bytes_received:346 segs_out:100 segs_in:103 data_segs_out:98 data_segs_in:3 send 249923191bps lastsnd:2269 lastrcv:5117 lastack:2251 pacing_rate 499834456bps delivery_rate 31112008bps delivered:99 app_limited busy:2120ms rcv_space:65483 rcv_ssthresh:65483 minrtt:16.838 snd_wnd:231472 rcv_wnd:65536\nESTAB 0      0          127.0.0.1:52954    127.0.0.1:40319 users:((\"m0d-transport\",pid=200448,fd=12))\n\t skmem:(r0,rb524288,t0,tb524288,f0,w0,o0,bl0,d0) cubic wscale:10,3 rto:223 rtt:22.106/6.631 ato:42 mss:32768 pmtu:65535 rcvmss:708 advmss:65483 cwnd:10 bytes_sent:346 bytes_acked:347 bytes_received:30823 segs_out:103 segs_in:101 data_segs_out:3 data_segs_in:98 send 118585000bps lastsnd:5129 lastrcv:2274 lastack:2274 pacing_rate 237161952bps delivery_rate 23356704bps delivered:4 app_limited busy:46ms rcv_space:196661 rcv_ssthresh:220701 minrtt:21.787 snd_wnd:65536 rcv_wnd:231472    \nESTAB 0      0          127.0.0.1:52956    127.0.0.1:40319 users:((\"m0d-transport\",pid=200448,fd=11))\n\t skmem:(r0,rb524288,t0,tb524288,f0,w0,o0,bl0,d0) cubic wscale:10,3 rto:228 rtt:27.16/15.114 ato:45 mss:32768 pmtu:65535 rcvmss:707 advmss:65483 cwnd:10 bytes_sent:346 bytes_acked:347 bytes_received:30822 segs_out:103 segs_in:101 data_segs_out:3 data_segs_in:98 send 96518409bps lastsnd:5129 lastrcv:2266 lastack:2266 pacing_rate 193035040bps delivery_rate 11683552bps delivered:4 app_limited busy:86ms rcv_space:196661 rcv_ssthresh:220701 minrtt:21.833 snd_wnd:65536 rcv_wnd:231472     \nESTAB 0      0          127.0.0.1:52978    127.0.0.1:40319 users:((\"m0d-transport\",pid=200448,fd=13))\n\t skmem:(r0,rb524288,t0,tb524288,f0,w0,o0,bl0,d0) cubic wscale:10,3 rto:228 rtt:27.149/15.258 ato:42 mss:32768 pmtu:65535 rcvmss:708 advmss:65483 cwnd:10 bytes_sent:346 bytes_acked:347 bytes_received:30823 segs_out:103 segs_in:101 data_segs_out:3 data_segs_in:98 send 96557516bps lastsnd:5130 lastrcv:2258 lastack:2258 pacing_rate 193115024bps delivery_rate 12072016bps delivered:4 app_limited busy:86ms rcv_space:196661 rcv_ssthresh:220701 minrtt:21.715 snd_wnd:65536 rcv_wnd:231472    \nESTAB 0      0          127.0.0.1:52980    127.0.0.1:40319 users:((\"m0d-transport\",pid=200448,fd=14))\n\t skmem:(r0,rb524288,t0,tb524288,f0,w0,o0,bl0,d0) cubic wscale:10,3 rto:228 rtt:27.092/15.278 ato:40 mss:32768 pmtu:65535 rcvmss:708 advmss:65483 cwnd:10 bytes_sent:346 bytes_acked:347 bytes_received:30823 segs_out:103 segs_in:101 data_segs_out:3 data_segs_in:98 send 96760667bps lastsnd:5129 lastrcv:2272 lastack:2272 pacing_rate 193515080bps delivery_rate 12195008bps delivered:4 app_limited busy:86ms rcv_space:196661 rcv_ssthresh:220701 minrtt:21.496 snd_wnd:65536 rcv_wnd:231472    \nESTAB 0      0          127.0.0.1:52990    127.0.0.1:40319 users:((\"m0d-transport\",pid=200448,fd=15))\n\t skmem:(r0,rb524288,t0,tb524288,f0,w0,o0,bl0,d0) cubic wscale:10,3 rto:222 rtt:21.999/6.585 ato:41 mss:32768 pmtu:65535 rcvmss:707 advmss:65483 cwnd:10 bytes_sent:346 bytes_acked:347 bytes_received:30822 segs_out:103 segs_in:101 data_segs_out:3 data_segs_in:98 send 119161780bps lastsnd:5129 lastrcv:2260 lastack:2260 pacing_rate 238320848bps delivery_rate 23273760bps delivered:4 app_limited busy:45ms rcv_space:196661 rcv_ssthresh:220701 minrtt:21.704 snd_wnd:65536 rcv_wnd:231472    \n"
+    },
+    "ss_udp": {
+     "command": [
+      "ss",
+      "-uanmp"
+     ],
+     "returncode": 0,
+     "stderr": "",
+     "stdout": "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\n"
+    }
+   }
+  ],
+  "note": "raw ss socket diagnostics captured inside the isolated namespace while receiver and server sessions were live, immediately before clean stop; /proc/net/sockstat mem counters are host-global context only",
+  "schema": "m0d-live-socket-memory-v1"
+ },
+ "lo_after": {
+  "rx_bytes": 275858,
+  "rx_compressed": 0,
+  "rx_drop": 0,
+  "rx_errs": 0,
+  "rx_fifo": 0,
+  "rx_frame": 0,
+  "rx_multicast": 0,
+  "rx_packets": 1458,
+  "tx_bytes": 275858,
+  "tx_carrier": 0,
+  "tx_colls": 0,
+  "tx_compressed": 0,
+  "tx_drop": 0,
+  "tx_errs": 0,
+  "tx_fifo": 0,
+  "tx_packets": 1458
+ },
+ "lo_before": {
+  "rx_bytes": 0,
+  "rx_compressed": 0,
+  "rx_drop": 0,
+  "rx_errs": 0,
+  "rx_fifo": 0,
+  "rx_frame": 0,
+  "rx_multicast": 0,
+  "rx_packets": 0,
+  "tx_bytes": 0,
+  "tx_carrier": 0,
+  "tx_colls": 0,
+  "tx_compressed": 0,
+  "tx_drop": 0,
+  "tx_errs": 0,
+  "tx_fifo": 0,
+  "tx_packets": 0
+ },
+ "page_size": 4096,
+ "qdisc_after": "qdisc netem 80c2: root refcnt 2 limit 10000 delay 10ms  2ms rate 20Mbit seed 13512973723436100073\n Sent 296270 bytes 1458 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n  delayed 1458 dropped 0 corrupted 0 duplicated 0 reordered 0 ecn_marked 0\n",
+ "qdisc_after_apply": "qdisc netem 80c2: root refcnt 2 limit 10000 delay 10ms  2ms rate 20Mbit seed 13512973723436100073\n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n  delayed 0 dropped 0 corrupted 0 duplicated 0 reordered 0 ecn_marked 0\n",
+ "qdisc_applied": true,
+ "qdisc_before": "",
+ "qdisc_command": [
+  "tc",
+  "qdisc",
+  "replace",
+  "dev",
+  "lo",
+  "root",
+  "netem",
+  "limit",
+  "10000",
+  "loss",
+  "0%",
+  "delay",
+  "10ms",
+  "2ms",
+  "rate",
+  "20mbit"
+ ],
+ "snmp_after": "Ip: Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates OutTransmits\nIp: 1 64 1458 0 0 0 0 0 1458 1458 0 0 0 0 0 0 0 0 0 1458\nIcmp: InMsgs InErrors InCsumErrors InDestUnreachs InTimeExcds InParmProbs InSrcQuenchs InRedirects InEchos InEchoReps InTimestamps InTimestampReps InAddrMasks InAddrMaskReps OutMsgs OutErrors OutRateLimitGlobal OutRateLimitHost OutDestUnreachs OutTimeExcds OutParmProbs OutSrcQuenchs OutRedirects OutEchos OutEchoReps OutTimestamps OutTimestampReps OutAddrMasks OutAddrMaskReps\nIcmp: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nTcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors\nTcp: 1 200 120000 -1 14 14 0 0 0 1458 1458 0 0 0 0\nUdp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors\nUdp: 0 0 0 0 0 0 0 0 0\n",
+ "snmp_before": "Ip: Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates OutTransmits\nIp: 1 64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nIcmp: InMsgs InErrors InCsumErrors InDestUnreachs InTimeExcds InParmProbs InSrcQuenchs InRedirects InEchos InEchoReps InTimestamps InTimestampReps InAddrMasks InAddrMaskReps OutMsgs OutErrors OutRateLimitGlobal OutRateLimitHost OutDestUnreachs OutTimeExcds OutParmProbs OutSrcQuenchs OutRedirects OutEchos OutEchoReps OutTimestamps OutTimestampReps OutAddrMasks OutAddrMaskReps\nIcmp: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nTcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors\nTcp: 1 200 120000 -1 0 0 0 0 0 0 0 0 0 0 0\nUdp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors\nUdp: 0 0 0 0 0 0 0 0 0\n",
+ "sockstat_after": "sockets: used 0\nTCP: inuse 0 orphan 0 tw 16 alloc 39 mem 0\nUDP: inuse 0 mem 372\nRAW: inuse 0\nFRAG: inuse 0 memory 0\n",
+ "sockstat_before": "sockets: used 0\nTCP: inuse 0 orphan 0 tw 0 alloc 39 mem 0\nUDP: inuse 0 mem 372\nRAW: inuse 0\nFRAG: inuse 0 memory 0\n"
+}

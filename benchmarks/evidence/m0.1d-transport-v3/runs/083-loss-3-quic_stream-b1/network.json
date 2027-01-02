@@ -1,0 +1,103 @@
+{
+ "clk_tck": 100,
+ "impairment": {
+  "delay_ms": 0,
+  "jitter_ms": 0,
+  "loss_percent": 3.0,
+  "qdisc": "netem",
+  "rate_mbps": null
+ },
+ "isolation": "unshare -Urn user+network namespace loopback only",
+ "live_socket_memory": {
+  "availability": "MEASURED",
+  "checkpoints": [
+   {
+    "at_t_ns": 5200226481,
+    "data_port": 47447,
+    "phase": "live_before_stop",
+    "roles": {
+     "receiver": 198286,
+     "server": 198276
+    },
+    "ss_tcp": {
+     "command": [
+      "ss",
+      "-tinmp"
+     ],
+     "returncode": 0,
+     "stderr": "",
+     "stdout": "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\n"
+    },
+    "ss_udp": {
+     "command": [
+      "ss",
+      "-uanmp"
+     ],
+     "returncode": 0,
+     "stderr": "",
+     "stdout": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                     \nUNCONN 0      0          127.0.0.1:38348      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=13))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:46694      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=11))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:39137      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=16))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:47447      0.0.0.0:*    users:((\"m0d-transport\",pid=198276,fd=11))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:56839      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=17))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:41254      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=18))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:33885      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=19))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:51313      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=14))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:60009      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=15))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:43687      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=21))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:52105      0.0.0.0:*    users:((\"m0d-transport\",pid=198286,fd=12))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\n"
+    }
+   }
+  ],
+  "note": "raw ss socket diagnostics captured inside the isolated namespace while receiver and server sessions were live, immediately before clean stop; /proc/net/sockstat mem counters are host-global context only",
+  "schema": "m0d-live-socket-memory-v1"
+ },
+ "lo_after": {
+  "rx_bytes": 765970,
+  "rx_compressed": 0,
+  "rx_drop": 0,
+  "rx_errs": 0,
+  "rx_fifo": 0,
+  "rx_frame": 0,
+  "rx_multicast": 0,
+  "rx_packets": 2444,
+  "tx_bytes": 765970,
+  "tx_carrier": 0,
+  "tx_colls": 0,
+  "tx_compressed": 0,
+  "tx_drop": 0,
+  "tx_errs": 0,
+  "tx_fifo": 0,
+  "tx_packets": 2444
+ },
+ "lo_before": {
+  "rx_bytes": 0,
+  "rx_compressed": 0,
+  "rx_drop": 0,
+  "rx_errs": 0,
+  "rx_fifo": 0,
+  "rx_frame": 0,
+  "rx_multicast": 0,
+  "rx_packets": 0,
+  "tx_bytes": 0,
+  "tx_carrier": 0,
+  "tx_colls": 0,
+  "tx_compressed": 0,
+  "tx_drop": 0,
+  "tx_errs": 0,
+  "tx_fifo": 0,
+  "tx_packets": 0
+ },
+ "page_size": 4096,
+ "qdisc_after": "qdisc netem 80b4: root refcnt 2 limit 10000 loss 3% seed 16914137623546268862\n Sent 800186 bytes 2444 pkt (dropped 76, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n  delayed 0 dropped 76 corrupted 0 duplicated 0 reordered 0 ecn_marked 0\n",
+ "qdisc_after_apply": "qdisc netem 80b4: root refcnt 2 limit 10000 loss 3% seed 16914137623546268862\n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n  delayed 0 dropped 0 corrupted 0 duplicated 0 reordered 0 ecn_marked 0\n",
+ "qdisc_applied": true,
+ "qdisc_before": "",
+ "qdisc_command": [
+  "tc",
+  "qdisc",
+  "replace",
+  "dev",
+  "lo",
+  "root",
+  "netem",
+  "limit",
+  "10000",
+  "loss",
+  "3%"
+ ],
+ "snmp_after": "Ip: Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates OutTransmits\nIp: 1 64 2444 0 0 0 0 0 2444 2520 0 0 0 0 0 0 0 0 0 2520\nIcmp: InMsgs InErrors InCsumErrors InDestUnreachs InTimeExcds InParmProbs InSrcQuenchs InRedirects InEchos InEchoReps InTimestamps InTimestampReps InAddrMasks InAddrMaskReps OutMsgs OutErrors OutRateLimitGlobal OutRateLimitHost OutDestUnreachs OutTimeExcds OutParmProbs OutSrcQuenchs OutRedirects OutEchos OutEchoReps OutTimestamps OutTimestampReps OutAddrMasks OutAddrMaskReps\nIcmp: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nTcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors\nTcp: 1 200 120000 -1 4 4 0 0 0 59 60 3 1 0 0\nUdp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors\nUdp: 2385 0 0 2459 0 0 0 0 0\n",
+ "snmp_before": "Ip: Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates OutTransmits\nIp: 1 64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nIcmp: InMsgs InErrors InCsumErrors InDestUnreachs InTimeExcds InParmProbs InSrcQuenchs InRedirects InEchos InEchoReps InTimestamps InTimestampReps InAddrMasks InAddrMaskReps OutMsgs OutErrors OutRateLimitGlobal OutRateLimitHost OutDestUnreachs OutTimeExcds OutParmProbs OutSrcQuenchs OutRedirects OutEchos OutEchoReps OutTimestamps OutTimestampReps OutAddrMasks OutAddrMaskReps\nIcmp: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nTcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors\nTcp: 1 200 120000 -1 0 0 0 0 0 0 0 0 0 0 0\nUdp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors\nUdp: 0 0 0 0 0 0 0 0 0\n",
+ "sockstat_after": "sockets: used 0\nTCP: inuse 0 orphan 0 tw 5 alloc 43 mem 0\nUDP: inuse 0 mem 635\nRAW: inuse 0\nFRAG: inuse 0 memory 0\n",
+ "sockstat_before": "sockets: used 0\nTCP: inuse 0 orphan 1 tw 0 alloc 44 mem 0\nUDP: inuse 0 mem 635\nRAW: inuse 0\nFRAG: inuse 0 memory 0\n"
+}

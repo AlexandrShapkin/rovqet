@@ -1,0 +1,87 @@
+{
+ "clk_tck": 100,
+ "impairment": {
+  "qdisc": "none"
+ },
+ "isolation": "unshare -Urn user+network namespace loopback only",
+ "live_socket_memory": {
+  "availability": "MEASURED",
+  "checkpoints": [
+   {
+    "at_t_ns": 4761454850,
+    "data_port": 47022,
+    "phase": "live_before_stop",
+    "roles": {
+     "receiver": 184691,
+     "server": 184681
+    },
+    "ss_tcp": {
+     "command": [
+      "ss",
+      "-tinmp"
+     ],
+     "returncode": 0,
+     "stderr": "",
+     "stdout": "State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\n"
+    },
+    "ss_udp": {
+     "command": [
+      "ss",
+      "-uanmp"
+     ],
+     "returncode": 0,
+     "stderr": "",
+     "stdout": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                                     \nUNCONN 0      0          127.0.0.1:39895      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=24))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:56360      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=23))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:57470      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=12))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:57515      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=18))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:33470      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=28))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:33689      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=27))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:42303      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=29))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:58728      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=15))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:42359      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=25))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:50729      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=16))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:44002      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=20))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:44190      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=17))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:60587      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=13))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:45065      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=21))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:53360      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=30))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:53577      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=19))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:53778      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=11))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:54298      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=26))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:54827      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=22))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:47022      0.0.0.0:*    users:((\"m0d-transport\",pid=184681,fd=11))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\nUNCONN 0      0          127.0.0.1:55280      0.0.0.0:*    users:((\"m0d-transport\",pid=184691,fd=14))\n\t skmem:(r0,rb212992,t0,tb212992,f4096,w0,o0,bl0,d0)\n"
+    }
+   }
+  ],
+  "note": "raw ss socket diagnostics captured inside the isolated namespace while receiver and server sessions were live, immediately before clean stop; /proc/net/sockstat mem counters are host-global context only",
+  "schema": "m0d-live-socket-memory-v1"
+ },
+ "lo_after": {
+  "rx_bytes": 2270662,
+  "rx_compressed": 0,
+  "rx_drop": 0,
+  "rx_errs": 0,
+  "rx_fifo": 0,
+  "rx_frame": 0,
+  "rx_multicast": 0,
+  "rx_packets": 7660,
+  "tx_bytes": 2270662,
+  "tx_carrier": 0,
+  "tx_colls": 0,
+  "tx_compressed": 0,
+  "tx_drop": 0,
+  "tx_errs": 0,
+  "tx_fifo": 0,
+  "tx_packets": 7660
+ },
+ "lo_before": {
+  "rx_bytes": 0,
+  "rx_compressed": 0,
+  "rx_drop": 0,
+  "rx_errs": 0,
+  "rx_fifo": 0,
+  "rx_frame": 0,
+  "rx_multicast": 0,
+  "rx_packets": 0,
+  "tx_bytes": 0,
+  "tx_carrier": 0,
+  "tx_colls": 0,
+  "tx_compressed": 0,
+  "tx_drop": 0,
+  "tx_errs": 0,
+  "tx_fifo": 0,
+  "tx_packets": 0
+ },
+ "page_size": 4096,
+ "qdisc_after": "qdisc noqueue 0: root refcnt 2 \n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n",
+ "qdisc_after_apply": "qdisc noqueue 0: root refcnt 2 \n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n",
+ "qdisc_applied": false,
+ "qdisc_before": "",
+ "qdisc_command": null,
+ "snmp_after": "Ip: Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates OutTransmits\nIp: 1 64 7660 0 0 0 0 0 7660 7660 0 0 0 0 0 0 0 0 0 7660\nIcmp: InMsgs InErrors InCsumErrors InDestUnreachs InTimeExcds InParmProbs InSrcQuenchs InRedirects InEchos InEchoReps InTimestamps InTimestampReps InAddrMasks InAddrMaskReps OutMsgs OutErrors OutRateLimitGlobal OutRateLimitHost OutDestUnreachs OutTimeExcds OutParmProbs OutSrcQuenchs OutRedirects OutEchos OutEchoReps OutTimestamps OutTimestampReps OutAddrMasks OutAddrMaskReps\nIcmp: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nTcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors\nTcp: 1 200 120000 -1 4 4 0 0 0 57 57 0 0 0 0\nUdp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors\nUdp: 7603 0 0 7603 0 0 0 0 0\n",
+ "snmp_before": "Ip: Forwarding DefaultTTL InReceives InHdrErrors InAddrErrors ForwDatagrams InUnknownProtos InDiscards InDelivers OutRequests OutDiscards OutNoRoutes ReasmTimeout ReasmReqds ReasmOKs ReasmFails FragOKs FragFails FragCreates OutTransmits\nIp: 1 64 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nIcmp: InMsgs InErrors InCsumErrors InDestUnreachs InTimeExcds InParmProbs InSrcQuenchs InRedirects InEchos InEchoReps InTimestamps InTimestampReps InAddrMasks InAddrMaskReps OutMsgs OutErrors OutRateLimitGlobal OutRateLimitHost OutDestUnreachs OutTimeExcds OutParmProbs OutSrcQuenchs OutRedirects OutEchos OutEchoReps OutTimestamps OutTimestampReps OutAddrMasks OutAddrMaskReps\nIcmp: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\nTcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors\nTcp: 1 200 120000 -1 0 0 0 0 0 0 0 0 0 0 0\nUdp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti MemErrors\nUdp: 0 0 0 0 0 0 0 0 0\n",
+ "sockstat_after": "sockets: used 0\nTCP: inuse 0 orphan 0 tw 5 alloc 42 mem 255\nUDP: inuse 0 mem 0\nRAW: inuse 0\nFRAG: inuse 0 memory 0\n",
+ "sockstat_before": "sockets: used 0\nTCP: inuse 0 orphan 0 tw 0 alloc 41 mem 255\nUDP: inuse 0 mem 0\nRAW: inuse 0\nFRAG: inuse 0 memory 0\n"
+}

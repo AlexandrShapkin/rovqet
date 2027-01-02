@@ -1,0 +1,104 @@
+{
+ "block": 4,
+ "commands": {
+  "receiver": [
+   "target/release/m0d-transport",
+   "receiver",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v3/runs/038-idle-tcp_tls13-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v3/runs/038-idle-tcp_tls13-b4/receiver.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v3/runs/038-idle-tcp_tls13-b4/receiver.ready",
+   "--server-addr",
+   "127.0.0.1:38885",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "receiver_stop": [
+   "control_stop",
+   "37505"
+  ],
+  "server": [
+   "target/release/m0d-transport",
+   "server",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v3/runs/038-idle-tcp_tls13-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v3/runs/038-idle-tcp_tls13-b4/server.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v3/runs/038-idle-tcp_tls13-b4/server.ready",
+   "--bind",
+   "127.0.0.1:0",
+   "--cert",
+   "/tmp/opencode/m0d-pki/server.pem",
+   "--key",
+   "/tmp/opencode/m0d-pki/server.key"
+  ],
+  "server_stop": [
+   "control_stop",
+   "46727"
+  ]
+ },
+ "duration_ns": 2180822903,
+ "errors": [],
+ "exit_codes": {
+  "receiver": 0,
+  "server": 0
+ },
+ "mode": "idle",
+ "orchestration_completed": true,
+ "orchestration_ok": true,
+ "phase_cpu": {
+  "receiver": [
+   {
+    "cpu_system_ticks": 25,
+    "cpu_user_ticks": 96,
+    "phase": "ready",
+    "process_starttime_ticks": 3219495
+   },
+   {
+    "cpu_system_ticks": 25,
+    "cpu_user_ticks": 96,
+    "phase": "before_stop",
+    "process_starttime_ticks": 3219495
+   }
+  ],
+  "server": [
+   {
+    "cpu_system_ticks": 16,
+    "cpu_user_ticks": 57,
+    "phase": "ready",
+    "process_starttime_ticks": 3219487
+   },
+   {
+    "cpu_system_ticks": 17,
+    "cpu_user_ticks": 58,
+    "phase": "before_stop",
+    "process_starttime_ticks": 3219487
+   }
+  ]
+ },
+ "profile": "idle",
+ "receiver_ready": {
+  "control_port": 37505,
+  "idle_connections": 1000,
+  "pid": 195371,
+  "session_port": 37505,
+  "sessions_established": 1000,
+  "subscribed": 0,
+  "transport": "tcp_tls13"
+ },
+ "seed": 46,
+ "server_ready": {
+  "addr": "127.0.0.1:38885",
+  "control_port": 46727,
+  "pid": 195361,
+  "transport": "tcp_tls13"
+ },
+ "timed_out": {
+  "receiver": false,
+  "server": false
+ },
+ "transport": "tcp_tls13"
+}

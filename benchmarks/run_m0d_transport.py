@@ -294,6 +294,45 @@ def single_run(spec_path: Path) -> int:
     sampler.start()
     server_ready: dict[str, Any] = {}
     receiver_ready: dict[str, Any] = {}
+    live_socket_snapshots: list[dict[str, Any]] = []
+
+    def capture_socket_memory(phase: str) -> None:
+        roles = {
+            role: proc.pid for role, proc in procs.items()
+            if proc.poll() is None
+        }
+        addr = server_ready.get("addr")
+        data_port = int(addr.rsplit(":", 1)[1]) if isinstance(addr, str) else None
+        checkpoint = {
+            "phase": phase,
+            "at_t_ns": time.monotonic_ns() - runner_origin,
+            "roles": roles,
+            "data_port": data_port,
+        }
+        for key, command in (
+            ("ss_tcp", ["ss", "-tinmp"]),
+            ("ss_udp", ["ss", "-uanmp"]),
+        ):
+            try:
+                observed = subprocess.run(command, capture_output=True, text=True, timeout=10)
+                checkpoint[key] = {
+                    "command": command,
+                    "returncode": observed.returncode,
+                    "stdout": observed.stdout,
+                    "stderr": observed.stderr,
+                }
+                if observed.returncode != 0:
+                    errors.append(f"socket memory {key} failed: {observed.stderr.strip()}")
+            except Exception as exc:
+                checkpoint[key] = {
+                    "command": command,
+                    "returncode": -1,
+                    "stdout": "",
+                    "stderr": str(exc),
+                }
+                errors.append(f"socket memory {key} exception: {exc}")
+        live_socket_snapshots.append(checkpoint)
+
     try:
         cert = str(pki_dir / "server.pem")
         key = str(pki_dir / "server.key")
@@ -336,6 +375,7 @@ def single_run(spec_path: Path) -> int:
                 stat = read_proc_stat(receiver.pid)
                 if stat:
                     phase_cpu.setdefault("receiver", []).append({"phase": "before_stop", **stat})
+            capture_socket_memory("live_before_stop")
             if "control_port" in receiver_ready:
                 commands["receiver_stop"] = ["control_stop", str(receiver_ready["control_port"])]
                 control_stop(int(receiver_ready["control_port"]))
@@ -395,6 +435,7 @@ def single_run(spec_path: Path) -> int:
                     stat = read_proc_stat(server.pid)
                     if stat:
                         phase_cpu.setdefault("server", []).append({"phase": "before_stop", **stat})
+            capture_socket_memory("live_before_stop")
             if "control_port" in receiver_ready:
                 commands["receiver_stop"] = ["control_stop", str(receiver_ready["control_port"])]
                 control_stop(int(receiver_ready["control_port"]))
@@ -459,6 +500,27 @@ def single_run(spec_path: Path) -> int:
         with open(out_dir / "resources.jsonl", "w", encoding="utf-8") as fh:
             for sample in samples:
                 fh.write(json.dumps(sample, sort_keys=True) + "\n")
+        if mode in ("idle", "workload", "mobility"):
+            live_socket_memory = {
+                "schema": "m0d-live-socket-memory-v1",
+                "availability": "MEASURED",
+                "checkpoints": live_socket_snapshots,
+                "note": (
+                    "raw ss socket diagnostics captured inside the isolated namespace while "
+                    "receiver and server sessions were live, immediately before clean stop; "
+                    "/proc/net/sockstat mem counters are host-global context only"
+                ),
+            }
+        else:
+            live_socket_memory = {
+                "schema": "m0d-live-socket-memory-v1",
+                "availability": "NOT_APPLICABLE",
+                "checkpoints": [],
+                "note": (
+                    f"mode {mode} has no live session checkpoint in this orchestration; "
+                    "per-connection resource metric applies to idle/workload/mobility profiles"
+                ),
+            }
         network = {
             "qdisc_command": tc_cmd,
             "qdisc_applied": qdisc_applied,
@@ -471,6 +533,7 @@ def single_run(spec_path: Path) -> int:
             "sockstat_after": sock_after,
             "snmp_before": snmp_before,
             "snmp_after": snmp_after,
+            "live_socket_memory": live_socket_memory,
             "clk_tck": clk_tck,
             "page_size": page_size,
             "isolation": "unshare -Urn user+network namespace loopback only",
@@ -677,7 +740,15 @@ def create_passport(
         "schema": "m0d-campaign-passport-v1",
         "state": "FROZEN_BEFORE_COMPARATIVE_MEASUREMENTS",
         "campaign": "m0.1d-transport",
-        "campaign_version": 1,
+        "campaign_version": 2,
+        "previous_campaign": "benchmarks/evidence/m0.1d-transport",
+        "correction_from_previous": (
+            "Instrumentation-only campaign version 2: identical binary, profiles, run plan, "
+            "frozen methodology and ADR-001 decision rule; adds live per-role kernel socket "
+            "memory attribution (ss skmem) while authenticated sessions are live and records "
+            "/proc/net/sockstat mem counters only as host-global context. Prior campaign "
+            "evidence is preserved separately and never pooled."
+        ),
         "frozen_utc": frozen_utc,
         "scope": (
             "Exploratory isolated single-host loopback transport spike comparing bounded "
@@ -713,7 +784,7 @@ def create_passport(
             "resource_metrics": [
                 "process CPU ticks/user+system per 1k authenticated sessions (includes handshake; raw per-role ticks retained)",
                 "process peak RSS per authenticated session (user memory)",
-                "kernel socket memory aggregate from /proc/net/sockstat with explicit AMBIGUOUS per-connection attribution",
+                "live per-role kernel socket memory attributed from in-namespace ss socket diagnostics while sessions are live: allocated bytes = skmem r+w+f+o+bl, configured buffer limits = rb+tb, normalized per live session; QUIC server shared UDP endpoint reported as aggregate per session; /proc/net/sockstat mem counters are host-global context only",
                 "loopback /proc/net/dev tx/rx bytes (handshake/control/overhead/retransmission inclusive; not app delivery bytes)",
                 "secure TLS/QUIC handshake success and time-to-secure/TLS-handshake quantiles",
             ],
@@ -753,6 +824,7 @@ def create_passport(
             "QUIC DATAGRAM runs are a separate series: send completion means accepted into bounded QUIC send buffer, publication outcome is explicit UNKNOWN, missing datagrams are unobserved (not reliable loss), and any receipt corruption/duplication/foreign id fails the run.",
             "QUIC stream-limit boundary run passes only when the configured limit 1 blocks a second bidirectional stream until timeout and is recorded explicitly.",
             "Network impairment is applied only inside each run's isolated unshare -Urn network namespace loopback netem qdisc; no shared host/VPN/physical networking or privilege escalation is used.",
+            "Live socket memory snapshots run unprivileged ss diagnostics inside the isolated namespace while receiver/server sessions are live; each role's data sockets are independently counted and reconciled by the oracle; reconnect and boundary modes have no live session checkpoint and record NOT_APPLICABLE rather than inventing a value.",
             "Any inaccessible/unimplemented scenario is recorded NOT_RUN/UNSUPPORTED with exact blocker; no simulated network substitute or favorable subset is reported.",
             "Capacity-model held-out points, M0.1c evidence, H1 and migration tasks are untouched and not started.",
         ],
@@ -854,6 +926,10 @@ def summarize(verdicts: list[dict[str, Any]], profiles_doc: dict[str, Any], pass
                 q_rss = (((q.get("resources") or {}).get("aggregate") or {}).get("process_rss_bytes_per_connection"))
                 t_cpu = (((t.get("resources") or {}).get("aggregate") or {}).get("cpu_ns_per_1k_connections"))
                 q_cpu = (((q.get("resources") or {}).get("aggregate") or {}).get("cpu_ns_per_1k_connections"))
+                t_kalloc = (((t.get("resources") or {}).get("live_socket_memory") or {}).get("server_kernel_socket_allocated_bytes_per_connection"))
+                q_kalloc = (((q.get("resources") or {}).get("live_socket_memory") or {}).get("server_kernel_socket_allocated_bytes_per_connection"))
+                t_klimit = (((t.get("resources") or {}).get("live_socket_memory") or {}).get("server_kernel_socket_buffer_limit_bytes_per_connection"))
+                q_klimit = (((q.get("resources") or {}).get("live_socket_memory") or {}).get("server_kernel_socket_buffer_limit_bytes_per_connection"))
                 paired.append({
                     "block": block,
                     "tcp_valid": t.get("valid"),
@@ -863,6 +939,12 @@ def summarize(verdicts: list[dict[str, Any]], profiles_doc: dict[str, Any], pass
                     "p99_delta_quic_minus_tcp_ns": None if t_p99 is None or q_p99 is None else q_p99 - t_p99,
                     "rss_delta_quic_minus_tcp_bytes": None if t_rss is None or q_rss is None else q_rss - t_rss,
                     "cpu_delta_quic_minus_tcp_ns": None if t_cpu is None or q_cpu is None else q_cpu - t_cpu,
+                    "kernel_socket_allocated_delta_quic_minus_tcp_bytes": (
+                        None if t_kalloc is None or q_kalloc is None else q_kalloc - t_kalloc
+                    ),
+                    "kernel_socket_buffer_limit_delta_quic_minus_tcp_bytes": (
+                        None if t_klimit is None or q_klimit is None else q_klimit - t_klimit
+                    ),
                 })
             profile_out["paired"] = paired
         if profile_out["transports"]:
@@ -944,6 +1026,12 @@ def render_report(
         "durability or production default. All raw journals, commands, checksums and "
         "graphs are preserved; no M0.1c/historical evidence was modified.\n"
     )
+    if passport.get("campaign_version", 1) > 1:
+        lines.append(
+            f"- **Campaign version:** {passport.get('campaign_version')}; previous campaign "
+            f"`{passport.get('previous_campaign')}` is preserved separately and not pooled.\n"
+            f"- **Correction from previous:** {passport.get('correction_from_previous')}\n"
+        )
     lines.append("## Scope, frozen inputs and recommendation\n")
     rec = summary["recommendation"]
     lines.append(
@@ -956,6 +1044,12 @@ def render_report(
         f"dirty at campaign start: `{environment.get('git', {}).get('dirty')}`.\n"
         "- Capacity-model held-out points V1–V5, H1, migration and other roadmap tasks were not executed; "
         "frozen architecture 17 methodology and M0.1c campaign/raw/checksums/passports are unchanged.\n"
+    )
+    live_measured = any(
+        ((entry.get("resources") or {}).get("live_socket_memory") or {}).get("availability") == "MEASURED"
+        for profile_data in summary["profiles"].values()
+        for transport_data in (profile_data.get("transports") or {}).values()
+        for entry in (transport_data.get("blocks") or [])
     )
     lines.append("## Method and event boundaries\n")
     lines.append(
@@ -976,8 +1070,19 @@ def render_report(
         "buffer, explicit UNKNOWN publication outcome, missing datagrams as unobserved (never reliable loss).\n"
         "- Quantiles are per-run nearest-rank `ceil(p*n)`; no percentile averaging. Jitter is reported "
         "as `p99 - p50` per run. Loopback `/proc/net/dev` bytes include handshake/control/overhead and "
-        "retransmissions and are not app delivery bytes. Kernel socket memory is aggregate with "
-        "per-connection attribution explicitly AMBIGUOUS.\n"
+        "retransmissions and are not app delivery bytes.\n"
+        + (
+            "- Kernel socket memory is measured while receiver/server sessions are live via unprivileged "
+            "in-namespace `ss` socket diagnostics attributed by role. Allocated bytes = skmem "
+            "`r+w+f+o+bl`; configured buffer limits = `rb+tb`. QUIC server uses one shared UDP endpoint, "
+            "so its server value is aggregate per session rather than isolated per-connection kernel "
+            "allocation; kernel `struct sock` overhead not exposed by socket diagnostics is excluded. "
+            "`/proc/net/sockstat` mem counters are host-global and retained only as context; reconnect and "
+            "boundary modes have no live checkpoint (`NOT_APPLICABLE`).\n"
+            if live_measured else
+            "- Kernel socket memory is aggregate with per-connection attribution explicitly AMBIGUOUS.\n"
+        )
+        + "\n"
     )
     lines.append("## Results by profile and transport\n")
     for profile_name, profile_data in summary["profiles"].items():
@@ -1013,6 +1118,13 @@ def render_report(
                         f"{role}={vals.get('idle_cpu_ns_per_session')}"
                         for role, vals in sorted(idle_phase.items())
                     )
+                live_mem = (entry.get("resources") or {}).get("live_socket_memory") or {}
+                if live_mem.get("availability") == "MEASURED":
+                    line += (
+                        f", kernel_alloc/session {live_mem.get('server_kernel_socket_allocated_bytes_per_connection')} B"
+                        f", kernel_buf_limit/session {live_mem.get('server_kernel_socket_buffer_limit_bytes_per_connection')} B"
+                        f" ({live_mem.get('allocation_scope')})"
+                    )
                 if counts.get("observed_coverage") is not None:
                     line += f", datagram coverage {counts['observed_coverage']:.4f}"
                 if entry.get("reasons"):
@@ -1025,6 +1137,12 @@ def render_report(
                         f"b{p['block']} p99Δ={p['p99_delta_quic_minus_tcp_ns']} ns "
                         f"rssΔ={p['rss_delta_quic_minus_tcp_bytes']} B "
                         f"cpuΔ={p['cpu_delta_quic_minus_tcp_ns']} ns"
+                        + (
+                            f" kernel_allocΔ={p['kernel_socket_allocated_delta_quic_minus_tcp_bytes']} B"
+                            f" kernel_limitΔ={p['kernel_socket_buffer_limit_delta_quic_minus_tcp_bytes']} B"
+                            if p.get("kernel_socket_allocated_delta_quic_minus_tcp_bytes") is not None
+                            else ""
+                        )
                         for p in profile_data["paired"]
                     )
                     + "\n"
@@ -1079,13 +1197,16 @@ def render_report(
     lines.append("## Explicit NOT_RUN / UNSUPPORTED / UNKNOWN\n")
     for item in passport["semantic_delta"]["not_run"]:
         lines.append(f"- `{item['scenario']}` — {item['status']}: {item['blocker']}\n")
+    profiles_file = passport.get("profiles_file", "benchmarks/m0d-profiles.json")
+    passport_file = passport.get("passport_file", "benchmarks/m0d-passport.json")
+    binary_path = passport.get("pins", {}).get("m0d_binary_path", "target/release/m0d-transport")
     lines.append("\n## Reproduce and verify\n")
     lines.append(
         "```sh\n"
-        "cargo build -p rovqet-testkit --bin m0d-transport --locked\n"
+        "cargo build --release -p rovqet-testkit --bin m0d-transport --locked\n"
         f"python3 benchmarks/run_m0d_transport.py --evidence-dir {display_path(evidence_dir)} "
-        "--profiles benchmarks/m0d-profiles.json --passport benchmarks/m0d-passport.json "
-        "--pki-dir /tmp/opencode/m0d-pki --binary target/debug/m0d-transport\n"
+        f"--profiles {profiles_file} --passport {passport_file} "
+        f"--pki-dir /tmp/opencode/m0d-pki --binary {binary_path}\n"
         f"python3 benchmarks/m0d_oracle.py verify --evidence-dir {display_path(evidence_dir)}\n"
         "python3 -m unittest benchmarks.test_m0d_transport -v\n"
         "python3 -m unittest discover -s benchmarks -p 'test_*.py'\n"
@@ -1140,6 +1261,7 @@ def generate_evidence(
             "unshare": shutil.which("unshare"),
             "tc": shutil.which("tc"),
             "ip": shutil.which("ip"),
+            "ss": shutil.which("ss"),
             "docker": shutil.which("docker"),
         },
         "binary_sha256": sha256_file(binary),
@@ -1154,8 +1276,8 @@ def generate_evidence(
         "campaign_command": [
             "python3", "benchmarks/run_m0d_transport.py",
             "--evidence-dir", display_path(evidence_dir),
-            "--profiles", "benchmarks/m0d-profiles.json",
-            "--passport", "benchmarks/m0d-passport.json",
+            "--profiles", display_path(profiles_path),
+            "--passport", display_path(passport_path),
             "--pki-dir", str(pki_dir),
             "--binary", str(binary.relative_to(ROOT) if binary.is_relative_to(ROOT) else binary),
         ],
@@ -1292,6 +1414,7 @@ def main() -> int:
         profiles_doc, _ = load_profiles(profiles_path)
         frozen = args.frozen_utc or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         passport = create_passport(profiles_doc, profiles_path, pki_dir, binary, frozen)
+        passport["passport_file"] = display_path(Path(args.create_passport))
         Path(args.create_passport).write_text(json.dumps(passport, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print("wrote", args.create_passport, "runs", len(passport["run_plan"]))
         return 0

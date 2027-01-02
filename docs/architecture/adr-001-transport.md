@@ -93,8 +93,9 @@ higher loopback CPU/tail overhead on the weighted majority; loss-3 and WAN block
 QUIC. QUIC did not have a consistent p99 advantage on all priority blocks, and CPU/RSS
 regressed consistently (`quic_better_all_priority_blocks=false`,
 `resource_regressed=true`). Uncertainty: single-host loopback, one 8-core host, 5 blocks,
-separate netns per run, no physical NIC/H1/multi-host; kernel socket memory attribution is
-aggregate/AMBIGUOUS; live NAT/mobile-radio handover not testable here.
+separate netns per run, no physical NIC/H1/multi-host; v1 kernel socket memory used
+host-global `/proc/net/sockstat` counters (ambiguous per connection) and was corrected by
+the supplemental campaigns below; live NAT/mobile-radio handover not testable here.
 
 ## Decision and operational outcome
 
@@ -108,12 +109,49 @@ a production default switch and not a final rejection of QUIC: a future H1/lossy
 campaign can revisit the choice with fresh preregistered profiles. No production listener
 was enabled for QUIC.
 
+## Supplemental live kernel-socket attribution (versions 2 and 3; v1 unchanged)
+
+Campaign version 1 (`benchmarks/m0d-passport.json`, evidence
+`benchmarks/evidence/m0.1d-transport/`) remains the canonical 126/126 PASS decision
+evidence. Its `/proc/net/sockstat` TCP/UDP `mem` counters are host-global and were
+captured after process teardown, so per-connection kernel attribution was ambiguous.
+
+Preregistered supplemental campaigns version 2 (`benchmarks/m0d-passport-v2.json`,
+`benchmarks/evidence/m0.1d-transport-v2/`) and version 3 (`benchmarks/m0d-passport-v3.json`,
+`benchmarks/evidence/m0.1d-transport-v3/`) use the identical binary, profiles, 126-run
+plan, frozen methodology, thresholds and decision rule. They add unprivileged in-namespace
+`ss` socket-diagnostic snapshots while receiver/server sessions are live, independently
+reconciled by `m0d_oracle.py` per role and live session. Allocated kernel socket memory is
+`skmem r+w+f+o+bl`; configured buffer limits (`rb+tb`) are reported separately; kernel
+`struct sock` overhead not exposed by diagnostics is excluded. QUIC server uses one shared
+UDP endpoint, so its per-session value is aggregate shared-endpoint memory divided by live
+sessions, not isolated per-connection allocation. Reconnect and stream-limit boundary
+modes have no live session checkpoint and record `NOT_APPLICABLE`.
+
+Both supplemental attempts preserved every planned run: each sealed and oracle-verified
+126-run set had 125 PASS and one preserved generator-lateness FAIL (v2 concurrent QUIC
+block 2, message 128; v3 concurrent QUIC block 0, message 77) under unrelated host load;
+no run was replaced, selected or pooled into v1. Kernel snapshots were `MEASURED` for all
+115 idle/workload/mobility runs in each attempt (remaining 11 reconnect/boundary runs
+`NOT_APPLICABLE`) and were consistent across blocks and attempts: TCP server allocated
+`0 B/session` at the live checkpoint with per-socket configured buffer limit
+`2,757,632 B/session` in v3 and all but two v2 runs (`2,770,740.2 B/session`, raw
+retained); QUIC shared server endpoint allocated `4,096 B` total per run (`4.096`
+idle/1,000 sessions up to `819.2 B/session` at 5 sessions) with configured limit
+`425,984 B` total per run (`425.984` at 1,000 sessions up to `85,196.8 B/session`).
+This resolves the safe-rig per-connection kernel-attribution ambiguity; v1 remains the
+canonical comparative decision evidence because its run set is complete.
+
 ## Limitations and explicit NOT_RUN / UNSUPPORTED
 
 - **NAT device traversal — NOT_RUN:** isolated unprivileged netns loopback has no NAT or
   firewall device; shared host/VPN/live infrastructure changes prohibited. Local QUIC
   endpoint rebind (mobility) is not claimed as NAT traversal proof.
 - **Mobile radio handover — NOT_RUN:** no cellular/mobile interface in the isolated rig.
+- **Kernel socket memory scope — LIMITED:** safe-profile attribution is resolved by live
+  per-role socket diagnostics as above, but excludes unexposed `struct sock` overhead,
+  reports QUIC's shared server UDP endpoint as aggregate per session, and has no live
+  checkpoint for reconnect/boundary modes; it is not an H1 kernel-buffer measurement.
 - **TCP/TLS connection migration — UNSUPPORTED:** TCP 4-tuple does not migrate; reconnect
   profile measures re-establishment instead.
 - **Production JWT/ACL/mTLS identity — NOT_RUN:** prototype test-CA server-auth TLS 1.3
@@ -135,10 +173,13 @@ python3 benchmarks/run_m0d_transport.py \
   --pki-dir /tmp/opencode/m0d-pki \
   --binary target/release/m0d-transport
 python3 benchmarks/m0d_oracle.py verify --evidence-dir benchmarks/evidence/m0.1d-transport
+python3 benchmarks/m0d_oracle.py verify --evidence-dir benchmarks/evidence/m0.1d-transport-v2
+python3 benchmarks/m0d_oracle.py verify --evidence-dir benchmarks/evidence/m0.1d-transport-v3
 python3 -m unittest benchmarks.test_m0d_transport -v
 cargo test -p rovqet-testkit --lib m0d --locked
 ```
 
 Raw per-run commands, `tc` qdisc commands/stats, journals, resource samples, network
 counters, verdicts, summary, semantic delta, NOT_RUN table and SVG graphs are sealed by
-`benchmarks/evidence/m0.1d-transport/manifest.json` and `checksums.sha256`.
+`benchmarks/evidence/m0.1d-transport/manifest.json` and `checksums.sha256`; supplemental
+v2/v3 evidence is sealed by their own manifests and checksums.

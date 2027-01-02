@@ -1,0 +1,1087 @@
+{
+  "analysis_plan": {
+    "decision_rule": "ADR-001 frozen rule: both transports must satisfy P0 correctness/security/boundedness; select QUIC only if measured advantage on the weighted priority workloads outweighs resource/operational regressions; no fixed automatic percentage threshold; if paired difference signs are mixed, zero is within the observed paired range, blocks are invalid, or the comparison is otherwise inconclusive, retain the simpler TCP/TLS baseline and keep QUIC as a tested experimental adapter.",
+    "jitter": "Reported as run p99 minus run p50 (tail spread) and raw min/max; no simulated jitter.",
+    "paired_blocks": "Five paired blocks per comparative profile/seed; report per-block paired differences and ranges/medians of paired effects; do not pool percentiles.",
+    "priority_workload_weights": {
+      "concurrent": 0.25,
+      "fanout": 0.2,
+      "ipv6": 0.1,
+      "loss-3": 0.15,
+      "sparse-90": 0.2,
+      "wan-rtt-bw": 0.1
+    },
+    "raw_first": "All metrics recomputed from raw JSONL journals by independent Python oracle; Rust verifier and Python oracle must agree on unit/boundary fixtures.",
+    "resource_metrics": [
+      "process CPU ticks/user+system per 1k authenticated sessions (includes handshake; raw per-role ticks retained)",
+      "process peak RSS per authenticated session (user memory)",
+      "live per-role kernel socket memory attributed from in-namespace ss socket diagnostics while sessions are live: allocated bytes = skmem r+w+f+o+bl, configured buffer limits = rb+tb, normalized per live session; QUIC server shared UDP endpoint reported as aggregate per session; /proc/net/sockstat mem counters are host-global context only",
+      "loopback /proc/net/dev tx/rx bytes (handshake/control/overhead/retransmission inclusive; not app delivery bytes)",
+      "secure TLS/QUIC handshake success and time-to-secure/TLS-handshake quantiles"
+    ],
+    "timing": "Per-run nearest-rank quantiles of signed E2E from observable logical send completion (t2_complete) to complete payload receipt (tr adjusted by before/after clock sync); no clipping; negative observations reported with clock-error ambiguity; no percentile averaging across runs."
+  },
+  "blocks_per_comparative_profile": 5,
+  "campaign": "m0.1d-transport",
+  "campaign_version": 2,
+  "correction_from_previous": "Instrumentation-only campaign version 2: identical binary, profiles, run plan, frozen methodology and ADR-001 decision rule; adds live per-role kernel socket memory attribution (ss skmem) while authenticated sessions are live and records /proc/net/sockstat mem counters only as host-global context. Prior campaign evidence is preserved separately and never pooled.",
+  "exclusions": [
+    "Exploratory single-host loopback only; no physical NIC utilization, separate-generator H1 or multi-host latency.",
+    "No production listeners changed; m0d-transport is a testkit-only experimental relay.",
+    "No TLS 0-RTT, no cryptanalysis/weakened security, no JWT/ACL/mTLS production identity, no Q1/Q2 durability.",
+    "No ADR-002..005, H1, PERF/VAL-01 TEST-016 final audit or migration work."
+  ],
+  "frozen_utc": "2027-01-02T11:44:05Z",
+  "order_policy": "Profile-major in frozen profile_order; blocks 0..N in order; per block, transports run in listed order when (profile_index + block) is even, reversed otherwise; fresh isolated netns, fresh server/receiver/generator/client processes and new directory per run; every planned run attempted in order; no replacement or selection.",
+  "passport_file": "benchmarks/m0d-passport-v2.json",
+  "pins": {
+    "dependencies": {
+      "quinn": "=0.11.12",
+      "rust_version": "rustc 1.101.0 (4fe83d837 2026-12-22) (Arch Linux rust 1:1.101.0-1)",
+      "rustls": "=0.23.46",
+      "rustls-pemfile": "=2.2.0",
+      "tokio-rustls": "=0.26.6"
+    },
+    "frozen_methodology": {
+      "architecture_17_sha256": "01cb165756d600990f2fde51b3de7c133f6f01f85d8a3eb86581e020cd884a99",
+      "capacity_model_v1_sha256": "8fdae644acc4ca48cf4c10765353eff6ac1748e11c806ebe05c17757ffa3422a",
+      "m0_1c_clarification_sha256": "16d123318615b1f1b044c8b7ef0d6eff89f35cd2ca37c8d7d250884a93919d36"
+    },
+    "m0d_binary_path": "target/release/m0d-transport",
+    "m0d_binary_sha256": "15288fe8da823c836b9e5013dad216a32d800f2fd81738782f0cf555fb7439ec",
+    "pki": {
+      "ca_cert_sha256": "02af57e99de388f76baee8f4c0e64f2ddd49fcd6c36a506b0f2f57e248c0b822",
+      "server_cert_sha256": "835944b48a1777b98b974160867a5e517574101176cc20451dad093958182beb",
+      "server_public_key_pem_sha256": "4a42361d66fe4e0f90951e654a68cbacd2cc6dbb4ad62d6546cc1b9ca97ec47f"
+    },
+    "pki_generation": {
+      "ca": "EC P-256 self-signed test CA, CN=rovqet-m0d-test-ca",
+      "openssl": "UNAVAILABLE",
+      "private_keys": "kept outside repository in /tmp/opencode/m0d-pki; only public cert/CA and public key hashes pinned",
+      "server": "EC P-256 CN=localhost SAN DNS:localhost, serverAuth, TLS 1.3 enforced"
+    },
+    "source_files_sha256": {
+      "Cargo.lock": "1721f673fb1bf0beeebffc8d89b668083d9bca51ab89ae1eec1aac77ab6c68b3",
+      "Cargo.toml": "6c7bd29f71aced37ef5bbab38383f41598e4a0ce604f4b993c1b5adc93011776",
+      "benchmarks/capacity-model-v1.json": "8fdae644acc4ca48cf4c10765353eff6ac1748e11c806ebe05c17757ffa3422a",
+      "benchmarks/m0d-profiles.json": "990eeed0d9b0b5040420dd60c2e47ba23130dc7b9688b54cc8343f89fbc1d19f",
+      "benchmarks/m0d_oracle.py": "168ac1a6894d871467622d693d2ed254ecf85fc73e35e96dc545384f81b80172",
+      "benchmarks/m0d_plot.py": "1b8c08da65e130a3dfb46f8e152bc033ccf31d42bbe063ca2e7c4f6525c433df",
+      "benchmarks/run_m0d_transport.py": "83229f85a9a37888df6451635789f4e90a8e8b744aae98a5837a23028773998d",
+      "crates/testkit/Cargo.toml": "bb9036577b9610321a3427056727bd774b5c3d05ed7271467524030da629d3df",
+      "crates/testkit/src/bin/m0d-transport.rs": "e0bacd90dda8a3b0f47335ab9f5055443c76903069791d687a76a74387a3ba94",
+      "crates/testkit/src/m0d.rs": "c3742c4ab890a4f9527ebd386f2efb5e90453bd9b243d9e9b90048ebed45959f",
+      "docs/architecture/14-m0.1c-send-boundary-clarification.md": "16d123318615b1f1b044c8b7ef0d6eff89f35cd2ca37c8d7d250884a93919d36",
+      "docs/architecture/17-m0-evaluation-methodology.md": "01cb165756d600990f2fde51b3de7c133f6f01f85d8a3eb86581e020cd884a99"
+    }
+  },
+  "previous_campaign": "benchmarks/evidence/m0.1d-transport",
+  "profile_order": [
+    "concurrent",
+    "datagram-0",
+    "datagram-loss-1",
+    "fanout",
+    "idle",
+    "ipv6",
+    "loss-0",
+    "loss-0.1",
+    "loss-1",
+    "loss-3",
+    "mobility",
+    "quic-stream-limit",
+    "reconnect",
+    "sparse-90",
+    "wan-rtt-bw"
+  ],
+  "profiles_file": "benchmarks/m0d-profiles.json",
+  "profiles_sha256": "990eeed0d9b0b5040420dd60c2e47ba23130dc7b9688b54cc8343f89fbc1d19f",
+  "run_plan": [
+    {
+      "block": 0,
+      "index": 0,
+      "profile": "concurrent",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 1,
+      "profile": "concurrent",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 2,
+      "profile": "concurrent",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 3,
+      "profile": "concurrent",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 4,
+      "profile": "concurrent",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 5,
+      "profile": "concurrent",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 6,
+      "profile": "concurrent",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 7,
+      "profile": "concurrent",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 8,
+      "profile": "concurrent",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 9,
+      "profile": "concurrent",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 10,
+      "profile": "datagram-0",
+      "seed": 42,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 1,
+      "index": 11,
+      "profile": "datagram-0",
+      "seed": 43,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 2,
+      "index": 12,
+      "profile": "datagram-0",
+      "seed": 44,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 3,
+      "index": 13,
+      "profile": "datagram-0",
+      "seed": 45,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 4,
+      "index": 14,
+      "profile": "datagram-0",
+      "seed": 46,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 0,
+      "index": 15,
+      "profile": "datagram-loss-1",
+      "seed": 42,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 1,
+      "index": 16,
+      "profile": "datagram-loss-1",
+      "seed": 43,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 2,
+      "index": 17,
+      "profile": "datagram-loss-1",
+      "seed": 44,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 3,
+      "index": 18,
+      "profile": "datagram-loss-1",
+      "seed": 45,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 4,
+      "index": 19,
+      "profile": "datagram-loss-1",
+      "seed": 46,
+      "transport": "quic_datagram"
+    },
+    {
+      "block": 0,
+      "index": 20,
+      "profile": "fanout",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 21,
+      "profile": "fanout",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 22,
+      "profile": "fanout",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 23,
+      "profile": "fanout",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 24,
+      "profile": "fanout",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 25,
+      "profile": "fanout",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 26,
+      "profile": "fanout",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 27,
+      "profile": "fanout",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 28,
+      "profile": "fanout",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 29,
+      "profile": "fanout",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 30,
+      "profile": "idle",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 31,
+      "profile": "idle",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 32,
+      "profile": "idle",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 33,
+      "profile": "idle",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 34,
+      "profile": "idle",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 35,
+      "profile": "idle",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 36,
+      "profile": "idle",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 37,
+      "profile": "idle",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 38,
+      "profile": "idle",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 39,
+      "profile": "idle",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 40,
+      "profile": "ipv6",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 41,
+      "profile": "ipv6",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 42,
+      "profile": "ipv6",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 43,
+      "profile": "ipv6",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 44,
+      "profile": "ipv6",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 45,
+      "profile": "ipv6",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 46,
+      "profile": "ipv6",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 47,
+      "profile": "ipv6",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 48,
+      "profile": "ipv6",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 49,
+      "profile": "ipv6",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 50,
+      "profile": "loss-0",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 51,
+      "profile": "loss-0",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 52,
+      "profile": "loss-0",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 53,
+      "profile": "loss-0",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 54,
+      "profile": "loss-0",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 55,
+      "profile": "loss-0",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 56,
+      "profile": "loss-0",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 57,
+      "profile": "loss-0",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 58,
+      "profile": "loss-0",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 59,
+      "profile": "loss-0",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 60,
+      "profile": "loss-0.1",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 61,
+      "profile": "loss-0.1",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 62,
+      "profile": "loss-0.1",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 63,
+      "profile": "loss-0.1",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 64,
+      "profile": "loss-0.1",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 65,
+      "profile": "loss-0.1",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 66,
+      "profile": "loss-0.1",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 67,
+      "profile": "loss-0.1",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 68,
+      "profile": "loss-0.1",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 69,
+      "profile": "loss-0.1",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 70,
+      "profile": "loss-1",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 71,
+      "profile": "loss-1",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 72,
+      "profile": "loss-1",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 73,
+      "profile": "loss-1",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 74,
+      "profile": "loss-1",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 75,
+      "profile": "loss-1",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 76,
+      "profile": "loss-1",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 77,
+      "profile": "loss-1",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 78,
+      "profile": "loss-1",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 79,
+      "profile": "loss-1",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 80,
+      "profile": "loss-3",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 81,
+      "profile": "loss-3",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 82,
+      "profile": "loss-3",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 83,
+      "profile": "loss-3",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 84,
+      "profile": "loss-3",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 85,
+      "profile": "loss-3",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 86,
+      "profile": "loss-3",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 87,
+      "profile": "loss-3",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 88,
+      "profile": "loss-3",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 89,
+      "profile": "loss-3",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 90,
+      "profile": "mobility",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 91,
+      "profile": "mobility",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 92,
+      "profile": "mobility",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 93,
+      "profile": "mobility",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 94,
+      "profile": "mobility",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 95,
+      "profile": "quic-stream-limit",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 96,
+      "profile": "reconnect",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 97,
+      "profile": "reconnect",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 98,
+      "profile": "reconnect",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 99,
+      "profile": "reconnect",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 100,
+      "profile": "reconnect",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 101,
+      "profile": "reconnect",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 102,
+      "profile": "reconnect",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 103,
+      "profile": "reconnect",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 104,
+      "profile": "reconnect",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 105,
+      "profile": "reconnect",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 106,
+      "profile": "sparse-90",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 0,
+      "index": 107,
+      "profile": "sparse-90",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 108,
+      "profile": "sparse-90",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 1,
+      "index": 109,
+      "profile": "sparse-90",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 110,
+      "profile": "sparse-90",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 2,
+      "index": 111,
+      "profile": "sparse-90",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 112,
+      "profile": "sparse-90",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 3,
+      "index": 113,
+      "profile": "sparse-90",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 114,
+      "profile": "sparse-90",
+      "seed": 46,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 4,
+      "index": 115,
+      "profile": "sparse-90",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 116,
+      "profile": "wan-rtt-bw",
+      "seed": 42,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 0,
+      "index": 117,
+      "profile": "wan-rtt-bw",
+      "seed": 42,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 118,
+      "profile": "wan-rtt-bw",
+      "seed": 43,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 1,
+      "index": 119,
+      "profile": "wan-rtt-bw",
+      "seed": 43,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 120,
+      "profile": "wan-rtt-bw",
+      "seed": 44,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 2,
+      "index": 121,
+      "profile": "wan-rtt-bw",
+      "seed": 44,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 122,
+      "profile": "wan-rtt-bw",
+      "seed": 45,
+      "transport": "quic_stream"
+    },
+    {
+      "block": 3,
+      "index": 123,
+      "profile": "wan-rtt-bw",
+      "seed": 45,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 124,
+      "profile": "wan-rtt-bw",
+      "seed": 46,
+      "transport": "tcp_tls13"
+    },
+    {
+      "block": 4,
+      "index": 125,
+      "profile": "wan-rtt-bw",
+      "seed": 46,
+      "transport": "quic_stream"
+    }
+  ],
+  "schema": "m0d-campaign-passport-v1",
+  "scope": "Exploratory isolated single-host loopback transport spike comparing bounded TCP/TLS 1.3 and QUIC reliable streams plus separate QUIC unreliable datagrams; not H1, PERF/VAL-01, TEST-016 final audit, capacity validation or production default.",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "semantic_delta": {
+    "axes": {
+      "application_payload_identity": {
+        "classification": "EQUIVALENT",
+        "effect": "Both reliable transports carry the same bounded frame codec and deterministic M0.1b payload identity/digest; receiver validates full payload against seed-derived digest."
+      },
+      "delivery_guarantee": {
+        "classification": "UNSUPPORTED",
+        "effect": "Reliable TCP/TLS and QUIC streams owe complete expected delivery of admitted fan-out; QUIC DATAGRAM is an unreliable separate series where missing datagrams are observations, never reliable delivery."
+      },
+      "mobility": {
+        "classification": "UNSUPPORTED",
+        "effect": "QUIC mobility run rebinds the client UDP endpoint and verifies server path migration and continued delivery on the same connection; TCP/TLS connection migration is UNSUPPORTED (tuple change requires reconnect, measured separately)."
+      },
+      "nat_traversal": {
+        "classification": "UNKNOWN",
+        "effect": "No NAT device or external/mobile network exists in the isolated loopback rig; transport-level NAT traversal/mapping is NOT_RUN and not inferred from local endpoint rebind."
+      },
+      "publication_outcome": {
+        "classification": "LIMITED",
+        "effect": "Reliable streams carry an explicit broker admission ACK after bounded queue reservation; QUIC DATAGRAM has no acknowledgement and journals publication outcome as explicit UNKNOWN."
+      },
+      "q1_q2_durability_ack": {
+        "classification": "UNSUPPORTED",
+        "effect": "M0.1d is Q0 transport only; no durability, quorum, consumer ACK, replay or retention claims."
+      },
+      "security": {
+        "classification": "EQUIVALENT_LIMITED",
+        "effect": "TLS 1.3 enforced on both; TCP uses rustls server certificate validation, QUIC uses rustls TLS 1.3 in QUIC. Test PKI only; no mTLS/JWT/ACL/0-RTT; production identity deferred."
+      },
+      "send_completion_and_receipt": {
+        "classification": "LIMITED",
+        "effect": "Both journal distinct schedule/attempt/send invocation/observable logical send completion/publication outcome/complete payload receipt. Observable send completion is transport-adapter write + flush acceptance, not remote receipt; QUIC stream completion can reflect flow-control acceptance."
+      },
+      "streams_flow_control": {
+        "classification": "LIMITED",
+        "effect": "QUIC configures bounded bidi/uni streams and send/receive flow-control windows (including a bounded stream-limit boundary run); TCP/TLS configures bounded frame size, queue depth and socket buffers, with no per-stream limit."
+      },
+      "subscription_and_real_fanout": {
+        "classification": "EQUIVALENT",
+        "effect": "Every subscriber and publisher is a separate authenticated network session; broker relay fan-out uses the same subscription registry and bounded queue logic."
+      }
+    },
+    "not_run": [
+      {
+        "blocker": "Isolated unprivileged netns loopback has no NAT/firewall device; shared host/VPN/live network changes are prohibited.",
+        "scenario": "nat_device_traversal",
+        "status": "NOT_RUN"
+      },
+      {
+        "blocker": "No cellular/mobile interface in the isolated rig; physical networking untouched.",
+        "scenario": "mobile_radio_handover",
+        "status": "NOT_RUN"
+      },
+      {
+        "blocker": "TCP/TLS 4-tuple does not support connection migration; reconnect profile measures re-establishment instead.",
+        "scenario": "tcp_tls_connection_migration",
+        "status": "UNSUPPORTED"
+      },
+      {
+        "blocker": "Prototype transport spike uses test CA server-auth TLS 1.3 only; production identity/ACL/mTLS deferred.",
+        "scenario": "production_identity_jwt_acl_mtls",
+        "status": "NOT_RUN"
+      },
+      {
+        "blocker": "Single-host isolated loopback rig; H1 separate-generator conditions and physical NIC utilization are UNKNOWN.",
+        "scenario": "h1_multi_host_separate_generator",
+        "status": "NOT_RUN"
+      },
+      {
+        "blocker": "Frozen capacity-model validation points preserved untouched; not executed by M0.1d.",
+        "scenario": "capacity_model_heldout_V1_V5",
+        "status": "NOT_RUN"
+      },
+      {
+        "blocker": "0-RTT application writes are prohibited by contract and disabled in rustls configuration.",
+        "scenario": "quic_0rtt",
+        "status": "NOT_RUN"
+      }
+    ],
+    "schema_version": 1
+  },
+  "state": "FROZEN_BEFORE_COMPARATIVE_MEASUREMENTS",
+  "validity_rules": [
+    "Every planned run is attempted in frozen order; no best-of selection, outlier removal, retry replacement or favorable pooling.",
+    "Passport, profiles, binary and oracle hashes are verified before measurement; no historical M0.1c campaign/raw/checksum/passport or frozen methodology file is modified.",
+    "A run is valid PASS only when all child processes exit 0, journals are strict-schema valid, process/resource/network raw evidence exists, Python oracle reconciliation has zero reasons, sessions authenticate TLS 1.3 with ALPN and zero failures, and clock sync intervals intersect.",
+    "Reliable runs require explicit completed sends, definite admitted/rejected outcomes matching server admissions, zero missing/duplicate/foreign/corrupt complete payload receipts for admitted pairs, and zero transport-vs-app conflation.",
+    "Signed negative E2E observations (receipt before observable send completion) are retained and reported with clock-error classification; only receipt before send invocation beyond recorded clock error is causally invalid.",
+    "QUIC DATAGRAM runs are a separate series: send completion means accepted into bounded QUIC send buffer, publication outcome is explicit UNKNOWN, missing datagrams are unobserved (not reliable loss), and any receipt corruption/duplication/foreign id fails the run.",
+    "QUIC stream-limit boundary run passes only when the configured limit 1 blocks a second bidirectional stream until timeout and is recorded explicitly.",
+    "Network impairment is applied only inside each run's isolated unshare -Urn network namespace loopback netem qdisc; no shared host/VPN/physical networking or privilege escalation is used.",
+    "Live socket memory snapshots run unprivileged ss diagnostics inside the isolated namespace while receiver/server sessions are live; each role's data sockets are independently counted and reconciled by the oracle; reconnect and boundary modes have no live session checkpoint and record NOT_APPLICABLE rather than inventing a value.",
+    "Any inaccessible/unimplemented scenario is recorded NOT_RUN/UNSUPPORTED with exact blocker; no simulated network substitute or favorable subset is reported.",
+    "Capacity-model held-out points, M0.1c evidence, H1 and migration tasks are untouched and not started."
+  ]
+}

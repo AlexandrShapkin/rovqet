@@ -1,0 +1,268 @@
+{
+ "address_family": "ipv4",
+ "block": 2,
+ "counts": {
+  "client_sessions": 1000,
+  "expected_sessions": 1000
+ },
+ "journals": {
+  "receiver": 1002,
+  "server": 1002
+ },
+ "mode": "idle",
+ "network": {
+  "clk_tck": 100,
+  "delta": {
+   "rx_bytes": 16964611,
+   "rx_compressed": 0,
+   "rx_drop": 0,
+   "rx_errs": 0,
+   "rx_fifo": 0,
+   "rx_frame": 0,
+   "rx_multicast": 0,
+   "rx_packets": 26069,
+   "tx_bytes": 16964611,
+   "tx_carrier": 0,
+   "tx_colls": 0,
+   "tx_compressed": 0,
+   "tx_drop": 0,
+   "tx_errs": 0,
+   "tx_fifo": 0,
+   "tx_packets": 26069
+  },
+  "page_size": 4096,
+  "qdisc_after": "qdisc noqueue 0: root refcnt 2 \n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n",
+  "qdisc_applied": false,
+  "qdisc_command": null,
+  "sockstat_after": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 41,
+    "inuse": 0,
+    "mem": 511,
+    "orphan": 0,
+    "tw": 4
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 644
+   }
+  },
+  "sockstat_before": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 41,
+    "inuse": 0,
+    "mem": 511,
+    "orphan": 0,
+    "tw": 0
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 393
+   }
+  }
+ },
+ "profile": "idle",
+ "reasons": [],
+ "resources": {
+  "aggregate": {
+   "connections": 1000,
+   "cpu_ns_per_1k_connections": 4560000000.0,
+   "kernel_socket_memory_approx_bytes": 4730880,
+   "kernel_socket_memory_attribution_scope": "shared_udp_endpoint_aggregate",
+   "kernel_socket_memory_note": "legacy /proc/net/sockstat mem counters are host-global and not role attributable; see live_socket_memory for live per-role socket attribution",
+   "process_rss_bytes_per_connection": 287244.288,
+   "server_kernel_socket_allocated_bytes_per_connection": 4.096,
+   "server_kernel_socket_buffer_limit_bytes_per_connection": 425.984,
+   "tcp_sockstat_mem_pages": 511,
+   "total_cpu_ns": 4560000000.0,
+   "total_cpu_ticks": 456,
+   "total_process_max_rss_kb": 280512,
+   "udp_sockstat_mem_pages": 644
+  },
+  "idle_phase": {
+   "receiver": {
+    "idle_cpu_ns": 0.0,
+    "idle_cpu_ns_per_session": 0.0,
+    "idle_cpu_ticks": 0
+   },
+   "server": {
+    "idle_cpu_ns": 40000000.0,
+    "idle_cpu_ns_per_session": 40000.0,
+    "idle_cpu_ticks": 4
+   }
+  },
+  "live_socket_memory": {
+   "allocation_scope": "shared_udp_endpoint_aggregate",
+   "availability": "MEASURED",
+   "checkpoint_phase": "live_before_stop",
+   "data_port": 42462,
+   "definition": "allocated_bytes = ss skmem r+w+f+o+bl per attributed data socket; buffer_limit_bytes = configured rb+tb; excludes kernel struct sock overhead not exposed by socket diagnostics",
+   "errors": [],
+   "expected_live_sessions": 1000,
+   "legacy_sockstat_note": "/proc/net/sockstat tcp/udp mem counters are host-global, not netns/role attributable, and are retained only as context",
+   "roles": {
+    "receiver": {
+     "allocated_bytes": 4096000,
+     "allocated_bytes_per_connection": 4096.0,
+     "buffer_limit_bytes": 425984000,
+     "buffer_limit_bytes_per_connection": 425984.0,
+     "raw_skmem_totals": {
+      "bl": 0,
+      "d": 0,
+      "f": 4096000,
+      "o": 0,
+      "r": 0,
+      "rb": 212992000,
+      "t": 0,
+      "tb": 212992000,
+      "w": 0
+     },
+     "tcp_sockets": 0,
+     "udp_sockets": 1000
+    },
+    "server": {
+     "allocated_bytes": 4096,
+     "allocated_bytes_per_connection": 4.096,
+     "buffer_limit_bytes": 425984,
+     "buffer_limit_bytes_per_connection": 425.984,
+     "raw_skmem_totals": {
+      "bl": 0,
+      "d": 559,
+      "f": 4096,
+      "o": 0,
+      "r": 0,
+      "rb": 212992,
+      "t": 0,
+      "tb": 212992,
+      "w": 0
+     },
+     "tcp_sockets": 0,
+     "udp_sockets": 1
+    }
+   },
+   "server_kernel_socket_allocated_bytes_per_connection": 4.096,
+   "server_kernel_socket_buffer_limit_bytes_per_connection": 425.984,
+   "shared_endpoint_note": "QUIC server uses one shared UDP socket; server per-connection values are aggregate shared-endpoint values divided by live sessions, not isolated per-connection kernel allocations",
+   "transport": "quic_stream"
+  },
+  "roles": {
+   "receiver": {
+    "cpu_system_ticks": 90,
+    "cpu_user_ticks": 178,
+    "max_rss_kb": 206740,
+    "process_starttime_ticks": 3218434,
+    "sampler_last_cpu_ticks": 270,
+    "sampler_last_fd_count": 904,
+    "sampler_max_rss_kb": 206740,
+    "sampler_samples": 64
+   },
+   "server": {
+    "cpu_system_ticks": 49,
+    "cpu_user_ticks": 139,
+    "max_rss_kb": 73772,
+    "process_starttime_ticks": 3218426,
+    "sampler_last_cpu_ticks": 190,
+    "sampler_last_fd_count": 11,
+    "sampler_max_rss_kb": 73772,
+    "sampler_samples": 69
+   }
+  },
+  "samples": 133
+ },
+ "run": "m0d-idle-quic_stream-b2-s44",
+ "run_dir": "runs/035-idle-quic_stream-b2",
+ "seed": 44,
+ "sessions": {
+  "client": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 1000,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 951823502,
+    "max": 1010508690,
+    "min": 5501866,
+    "n": 1000,
+    "negative_count": 0,
+    "p50": 55122642,
+    "p95": 1004077359,
+    "p99": 1006946144,
+    "p99_9": 1009680978
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 951823502,
+    "max": 1010508690,
+    "min": 5501866,
+    "n": 1000,
+    "negative_count": 0,
+    "p50": 55122642,
+    "p95": 1004077359,
+    "p99": 1006946144,
+    "p99_9": 1009680978
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 1000
+  },
+  "server": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 1000,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 235177404,
+    "max": 847810134,
+    "min": 1763208,
+    "n": 1000,
+    "negative_count": 0,
+    "p50": 7840721,
+    "p95": 159822436,
+    "p99": 243018125,
+    "p99_9": 845334520
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 235510622,
+    "max": 847194061,
+    "min": 55384,
+    "n": 1000,
+    "negative_count": 0,
+    "p50": 6729324,
+    "p95": 159001847,
+    "p99": 242239946,
+    "p99_9": 844712937
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 1000
+  }
+ },
+ "status": "PASS",
+ "transport": "quic_stream",
+ "valid": true
+}

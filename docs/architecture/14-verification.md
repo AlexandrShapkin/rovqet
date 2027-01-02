@@ -430,6 +430,14 @@ process/journal/resource/network reconciliation; no attempt was replaced or sele
 Raw evidence, exact per-run commands, `tc` qdisc stats, journals, resource/network
 samples, semantic delta, SVG graphs, manifest and checksums are under
 [`benchmarks/evidence/m0.1d-transport/REPORT.md`](../../benchmarks/evidence/m0.1d-transport/REPORT.md).
+Supplemental preregistered campaigns v2 and v3 (`benchmarks/m0d-passport-v2.json`,
+`benchmarks/m0d-passport-v3.json`; evidence `benchmarks/evidence/m0.1d-transport-v2/` and
+`-v3/`) reran the identical binary, profiles, run plan and frozen decision rule with live
+in-namespace `ss` socket-memory snapshots attributed per role and authenticated session.
+Each supplemental set sealed 125 PASS/1 preserved generator-lateness FAIL (no selection or
+replacement; raw evidence retained); live kernel values were measured for all 115
+idle/workload/mobility runs and `NOT_APPLICABLE` for reconnect/boundary, resolving safe-rig
+per-connection kernel attribution without changing v1 canonical 126/126 evidence.
 The provisional ADR-001 outcome retains simple TCP/TLS 1.3 as the default candidate and
 QUIC as a tested experimental adapter; NAT traversal/mobile radio, H1/multi-host and
 production identity remain explicit NOT_RUN/UNKNOWN, held-out capacity points and frozen

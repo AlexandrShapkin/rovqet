@@ -1,0 +1,120 @@
+{
+ "block": 4,
+ "commands": {
+  "generator": [
+   "target/release/m0d-transport",
+   "generator",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/generator.jsonl",
+   "--server-addr",
+   "127.0.0.1:50681",
+   "--receiver-ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/receiver.ready",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "receiver": [
+   "target/release/m0d-transport",
+   "receiver",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/receiver.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/receiver.ready",
+   "--server-addr",
+   "127.0.0.1:50681",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "receiver_stop": [
+   "control_stop",
+   "32947"
+  ],
+  "server": [
+   "target/release/m0d-transport",
+   "server",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/server.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport-v2/runs/009-concurrent-quic_stream-b4/server.ready",
+   "--bind",
+   "127.0.0.1:0",
+   "--cert",
+   "/tmp/opencode/m0d-pki/server.pem",
+   "--key",
+   "/tmp/opencode/m0d-pki/server.key"
+  ],
+  "server_stop": [
+   "control_stop",
+   "36757"
+  ]
+ },
+ "duration_ns": 5353371824,
+ "errors": [],
+ "exit_codes": {
+  "generator": 0,
+  "receiver": 0,
+  "server": 0
+ },
+ "mode": "workload",
+ "orchestration_completed": true,
+ "orchestration_ok": true,
+ "phase_cpu": {
+  "receiver": [
+   {
+    "cpu_system_ticks": 2,
+    "cpu_user_ticks": 3,
+    "phase": "ready",
+    "process_starttime_ticks": 3128095
+   },
+   {
+    "cpu_system_ticks": 16,
+    "cpu_user_ticks": 17,
+    "phase": "before_stop",
+    "process_starttime_ticks": 3128095
+   }
+  ],
+  "server": [
+   {
+    "cpu_system_ticks": 2,
+    "cpu_user_ticks": 3,
+    "phase": "ready",
+    "process_starttime_ticks": 3128087
+   },
+   {
+    "cpu_system_ticks": 15,
+    "cpu_user_ticks": 23,
+    "phase": "before_stop",
+    "process_starttime_ticks": 3128087
+   }
+  ]
+ },
+ "profile": "concurrent",
+ "receiver_ready": {
+  "control_port": 32947,
+  "idle_connections": 0,
+  "pid": 185043,
+  "session_port": 32947,
+  "sessions_established": 20,
+  "subscribed": 20,
+  "transport": "quic_stream"
+ },
+ "seed": 46,
+ "server_ready": {
+  "addr": "127.0.0.1:50681",
+  "control_port": 36757,
+  "pid": 185033,
+  "transport": "quic_stream"
+ },
+ "timed_out": {
+  "generator": false,
+  "receiver": false,
+  "server": false
+ },
+ "transport": "quic_stream"
+}
