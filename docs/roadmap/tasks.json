@@ -1620,7 +1620,7 @@
       "depends_on": [
         "M0.1b"
       ],
-      "status": "TODO",
+      "status": "DONE",
       "architecture": "09",
       "requirements": [
         "FR-CLU-004",
@@ -1632,7 +1632,36 @@
         "benchmarks/",
         "crates/testkit/"
       ],
-      "evidence": null
+      "evidence": {
+        "commit": "a88f4286de4b2bc982160849efad2c9aae6af8af",
+        "artifacts": [
+          "benchmarks/m0f-profiles.json",
+          "benchmarks/m0f-passport.json",
+          "benchmarks/m0f-calibration.json",
+          "benchmarks/evidence/m0.1f-m0c/REPORT.md",
+          "benchmarks/evidence/m0.1f-m0c-attempt1/REPORT.md",
+          "benchmarks/evidence/m0.1f-m0c-attempt2/REPORT.md",
+          "benchmarks/evidence/m0.1f-m0c-attempt3/REPORT.md",
+          "benchmarks/evidence/m0.1f-m0c-attempt4/REPORT.md",
+          "docs/architecture/adr-003-scheduler.md",
+          "docs/architecture/adr-004-placement.md",
+          "docs/architecture/adr-005-durable-shard-sizing.md",
+          "crates/testkit/src/m0f/mod.rs",
+          "crates/testkit/src/m0f/scheduler.rs",
+          "crates/testkit/src/m0f/placement.rs",
+          "crates/testkit/src/m0f/grouping.rs",
+          "crates/testkit/src/bin/m0f-trial.rs",
+          "benchmarks/m0f_oracle.py",
+          "benchmarks/run_m0f_trials.py",
+          "benchmarks/test_m0f_trials.py",
+          "docs/architecture/14-verification.md",
+          "docs/architecture/15-open-decisions.md"
+        ],
+        "verification": "PASS: 290/290 preregistered isolated testkit runs PASS with independent raw oracle verification and provisional ADR-003/004/005; attempts 1-4 preserved separately as invalid measurement/reporting evidence; no production scheduler/placement/storage/grouping change, H1/VAL-01/TEST-016/power-cut/held-out or production auth claim.",
+        "test_command": "python3 benchmarks/m0f_oracle.py verify --evidence-dir benchmarks/evidence/m0.1f-m0c; python3 -m unittest benchmarks.test_m0f_trials -v; cargo test -p rovqet-testkit --lib m0f --locked; python3 scripts/check_docs.py; python3 scripts/check_requirements_matrix.py; cargo fmt --all -- --check; cargo check --workspace --locked",
+        "observed_result": "PASS: 290/290 valid runs across scheduler (140), placement (60), Q1 grouping (45 + fresh-process recovery/retention), Q2 grouping (45); independent raw oracle recomputation matched all runs; ADR-003 retained wrr_existing, ADR-004 retained rendezvous, ADR-005 chose q1-g16 and q2-g4 provisionally; 9 Python boundary tests and 9 Rust m0f tests pass; full benchmark unittest discovery 132 tests PASS; frozen methodology/holdouts unchanged; attempts 1-4 preserved separately and never pooled.",
+        "limitations": "Exploratory single-host isolated testkit spike; scheduler waits use seeded deterministic arrival-gap/service-time model derived from measured calibration capacity (real dispatch overhead measured separately); placement/hot-key load is in-process (no metadata Raft network/multi-host) and placement cannot split a hot logical partition; Q2 per-group fsync call count UNKNOWN; Q2 catch-up/commit tails show host/consensus variance reported per block; Q1 grouping uses a testkit-only adapter over the single-partition WAL (production shared-WAL migration and physical WAL deletion NOT_RUN/UNSUPPORTED); local CONTROL probe is not wire CONTROL path; production auth/mTLS, H1/multi-host, power-cut, VAL-01/TEST-016 and held-out V1-V5 NOT_RUN; no production scheduler/placement/grouping/storage behavior changed."
+      }
     },
     {
       "id": "M0.1",
