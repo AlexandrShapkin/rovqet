@@ -1583,7 +1583,7 @@
       "depends_on": [
         "M0.1b"
       ],
-      "status": "TODO",
+      "status": "DONE",
       "architecture": "06",
       "requirements": [
         "FR-QOS-004",
@@ -1594,7 +1594,24 @@
         "benchmarks/",
         "crates/testkit/"
       ],
-      "evidence": null
+      "evidence": {
+        "commit": "1ea5a3ab1d50a44dfb588a9168b4e34710371b8f",
+        "artifacts": [
+          "benchmarks/m0e-passport.json",
+          "benchmarks/m0e-profiles.json",
+          "benchmarks/evidence/m0.1e-storage/REPORT.md",
+          "docs/architecture/adr-002-storage-dedup.md",
+          "crates/testkit/src/m0e.rs",
+          "crates/testkit/src/bin/m0e-storage.rs",
+          "benchmarks/m0e_oracle.py",
+          "benchmarks/run_m0e_storage.py",
+          "benchmarks/test_m0e_storage.py"
+        ],
+        "verification": "PASS: 100/100 preregistered cardinality/flush/maintenance/SIGKILL-crash runs PASS with independent raw oracle verification and provisional ADR-002; WAL-derived reference retained, redb tested/not selected, RocksDB conditional NOT_RUN (native/libclang unavailable), optional hybrid NOT_RUN; attempts 1-2 preserved separately as invalid packaging/reporting evidence; no production storage change, H1/VAL-01/TEST-016 or power-cut claim.",
+        "test_command": "python3 benchmarks/m0e_oracle.py verify --evidence-dir benchmarks/evidence/m0.1e-storage; python3 -m unittest benchmarks.test_m0e_storage -v; cargo test -p rovqet-testkit --lib m0e --locked; cargo test -p rovqet-wal --locked; cargo test -p rovqet-durable --test producer_model --test timed_dedup --test terminal --locked; python3 scripts/check_docs.py",
+        "observed_result": "PASS: 100/100 valid runs (0 FAIL) across 5 paired blocks for cardinality 64/512/4096, flush batch 1/16/64, maintenance/rotations+compaction+snapshot/restore and 3 deterministic crash windows; raw oracle verify PASS; 9 Python m0e boundary tests, 5 Rust m0e tests, 31 WAL tests, 2 producer_model + 7 terminal + 4 timed_dedup tests pass; decision wal_derived under frozen ADR-002 rule; attempt1/2 preserved separately and not pooled.",
+        "limitations": "Exploratory single-host ext4 spike with SIGKILL process crash only; RocksDB conditional NOT_RUN due unavailable native/libclang dependency; optional two-tier hybrid NOT_RUN; physical power-cut/flush honesty, H1/multi-host, soak, production identity, VAL-01/TEST-016 and held-out V1-V5 NOT_RUN; WAL in-place compaction/deletion UNSUPPORTED in current crate; redb full TEST-011/015 migration not run because not selected; snapshots are closed file-copy + fresh-process recovery; no broker behavior or production dependency changed."
+      }
     },
     {
       "id": "M0.1f",
