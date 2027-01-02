@@ -1,0 +1,86 @@
+{
+  "baseline_rss_kb": 2848,
+  "candidate": "redb",
+  "config": {
+    "batch_size": 8,
+    "candidate": "redb",
+    "crash_barrier_batch": 5,
+    "crash_window": "before_commit",
+    "lookup_probes": 64,
+    "maintenance": false,
+    "max_outcomes": 100000,
+    "max_producers": 100000,
+    "max_segment_bytes": 67108864,
+    "mode": "crash",
+    "payload_bytes": 256,
+    "producers": 32,
+    "profile": "crash-before-commit",
+    "records": 96,
+    "run": "070-crash-before-commit-redb-b0",
+    "seed": 42,
+    "snapshot_restore": false
+  },
+  "duration_ns": 9723761,
+  "integrity_ns": 1335212,
+  "integrity_repaired": false,
+  "io_delta": {
+    "rchar": 141567,
+    "read_bytes": 0,
+    "syscr": 55,
+    "syscw": 10,
+    "wchar": 21906,
+    "write_bytes": 53248
+  },
+  "ledger_checks": 72,
+  "lookup_probes": 64,
+  "open_ns": 2752087,
+  "peak_rss_kb": 3964,
+  "probe_mismatches": 0,
+  "proc_after": {
+    "io": {
+      "rchar": 148491,
+      "read_bytes": 0,
+      "syscr": 67,
+      "syscw": 10,
+      "wchar": 21906,
+      "write_bytes": 53248
+    },
+    "stats": {
+      "cpu_system_ticks": 0,
+      "cpu_user_ticks": 0,
+      "peak_rss_kb": 3964,
+      "rss_kb": 3964,
+      "threads": 1
+    }
+  },
+  "proc_before": {
+    "io": {
+      "rchar": 6924,
+      "read_bytes": 0,
+      "syscr": 12,
+      "syscw": 0,
+      "wchar": 0,
+      "write_bytes": 0
+    },
+    "stats": {
+      "cpu_system_ticks": 0,
+      "cpu_user_ticks": 0,
+      "peak_rss_kb": 2848,
+      "rss_kb": 2848,
+      "threads": 1
+    }
+  },
+  "profile": "crash-before-commit",
+  "recovered_messages": 40,
+  "recovered_records": 80,
+  "run": "070-crash-before-commit-redb-b0",
+  "scan_ns": 524220,
+  "schema": 1,
+  "seed": 42,
+  "storage": {
+    "file_count": 1,
+    "redb_file_bytes": 143360,
+    "segments": null,
+    "storage_bytes": 143360
+  }
+}

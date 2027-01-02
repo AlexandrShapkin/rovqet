@@ -1,0 +1,47 @@
+{
+  "block": 4,
+  "candidate": "redb",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "workload",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/018-cardinality-512-redb-b4/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4"
+      ],
+      "duration_ns": 614716210,
+      "name": "workload",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/workload.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/workload.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/018-cardinality-512-redb-b4/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4"
+      ],
+      "duration_ns": 164264840,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/018-cardinality-512-redb-b4/recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": null,
+  "profile": "cardinality-512",
+  "run_id": "018-cardinality-512-redb-b4",
+  "schema": 1,
+  "seed": 46
+}

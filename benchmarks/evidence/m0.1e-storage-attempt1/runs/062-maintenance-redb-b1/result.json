@@ -1,0 +1,104 @@
+{
+  "baseline_rss_kb": 2876,
+  "batch_durable_ns_total": 147294006,
+  "batch_prepare_ns_total": 24707011,
+  "batch_total_ns_total": 172013641,
+  "batches": 32,
+  "candidate": "redb",
+  "config": {
+    "batch_size": 32,
+    "candidate": "redb",
+    "crash_barrier_batch": null,
+    "crash_window": null,
+    "lookup_probes": 256,
+    "maintenance": true,
+    "max_outcomes": 100000,
+    "max_producers": 100000,
+    "max_segment_bytes": 262144,
+    "mode": "workload",
+    "payload_bytes": 512,
+    "producers": 128,
+    "profile": "maintenance",
+    "records": 1024,
+    "run": "062-maintenance-redb-b1",
+    "seed": 43,
+    "snapshot_restore": true
+  },
+  "duration_ns": 485563776,
+  "io_delta": {
+    "rchar": 1974,
+    "read_bytes": 0,
+    "syscr": 19,
+    "syscw": 845,
+    "wchar": 3327821,
+    "write_bytes": 3592192
+  },
+  "logical_message_bytes": 524288,
+  "lookup_probes": 256,
+  "maintenance": {
+    "bytes_after": 1011712,
+    "bytes_before": 1118208,
+    "compacted": true,
+    "compaction_note": "redb Database::compact(CompactionMode::Balanced); no live-page deletion phase in this trace",
+    "compaction_ns": 186229965,
+    "compaction_supported": true,
+    "segments_after": null,
+    "segments_before": null
+  },
+  "messages": 1024,
+  "mode": "workload",
+  "open_ns": 63389053,
+  "payload_bytes": 512,
+  "peak_rss_kb": 4876,
+  "probe_mismatches": 0,
+  "proc_after": {
+    "io": {
+      "rchar": 8878,
+      "read_bytes": 0,
+      "syscr": 31,
+      "syscw": 845,
+      "wchar": 3327821,
+      "write_bytes": 3592192
+    },
+    "stats": {
+      "cpu_system_ticks": 2,
+      "cpu_user_ticks": 4,
+      "peak_rss_kb": 4876,
+      "rss_kb": 4876,
+      "threads": 1
+    }
+  },
+  "proc_before": {
+    "io": {
+      "rchar": 6904,
+      "read_bytes": 0,
+      "syscr": 12,
+      "syscw": 0,
+      "wchar": 0,
+      "write_bytes": 0
+    },
+    "stats": {
+      "cpu_system_ticks": 0,
+      "cpu_user_ticks": 0,
+      "peak_rss_kb": 2876,
+      "rss_kb": 2876,
+      "threads": 1
+    }
+  },
+  "profile": "maintenance",
+  "run": "062-maintenance-redb-b1",
+  "schema": 1,
+  "seed": 43,
+  "start_storage": {
+    "file_count": 1,
+    "redb_file_bytes": 73728,
+    "segments": null,
+    "storage_bytes": 73728
+  },
+  "storage": {
+    "file_count": 1,
+    "redb_file_bytes": 1032192,
+    "segments": null,
+    "storage_bytes": 1032192
+  }
+}

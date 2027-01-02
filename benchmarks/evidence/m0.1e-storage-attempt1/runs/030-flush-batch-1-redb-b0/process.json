@@ -1,0 +1,47 @@
+{
+  "block": 0,
+  "candidate": "redb",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "workload",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/030-flush-batch-1-redb-b0/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0"
+      ],
+      "duration_ns": 514710490,
+      "name": "workload",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/workload.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/workload.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/030-flush-batch-1-redb-b0/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0"
+      ],
+      "duration_ns": 16003519,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/030-flush-batch-1-redb-b0/recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": null,
+  "profile": "flush-batch-1",
+  "run_id": "030-flush-batch-1-redb-b0",
+  "schema": 1,
+  "seed": 42
+}

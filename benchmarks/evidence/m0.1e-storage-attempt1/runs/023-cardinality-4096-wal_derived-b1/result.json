@@ -1,0 +1,95 @@
+{
+  "baseline_rss_kb": 2880,
+  "batch_durable_ns_total": 347574878,
+  "batch_prepare_ns_total": 124334874,
+  "batch_total_ns_total": 477792218,
+  "batches": 64,
+  "candidate": "wal_derived",
+  "config": {
+    "batch_size": 64,
+    "candidate": "wal_derived",
+    "crash_barrier_batch": null,
+    "crash_window": null,
+    "lookup_probes": 1024,
+    "maintenance": false,
+    "max_outcomes": 100000,
+    "max_producers": 100000,
+    "max_segment_bytes": 67108864,
+    "mode": "workload",
+    "payload_bytes": 256,
+    "producers": 4096,
+    "profile": "cardinality-4096",
+    "records": 4096,
+    "run": "023-cardinality-4096-wal_derived-b1",
+    "seed": 43,
+    "snapshot_restore": false
+  },
+  "duration_ns": 579394875,
+  "io_delta": {
+    "rchar": 1654,
+    "read_bytes": 0,
+    "syscr": 18,
+    "syscw": 8385,
+    "wchar": 2937454,
+    "write_bytes": 3465216
+  },
+  "logical_message_bytes": 1048576,
+  "lookup_probes": 1024,
+  "maintenance": null,
+  "messages": 4096,
+  "mode": "workload",
+  "open_ns": 64920181,
+  "payload_bytes": 256,
+  "peak_rss_kb": 4664,
+  "probe_mismatches": 0,
+  "proc_after": {
+    "io": {
+      "rchar": 8588,
+      "read_bytes": 0,
+      "syscr": 30,
+      "syscw": 8385,
+      "wchar": 2937454,
+      "write_bytes": 3465216
+    },
+    "stats": {
+      "cpu_system_ticks": 12,
+      "cpu_user_ticks": 7,
+      "peak_rss_kb": 4664,
+      "rss_kb": 3604,
+      "threads": 1
+    }
+  },
+  "proc_before": {
+    "io": {
+      "rchar": 6934,
+      "read_bytes": 0,
+      "syscr": 12,
+      "syscw": 0,
+      "wchar": 0,
+      "write_bytes": 0
+    },
+    "stats": {
+      "cpu_system_ticks": 0,
+      "cpu_user_ticks": 0,
+      "peak_rss_kb": 2880,
+      "rss_kb": 2880,
+      "threads": 1
+    }
+  },
+  "profile": "cardinality-4096",
+  "run": "023-cardinality-4096-wal_derived-b1",
+  "schema": 1,
+  "seed": 43,
+  "start_storage": {
+    "file_count": 2,
+    "redb_file_bytes": null,
+    "segments": 1,
+    "storage_bytes": 170
+  },
+  "storage": {
+    "file_count": 2,
+    "redb_file_bytes": null,
+    "segments": 1,
+    "storage_bytes": 1892522
+  }
+}

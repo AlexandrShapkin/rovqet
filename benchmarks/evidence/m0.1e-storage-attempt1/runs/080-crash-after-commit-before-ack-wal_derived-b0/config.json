@@ -1,0 +1,19 @@
+{
+  "batch_size": 8,
+  "candidate": "wal_derived",
+  "crash_barrier_batch": 5,
+  "crash_window": "after_commit_before_ack",
+  "lookup_probes": 64,
+  "maintenance": false,
+  "max_outcomes": 100000,
+  "max_producers": 100000,
+  "max_segment_bytes": 67108864,
+  "mode": "crash",
+  "payload_bytes": 256,
+  "producers": 32,
+  "profile": "crash-after-commit-before-ack",
+  "records": 96,
+  "run": "080-crash-after-commit-before-ack-wal_derived-b0",
+  "seed": 42,
+  "snapshot_restore": false
+}
