@@ -1547,7 +1547,7 @@
       "depends_on": [
         "M0.1b"
       ],
-      "status": "TODO",
+      "status": "IN_PROGRESS",
       "architecture": "04",
       "requirements": [
         "FR-CON-007"
@@ -1557,7 +1557,24 @@
         "benchmarks/",
         "crates/testkit/"
       ],
-      "evidence": null
+      "evidence": {
+        "commit": "f03bd639e7ab64b756d1f562f79095de80f1ffb8",
+        "artifacts": [
+          "benchmarks/m0d-passport.json",
+          "benchmarks/m0d-profiles.json",
+          "benchmarks/evidence/m0.1d-transport/REPORT.md",
+          "docs/architecture/adr-001-transport.md",
+          "docs/architecture/14-m0.1c-send-boundary-clarification.md",
+          "crates/testkit/src/m0d.rs",
+          "crates/testkit/src/bin/m0d-transport.rs",
+          "benchmarks/m0d_oracle.py",
+          "benchmarks/run_m0d_transport.py"
+        ],
+        "verification": "NOT DONE (IN_PROGRESS): 126/126 preregistered safe runs PASS with independent raw reconciliation and provisional ADR-001 (TCP/TLS retained as provisional baseline, QUIC retained as tested adapter); mandatory actual NAT/mobile-radio transport profiles remain NOT_RUN with exact blockers and kernel per-connection memory attribution is AMBIGUOUS, so M0.1d mandatory proof is not claimed complete.",
+        "test_command": "python3 benchmarks/m0d_oracle.py verify --evidence-dir benchmarks/evidence/m0.1d-transport; python3 -m unittest benchmarks.test_m0d_transport -v; cargo test -p rovqet-testkit --lib m0d --locked; python3 scripts/check_docs.py",
+        "observed_result": "PASS: 126/126 valid runs (0 FAIL) including loss 0/0.1/1/3%, reconnect, ipv4/ipv6, RTT/jitter/bandwidth, QUIC endpoint rebind, separate datagram series and bounded stream limit; raw oracle verify PASS; 15 Python boundary tests and 6 Rust m0d tests pass; provisional recommendation tcp_tls13 under frozen ADR-001 rule; capacity held-out points and M0.1c evidence untouched.",
+        "limitations": "Exploratory single-host isolated loopback; NAT device traversal and mobile-radio handover NOT_RUN (no external/mobile network permitted), TCP/TLS mobility UNSUPPORTED, kernel socket memory per-connection attribution AMBIGUOUS, H1/multi-host/physical NIC NOT_RUN, production identity/mTLS/JWT/ACL and 0-RTT excluded; mandatory M0.1d proof not marked DONE."
+      }
     },
     {
       "id": "M0.1e",
