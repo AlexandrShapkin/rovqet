@@ -1,0 +1,65 @@
+{
+  "block": 1,
+  "candidate": "redb",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "workload",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/062-maintenance-redb-b1/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1"
+      ],
+      "duration_ns": 414960085,
+      "name": "workload",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/workload.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/workload.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/062-maintenance-redb-b1/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1"
+      ],
+      "duration_ns": 64451945,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/recover.stdout",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/062-maintenance-redb-b1/snapshot",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/snapshot_out"
+      ],
+      "duration_ns": 64499314,
+      "name": "snapshot_recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/snapshot_recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/062-maintenance-redb-b1/snapshot_recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": null,
+  "profile": "maintenance",
+  "run_id": "062-maintenance-redb-b1",
+  "schema": 1,
+  "seed": 43
+}

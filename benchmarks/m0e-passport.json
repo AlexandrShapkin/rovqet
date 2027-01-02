@@ -15,9 +15,13 @@
     ],
     "timing": "Commit prepare/durable/total per batch; lookup timing per ingest/probe/recovery probe; recovery open/integrity/scan; file-copy snapshot plus fresh-process restore; all nanoseconds from monotonic clocks."
   },
-  "attempt": 2,
+  "attempt": 3,
+  "attempt_history": [
+    "benchmarks/evidence/m0.1e-storage-attempt1",
+    "benchmarks/evidence/m0.1e-storage-attempt2"
+  ],
   "campaign": "m0.1e-storage",
-  "campaign_version": 2,
+  "campaign_version": 3,
   "candidate_details": {
     "redb": {
       "dependency": "redb =5.0.1 (pure Rust crate, fetched and locked offline for this spike)",
@@ -42,7 +46,8 @@
     "wal_derived",
     "redb"
   ],
-  "correction_from_attempt1": "Attempt 1 raw measurements were preserved separately as invalid packaging evidence because the runner re-serialized profiles.json into evidence, making its bytes differ from the frozen profiles hash. Attempt 2 copies the frozen passport/profiles bytes verbatim; measurement profiles, binary, oracle, decision rule and outputs are unchanged.",
+  "correction_from_attempt1": "Attempt 1 raw measurements are preserved separately as invalid packaging evidence because the runner re-serialized profiles.json into evidence, making its bytes differ from the frozen profiles hash. Attempt 3 copies frozen passport/profiles bytes verbatim.",
+  "correction_from_attempt2": "Attempt 2 raw measurements are preserved separately because oracle.summarize_metrics assigned aggregate to the wrong bucket, omitting per-candidate aggregate blocks from summary.json; attempt 3 fixes aggregation and report generation only. Measurement profiles, trace, binary, decision rule and results are unchanged; no run was selected or replaced.",
   "exclusions": [
     "Exploratory single-host storage spike only; no H1 separate-generator/multi-host, soak or production SLO.",
     "No broker storage/listener, protocol registry, production default or Q0/Q1/Q2 behavior changed; testkit-only adapters.",
@@ -51,7 +56,7 @@
     "No production acceptance of redb; applicability of full TEST-011/015 migration to redb is only evaluated if selected."
   ],
   "expected_runs": 100,
-  "frozen_utc": "2027-01-02T09:34:56Z",
+  "frozen_utc": "2027-01-02T09:40:04Z",
   "pins": {
     "dependencies": {
       "redb": "=5.0.1",
@@ -68,9 +73,9 @@
       "Cargo.lock": "e5e11c9579c13e41c67d78b8228d20e37adf50e6020c621813e0d380a2802abb",
       "benchmarks/capacity-model-v1.json": "8fdae644acc4ca48cf4c10765353eff6ac1748e11c806ebe05c17757ffa3422a",
       "benchmarks/m0e-profiles.json": "4817951a619b6af2dd75ec9a77d5b3d3902479acba1dc74ba78b7accb2a3cea8",
-      "benchmarks/m0e_oracle.py": "567394bdc3fc5b1083735b333de2a93bd0c794049a4d13ce494ada2103267ea5",
-      "benchmarks/run_m0e_storage.py": "8c8996e3f5354d8821f24ed752a81827a51c9251028c0b535d2d23f7e85417ba",
-      "benchmarks/test_m0e_storage.py": "4e9d6bb99c76b5eba1714d8e89fd6012b57256e2ede0b77c961bff74a2b46f0a",
+      "benchmarks/m0e_oracle.py": "700e541bb0615b1f401b6ea0ed45674984de696eddeda196634079ff45d05e56",
+      "benchmarks/run_m0e_storage.py": "654c0ee4f07b6b09bd640899c8ad3b13c05331ba57819431f8907fab503a4482",
+      "benchmarks/test_m0e_storage.py": "b26058fa77f12c8f513e93c822c2ecca9e79fe65542ad37c5bea1b56be7151bc",
       "crates/testkit/Cargo.toml": "107ef0ea4679149839b0c2c759a6ba7a6ff73fe870d489b28313300eb702d3f7",
       "crates/testkit/src/bin/m0e-storage.rs": "802bb0ec4b7cbd23b6545b9817cbfa3f0e9832f1e93a868d8d8ec4e09a956b70",
       "crates/testkit/src/lib.rs": "10325a4e82c96071271e12f87f7a86b45645319f7055ececa695eb7d012750bf",
@@ -78,7 +83,7 @@
       "docs/architecture/17-m0-evaluation-methodology.md": "01cb165756d600990f2fde51b3de7c133f6f01f85d8a3eb86581e020cd884a99"
     }
   },
-  "previous_attempt": "benchmarks/evidence/m0.1e-storage-attempt1",
+  "previous_attempt": "benchmarks/evidence/m0.1e-storage-attempt2",
   "profile_order": [
     "cardinality-64",
     "cardinality-512",

@@ -1,0 +1,55 @@
+{
+  "axes": [
+    {
+      "axis": "crash_recovered_ordering_with_WAL",
+      "classification": "EQUIVALENT",
+      "notes": "Deterministic SIGKILL before commit, after commit before external ACK journal, and after external ACK; hardware power-cut remains NOT_RUN.",
+      "redb": "ACID Commit Durability::Immediate + exact deterministic prefix recovery",
+      "wal_derived": "explicit WAL barrier + exact deterministic prefix recovery"
+    },
+    {
+      "axis": "dedup_lookup_semantics",
+      "classification": "EQUIVALENT",
+      "notes": "Same deterministic probe set; timing differs by design and is measured. Spike uses SHA-256 + message_id outcome content, not full production B-03 fixture acceptance.",
+      "redb": "on-disk B-tree outcome/producer tables; exact duplicate/conflict/gap/fenced probes",
+      "wal_derived": "in-memory bounded outcome map derived from committed WAL; exact duplicate/conflict/gap/fenced probes"
+    },
+    {
+      "axis": "fsync_and_write_amplification",
+      "classification": "EQUIVALENT",
+      "notes": "Measured from raw batch barriers, stored bytes and /proc/self/io when available; hardware flush honesty NOT_RUN.",
+      "redb": "record/dedup/producer table mutations, Commit Durability::Immediate per commit batch",
+      "wal_derived": "message+outcome records, segment+manifest+directory sync per commit batch"
+    },
+    {
+      "axis": "bounded_memory",
+      "classification": "EQUIVALENT",
+      "notes": "RSS peaks measured per fresh workload/recovery process; not an RSS budget certification.",
+      "redb": "bounded on-disk tables plus redb page cache; minimal in-memory producer/outcome state",
+      "wal_derived": "bounded producer/outcome HashMap quotas enforced before append/recovery"
+    },
+    {
+      "axis": "compaction_snapshot_restore",
+      "classification": "LIMITED",
+      "notes": "WAL compaction is UNSUPPORTED by the current crate; comparison does not fabricate deletion/retention semantics.",
+      "redb": "Database::compact(Balanced) measured; file-copy snapshot/restore measured",
+      "wal_derived": "append-only WAL exposes no in-place compaction/deletion API; segment rotation and file-copy snapshot/restore measured"
+    },
+    {
+      "axis": "migration_complexity",
+      "classification": "LIMITED",
+      "notes": "Qualitative architecture evidence; redb acceptance requires new format migration/fault fixtures.",
+      "redb": "new persisted format and crate dependency; migration/dual-order/backup proof required before production replacement",
+      "wal_derived": "existing v1 WAL format and actor integration; no new dependency or migration"
+    },
+    {
+      "axis": "rocksdb_conditional_candidate",
+      "classification": "UNSUPPORTED",
+      "notes": "Conditional native-dependency candidate NOT_RUN; see not-run.json blocker evidence.",
+      "redb": "not applicable",
+      "wal_derived": "not applicable"
+    }
+  ],
+  "campaign": "m0.1e-storage",
+  "schema": 1
+}

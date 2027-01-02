@@ -1,0 +1,104 @@
+{
+  "baseline_rss_kb": 2872,
+  "batch_durable_ns_total": 264540352,
+  "batch_prepare_ns_total": 45544465,
+  "batch_total_ns_total": 311649893,
+  "batches": 32,
+  "candidate": "wal_derived",
+  "config": {
+    "batch_size": 32,
+    "candidate": "wal_derived",
+    "crash_barrier_batch": null,
+    "crash_window": null,
+    "lookup_probes": 256,
+    "maintenance": true,
+    "max_outcomes": 100000,
+    "max_producers": 100000,
+    "max_segment_bytes": 262144,
+    "mode": "workload",
+    "payload_bytes": 512,
+    "producers": 128,
+    "profile": "maintenance",
+    "records": 1024,
+    "run": "064-maintenance-wal_derived-b2",
+    "seed": 44,
+    "snapshot_restore": true
+  },
+  "duration_ns": 390085251,
+  "io_delta": {
+    "rchar": 525898,
+    "read_bytes": 0,
+    "syscr": 82,
+    "syscw": 2119,
+    "wchar": 1002489,
+    "write_bytes": 1269760
+  },
+  "logical_message_bytes": 524288,
+  "lookup_probes": 256,
+  "maintenance": {
+    "bytes_after": 735612,
+    "bytes_before": 735612,
+    "compacted": null,
+    "compaction_note": "append-only WAL reference exposes no in-place compaction/deletion API; segment rotation and recovery are measured",
+    "compaction_ns": null,
+    "compaction_supported": false,
+    "segments_after": 3,
+    "segments_before": 3
+  },
+  "messages": 1024,
+  "mode": "workload",
+  "open_ns": 64905009,
+  "payload_bytes": 512,
+  "peak_rss_kb": 3332,
+  "probe_mismatches": 0,
+  "proc_after": {
+    "io": {
+      "rchar": 532816,
+      "read_bytes": 0,
+      "syscr": 94,
+      "syscw": 2119,
+      "wchar": 1002489,
+      "write_bytes": 1269760
+    },
+    "stats": {
+      "cpu_system_ticks": 5,
+      "cpu_user_ticks": 2,
+      "peak_rss_kb": 3332,
+      "rss_kb": 3268,
+      "threads": 1
+    }
+  },
+  "proc_before": {
+    "io": {
+      "rchar": 6918,
+      "read_bytes": 0,
+      "syscr": 12,
+      "syscw": 0,
+      "wchar": 0,
+      "write_bytes": 0
+    },
+    "stats": {
+      "cpu_system_ticks": 0,
+      "cpu_user_ticks": 0,
+      "peak_rss_kb": 2872,
+      "rss_kb": 2872,
+      "threads": 1
+    }
+  },
+  "profile": "maintenance",
+  "run": "064-maintenance-wal_derived-b2",
+  "schema": 1,
+  "seed": 44,
+  "start_storage": {
+    "file_count": 2,
+    "redb_file_bytes": null,
+    "segments": 1,
+    "storage_bytes": 170
+  },
+  "storage": {
+    "file_count": 4,
+    "redb_file_bytes": null,
+    "segments": 3,
+    "storage_bytes": 735612
+  }
+}

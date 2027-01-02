@@ -932,13 +932,14 @@ def summarize_metrics(run_results: list[dict[str, Any]]) -> dict[str, Any]:
         })
     for profile in by_profile:
         for candidate in by_profile[profile]:
+            candidate_bucket = by_profile[profile][candidate]
             blocks = sorted(
-                by_profile[profile][candidate]["blocks"],
+                candidate_bucket["blocks"],
                 key=lambda item: item["block"] if item["block"] is not None else 0,
             )
-            by_profile[profile][candidate]["blocks"] = blocks
+            candidate_bucket["blocks"] = blocks
             all_pass = all(block["status"] == "PASS" for block in blocks)
-            by_profile[profile][candidate]["all_pass"] = all_pass
+            candidate_bucket["all_pass"] = all_pass
             scalar_metrics = [
                 "probe_lookup_p99_ns", "recovery_probe_p99_ns", "commit_durable_p99_ns",
                 "recovery_scan_ns", "recovery_storage_ns", "workload_peak_rss_kb",

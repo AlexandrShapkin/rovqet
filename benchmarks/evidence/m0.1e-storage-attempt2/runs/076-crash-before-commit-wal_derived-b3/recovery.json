@@ -1,0 +1,86 @@
+{
+  "baseline_rss_kb": 2844,
+  "candidate": "wal_derived",
+  "config": {
+    "batch_size": 8,
+    "candidate": "wal_derived",
+    "crash_barrier_batch": 5,
+    "crash_window": "before_commit",
+    "lookup_probes": 64,
+    "maintenance": false,
+    "max_outcomes": 100000,
+    "max_producers": 100000,
+    "max_segment_bytes": 67108864,
+    "mode": "crash",
+    "payload_bytes": 256,
+    "producers": 32,
+    "profile": "crash-before-commit",
+    "records": 96,
+    "run": "076-crash-before-commit-wal_derived-b3",
+    "seed": 45,
+    "snapshot_restore": false
+  },
+  "duration_ns": 6765369,
+  "integrity_ns": 0,
+  "integrity_repaired": false,
+  "io_delta": {
+    "rchar": 38784,
+    "read_bytes": 0,
+    "syscr": 261,
+    "syscw": 3,
+    "wchar": 19574,
+    "write_bytes": 28672
+  },
+  "ledger_checks": 80,
+  "lookup_probes": 64,
+  "open_ns": 2403527,
+  "peak_rss_kb": 3088,
+  "probe_mismatches": 0,
+  "proc_after": {
+    "io": {
+      "rchar": 45722,
+      "read_bytes": 0,
+      "syscr": 273,
+      "syscw": 3,
+      "wchar": 19574,
+      "write_bytes": 28672
+    },
+    "stats": {
+      "cpu_system_ticks": 0,
+      "cpu_user_ticks": 0,
+      "peak_rss_kb": 3088,
+      "rss_kb": 3088,
+      "threads": 1
+    }
+  },
+  "proc_before": {
+    "io": {
+      "rchar": 6938,
+      "read_bytes": 0,
+      "syscr": 12,
+      "syscw": 0,
+      "wchar": 0,
+      "write_bytes": 0
+    },
+    "stats": {
+      "cpu_system_ticks": 0,
+      "cpu_user_ticks": 0,
+      "peak_rss_kb": 2844,
+      "rss_kb": 2844,
+      "threads": 1
+    }
+  },
+  "profile": "crash-before-commit",
+  "recovered_messages": 40,
+  "recovered_records": 80,
+  "run": "076-crash-before-commit-wal_derived-b3",
+  "scan_ns": 1293993,
+  "schema": 1,
+  "seed": 45,
+  "storage": {
+    "file_count": 2,
+    "redb_file_bytes": null,
+    "segments": 1,
+    "storage_bytes": 18650
+  }
+}

@@ -472,6 +472,7 @@ def render_report(
     environment: dict[str, Any],
     not_run: dict[str, Any],
     semantic: dict[str, Any],
+    passport: dict[str, Any],
 ) -> str:
     decision = summary["decision"]
     lines = [
@@ -486,7 +487,15 @@ def render_report(
         "",
         "- Frozen methodology: `docs/architecture/17-m0-evaluation-methodology.md` (ADR-002 rule).",
         "- Frozen profiles: `benchmarks/m0e-profiles.json`; passport: `benchmarks/m0e-passport.json`",
-        "  (`FROZEN_BEFORE_COMPARATIVE_MEASUREMENTS`).",
+        f"  (`{passport.get('state')}`, attempt {passport.get('attempt', 1)}, campaign_version {passport.get('campaign_version', 1)}).",
+    ]
+    if passport.get("previous_attempt"):
+        lines.extend([
+            f"- Previous attempt `{passport['previous_attempt']}` is preserved separately as invalid",
+            "  packaging evidence (frozen profile bytes were re-serialized in the evidence copy) and",
+            "  is never pooled with this corrected attempt; raw measurements and decisions are unchanged.",
+        ])
+    lines.extend([
         "- Testkit-only binary: `crates/testkit/src/bin/m0e-storage.rs` + `crates/testkit/src/m0e.rs`.",
         "- Candidates executed: `wal_derived` (existing append-only WAL with bounded WAL-derived",
         "  producer/outcome state) and `redb` (pure-Rust embedded KV candidate, redb 5.0.1).",
@@ -515,7 +524,7 @@ def render_report(
         "ranges list the five block p99/single values. Commit timings include the explicit",
         "durability barrier per batch (WAL `sync()` vs redb durable commit).",
         "",
-    ]
+    ])
     profile_order = list(summary["profiles"].keys())
     for profile in profile_order:
         lines.append(f"### {profile}")
@@ -552,6 +561,47 @@ def render_report(
     lines.extend([
         "## Maintenance, crash and recovery observations",
         "",
+    ])
+    if "maintenance" in summary["profiles"]:
+        lines.extend([
+            "| Candidate | Compaction ms (blocks) | Snapshot copy ms (blocks) | Snapshot restore ms (blocks) | Stored bytes |",
+            "|---|---|---|---|---|",
+        ])
+        for candidate in oracle.CANDIDATES:
+            blocks = summary["profiles"]["maintenance"].get(candidate, {}).get("blocks", [])
+            def metric_list(metric: str, formatter: Any) -> str:
+                values = [block["metrics"].get(metric) for block in blocks]
+                return ", ".join(formatter(v) for v in values) if values else "N/A"
+            def compaction_text(value: Any) -> str:
+                return "UNSUPPORTED" if value is None else fmt_ms(value)
+            lines.append(
+                f"| `{candidate}` | {metric_list('maintenance_compaction_ns', compaction_text)} | "
+                f"{metric_list('snapshot_copy_ns', fmt_ms)} | {metric_list('snapshot_restore_ns', fmt_ms)} | "
+                f"{metric_list('storage_bytes', fmt_int)} |"
+            )
+        lines.append("")
+    crash_profiles = [
+        profile for profile in summary["profiles"]
+        if profile.startswith("crash-")
+    ]
+    if crash_profiles:
+        lines.extend([
+            "| Crash window | Candidate | Blocks PASS | Expected/recovered messages | Recovery probe p99 us (blocks) | Recovery scan ms (blocks) |",
+            "|---|---|---|---|---|---|",
+        ])
+        for profile in crash_profiles:
+            for candidate in oracle.CANDIDATES:
+                blocks = summary["profiles"][profile].get(candidate, {}).get("blocks", [])
+                pass_count = sum(1 for block in blocks if block["status"] == "PASS")
+                expected = ", ".join(fmt_int(block["metrics"].get("expected_recovered")) for block in blocks)
+                recovered = ", ".join(fmt_int(block["metrics"].get("recovered_messages")) for block in blocks)
+                probe_p99 = ", ".join(fmt_us(block["metrics"].get("recovery_probe_p99_ns")) for block in blocks)
+                scan = ", ".join(fmt_ms(block["metrics"].get("recovery_scan_ns")) for block in blocks)
+                lines.append(
+                    f"| `{profile}` | `{candidate}` | {pass_count}/{len(blocks)} | {expected} / {recovered} | {probe_p99} | {scan} |"
+                )
+        lines.append("")
+    lines.extend([
         "Per-run details, raw JSONL journals, recovered identities, ACK journals, process",
         "metrics, verdicts and exact per-run commands are under `runs/`; `summary.json` and",
         "`verdicts.json` hold the oracle-recomputed aggregates and verdicts.",
@@ -560,9 +610,20 @@ def render_report(
         "",
         f"- Selected: **`{decision['selected']}`**.",
         f"- Basis: {decision['basis']}.",
-        f"- Primary high-cardinality dedup probe p99 paired effects (redb − wal_derived):",
-        f"  `{decision['primary_effects']}`.",
-        f"- Consistent resource regressions (all 5 blocks): `{len(decision['consistent_resource_regressions'])}`.",
+        "- Primary high-cardinality dedup probe p99 paired effects (redb − wal_derived):",
+    ])
+    for effect in decision["primary_effects"]:
+        lines.append(
+            f"  - block {effect['block']}: wal_derived={effect['wal_derived']} ns, "
+            f"redb={effect['redb']} ns, delta={effect['redb_minus_wal_derived']} ns"
+        )
+    regressions = decision["consistent_resource_regressions"]
+    lines.append(
+        f"- Consistent resource regressions across all five paired blocks: {len(regressions)} "
+        f"({', '.join(f'{item['profile']}:{item['metric']}' for item in regressions[:12])}"
+        + (", ..." if len(regressions) > 12 else "") + ")."
+    )
+    lines.extend([
         f"- Qualified candidates: `{decision['qualified']}`.",
         "",
         "## Semantic-delta and limitations",
@@ -573,6 +634,8 @@ def render_report(
         "- SIGKILL is process crash, not hardware power-loss simulation. Existing WAL fault",
         "  fixtures and focused testkit tests are referenced in the ledger/test evidence.",
         "- Snapshot/restore is measured as closed storage file-copy plus fresh-process recovery.",
+        "- redb file size grows on open/close/integrity check; final stored bytes are measured",
+        "  after process close and after compact as reported, without fabricating equality.",
         "",
         "## Reproduce and verify",
         "",
@@ -759,7 +822,7 @@ def main() -> int:
     environment["loadavg_after"] = read_optional("/proc/loadavg")
     environment["git_after"] = git_state()
     write_json(evidence_dir / "environment.json", environment)
-    report = render_report(summary, environment, not_run, semantic)
+    report = render_report(summary, environment, not_run, semantic, passport)
     (evidence_dir / "REPORT.md").write_text(report, encoding="utf-8")
     oracle.seal_evidence(evidence_dir)
     print(

@@ -1,0 +1,86 @@
+{
+  "baseline_rss_kb": 2876,
+  "candidate": "wal_derived",
+  "config": {
+    "batch_size": 32,
+    "candidate": "wal_derived",
+    "crash_barrier_batch": null,
+    "crash_window": null,
+    "lookup_probes": 256,
+    "maintenance": true,
+    "max_outcomes": 100000,
+    "max_producers": 100000,
+    "max_segment_bytes": 262144,
+    "mode": "workload",
+    "payload_bytes": 512,
+    "producers": 128,
+    "profile": "maintenance",
+    "records": 1024,
+    "run": "060-maintenance-wal_derived-b0",
+    "seed": 42,
+    "snapshot_restore": true
+  },
+  "duration_ns": 66284865,
+  "integrity_ns": 0,
+  "integrity_repaired": false,
+  "io_delta": {
+    "rchar": 1996742,
+    "read_bytes": 0,
+    "syscr": 6233,
+    "syscw": 30,
+    "wchar": 234807,
+    "write_bytes": 237568
+  },
+  "ledger_checks": 2048,
+  "lookup_probes": 256,
+  "open_ns": 26629524,
+  "peak_rss_kb": 3704,
+  "probe_mismatches": 0,
+  "proc_after": {
+    "io": {
+      "rchar": 2003660,
+      "read_bytes": 0,
+      "syscr": 6245,
+      "syscw": 30,
+      "wchar": 234807,
+      "write_bytes": 237568
+    },
+    "stats": {
+      "cpu_system_ticks": 2,
+      "cpu_user_ticks": 3,
+      "peak_rss_kb": 3704,
+      "rss_kb": 3704,
+      "threads": 1
+    }
+  },
+  "proc_before": {
+    "io": {
+      "rchar": 6918,
+      "read_bytes": 0,
+      "syscr": 12,
+      "syscw": 0,
+      "wchar": 0,
+      "write_bytes": 0
+    },
+    "stats": {
+      "cpu_system_ticks": 0,
+      "cpu_user_ticks": 0,
+      "peak_rss_kb": 2876,
+      "rss_kb": 2876,
+      "threads": 1
+    }
+  },
+  "profile": "maintenance",
+  "recovered_messages": 1024,
+  "recovered_records": 2048,
+  "run": "060-maintenance-wal_derived-b0",
+  "scan_ns": 33989346,
+  "schema": 1,
+  "seed": 42,
+  "storage": {
+    "file_count": 4,
+    "redb_file_bytes": null,
+    "segments": 3,
+    "storage_bytes": 735612
+  }
+}

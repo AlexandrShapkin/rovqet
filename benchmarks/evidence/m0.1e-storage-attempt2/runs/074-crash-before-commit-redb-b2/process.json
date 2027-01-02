@@ -1,0 +1,60 @@
+{
+  "block": 2,
+  "candidate": "redb",
+  "commands": [
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "crash-child",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/074-crash-before-commit-redb-b2/data",
+        "--ack-journal",
+        "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/ack.jsonl"
+      ],
+      "duration_ns": 22647457,
+      "name": "crash-child",
+      "returncode": -9,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/crash-child.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/crash_stdout.jsonl",
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "target/release/m0e-storage",
+        "recover",
+        "--config",
+        "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/config.json",
+        "--data-dir",
+        "/var/tmp/rovqet-m0e-work/074-crash-before-commit-redb-b2/data",
+        "--out-dir",
+        "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2"
+      ],
+      "duration_ns": 16774371,
+      "name": "recover",
+      "returncode": 0,
+      "stderr_path": "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/recover.stderr",
+      "stdout_path": "benchmarks/evidence/m0.1e-storage/runs/074-crash-before-commit-redb-b2/recover.stdout",
+      "timed_out": false
+    }
+  ],
+  "crash": {
+    "barrier_batch": 5,
+    "barrier_event": {
+      "batch": 5,
+      "event": "barrier",
+      "message_count": 8,
+      "window": "before_commit"
+    },
+    "barrier_observed": true,
+    "killed_by_sigkill": true,
+    "returncode": -9,
+    "timed_out": false,
+    "window": "before_commit"
+  },
+  "profile": "crash-before-commit",
+  "run_id": "074-crash-before-commit-redb-b2",
+  "schema": 1,
+  "seed": 44
+}

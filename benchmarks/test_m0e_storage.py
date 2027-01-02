@@ -553,6 +553,27 @@ class M0eOracleTests(unittest.TestCase):
         decision = oracle.decide(summary)
         self.assertEqual(decision["selected"], "wal_derived")
 
+    def test_summarize_metrics_aggregates_every_candidate(self):
+        results = []
+        for profile in ("p1", "p2"):
+            for candidate in ("wal_derived", "redb"):
+                for block in range(2):
+                    results.append({
+                        "run": f"{profile}-{candidate}-b{block}",
+                        "profile": profile,
+                        "candidate": candidate,
+                        "block": block,
+                        "seed": 42,
+                        "status": "PASS",
+                        "metrics": {"probe_lookup_p99_ns": 100 + block},
+                    })
+        summary = oracle.summarize_metrics(results)
+        for profile in ("p1", "p2"):
+            for candidate in ("wal_derived", "redb"):
+                bucket = summary[profile][candidate]
+                self.assertTrue(bucket["all_pass"])
+                self.assertEqual(bucket["aggregate"]["probe_lookup_p99_ns"]["values"], [100, 101])
+
     def test_seal_manifest_and_checksum_detects_tamper(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
