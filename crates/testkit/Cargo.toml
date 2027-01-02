@@ -16,5 +16,12 @@ sha2 = "0.10"
 async-nats = "=0.39.0"
 futures-util = "0.3"
 
+# M0.1d isolated transport spike dependencies (not used by production listeners).
+bytes = "1"
+quinn = { version = "=0.11.12", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rustls = { version = "=0.23.46", default-features = false, features = ["std", "ring", "logging"] }
+rustls-pemfile = "=2.2.0"
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "logging"] }
+
 [dev-dependencies]
 tempfile = "3"
