@@ -399,3 +399,38 @@ in
 The accessible rig is a single-host loopback environment; no H1, PERF/VAL-01, TEST-016
 acceptance, Q1/Q2 durability, held-out validation point or ADR decision is claimed, and
 the preserved attempt 1 is never pooled into the canonical results.
+
+
+## M0.1d isolated TCP/TLS 1.3 and QUIC transport spike (executed part)
+
+M0.1d adds testkit-only `crates/testkit/src/m0d.rs` and the `m0d-transport` binary, a
+bounded real relay with identical application frames across TCP/TLS 1.3 and QUIC reliable
+streams plus separately delimited unreliable QUIC DATAGRAM mode. The adapter uses
+established libraries (`rustls 0.23.46`, `quinn 0.11.12`, `tokio-rustls 0.26.6`) with
+TLS 1.3 enforced, certificate verification and 0-RTT disabled; no production listener or
+wire contract changed. Journals distinguish schedule (`t0`), attempt (`t1`), send
+invocation (`t2_invoke`), observable logical send completion (`t2_complete` with
+completed/failed/unknown), publication/admission outcome (`ta`, explicit `unknown` where
+no ACK applies), and complete payload receipt (`tr` after full length and deterministic
+digest validation). The versioned
+[send-boundary clarification](14-m0.1c-send-boundary-clarification.md) preserves
+historical M0.1c v2 pre-invocation `t2` semantics without modifying its campaigns, raw
+journals, checksums or passports. Signed negative E2E observations are retained and
+reported with clock-error ambiguity rather than clamped.
+
+A frozen passport (`benchmarks/m0d-passport.json`, `benchmarks/m0d-profiles.json`) and
+independent Python oracle (`benchmarks/m0d_oracle.py`, boundary tests in
+`benchmarks/test_m0d_transport.py`) predeclare and verify 126 planned runs across idle,
+90%-idle sparse, real fan-out, concurrent producers, loss 0/0.1/1/3%, IPv6, emulated
+RTT/jitter/bandwidth, reconnect storms, QUIC mobility, separate Q0 datagrams and a
+stream-limit boundary. Every run executes in its own unprivileged `unshare -Urn`
+user+network namespace with impairment only on that namespace's loopback `netem` qdisc;
+shared host/VPN/physical networking is untouched. All 126 runs passed strict
+process/journal/resource/network reconciliation; no attempt was replaced or selected.
+Raw evidence, exact per-run commands, `tc` qdisc stats, journals, resource/network
+samples, semantic delta, SVG graphs, manifest and checksums are under
+[`benchmarks/evidence/m0.1d-transport/REPORT.md`](../../benchmarks/evidence/m0.1d-transport/REPORT.md).
+The provisional ADR-001 outcome retains simple TCP/TLS 1.3 as the default candidate and
+QUIC as a tested experimental adapter; NAT traversal/mobile radio, H1/multi-host and
+production identity remain explicit NOT_RUN/UNKNOWN, held-out capacity points and frozen
+methodology are unchanged, and no production default was switched.

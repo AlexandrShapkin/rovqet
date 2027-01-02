@@ -1,0 +1,301 @@
+{
+ "address_family": "ipv4",
+ "block": 3,
+ "clock": {
+  "after_syncs": 5,
+  "before_syncs": 5,
+  "clock_error_ns": 24882,
+  "drift_ns": 21015,
+  "max_sync_rtt_ns": 105739,
+  "offset_ns": 63853693,
+  "syncs": 10
+ },
+ "counts": {
+  "admitted_expected_pairs": 4000,
+  "attempted": 200,
+  "corrupt_receipts": 0,
+  "duplicate_pairs": 0,
+  "foreign_receipts": 0,
+  "missing_reliable_pairs": 0,
+  "observed_pairs": 4000,
+  "observed_receipts": 4000,
+  "outcome_admitted": 200,
+  "outcome_rejected": 0,
+  "outcome_unknown": 0,
+  "potential_pairs": 4000,
+  "scheduled": 200,
+  "send_completed": 200,
+  "send_failed": 0,
+  "send_invoked": 200,
+  "send_unknown": 0,
+  "server_admissions": 200,
+  "server_datagram_drops": 0
+ },
+ "journals": {
+  "generator": 1033,
+  "receiver": 4042,
+  "server": 262
+ },
+ "mode": "workload",
+ "network": {
+  "app_frame_payload_bytes_attempted": 51200,
+  "app_frames_attempted": 200,
+  "bytes_per_attempted_message_tx": 9074.36,
+  "bytes_per_delivered_pair_tx": 453.718,
+  "clk_tck": 100,
+  "delta": {
+   "rx_bytes": 1814872,
+   "rx_compressed": 0,
+   "rx_drop": 0,
+   "rx_errs": 0,
+   "rx_fifo": 0,
+   "rx_frame": 0,
+   "rx_multicast": 0,
+   "rx_packets": 9254,
+   "tx_bytes": 1814872,
+   "tx_carrier": 0,
+   "tx_colls": 0,
+   "tx_compressed": 0,
+   "tx_drop": 0,
+   "tx_errs": 0,
+   "tx_fifo": 0,
+   "tx_packets": 9254
+  },
+  "note": "lo tx/rx include handshake, control sideband (separate loopback), transport overhead and retransmissions; not equivalent to application delivery bytes",
+  "page_size": 4096,
+  "qdisc_after": "qdisc noqueue 0: root refcnt 2 \n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n",
+  "qdisc_applied": false,
+  "qdisc_command": null,
+  "sockstat_after": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 44,
+    "inuse": 0,
+    "mem": 16,
+    "orphan": 0,
+    "tw": 46
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 0
+   }
+  },
+  "sockstat_before": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 44,
+    "inuse": 0,
+    "mem": 272,
+    "orphan": 0,
+    "tw": 0
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 0
+   }
+  }
+ },
+ "profile": "concurrent",
+ "reasons": [],
+ "resources": {
+  "aggregate": {
+   "connections": 40,
+   "cpu_ns_per_1k_connections": 9500000000.0,
+   "kernel_socket_memory_approx_bytes": 65536,
+   "kernel_socket_memory_note": "aggregate host-netns socket memory approximation; per-connection kernel attribution remains AMBIGUOUS",
+   "process_rss_bytes_per_connection": 3313766.4,
+   "tcp_sockstat_mem_pages": 16,
+   "total_cpu_ns": 380000000.0,
+   "total_cpu_ticks": 38,
+   "total_process_max_rss_kb": 129444,
+   "udp_sockstat_mem_pages": 0
+  },
+  "roles": {
+   "generator": {
+    "cpu_system_ticks": 3,
+    "cpu_user_ticks": 4,
+    "max_rss_kb": 43148,
+    "process_starttime_ticks": 1576742,
+    "sampler_last_cpu_ticks": 7,
+    "sampler_last_fd_count": 10,
+    "sampler_max_rss_kb": 43148,
+    "sampler_samples": 90
+   },
+   "receiver": {
+    "cpu_system_ticks": 8,
+    "cpu_user_ticks": 8,
+    "max_rss_kb": 42944,
+    "process_starttime_ticks": 1576736,
+    "sampler_last_cpu_ticks": 16,
+    "sampler_last_fd_count": 11,
+    "sampler_max_rss_kb": 42944,
+    "sampler_samples": 98
+   },
+   "server": {
+    "cpu_system_ticks": 9,
+    "cpu_user_ticks": 6,
+    "max_rss_kb": 43352,
+    "process_starttime_ticks": 1576727,
+    "sampler_last_cpu_ticks": 15,
+    "sampler_last_fd_count": 10,
+    "sampler_max_rss_kb": 43352,
+    "sampler_samples": 101
+   }
+  },
+  "samples": 289
+ },
+ "run": "m0d-concurrent-tcp_tls13-b3-s45",
+ "run_dir": "runs/007-concurrent-tcp_tls13-b3",
+ "seed": 45,
+ "sessions": {
+  "client": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 40,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 1938123,
+    "max": 5530074,
+    "min": 1630894,
+    "n": 40,
+    "negative_count": 0,
+    "p50": 3591951,
+    "p95": 4587317,
+    "p99": 5530074,
+    "p99_9": 5530074
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 1443101,
+    "max": 4591265,
+    "min": 1229738,
+    "n": 40,
+    "negative_count": 0,
+    "p50": 3148164,
+    "p95": 4224893,
+    "p99": 4591265,
+    "p99_9": 4591265
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 40
+  },
+  "server": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 40,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 1390261,
+    "max": 5110143,
+    "min": 1861699,
+    "n": 40,
+    "negative_count": 0,
+    "p50": 3719882,
+    "p95": 4541120,
+    "p99": 5110143,
+    "p99_9": 5110143
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 2275319,
+    "max": 5084925,
+    "min": 1236361,
+    "n": 40,
+    "negative_count": 0,
+    "p50": 2809606,
+    "p95": 3940227,
+    "p99": 5084925,
+    "p99_9": 5084925
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 40
+  }
+ },
+ "status": "PASS",
+ "timing": {
+  "causal_invocation_violations": 0,
+  "e2e_send_completion_to_complete_receipt": {
+   "jitter_p99_minus_p50": 385887,
+   "max": 1971376,
+   "min": 115358,
+   "n": 4000,
+   "negative_count": 0,
+   "p50": 352435,
+   "p95": 541701,
+   "p99": 738322,
+   "p99_9": 1825291
+  },
+  "invocation_to_complete_receipt": {
+   "jitter_p99_minus_p50": 494853,
+   "max": 2056386,
+   "min": 184318,
+   "n": 4000,
+   "negative_count": 0,
+   "p50": 425903,
+   "p95": 643964,
+   "p99": 920756,
+   "p99_9": 1910301
+  },
+  "negative_e2e_beyond_clock_error_observation": 0,
+  "negative_e2e_within_clock_error": 0,
+  "publication_outcome_latency": {
+   "jitter_p99_minus_p50": 294926,
+   "max": 1456335,
+   "min": 66866,
+   "n": 200,
+   "negative_count": 0,
+   "p50": 161153,
+   "p95": 317528,
+   "p99": 456079,
+   "p99_9": 1456335
+  },
+  "schedule_lateness": {
+   "jitter_p99_minus_p50": 484774,
+   "max": 2573092,
+   "min": 361389,
+   "n": 200,
+   "negative_count": 0,
+   "p50": 871389,
+   "p95": 1319280,
+   "p99": 1356163,
+   "p99_9": 2573092
+  },
+  "send_completion_duration": {
+   "jitter_p99_minus_p50": 64902,
+   "max": 990197,
+   "min": 42820,
+   "n": 200,
+   "negative_count": 0,
+   "p50": 71245,
+   "p95": 115849,
+   "p99": 136147,
+   "p99_9": 990197
+  }
+ },
+ "transport": "tcp_tls13",
+ "valid": true
+}

@@ -1,0 +1,120 @@
+{
+ "block": 1,
+ "commands": {
+  "generator": [
+   "target/release/m0d-transport",
+   "generator",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/generator.jsonl",
+   "--server-addr",
+   "127.0.0.1:45831",
+   "--receiver-ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/receiver.ready",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "receiver": [
+   "target/release/m0d-transport",
+   "receiver",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/receiver.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/receiver.ready",
+   "--server-addr",
+   "127.0.0.1:45831",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "receiver_stop": [
+   "control_stop",
+   "46165"
+  ],
+  "server": [
+   "target/release/m0d-transport",
+   "server",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/server.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/022-fanout-tcp_tls13-b1/server.ready",
+   "--bind",
+   "127.0.0.1:0",
+   "--cert",
+   "/tmp/opencode/m0d-pki/server.pem",
+   "--key",
+   "/tmp/opencode/m0d-pki/server.key"
+  ],
+  "server_stop": [
+   "control_stop",
+   "40907"
+  ]
+ },
+ "duration_ns": 5204424790,
+ "errors": [],
+ "exit_codes": {
+  "generator": 0,
+  "receiver": 0,
+  "server": 0
+ },
+ "mode": "workload",
+ "orchestration_completed": true,
+ "orchestration_ok": true,
+ "phase_cpu": {
+  "receiver": [
+   {
+    "cpu_system_ticks": 1,
+    "cpu_user_ticks": 3,
+    "phase": "ready",
+    "process_starttime_ticks": 1585116
+   },
+   {
+    "cpu_system_ticks": 8,
+    "cpu_user_ticks": 9,
+    "phase": "before_stop",
+    "process_starttime_ticks": 1585116
+   }
+  ],
+  "server": [
+   {
+    "cpu_system_ticks": 1,
+    "cpu_user_ticks": 1,
+    "phase": "ready",
+    "process_starttime_ticks": 1585108
+   },
+   {
+    "cpu_system_ticks": 9,
+    "cpu_user_ticks": 5,
+    "phase": "before_stop",
+    "process_starttime_ticks": 1585108
+   }
+  ]
+ },
+ "profile": "fanout",
+ "receiver_ready": {
+  "control_port": 46165,
+  "idle_connections": 0,
+  "pid": 79024,
+  "session_port": 46165,
+  "sessions_established": 50,
+  "subscribed": 50,
+  "transport": "tcp_tls13"
+ },
+ "seed": 43,
+ "server_ready": {
+  "addr": "127.0.0.1:45831",
+  "control_port": 40907,
+  "pid": 79013,
+  "transport": "tcp_tls13"
+ },
+ "timed_out": {
+  "generator": false,
+  "receiver": false,
+  "server": false
+ },
+ "transport": "tcp_tls13"
+}

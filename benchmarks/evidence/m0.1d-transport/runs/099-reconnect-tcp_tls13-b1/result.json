@@ -1,0 +1,70 @@
+{
+ "block": 1,
+ "commands": {
+  "reconnect": [
+   "target/release/m0d-transport",
+   "reconnect",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/099-reconnect-tcp_tls13-b1/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/099-reconnect-tcp_tls13-b1/reconnect.jsonl",
+   "--server-addr",
+   "127.0.0.1:37849",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "server": [
+   "target/release/m0d-transport",
+   "server",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/099-reconnect-tcp_tls13-b1/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/099-reconnect-tcp_tls13-b1/server.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/099-reconnect-tcp_tls13-b1/server.ready",
+   "--bind",
+   "127.0.0.1:0",
+   "--cert",
+   "/tmp/opencode/m0d-pki/server.pem",
+   "--key",
+   "/tmp/opencode/m0d-pki/server.key"
+  ],
+  "server_stop": [
+   "control_stop",
+   "33521"
+  ]
+ },
+ "duration_ns": 573042043,
+ "errors": [],
+ "exit_codes": {
+  "reconnect": 0,
+  "server": 0
+ },
+ "mode": "reconnect",
+ "orchestration_completed": true,
+ "orchestration_ok": true,
+ "phase_cpu": {
+  "server": [
+   {
+    "cpu_system_ticks": 4,
+    "cpu_user_ticks": 6,
+    "phase": "before_stop",
+    "process_starttime_ticks": 1625111
+   }
+  ]
+ },
+ "profile": "reconnect",
+ "receiver_ready": {},
+ "seed": 43,
+ "server_ready": {
+  "addr": "127.0.0.1:37849",
+  "control_port": 33521,
+  "pid": 83362,
+  "transport": "tcp_tls13"
+ },
+ "timed_out": {
+  "reconnect": false,
+  "server": false
+ },
+ "transport": "tcp_tls13"
+}

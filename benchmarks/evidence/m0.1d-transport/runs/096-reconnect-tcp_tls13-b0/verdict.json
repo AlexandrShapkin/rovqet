@@ -1,0 +1,200 @@
+{
+ "address_family": "ipv4",
+ "block": 0,
+ "counts": {
+  "client_attempts": 150,
+  "expected_attempts": 150,
+  "successes": 150
+ },
+ "journals": {
+  "reconnect": 152,
+  "server": 152
+ },
+ "mode": "reconnect",
+ "network": {
+  "clk_tck": 100,
+  "delta": {
+   "rx_bytes": 323918,
+   "rx_compressed": 0,
+   "rx_drop": 0,
+   "rx_errs": 0,
+   "rx_fifo": 0,
+   "rx_frame": 0,
+   "rx_multicast": 0,
+   "rx_packets": 2499,
+   "tx_bytes": 323918,
+   "tx_carrier": 0,
+   "tx_colls": 0,
+   "tx_compressed": 0,
+   "tx_drop": 0,
+   "tx_errs": 0,
+   "tx_fifo": 0,
+   "tx_packets": 2499
+  },
+  "page_size": 4096,
+  "qdisc_after": "qdisc noqueue 0: root refcnt 2 \n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n",
+  "qdisc_applied": false,
+  "qdisc_command": null,
+  "sockstat_after": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 38,
+    "inuse": 0,
+    "mem": 528,
+    "orphan": 0,
+    "tw": 151
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 0
+   }
+  },
+  "sockstat_before": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 38,
+    "inuse": 0,
+    "mem": 784,
+    "orphan": 0,
+    "tw": 0
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 0
+   }
+  }
+ },
+ "profile": "reconnect",
+ "reasons": [],
+ "resources": {
+  "aggregate": {
+   "connections": 150,
+   "cpu_ns_per_1k_connections": 1600000000.0,
+   "kernel_socket_memory_approx_bytes": 2162688,
+   "kernel_socket_memory_note": "aggregate host-netns socket memory approximation; per-connection kernel attribution remains AMBIGUOUS",
+   "process_rss_bytes_per_connection": 597661.0133333333,
+   "tcp_sockstat_mem_pages": 528,
+   "total_cpu_ns": 240000000.0,
+   "total_cpu_ticks": 24,
+   "total_process_max_rss_kb": 87548,
+   "udp_sockstat_mem_pages": 0
+  },
+  "roles": {
+   "reconnect": {
+    "cpu_system_ticks": 4,
+    "cpu_user_ticks": 10,
+    "max_rss_kb": 43780,
+    "process_starttime_ticks": 1624882,
+    "sampler_last_cpu_ticks": 14,
+    "sampler_last_fd_count": 10,
+    "sampler_max_rss_kb": 43780,
+    "sampler_samples": 7
+   },
+   "server": {
+    "cpu_system_ticks": 3,
+    "cpu_user_ticks": 7,
+    "max_rss_kb": 43768,
+    "process_starttime_ticks": 1624874,
+    "sampler_last_cpu_ticks": 10,
+    "sampler_last_fd_count": 10,
+    "sampler_max_rss_kb": 43772,
+    "sampler_samples": 9
+   }
+  },
+  "samples": 16
+ },
+ "run": "m0d-reconnect-tcp_tls13-b0-s42",
+ "run_dir": "runs/096-reconnect-tcp_tls13-b0",
+ "seed": 42,
+ "sessions": {
+  "client": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 150,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 5455966,
+    "max": 10203496,
+    "min": 726510,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 4689089,
+    "p95": 9279624,
+    "p99": 10145055,
+    "p99_9": 10203496
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 5600047,
+    "max": 9728029,
+    "min": 638113,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 3916243,
+    "p95": 8364989,
+    "p99": 9516290,
+    "p99_9": 9728029
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 150
+  },
+  "server": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 150,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 4652040,
+    "max": 9986146,
+    "min": 674051,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 5096448,
+    "p95": 8995588,
+    "p99": 9748488,
+    "p99_9": 9986146
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 3836934,
+    "max": 8006785,
+    "min": 653552,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 3906845,
+    "p95": 7184905,
+    "p99": 7743779,
+    "p99_9": 8006785
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 150
+  }
+ },
+ "status": "PASS",
+ "transport": "tcp_tls13",
+ "valid": true
+}

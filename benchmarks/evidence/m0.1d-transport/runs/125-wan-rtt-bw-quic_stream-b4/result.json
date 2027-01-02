@@ -1,0 +1,120 @@
+{
+ "block": 4,
+ "commands": {
+  "generator": [
+   "target/release/m0d-transport",
+   "generator",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/generator.jsonl",
+   "--server-addr",
+   "127.0.0.1:49223",
+   "--receiver-ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/receiver.ready",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "receiver": [
+   "target/release/m0d-transport",
+   "receiver",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/receiver.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/receiver.ready",
+   "--server-addr",
+   "127.0.0.1:49223",
+   "--ca",
+   "/tmp/opencode/m0d-pki/ca.pem"
+  ],
+  "receiver_stop": [
+   "control_stop",
+   "43931"
+  ],
+  "server": [
+   "target/release/m0d-transport",
+   "server",
+   "--config",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/config.json",
+   "--journal",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/server.jsonl",
+   "--ready",
+   "/home/user/Projects/rovqet/benchmarks/evidence/m0.1d-transport/runs/125-wan-rtt-bw-quic_stream-b4/server.ready",
+   "--bind",
+   "127.0.0.1:0",
+   "--cert",
+   "/tmp/opencode/m0d-pki/server.pem",
+   "--key",
+   "/tmp/opencode/m0d-pki/server.key"
+  ],
+  "server_stop": [
+   "control_stop",
+   "42671"
+  ]
+ },
+ "duration_ns": 5544584210,
+ "errors": [],
+ "exit_codes": {
+  "generator": 0,
+  "receiver": 0,
+  "server": 0
+ },
+ "mode": "workload",
+ "orchestration_completed": true,
+ "orchestration_ok": true,
+ "phase_cpu": {
+  "receiver": [
+   {
+    "cpu_system_ticks": 1,
+    "cpu_user_ticks": 0,
+    "phase": "ready",
+    "process_starttime_ticks": 1636373
+   },
+   {
+    "cpu_system_ticks": 4,
+    "cpu_user_ticks": 3,
+    "phase": "before_stop",
+    "process_starttime_ticks": 1636373
+   }
+  ],
+  "server": [
+   {
+    "cpu_system_ticks": 1,
+    "cpu_user_ticks": 0,
+    "phase": "ready",
+    "process_starttime_ticks": 1636365
+   },
+   {
+    "cpu_system_ticks": 4,
+    "cpu_user_ticks": 7,
+    "phase": "before_stop",
+    "process_starttime_ticks": 1636365
+   }
+  ]
+ },
+ "profile": "wan-rtt-bw",
+ "receiver_ready": {
+  "control_port": 43931,
+  "idle_connections": 0,
+  "pid": 84810,
+  "session_port": 43931,
+  "sessions_established": 5,
+  "subscribed": 5,
+  "transport": "quic_stream"
+ },
+ "seed": 46,
+ "server_ready": {
+  "addr": "127.0.0.1:49223",
+  "control_port": 42671,
+  "pid": 84800,
+  "transport": "quic_stream"
+ },
+ "timed_out": {
+  "generator": false,
+  "receiver": false,
+  "server": false
+ },
+ "transport": "quic_stream"
+}

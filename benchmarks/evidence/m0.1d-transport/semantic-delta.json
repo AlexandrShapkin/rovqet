@@ -1,0 +1,82 @@
+{
+ "axes": {
+  "application_payload_identity": {
+   "classification": "EQUIVALENT",
+   "effect": "Both reliable transports carry the same bounded frame codec and deterministic M0.1b payload identity/digest; receiver validates full payload against seed-derived digest."
+  },
+  "delivery_guarantee": {
+   "classification": "UNSUPPORTED",
+   "effect": "Reliable TCP/TLS and QUIC streams owe complete expected delivery of admitted fan-out; QUIC DATAGRAM is an unreliable separate series where missing datagrams are observations, never reliable delivery."
+  },
+  "mobility": {
+   "classification": "UNSUPPORTED",
+   "effect": "QUIC mobility run rebinds the client UDP endpoint and verifies server path migration and continued delivery on the same connection; TCP/TLS connection migration is UNSUPPORTED (tuple change requires reconnect, measured separately)."
+  },
+  "nat_traversal": {
+   "classification": "UNKNOWN",
+   "effect": "No NAT device or external/mobile network exists in the isolated loopback rig; transport-level NAT traversal/mapping is NOT_RUN and not inferred from local endpoint rebind."
+  },
+  "publication_outcome": {
+   "classification": "LIMITED",
+   "effect": "Reliable streams carry an explicit broker admission ACK after bounded queue reservation; QUIC DATAGRAM has no acknowledgement and journals publication outcome as explicit UNKNOWN."
+  },
+  "q1_q2_durability_ack": {
+   "classification": "UNSUPPORTED",
+   "effect": "M0.1d is Q0 transport only; no durability, quorum, consumer ACK, replay or retention claims."
+  },
+  "security": {
+   "classification": "EQUIVALENT_LIMITED",
+   "effect": "TLS 1.3 enforced on both; TCP uses rustls server certificate validation, QUIC uses rustls TLS 1.3 in QUIC. Test PKI only; no mTLS/JWT/ACL/0-RTT; production identity deferred."
+  },
+  "send_completion_and_receipt": {
+   "classification": "LIMITED",
+   "effect": "Both journal distinct schedule/attempt/send invocation/observable logical send completion/publication outcome/complete payload receipt. Observable send completion is transport-adapter write + flush acceptance, not remote receipt; QUIC stream completion can reflect flow-control acceptance."
+  },
+  "streams_flow_control": {
+   "classification": "LIMITED",
+   "effect": "QUIC configures bounded bidi/uni streams and send/receive flow-control windows (including a bounded stream-limit boundary run); TCP/TLS configures bounded frame size, queue depth and socket buffers, with no per-stream limit."
+  },
+  "subscription_and_real_fanout": {
+   "classification": "EQUIVALENT",
+   "effect": "Every subscriber and publisher is a separate authenticated network session; broker relay fan-out uses the same subscription registry and bounded queue logic."
+  }
+ },
+ "not_run": [
+  {
+   "blocker": "Isolated unprivileged netns loopback has no NAT/firewall device; shared host/VPN/live network changes are prohibited.",
+   "scenario": "nat_device_traversal",
+   "status": "NOT_RUN"
+  },
+  {
+   "blocker": "No cellular/mobile interface in the isolated rig; physical networking untouched.",
+   "scenario": "mobile_radio_handover",
+   "status": "NOT_RUN"
+  },
+  {
+   "blocker": "TCP/TLS 4-tuple does not support connection migration; reconnect profile measures re-establishment instead.",
+   "scenario": "tcp_tls_connection_migration",
+   "status": "UNSUPPORTED"
+  },
+  {
+   "blocker": "Prototype transport spike uses test CA server-auth TLS 1.3 only; production identity/ACL/mTLS deferred.",
+   "scenario": "production_identity_jwt_acl_mtls",
+   "status": "NOT_RUN"
+  },
+  {
+   "blocker": "Single-host isolated loopback rig; H1 separate-generator conditions and physical NIC utilization are UNKNOWN.",
+   "scenario": "h1_multi_host_separate_generator",
+   "status": "NOT_RUN"
+  },
+  {
+   "blocker": "Frozen capacity-model validation points preserved untouched; not executed by M0.1d.",
+   "scenario": "capacity_model_heldout_V1_V5",
+   "status": "NOT_RUN"
+  },
+  {
+   "blocker": "0-RTT application writes are prohibited by contract and disabled in rustls configuration.",
+   "scenario": "quic_0rtt",
+   "status": "NOT_RUN"
+  }
+ ],
+ "schema_version": 1
+}

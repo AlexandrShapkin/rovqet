@@ -1,0 +1,200 @@
+{
+ "address_family": "ipv4",
+ "block": 4,
+ "counts": {
+  "client_attempts": 150,
+  "expected_attempts": 150,
+  "successes": 150
+ },
+ "journals": {
+  "reconnect": 152,
+  "server": 152
+ },
+ "mode": "reconnect",
+ "network": {
+  "clk_tck": 100,
+  "delta": {
+   "rx_bytes": 2463456,
+   "rx_compressed": 0,
+   "rx_drop": 0,
+   "rx_errs": 0,
+   "rx_fifo": 0,
+   "rx_frame": 0,
+   "rx_multicast": 0,
+   "rx_packets": 3838,
+   "tx_bytes": 2463456,
+   "tx_carrier": 0,
+   "tx_colls": 0,
+   "tx_compressed": 0,
+   "tx_drop": 0,
+   "tx_errs": 0,
+   "tx_fifo": 0,
+   "tx_packets": 3838
+  },
+  "page_size": 4096,
+  "qdisc_after": "qdisc noqueue 0: root refcnt 2 \n Sent 0 bytes 0 pkt (dropped 0, overlimits 0 requeues 0) \n backlog 0b 0p requeues 0\n",
+  "qdisc_applied": false,
+  "qdisc_command": null,
+  "sockstat_after": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 39,
+    "inuse": 0,
+    "mem": 528,
+    "orphan": 0,
+    "tw": 1
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 0
+   }
+  },
+  "sockstat_before": {
+   "frag": {
+    "inuse": 0,
+    "memory": 0
+   },
+   "raw": {
+    "inuse": 0
+   },
+   "sockets": {
+    "used": 0
+   },
+   "tcp": {
+    "alloc": 39,
+    "inuse": 0,
+    "mem": 528,
+    "orphan": 0,
+    "tw": 0
+   },
+   "udp": {
+    "inuse": 0,
+    "mem": 0
+   }
+  }
+ },
+ "profile": "reconnect",
+ "reasons": [],
+ "resources": {
+  "aggregate": {
+   "connections": 150,
+   "cpu_ns_per_1k_connections": 3600000000.0,
+   "kernel_socket_memory_approx_bytes": 2162688,
+   "kernel_socket_memory_note": "aggregate host-netns socket memory approximation; per-connection kernel attribution remains AMBIGUOUS",
+   "process_rss_bytes_per_connection": 844622.5066666667,
+   "tcp_sockstat_mem_pages": 528,
+   "total_cpu_ns": 540000000.0,
+   "total_cpu_ticks": 54,
+   "total_process_max_rss_kb": 123724,
+   "udp_sockstat_mem_pages": 0
+  },
+  "roles": {
+   "reconnect": {
+    "cpu_system_ticks": 10,
+    "cpu_user_ticks": 21,
+    "max_rss_kb": 75876,
+    "process_starttime_ticks": 1625587,
+    "sampler_last_cpu_ticks": 31,
+    "sampler_last_fd_count": 130,
+    "sampler_max_rss_kb": 74544,
+    "sampler_samples": 5
+   },
+   "server": {
+    "cpu_system_ticks": 6,
+    "cpu_user_ticks": 17,
+    "max_rss_kb": 47848,
+    "process_starttime_ticks": 1625579,
+    "sampler_last_cpu_ticks": 23,
+    "sampler_last_fd_count": 9,
+    "sampler_max_rss_kb": 47976,
+    "sampler_samples": 9
+   }
+  },
+  "samples": 14
+ },
+ "run": "m0d-reconnect-quic_stream-b4-s46",
+ "run_dir": "runs/105-reconnect-quic_stream-b4",
+ "seed": 46,
+ "sessions": {
+  "client": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 150,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 15765631,
+    "max": 26492293,
+    "min": 2117172,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 10412640,
+    "p95": 23758178,
+    "p99": 26178271,
+    "p99_9": 26492293
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 15765631,
+    "max": 26492293,
+    "min": 2117172,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 10412640,
+    "p95": 23758178,
+    "p99": 26178271,
+    "p99_9": 26492293
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 150
+  },
+  "server": {
+   "alpn": [
+    "rovqet-m0d/1"
+   ],
+   "failure_kinds": [],
+   "failures": 0,
+   "success": 150,
+   "time_to_secure": {
+    "jitter_p99_minus_p50": 5410409,
+    "max": 9469982,
+    "min": 1337261,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 3539723,
+    "p95": 6821770,
+    "p99": 8950132,
+    "p99_9": 9469982
+   },
+   "tls_handshake": {
+    "jitter_p99_minus_p50": 4698798,
+    "max": 8117853,
+    "min": 860402,
+    "n": 150,
+    "negative_count": 0,
+    "p50": 2903273,
+    "p95": 6137250,
+    "p99": 7602071,
+    "p99_9": 8117853
+   },
+   "tls_versions": [
+    "TLSv1_3"
+   ],
+   "total": 150
+  }
+ },
+ "status": "PASS",
+ "transport": "quic_stream",
+ "valid": true
+}
