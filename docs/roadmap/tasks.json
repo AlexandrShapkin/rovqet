@@ -1558,11 +1558,15 @@
         "crates/testkit/"
       ],
       "evidence": {
-        "commit": "f03bd639e7ab64b756d1f562f79095de80f1ffb8",
+        "commit": "5f6f334254a72796de9f8b75cb40dca9828a4f6a",
         "artifacts": [
           "benchmarks/m0d-passport.json",
+          "benchmarks/m0d-passport-v2.json",
+          "benchmarks/m0d-passport-v3.json",
           "benchmarks/m0d-profiles.json",
           "benchmarks/evidence/m0.1d-transport/REPORT.md",
+          "benchmarks/evidence/m0.1d-transport-v2/REPORT.md",
+          "benchmarks/evidence/m0.1d-transport-v3/REPORT.md",
           "docs/architecture/adr-001-transport.md",
           "docs/architecture/14-m0.1c-send-boundary-clarification.md",
           "crates/testkit/src/m0d.rs",
@@ -1570,10 +1574,10 @@
           "benchmarks/m0d_oracle.py",
           "benchmarks/run_m0d_transport.py"
         ],
-        "verification": "NOT DONE (IN_PROGRESS): 126/126 preregistered safe runs PASS with independent raw reconciliation and provisional ADR-001 (TCP/TLS retained as provisional baseline, QUIC retained as tested adapter); mandatory actual NAT/mobile-radio transport profiles remain NOT_RUN with exact blockers and kernel per-connection memory attribution is AMBIGUOUS, so M0.1d mandatory proof is not claimed complete.",
-        "test_command": "python3 benchmarks/m0d_oracle.py verify --evidence-dir benchmarks/evidence/m0.1d-transport; python3 -m unittest benchmarks.test_m0d_transport -v; cargo test -p rovqet-testkit --lib m0d --locked; python3 scripts/check_docs.py",
-        "observed_result": "PASS: 126/126 valid runs (0 FAIL) including loss 0/0.1/1/3%, reconnect, ipv4/ipv6, RTT/jitter/bandwidth, QUIC endpoint rebind, separate datagram series and bounded stream limit; raw oracle verify PASS; 15 Python boundary tests and 6 Rust m0d tests pass; provisional recommendation tcp_tls13 under frozen ADR-001 rule; capacity held-out points and M0.1c evidence untouched.",
-        "limitations": "Exploratory single-host isolated loopback; NAT device traversal and mobile-radio handover NOT_RUN (no external/mobile network permitted), TCP/TLS mobility UNSUPPORTED, kernel socket memory per-connection attribution AMBIGUOUS, H1/multi-host/physical NIC NOT_RUN, production identity/mTLS/JWT/ACL and 0-RTT excluded; mandatory M0.1d proof not marked DONE."
+        "verification": "NOT DONE (IN_PROGRESS): canonical v1 126/126 preregistered safe runs PASS with independent raw reconciliation and provisional ADR-001 (TCP/TLS retained as provisional baseline, QUIC retained as tested adapter); supplemental live socket-memory campaigns v2/v3 sealed and oracle-verified with 115 MEASURED/11 NOT_APPLICABLE runs each but 125 PASS/1 preserved generator-lateness FAIL per attempt (v2 concurrent QUIC b2 msg128, v3 concurrent QUIC b0 msg77; no replacement/selection), resolving safe-rig kernel per-connection attribution ambiguity; mandatory actual NAT/mobile-radio transport profiles remain NOT_RUN with exact blockers, so M0.1d mandatory proof is not claimed complete.",
+        "test_command": "python3 benchmarks/m0d_oracle.py verify --evidence-dir benchmarks/evidence/m0.1d-transport; python3 benchmarks/m0d_oracle.py verify --evidence-dir benchmarks/evidence/m0.1d-transport-v2; python3 benchmarks/m0d_oracle.py verify --evidence-dir benchmarks/evidence/m0.1d-transport-v3; python3 -m unittest benchmarks.test_m0d_transport -v; cargo test -p rovqet-testkit --lib m0d --locked; python3 scripts/check_docs.py",
+        "observed_result": "PASS (canonical v1): 126/126 valid runs (0 FAIL) including loss 0/0.1/1/3%, reconnect, ipv4/ipv6, RTT/jitter/bandwidth, QUIC endpoint rebind, separate datagram series and bounded stream limit; supplemental v2/v3 each 125 PASS/1 preserved generator-lateness FAIL, oracle verify PASS, live kernel snapshots MEASURED on all 115 idle/workload/mobility runs and NOT_APPLICABLE on 11 reconnect/boundary runs (TCP server 0 B/session allocated with ~2.758 MB/session configured limit; QUIC shared server UDP endpoint 4,096 B total per run -> 4.096-819.2 B/session allocated, 425.984-85,196.8 B/session limit); 17 Python boundary tests and 6 Rust m0d tests pass; provisional recommendation tcp_tls13 under frozen ADR-001 rule; capacity held-out points and M0.1c evidence untouched.",
+        "limitations": "Exploratory single-host isolated loopback; NAT device traversal and mobile-radio handover NOT_RUN (no external/mobile network permitted), TCP/TLS mobility UNSUPPORTED, safe-rig kernel socket-memory attribution resolved by live per-role ss snapshots (QUIC server shared UDP endpoint aggregate per session; kernel struct sock overhead excluded; reconnect/boundary NOT_APPLICABLE; v2/v3 each one preserved generator-lateness FAIL under host load), H1/multi-host/physical NIC NOT_RUN, production identity/mTLS/JWT/ACL and 0-RTT excluded; mandatory M0.1d proof not marked DONE."
       }
     },
     {
