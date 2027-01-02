@@ -11,6 +11,7 @@ pub mod diag;
 pub mod journal;
 pub mod m0b;
 pub mod m0d;
+pub mod m0e;
 pub mod validity;
 
 use serde::{Deserialize, Serialize};

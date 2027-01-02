@@ -1,0 +1,93 @@
+{
+  "analysis_plan": {
+    "crash_windows": "Deterministic SIGKILL while child blocks at a barrier: before_commit (issue/commit not begun), after_commit_before_ack (durable commit returned, no external ACK journal line), after_ack (durable commit plus fsynced external ACK journal line). Independent oracle requires exact expected recovered trace prefix and ack consistency; SIGKILL is process-crash evidence, not power-loss hardware.",
+    "decision_rule": "ADR-002 frozen rule (chapter 17): compare compact WAL-derived state and KV candidates under identical cardinality/compaction/crash/flush workloads; crash safety and recovered ordering with WAL, dedup lookup tail at high producer cardinality, bounded memory, fsync/write amplification, compaction/snapshot/restore p99 and migration complexity decide; never insertion throughput alone; ties prefer simpler WAL-derived reference. Qualification requires every planned workload/recovery/crash run PASS (including exact recovered prefix, external ACK-journal reconciliation and dedup duplicate/conflict/gap/fenced probes). If only one candidate qualifies select it; if neither qualifies retain WAL-derived reference and record failure; if both qualify, select redb only when redb has lower probe lookup p99 in all five paired cardinality-4096 blocks AND shows no consistent regression (redb worse in all five paired blocks) on workload peak RSS, recovery peak RSS, /proc/self/io write bytes, stored bytes or recovery storage ns in any profile; otherwise retain WAL-derived reference (ties, mixed or inconclusive evidence). RocksDB conditional NOT_RUN; optional hybrid not required.",
+    "order_policy": "Profile-major in frozen profile_order; blocks 0..4 in order; per block, candidates run in listed order when (profile_index + block) is even, reversed otherwise; fresh process, fresh disposable disk-backed scratch directory, new data files per run; every planned run attempted in order; no replacement or selection.",
+    "paired_blocks": "Five paired blocks per profile (seeds 42-46); per block both candidates use identical config/trace; per-run quantiles are nearest-rank from raw arrays; never average percentiles; per-block values/effects and ranges reported.",
+    "primary_effect": "Dedup lookup tail at high producer cardinality: per-run nearest-rank p99 of probe_lookup_ns in cardinality-4096; paired per-block effects (redb minus wal_derived).",
+    "raw_first": "All lookup/commit/recovery/ordering/crash/ACK-journal reconciliation and quantiles are recomputed from raw JSONL journals and deterministic trace plans by independent Python oracle; adapter summary counters are not trusted for correctness or aggregate metrics.",
+    "resource_metrics": [
+      "process baseline/peak RSS via /proc/self/status VmRSS/VmHWM",
+      "/proc/self/io rchar/wchar/syscr/syscw/read_bytes/write_bytes before/after with independent delta arithmetic check (UNKNOWN/null if unavailable, never zero)",
+      "CPU user/system ticks",
+      "stored bytes and file count after close, segment count for WAL",
+      "write amplification vs logical message bytes"
+    ],
+    "timing": "Commit prepare/durable/total per batch; lookup timing per ingest/probe/recovery probe; recovery open/integrity/scan; file-copy snapshot plus fresh-process restore; all nanoseconds from monotonic clocks."
+  },
+  "campaign": "m0.1e-storage",
+  "campaign_version": 1,
+  "candidate_details": {
+    "redb": {
+      "dependency": "redb =5.0.1 (pure Rust crate, fetched and locked offline for this spike)",
+      "implementation": "testkit-only embedded KV candidate: RECORDS table (message+outcome pairs), DEDUP table (token to outcome), PRODUCERS table (epoch/next_seq), Durability::Immediate commit"
+    },
+    "rocksdb": {
+      "implementation": "conditional native-dependency candidate",
+      "rule": "architecture 17 ADR-002: RocksDB only if native dependency acceptable; recorded in not-run.json with host blocker evidence",
+      "status": "NOT_RUN"
+    },
+    "wal_derived": {
+      "dependency": "workspace crate rovqet-wal",
+      "implementation": "existing rovqet-wal append-only segmented WAL (v1 format) with in-memory bounded producer high-water/outcome state rebuilt from committed WAL"
+    },
+    "wal_redb_hybrid": {
+      "implementation": "optional two-tier/hybrid",
+      "rule": "optional by chapter 17; two-tier not mandatory and no need demonstrated before measurement",
+      "status": "NOT_RUN"
+    }
+  },
+  "candidates": [
+    "wal_derived",
+    "redb"
+  ],
+  "exclusions": [
+    "Exploratory single-host storage spike only; no H1 separate-generator/multi-host, soak or production SLO.",
+    "No broker storage/listener, protocol registry, production default or Q0/Q1/Q2 behavior changed; testkit-only adapters.",
+    "No hardware power-cut/flush-honesty validation; SIGKILL process crash only; only ext4 host scratch is used for fsync/write-byte evidence (/tmp is tmpfs on the host and is avoided).",
+    "No JWT/ACL/mTLS production identity, VAL-01/TEST-016 acceptance or held-out capacity-model validation point; frozen methodology and V1-V5 holdouts untouched.",
+    "No production acceptance of redb; applicability of full TEST-011/015 migration to redb is only evaluated if selected."
+  ],
+  "expected_runs": 100,
+  "frozen_utc": "2027-01-02T09:29:46Z",
+  "pins": {
+    "dependencies": {
+      "redb": "=5.0.1",
+      "rust_version": "rustc 1.101.0 (4fe83d837 2026-12-22) (Arch Linux rust 1:1.101.0-1)"
+    },
+    "frozen_methodology": {
+      "architecture_17_sha256": "01cb165756d600990f2fde51b3de7c133f6f01f85d8a3eb86581e020cd884a99",
+      "capacity_model_v1_sha256": "8fdae644acc4ca48cf4c10765353eff6ac1748e11c806ebe05c17757ffa3422a"
+    },
+    "m0e_binary_path": "target/release/m0e-storage",
+    "m0e_binary_sha256": "c1da15dda961708179a4e24da9e62eb0c8a72a7bf2c79c6850b7ed272c788ac1",
+    "profiles_sha256": "4817951a619b6af2dd75ec9a77d5b3d3902479acba1dc74ba78b7accb2a3cea8",
+    "source_files_sha256": {
+      "Cargo.lock": "e5e11c9579c13e41c67d78b8228d20e37adf50e6020c621813e0d380a2802abb",
+      "benchmarks/capacity-model-v1.json": "8fdae644acc4ca48cf4c10765353eff6ac1748e11c806ebe05c17757ffa3422a",
+      "benchmarks/m0e-profiles.json": "4817951a619b6af2dd75ec9a77d5b3d3902479acba1dc74ba78b7accb2a3cea8",
+      "benchmarks/m0e_oracle.py": "567394bdc3fc5b1083735b333de2a93bd0c794049a4d13ce494ada2103267ea5",
+      "benchmarks/run_m0e_storage.py": "6a859c58280069590391b1edf720112081e7ce7d40495f60bb43b51f9189b664",
+      "benchmarks/test_m0e_storage.py": "4e9d6bb99c76b5eba1714d8e89fd6012b57256e2ede0b77c961bff74a2b46f0a",
+      "crates/testkit/Cargo.toml": "107ef0ea4679149839b0c2c759a6ba7a6ff73fe870d489b28313300eb702d3f7",
+      "crates/testkit/src/bin/m0e-storage.rs": "802bb0ec4b7cbd23b6545b9817cbfa3f0e9832f1e93a868d8d8ec4e09a956b70",
+      "crates/testkit/src/lib.rs": "10325a4e82c96071271e12f87f7a86b45645319f7055ececa695eb7d012750bf",
+      "crates/testkit/src/m0e.rs": "c8874e823c4aa9ee11f4a8ad23cab16822be5db6014ea155d726e77b340cade9",
+      "docs/architecture/17-m0-evaluation-methodology.md": "01cb165756d600990f2fde51b3de7c133f6f01f85d8a3eb86581e020cd884a99"
+    }
+  },
+  "profile_order": [
+    "cardinality-64",
+    "cardinality-512",
+    "cardinality-4096",
+    "flush-batch-1",
+    "flush-batch-16",
+    "flush-batch-64",
+    "maintenance",
+    "crash-before-commit",
+    "crash-after-commit-before-ack",
+    "crash-after-ack"
+  ],
+  "schema": 1,
+  "state": "FROZEN_BEFORE_COMPARATIVE_MEASUREMENTS"
+}

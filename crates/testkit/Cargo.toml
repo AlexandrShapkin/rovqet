@@ -7,6 +7,8 @@ publish = false
 
 [dependencies]
 rovqet-sdk = { path = "../sdk" }
+rovqet-core = { path = "../core" }
+rovqet-wal = { path = "../wal" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "signal"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -15,6 +17,9 @@ sha2 = "0.10"
 # Official NATS client, isolated to the independent research tool.
 async-nats = "=0.39.0"
 futures-util = "0.3"
+
+# M0.1e isolated storage/dedup spike candidate (testkit only; no production dependency).
+redb = "=5.0.1"
 
 # M0.1d isolated transport spike dependencies (not used by production listeners).
 bytes = "1"

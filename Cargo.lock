@@ -1332,6 +1332,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "redb"
+version = "5.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ef6032b210f6fbd634cb44e40f960d25b7b48f93f7e6a7d4b4e30692f5c7717c"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "ref-cast"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1523,7 +1532,10 @@ dependencies = [
  "bytes",
  "futures-util",
  "quinn",
+ "redb",
+ "rovqet-core",
  "rovqet-sdk",
+ "rovqet-wal",
  "rustls",
  "rustls-pemfile",
  "serde",
