@@ -1,0 +1,61 @@
+{
+  "block": 1,
+  "campaign": "m0.1f-m0c",
+  "candidate": "q2-g2",
+  "experiment": "grouping",
+  "profile": "q2-hot-partition",
+  "seed": 43,
+  "settings": {
+    "control_probe": true,
+    "control_probe_interval_us": 2000,
+    "election_timeout_ms": 150,
+    "heartbeat_interval_ms": 50,
+    "layer": "q2",
+    "lease_valid_for_ms": 60000,
+    "max_payload_entries": 16,
+    "max_segment_bytes": 1048576,
+    "mode": "hot_partition",
+    "payload_bytes": 64,
+    "q1_candidates": [
+      {
+        "name": "q1-g1",
+        "partitions_per_shard": 1
+      },
+      {
+        "name": "q1-g4",
+        "partitions_per_shard": 4
+      },
+      {
+        "name": "q1-g16",
+        "partitions_per_shard": 16
+      }
+    ],
+    "q1_cold_per_round": 4,
+    "q1_hot_per_round": 12,
+    "q1_hot_rounds": 5,
+    "q1_partitions": 16,
+    "q1_rounds": 4,
+    "q2_candidates": [
+      {
+        "name": "q2-g1",
+        "partitions_per_shard": 1
+      },
+      {
+        "name": "q2-g2",
+        "partitions_per_shard": 2
+      },
+      {
+        "name": "q2-g4",
+        "partitions_per_shard": 4
+      }
+    ],
+    "q2_catchup_initial_writes": 8,
+    "q2_catchup_post_snapshot_writes": 4,
+    "q2_hot_fraction_percent": 80,
+    "q2_hot_writes": 20,
+    "q2_partitions": 4,
+    "q2_uniform_writes": 12,
+    "rf": 3,
+    "snapshot_logs_since_last": 4
+  }
+}

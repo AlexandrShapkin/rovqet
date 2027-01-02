@@ -1,0 +1,65 @@
+{
+  "block": 4,
+  "candidate": "wrr_existing",
+  "experiment": "scheduler",
+  "failures": [],
+  "metrics": {
+    "admitted": 1003,
+    "all_p99_ns": 401,
+    "bulk_max_wait_ns": 692,
+    "bulk_p99_ns": 421,
+    "control_p99_ns": 822,
+    "depth_max": 1,
+    "offered": 1003,
+    "overhead": {
+      "mean_ns_per_op": 54.97222900390625,
+      "ops_per_sample": 1024,
+      "p99_sample_ns": 67317,
+      "samples": 32
+    },
+    "proc": {
+      "cpu_system_ticks_delta": 0,
+      "cpu_user_ticks_delta": 8,
+      "io_delta": {
+        "rchar": 1653,
+        "read_bytes": 0,
+        "syscr": 18,
+        "syscw": 15,
+        "wchar": 122848,
+        "write_bytes": 122880
+      },
+      "peak_rss_kb": 4888
+    },
+    "rejected": 0,
+    "rejected_by_class": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "served": 1003,
+    "wait_max_ns": {
+      "bulk": 692,
+      "control": 822,
+      "interactive": 331,
+      "telemetry": 22422
+    },
+    "wait_p50_ns": {
+      "bulk": 170,
+      "control": 161,
+      "interactive": 160,
+      "telemetry": 150
+    },
+    "wait_p99_ns": {
+      "bulk": 421,
+      "control": 822,
+      "interactive": 300,
+      "telemetry": 380
+    },
+    "wall_ns": 82072971
+  },
+  "profile": "sched-70",
+  "run_id": "sched-70-b4-wrr_existing",
+  "seed": 46,
+  "status": "PASS"
+}

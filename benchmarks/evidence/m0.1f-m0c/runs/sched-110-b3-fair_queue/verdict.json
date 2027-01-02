@@ -1,0 +1,67 @@
+{
+  "block": 3,
+  "candidate": "fair_queue",
+  "experiment": "scheduler",
+  "failures": [],
+  "metrics": {
+    "admitted": 1697,
+    "all_p99_ns": 5650267,
+    "bulk_max_wait_ns": 5701481,
+    "bulk_p99_ns": 5650446,
+    "control_latency_p99_ns": 5699841,
+    "control_p99_ns": 5649380,
+    "depth_max": 113,
+    "offered": 1744,
+    "overhead": {
+      "mean_ns_per_op": 55.5733642578125,
+      "ops_per_sample": 1024,
+      "p99_sample_ns": 94187,
+      "samples": 32
+    },
+    "proc": {
+      "cpu_system_ticks_delta": 0,
+      "cpu_user_ticks_delta": 0,
+      "io_delta": {
+        "rchar": 1653,
+        "read_bytes": 0,
+        "syscr": 18,
+        "syscw": 27,
+        "wchar": 221109,
+        "write_bytes": 221184
+      },
+      "peak_rss_kb": 4992
+    },
+    "rejected": 47,
+    "rejected_by_class": [
+      0,
+      2,
+      13,
+      32
+    ],
+    "served": 1697,
+    "service_quantum_ns": 50461,
+    "wait_max_ns": {
+      "bulk": 5701481,
+      "control": 5649380,
+      "interactive": 5651429,
+      "telemetry": 5651050
+    },
+    "wait_p50_ns": {
+      "bulk": 4138047,
+      "control": 4189442,
+      "interactive": 4162565,
+      "telemetry": 4145881
+    },
+    "wait_p99_ns": {
+      "bulk": 5650446,
+      "control": 5649380,
+      "interactive": 5650227,
+      "telemetry": 5649069
+    },
+    "wall_ns": 6156806
+  },
+  "profile": "sched-110",
+  "run_id": "sched-110-b3-fair_queue",
+  "seed": 45,
+  "status": "PASS"
+}

@@ -1,0 +1,85 @@
+{
+  "block": 2,
+  "candidate": "edf_aged",
+  "experiment": "scheduler",
+  "failures": [
+    "rejected depth 113 != limit 112 id 917",
+    "rejected depth 113 != limit 112 id 937",
+    "rejected depth 113 != limit 112 id 938",
+    "rejected depth 113 != limit 112 id 957",
+    "rejected depth 113 != limit 112 id 958",
+    "rejected depth 113 != limit 112 id 959",
+    "rejected depth 113 != limit 112 id 977",
+    "rejected depth 113 != limit 112 id 978",
+    "rejected depth 113 != limit 112 id 979",
+    "rejected depth 113 != limit 112 id 980",
+    "rejected depth 113 != limit 112 id 997",
+    "rejected depth 113 != limit 112 id 998",
+    "rejected depth 113 != limit 112 id 999",
+    "rejected depth 113 != limit 112 id 1017",
+    "rejected depth 113 != limit 112 id 1037",
+    "rejected depth 113 != limit 112 id 1038",
+    "rejected depth 113 != limit 112 id 1039",
+    "rejected depth 113 != limit 112 id 1057",
+    "rejected depth 113 != limit 112 id 1058"
+  ],
+  "metrics": {
+    "admitted": 1436,
+    "all_p99_ns": 12679878,
+    "bulk_max_wait_ns": 12737086,
+    "bulk_p99_ns": 12702552,
+    "control_p99_ns": 12653749,
+    "depth_max": 113,
+    "offered": 1576,
+    "overhead": {
+      "mean_ns_per_op": 42.1553955078125,
+      "ops_per_sample": 1024,
+      "p99_sample_ns": 59482,
+      "samples": 32
+    },
+    "proc": {
+      "cpu_system_ticks_delta": 0,
+      "cpu_user_ticks_delta": 8,
+      "io_delta": {
+        "rchar": 1653,
+        "read_bytes": 0,
+        "syscr": 18,
+        "syscw": 24,
+        "wchar": 196563,
+        "write_bytes": 196608
+      },
+      "peak_rss_kb": 4900
+    },
+    "rejected": 140,
+    "rejected_by_class": [
+      0,
+      23,
+      45,
+      72
+    ],
+    "served": 1436,
+    "wait_max_ns": {
+      "bulk": 12737086,
+      "control": 12653749,
+      "interactive": 12679878,
+      "telemetry": 12708292
+    },
+    "wait_p50_ns": {
+      "bulk": 4048789,
+      "control": 4137445,
+      "interactive": 4037848,
+      "telemetry": 4046414
+    },
+    "wait_p99_ns": {
+      "bulk": 12702552,
+      "control": 12653749,
+      "interactive": 12634303,
+      "telemetry": 12666754
+    },
+    "wall_ns": 84920989
+  },
+  "profile": "sched-110",
+  "run_id": "sched-110-b2-edf_aged",
+  "seed": 44,
+  "status": "FAIL"
+}

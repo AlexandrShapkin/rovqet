@@ -1,0 +1,47 @@
+{
+  "block": 0,
+  "candidate": "consistent_ring",
+  "experiment": "placement",
+  "failures": [],
+  "metrics": {
+    "hot_owner_share": null,
+    "hot_requests": 0,
+    "metadata_install_ns": [
+      102083,
+      95891,
+      85201,
+      83607,
+      81634
+    ],
+    "metadata_validate_ns": [
+      126458,
+      126458,
+      126458,
+      126458,
+      126458
+    ],
+    "mode": "uniform",
+    "owner_counts": {
+      "1": 44,
+      "2": 54,
+      "3": 58,
+      "4": 55,
+      "5": 45
+    },
+    "owner_imbalance": 14,
+    "rack_coverage_percent": 100.0,
+    "request_node_counts": {
+      "1": 193,
+      "2": 213,
+      "3": 221,
+      "4": 230,
+      "5": 167
+    },
+    "route_p50_ns": 3175,
+    "route_p99_ns": 5550
+  },
+  "profile": "placement-uniform",
+  "run_id": "placement-uniform-b0-consistent_ring",
+  "seed": 42,
+  "status": "PASS"
+}

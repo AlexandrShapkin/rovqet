@@ -1,0 +1,91 @@
+{
+  "block": 1,
+  "candidate": "q2-g4",
+  "experiment": "grouping",
+  "failures": [],
+  "metrics": {
+    "catchup": {
+      "catchup_ns": 1096278932,
+      "caught_up": true,
+      "follower_applied_index": 13,
+      "follower_purged": 13,
+      "follower_recovery_start_ns": 1589942,
+      "follower_revision": 12,
+      "follower_shutdown_ns": 188144,
+      "follower_snapshot": [
+        13,
+        2
+      ],
+      "leader_applied_index": 13,
+      "trigger_snapshot_ns": 2595
+    },
+    "cold_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "cold_p99_ns": 97728356,
+    "commit_ns": {
+      "count": 12,
+      "max": 97728356,
+      "min": 9252320,
+      "p50": 10060952,
+      "p95": 97728356,
+      "p99": 97728356
+    },
+    "control_probe_ns": {
+      "count": 650,
+      "max": 1042912,
+      "min": 16831,
+      "p50": 29806,
+      "p95": 62298,
+      "p99": 185298
+    },
+    "file_count": 24,
+    "group_start_elapsed_ns": 318581799,
+    "groups": 1,
+    "hot_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "metadata_install_ns": 1834,
+    "metadata_validate_ns": 12093,
+    "partitions_per_shard": 4,
+    "proc": {
+      "cpu_system_ticks_delta": 11,
+      "cpu_user_ticks_delta": 4,
+      "io_delta": {
+        "rchar": 77912,
+        "read_bytes": 0,
+        "syscr": 234,
+        "syscw": 382,
+        "wchar": 303901,
+        "write_bytes": 847872
+      },
+      "peak_rss_kb": 9176,
+      "rss_after_kb": 9176,
+      "rss_before_kb": 5468
+    },
+    "published": 12,
+    "rf": 3,
+    "startup": {
+      "startup_rss_delta_kb": 2572,
+      "startup_threads_delta": 0
+    },
+    "stored_bytes": 60399,
+    "voters": 3,
+    "wall_ns": 1658733939,
+    "write_amp_milli": 78644
+  },
+  "profile": "q2-catchup-snapshot",
+  "run_id": "q2-catchup-snapshot-b1-q2-g4",
+  "seed": 43,
+  "status": "PASS"
+}

@@ -1,0 +1,45 @@
+{
+  "block": 2,
+  "campaign": "m0.1f-m0c",
+  "candidate": "rendezvous",
+  "experiment": "placement",
+  "profile": "placement-uniform",
+  "seed": 44,
+  "settings": {
+    "duration_ms": 1000,
+    "hot_fraction_percent": 80,
+    "hot_partition": 0,
+    "lease_valid_for_ms": 60000,
+    "mode": "uniform",
+    "mutation_rate_per_sec": 1,
+    "nodes": [
+      {
+        "node": 1,
+        "rack": "a"
+      },
+      {
+        "node": 2,
+        "rack": "a"
+      },
+      {
+        "node": 3,
+        "rack": "b"
+      },
+      {
+        "node": 4,
+        "rack": "b"
+      },
+      {
+        "node": 5,
+        "rack": "c"
+      }
+    ],
+    "partitions": 256,
+    "replicas": 3,
+    "requests": 1024,
+    "ring_vnodes": 64,
+    "stale_requests": 512,
+    "stale_requests_per_transition": 64,
+    "stale_transitions": 8
+  }
+}

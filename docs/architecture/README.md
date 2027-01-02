@@ -30,6 +30,9 @@ The [v1.1.1 specification](../requirements/BROKER_REQUIREMENTS_v1.1.1.en.md) is 
 | [17 M0 evaluation methodology](17-m0-evaluation-methodology.md) | frozen ADR-001…005 decision rules, baseline/comparison rubric and held-out validation points |
 | [ADR-001 transport (provisional)](adr-001-transport.md) | M0.1d isolated TCP/TLS 1.3 vs QUIC evidence and provisional recommendation |
 | [ADR-002 storage/dedup (provisional)](adr-002-storage-dedup.md) | M0.1e WAL-derived vs redb evidence and provisional recommendation |
+| [ADR-003 scheduler (provisional)](adr-003-scheduler.md) | M0.1f bounded scheduler candidates and retained reference |
+| [ADR-004 placement (provisional)](adr-004-placement.md) | M0.1f rendezvous vs consistent-ring placement evidence |
+| [ADR-005 durable-shard sizing (provisional)](adr-005-durable-shard-sizing.md) | M0.1f Q1 WAL grouping vs Q2 RF=3 Raft-shard grouping evidence |
 | [Protocol registry](protocol-registry.md) | fixed reference wire fields, codes and frame structures |
 | [Inter-node RPC](inter-node-rpc.md) | routing/ownership/transfer messages and retry semantics |
 | [Diagrams](diagrams/) | Structurizr DSL and PlantUML sources |

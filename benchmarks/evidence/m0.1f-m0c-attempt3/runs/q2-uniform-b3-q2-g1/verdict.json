@@ -1,0 +1,77 @@
+{
+  "block": 3,
+  "candidate": "q2-g1",
+  "experiment": "grouping",
+  "failures": [],
+  "metrics": {
+    "catchup": {},
+    "cold_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "cold_p99_ns": 96876328,
+    "commit_ns": {
+      "count": 12,
+      "max": 96876328,
+      "min": 9408125,
+      "p50": 10374766,
+      "p95": 96876328,
+      "p99": 96876328
+    },
+    "control_probe_ns": {
+      "count": 111,
+      "max": 227518,
+      "min": 14687,
+      "p50": 24527,
+      "p95": 86022,
+      "p99": 165201
+    },
+    "file_count": 96,
+    "group_start_elapsed_ns": 1347069445,
+    "groups": 4,
+    "hot_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "metadata_install_ns": 2335,
+    "metadata_validate_ns": 4619,
+    "partitions_per_shard": 1,
+    "proc": {
+      "cpu_system_ticks_delta": 13,
+      "cpu_user_ticks_delta": 5,
+      "io_delta": {
+        "rchar": 56930,
+        "read_bytes": 0,
+        "syscr": 284,
+        "syscw": 575,
+        "wchar": 162380,
+        "write_bytes": 1024000
+      },
+      "peak_rss_kb": 9508,
+      "rss_after_kb": 9508,
+      "rss_before_kb": 5336
+    },
+    "published": 12,
+    "rf": 3,
+    "startup": {
+      "startup_rss_delta_kb": 3604,
+      "startup_threads_delta": 0
+    },
+    "stored_bytes": 80592,
+    "voters": 12,
+    "wall_ns": 1578930810,
+    "write_amp_milli": 104937
+  },
+  "profile": "q2-uniform",
+  "run_id": "q2-uniform-b3-q2-g1",
+  "seed": 45,
+  "status": "PASS"
+}

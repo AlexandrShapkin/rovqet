@@ -376,3 +376,23 @@ Real runs (`real/`) use two separate processes on the available single-host loop
 rig; deterministic control vectors (`synthetic/`) are never pooled with them. This is
 exploratory calibration for the common workload and oracle: no H1/PERF/VAL-01 result,
 ADR winner or production claim is made.
+## M0.1f placement, grouping and scheduler trials
+
+`crates/testkit/src/m0f/` and `m0f-trial` implement the isolated M0-C scheduler,
+placement and durable-shard grouping trials; `m0f-profiles.json`,
+`m0f-calibration.json` and `m0f-passport.json` are the frozen inputs, `m0f_oracle.py`
+independently recomputes raw journals and `run_m0f_trials.py` runs/seals the archive.
+`test_m0f_trials.py` covers deterministic plans, model properties, reconciliation and
+negative/tamper cases. Evidence is in
+[evidence/m0.1f-m0c/REPORT.md](evidence/m0.1f-m0c/REPORT.md); attempts 1–4 are preserved
+separately as invalid measurement/reporting evidence and never pooled. Reproduce:
+
+```sh
+cargo build --release -p rovqet-testkit --bin m0f-trial --locked
+python3 benchmarks/run_m0f_trials.py --evidence-dir benchmarks/evidence/m0.1f-m0c \
+  --profiles benchmarks/m0f-profiles.json --passport benchmarks/m0f-passport.json \
+  --calibration benchmarks/m0f-calibration.json --binary target/release/m0f-trial
+python3 benchmarks/m0f_oracle.py verify --evidence-dir benchmarks/evidence/m0.1f-m0c
+python3 -m unittest benchmarks.test_m0f_trials -v
+cargo test -p rovqet-testkit --lib m0f --locked
+```

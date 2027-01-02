@@ -1,0 +1,101 @@
+{
+  "block": 1,
+  "candidate": "q1-g1",
+  "experiment": "grouping",
+  "failures": [],
+  "metrics": {
+    "cold_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "cold_p99_ns": 4813484,
+    "control_probe_ns": {
+      "count": 92,
+      "max": 175691,
+      "min": 19797,
+      "p50": 29816,
+      "p95": 96992,
+      "p99": 175691
+    },
+    "file_count": 33,
+    "fsync_count": 64,
+    "groups": 16,
+    "hot_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "hot_p99_ns": null,
+    "messages": 64,
+    "metadata_install_ns": 4648,
+    "metadata_validate_ns": 20488,
+    "overall_latency_ns": {
+      "count": 64,
+      "max": 4813484,
+      "min": 2431619,
+      "p50": 2765196,
+      "p95": 4103657,
+      "p99": 4813484
+    },
+    "partitions_per_shard": 1,
+    "proc": {
+      "cpu_system_ticks_delta": 4,
+      "cpu_user_ticks_delta": 0,
+      "io_delta": {
+        "rchar": 1653,
+        "read_bytes": 0,
+        "syscr": 18,
+        "syscw": 164,
+        "wchar": 45588,
+        "write_bytes": 684032
+      },
+      "peak_rss_kb": 5920,
+      "rss_after_kb": 5920,
+      "rss_before_kb": 5124
+    },
+    "recovery": {
+      "open_ns": {
+        "count": 16,
+        "max": 1140247,
+        "min": 887060,
+        "p50": 1002518,
+        "p95": 1140247,
+        "p99": 1140247
+      },
+      "open_total_ns": 16027338,
+      "recovered": 64,
+      "scan_ns": {
+        "count": 16,
+        "max": 86763,
+        "min": 62407,
+        "p50": 68529,
+        "p95": 86763,
+        "p99": 86763
+      },
+      "scan_total_ns": 1160103
+    },
+    "stored_bytes": 13492,
+    "sync_ns": {
+      "count": 64,
+      "max": 4812542,
+      "min": 2430968,
+      "p50": 2763012,
+      "p95": 4102485,
+      "p99": 4812542
+    },
+    "sync_total_ns": 186824403,
+    "wall_ns": 239675102,
+    "write_amp_milli": 3293
+  },
+  "profile": "q1-recovery-retention",
+  "run_id": "q1-recovery-retention-b1-q1-g1",
+  "seed": 43,
+  "status": "PASS"
+}

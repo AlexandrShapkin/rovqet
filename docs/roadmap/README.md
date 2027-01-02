@@ -168,8 +168,25 @@ invalid packaging/reporting evidence. Evidence is in
 [`benchmarks/evidence/m0.1e-storage/REPORT.md`](../../benchmarks/evidence/m0.1e-storage/REPORT.md)
 and [ADR-002](../architecture/adr-002-storage-dedup.md).
 
-**M0.1f is the only remaining eligible TODO** (M0.1 remains blocked until M0.1d and
-M0.1f finish).
+M0.1f is **DONE** as the exploratory M0-C placement, grouping and scheduler decision:
+290/290 preregistered isolated testkit runs passed independent oracle verification —
+140 mixed-class scheduler runs (retaining existing bounded weighted round-robin; the
+aging/DRR/fair-queue/EDF alternatives all qualified but regressed CONTROL latency at
+100–110% overload), 60 placement runs through real metadata snapshot validation and
+owner-aware routing (retaining rendezvous; zero dual ownership, stale loops, revision/
+lease failures or neighbor violations), 45 Q1 local WAL grouping runs (provisionally 16
+logical partitions per WAL, no Raft overhead) and 45 Q2 RF=3 OpenRaft shard-group runs
+(provisionally 4 logical partitions per group with catch-up/snapshot checks). Provisional
+[ADR-003](../architecture/adr-003-scheduler.md), [ADR-004](../architecture/adr-004-placement.md)
+and [ADR-005](../architecture/adr-005-durable-shard-sizing.md) record explicit limits and
+M5 recheck criteria. Attempts 1–4 are preserved separately as invalid measurement/reporting
+evidence and never pooled; the canonical attempt 5 copies attempt 4 raw measurements after
+a report-only rendering correction. No broker behavior, production default, H1/VAL-01/
+TEST-016, power-cut or held-out validation is claimed. Evidence is in
+[`benchmarks/evidence/m0.1f-m0c/REPORT.md`](../../benchmarks/evidence/m0.1f-m0c/REPORT.md).
+
+**No eligible TODO remains while M0.1d mandatory proof is incomplete and M0.1 is blocked
+by M0.1d (M0.1f is DONE).**
 
 ## Work package ownership rule
 

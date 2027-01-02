@@ -1,0 +1,81 @@
+{
+  "block": 1,
+  "candidate": "q1-g4",
+  "experiment": "grouping",
+  "failures": [],
+  "metrics": {
+    "cold_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "cold_p99_ns": 4360200,
+    "control_probe_ns": {
+      "count": 24,
+      "max": 89940,
+      "min": 18795,
+      "p50": 30006,
+      "p95": 62849,
+      "p99": 89940
+    },
+    "file_count": 9,
+    "fsync_count": 16,
+    "groups": 4,
+    "hot_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "hot_p99_ns": null,
+    "messages": 64,
+    "metadata_install_ns": 5210,
+    "metadata_validate_ns": 8366,
+    "overall_latency_ns": {
+      "count": 64,
+      "max": 4360200,
+      "min": 2534583,
+      "p50": 2744217,
+      "p95": 4358597,
+      "p99": 4360200
+    },
+    "partitions_per_shard": 4,
+    "proc": {
+      "cpu_system_ticks_delta": 1,
+      "cpu_user_ticks_delta": 0,
+      "io_delta": {
+        "rchar": 1653,
+        "read_bytes": 0,
+        "syscr": 18,
+        "syscw": 91,
+        "wchar": 29723,
+        "write_bytes": 184320
+      },
+      "peak_rss_kb": 5688,
+      "rss_after_kb": 5688,
+      "rss_before_kb": 4952
+    },
+    "recovery": {},
+    "stored_bytes": 11452,
+    "sync_ns": {
+      "count": 16,
+      "max": 4358407,
+      "min": 2534392,
+      "p50": 2743195,
+      "p95": 4358407,
+      "p99": 4358407
+    },
+    "sync_total_ns": 46891385,
+    "wall_ns": 60734261,
+    "write_amp_milli": 2795
+  },
+  "profile": "q1-uniform",
+  "run_id": "q1-uniform-b1-q1-g4",
+  "seed": 43,
+  "status": "PASS"
+}

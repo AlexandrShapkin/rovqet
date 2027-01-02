@@ -466,3 +466,38 @@ Raw evidence, exact commands, semantic delta, NOT_RUN blockers and sealed checks
 under
 [`benchmarks/evidence/m0.1e-storage/REPORT.md`](../../benchmarks/evidence/m0.1e-storage/REPORT.md)
 and [ADR-002](adr-002-storage-dedup.md).
+## M0.1f isolated placement, grouping and scheduler trials (executed part)
+
+M0.1f adds testkit-only `crates/testkit/src/m0f/` (`scheduler`, `placement`, `grouping`) and
+the `m0f-trial` binary; no broker listener, production scheduler/storage/placement/grouping
+behavior or protocol contract changed. Frozen profiles (`benchmarks/m0f-profiles.json`),
+pre-freeze scheduler calibration (`benchmarks/m0f-calibration.json`), passport
+(`benchmarks/m0f-passport.json` attempt 5/campaign_version 5) and independent Python
+oracle (`benchmarks/m0f_oracle.py`, boundary/negative tests in
+`benchmarks/test_m0f_trials.py`) predeclare and verify 290 runs in five paired blocks
+(seeds 42–46): 140 mixed-class scheduler runs at 30/50/70/80/90/100/110% of measured
+capacity including 5% CONTROL; 60 placement runs across uniform/hot-key loads, real
+paced metadata mutations at 1/10/100 ops/s and stale-map forwarding through real
+`rovqet-control` snapshot validation/install and owner-aware routing decisions; 45 Q1
+local WAL runs with fresh-process recovery/retention checks over a testkit shared-shard
+adapter; and 45 Q2 RF=3 OpenRaft shard-group runs including snapshot follower catch-up and
+voter-state agreement. The scheduler queue-wait disposition uses a seeded deterministic
+arrival-gap trace and service time derived from measured calibration capacity (real
+dispatch CPU overhead measured separately); this limited semantic is recorded in
+`semantic-delta.json` and NOT_RUN tables. All 290 canonical runs PASS with independent raw
+recomputation; scheduler candidates all qualify but aging/DRR/fair-queue/EDF variants
+regress CONTROL latency at 100–110% overload so the existing bounded WRR is retained;
+rendezvous placement is retained over consistent ring by the simplest-stable rule with
+zero dual-owner/stale-loop/neighbor violations; Q1 grouping chooses 16 logical
+partitions/WAL and Q2 grouping chooses 4 logical partitions/RF=3 Raft group under the
+convergent 2× median isolation budget, with explicit Pareto frontiers and limits.
+Attempts 1–4 are preserved separately as invalid measurement/reporting evidence and never
+pooled; attempt 5 copies attempt 4 raw measurements unchanged after a report-only
+rendering/pin correction. H1/multi-host, production auth/mTLS, hardware power loss,
+per-group Q2 fsync counters (`UNKNOWN`), production shared-WAL migration, physical WAL
+deletion (`UNSUPPORTED`), hot-key load balancing (`UNSUPPORTED`), VAL-01/TEST-016 and
+held-out V1–V5 remain NOT_RUN/UNKNOWN; frozen methodology, thresholds and holdouts are
+unchanged. Evidence is in
+[`benchmarks/evidence/m0.1f-m0c/REPORT.md`](../../benchmarks/evidence/m0.1f-m0c/REPORT.md)
+and [ADR-003](adr-003-scheduler.md), [ADR-004](adr-004-placement.md),
+[ADR-005](adr-005-durable-shard-sizing.md).

@@ -81,3 +81,21 @@ acceptance, power-cut proof, H1/VAL-01/TEST-016 or held-out capacity-model chang
 is claimed; attempts 1–2 are preserved separately as invalid packaging/reporting
 evidence and never pooled. Evidence is in
 [`benchmarks/evidence/m0.1e-storage/REPORT.md`](../../benchmarks/evidence/m0.1e-storage/REPORT.md).
+## M0.1f placement, grouping and scheduler record (2027-01-02)
+
+[ADR-003](adr-003-scheduler.md), [ADR-004](adr-004-placement.md) and
+[ADR-005](adr-005-durable-shard-sizing.md) record the provisional exploratory outcomes:
+existing bounded weighted round-robin retained (all candidates qualified, but
+aging/DRR/fair-queue/EDF variants regress CONTROL latency at 100–110% overload);
+rendezvous placement retained over consistent ring (zero dual ownership, stale loops,
+revision/lease failures or neighbor violations; mixed churn evidence, simplest stable
+rule); Q1 local WAL grouping provisionally 16 partitions per WAL and Q2 RF=3 Raft shard
+grouping provisionally 4 partitions per group under the predeclared 2× median isolation
+budget, with Pareto frontiers and limits. Attempts 1–4 are preserved separately as invalid
+measurement/reporting evidence; canonical attempt 5 copies attempt 4 raw measurements after
+a report-only correction. No broker behavior/production default changed, and H1/multi-host,
+power-cut, production auth/mTLS, Q2 per-group fsync count (`UNKNOWN`), production
+shared-WAL migration, physical WAL deletion, hot-key balancing, VAL-01/TEST-016 or
+held-out capacity-model validation is claimed; frozen methodology/thresholds/holdouts are
+unchanged. Evidence is in
+[`benchmarks/evidence/m0.1f-m0c/REPORT.md`](../../benchmarks/evidence/m0.1f-m0c/REPORT.md).

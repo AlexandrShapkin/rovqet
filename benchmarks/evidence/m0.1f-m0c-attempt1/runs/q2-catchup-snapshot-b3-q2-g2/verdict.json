@@ -1,0 +1,91 @@
+{
+  "block": 3,
+  "candidate": "q2-g2",
+  "experiment": "grouping",
+  "failures": [],
+  "metrics": {
+    "catchup": {
+      "catchup_ns": 847682273,
+      "caught_up": true,
+      "follower_applied_index": 14,
+      "follower_purged": 13,
+      "follower_recovery_start_ns": 1544614,
+      "follower_revision": 12,
+      "follower_shutdown_ns": 208882,
+      "follower_snapshot": [
+        13,
+        2
+      ],
+      "leader_applied_index": 13,
+      "trigger_snapshot_ns": 6071
+    },
+    "cold_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "cold_p99_ns": 61740406,
+    "commit_ns": {
+      "count": 12,
+      "max": 61740406,
+      "min": 7250992,
+      "p50": 10264628,
+      "p95": 61740406,
+      "p99": 61740406
+    },
+    "control_probe_ns": {
+      "count": 528,
+      "max": 301807,
+      "min": 14998,
+      "p50": 29616,
+      "p95": 62848,
+      "p99": 117451
+    },
+    "file_count": 39,
+    "group_start_elapsed_ns": 638604109,
+    "groups": 2,
+    "hot_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "metadata_install_ns": 2354,
+    "metadata_validate_ns": 18746,
+    "partitions_per_shard": 2,
+    "proc": {
+      "cpu_system_ticks_delta": 13,
+      "cpu_user_ticks_delta": 6,
+      "io_delta": {
+        "rchar": 78552,
+        "read_bytes": 0,
+        "syscr": 276,
+        "syscw": 475,
+        "wchar": 303288,
+        "write_bytes": 995328
+      },
+      "peak_rss_kb": 9260,
+      "rss_after_kb": 9260,
+      "rss_before_kb": 5508
+    },
+    "published": 12,
+    "rf": 3,
+    "startup": {
+      "startup_rss_delta_kb": 2700,
+      "startup_threads_delta": 0
+    },
+    "stored_bytes": 59205,
+    "voters": 6,
+    "wall_ns": 1727190335,
+    "write_amp_milli": 77089
+  },
+  "profile": "q2-catchup-snapshot",
+  "run_id": "q2-catchup-snapshot-b3-q2-g2",
+  "seed": 45,
+  "status": "PASS"
+}

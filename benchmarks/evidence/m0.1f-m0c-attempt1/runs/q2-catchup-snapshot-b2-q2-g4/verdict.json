@@ -1,0 +1,91 @@
+{
+  "block": 2,
+  "candidate": "q2-g4",
+  "experiment": "grouping",
+  "failures": [],
+  "metrics": {
+    "catchup": {
+      "catchup_ns": 1099439125,
+      "caught_up": true,
+      "follower_applied_index": 13,
+      "follower_purged": 13,
+      "follower_recovery_start_ns": 1555764,
+      "follower_revision": 12,
+      "follower_shutdown_ns": 214944,
+      "follower_snapshot": [
+        13,
+        2
+      ],
+      "leader_applied_index": 13,
+      "trigger_snapshot_ns": 5671
+    },
+    "cold_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "cold_p99_ns": 103339045,
+    "commit_ns": {
+      "count": 12,
+      "max": 103339045,
+      "min": 7607983,
+      "p50": 10210014,
+      "p95": 103339045,
+      "p99": 103339045
+    },
+    "control_probe_ns": {
+      "count": 646,
+      "max": 774316,
+      "min": 15779,
+      "p50": 30717,
+      "p95": 65794,
+      "p99": 166584
+    },
+    "file_count": 24,
+    "group_start_elapsed_ns": 183677449,
+    "groups": 1,
+    "hot_latency_ns": {
+      "count": 0,
+      "max": null,
+      "min": null,
+      "p50": null,
+      "p95": null,
+      "p99": null
+    },
+    "metadata_install_ns": 2003,
+    "metadata_validate_ns": 15089,
+    "partitions_per_shard": 4,
+    "proc": {
+      "cpu_system_ticks_delta": 10,
+      "cpu_user_ticks_delta": 5,
+      "io_delta": {
+        "rchar": 77559,
+        "read_bytes": 0,
+        "syscr": 234,
+        "syscw": 367,
+        "wchar": 301789,
+        "write_bytes": 847872
+      },
+      "peak_rss_kb": 8988,
+      "rss_after_kb": 8988,
+      "rss_before_kb": 5356
+    },
+    "published": 12,
+    "rf": 3,
+    "startup": {
+      "startup_rss_delta_kb": 2592,
+      "startup_threads_delta": 0
+    },
+    "stored_bytes": 60074,
+    "voters": 3,
+    "wall_ns": 1519662274,
+    "write_amp_milli": 78221
+  },
+  "profile": "q2-catchup-snapshot",
+  "run_id": "q2-catchup-snapshot-b2-q2-g4",
+  "seed": 44,
+  "status": "PASS"
+}

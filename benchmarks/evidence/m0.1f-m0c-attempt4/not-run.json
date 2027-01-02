@@ -1,0 +1,57 @@
+{
+  "campaign": "m0.1f-m0c",
+  "entries": [
+    {
+      "id": "H1-separate-generator-multi-host",
+      "reason": "isolated single-host testkit spike only; no H1 separate-generator lab",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "physical-NIC-headroom",
+      "reason": "in-process/loopback trials; physical NIC attribution unavailable",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "hardware-power-loss",
+      "reason": "no power controller or hardware flush-honesty campaign; process/SIGKILL evidence not claimed",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "production-auth-mTLS-JWT-ACL",
+      "reason": "development profile loopback only; production security deferred by MVP",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "q2-per-group-fsync-count",
+      "reason": "OpenRaft adapter does not expose per-group fsync counters; commit latency and stored/write bytes are measured",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "q1-production-shared-wal-migration",
+      "reason": "testkit-only multi-partition shard adapter over the existing single-partition WAL; production grouping seam/migration not ported",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "wal-physical-retention-deletion",
+      "reason": "existing WAL exposes no in-place segment deletion/compaction; logical retention isolation checked in testkit metadata only",
+      "status": "UNSUPPORTED"
+    },
+    {
+      "id": "on-wire-broker-CONTROL-path",
+      "reason": "CONTROL probe is an in-process thread-channel wakeup probe, not broker socket CONTROL traffic",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "hot-single-key-placement-balancing",
+      "reason": "placement chooses one owner per logical partition; hot single-key load requires per-partition quotas/isolation, not partition split",
+      "status": "UNSUPPORTED"
+    },
+    {
+      "id": "VAL-01-TEST-016-held-out-V1-V5",
+      "reason": "exploratory M0-C only; frozen holdouts and final acceptance untouched",
+      "status": "NOT_RUN"
+    }
+  ],
+  "host": "Linux-7.3.11-zen1-2-zen-x86_64-with-glibc2.44",
+  "schema": 1
+}

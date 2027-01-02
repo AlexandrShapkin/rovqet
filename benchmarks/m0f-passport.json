@@ -1,0 +1,144 @@
+{
+  "campaign": "m0.1f-m0c",
+  "schema": 1,
+  "state": "FROZEN_BEFORE_COMPARATIVE_MEASUREMENTS",
+  "attempt": 5,
+  "campaign_version": 5,
+  "frozen_utc": "2027-01-02T11:04:11Z",
+  "expected_runs": 290,
+  "profile_order": [
+    "sched-30",
+    "sched-50",
+    "sched-70",
+    "sched-80",
+    "sched-90",
+    "sched-100",
+    "sched-110",
+    "placement-uniform",
+    "placement-hot-key",
+    "metadata-churn-1",
+    "metadata-churn-10",
+    "metadata-churn-100",
+    "stale-map-forwarding",
+    "q1-uniform",
+    "q1-hot-partition",
+    "q1-recovery-retention",
+    "q2-uniform",
+    "q2-hot-partition",
+    "q2-catchup-snapshot"
+  ],
+  "candidates": {
+    "scheduler": [
+      "wrr_existing",
+      "drr_aged",
+      "fair_queue",
+      "edf_aged"
+    ],
+    "placement": [
+      "rendezvous",
+      "consistent_ring"
+    ],
+    "grouping_q1": [
+      "q1-g1",
+      "q1-g4",
+      "q1-g16"
+    ],
+    "grouping_q2": [
+      "q2-g1",
+      "q2-g2",
+      "q2-g4"
+    ]
+  },
+  "pins": {
+    "m0f_binary_path": "target/release/m0f-trial",
+    "m0f_binary_sha256": "65a8f587fa7478c42b8744f227941eac8e74bb6ffce7bf796985ed48cca4211a",
+    "profiles_sha256": "89ac16c7eb5989a9a5ad80702990bb4a74e373f32ec4445f96046b7f6b68f55b",
+    "calibration_sha256": "1ac982f5334552905877dcbfc0b9aed9d6000967286a8accc1f7fc6311f81a41",
+    "source_files_sha256": {
+      "Cargo.lock": "1721f673fb1bf0beeebffc8d89b668083d9bca51ab89ae1eec1aac77ab6c68b3",
+      "crates/testkit/Cargo.toml": "bb9036577b9610321a3427056727bd774b5c3d05ed7271467524030da629d3df",
+      "crates/testkit/src/lib.rs": "b89e211a6f561ee088e3aeef9d221fcf9bbdc56c4e96d4c5343ba784a5904127",
+      "crates/testkit/src/bin/m0f-trial.rs": "4ab4b44e145fc165767d9d9bb35e51d0bd0d559c2f5d498bb18b647333c462e8",
+      "crates/testkit/src/m0f/mod.rs": "43b8971cd84f78eed95473c7aab6f218e8fd7b5bed54af90ad99850dda233d91",
+      "crates/testkit/src/m0f/scheduler.rs": "f4ea62264f7386ab2269da2d4251208486a789566ca5086ea6d396c5a1fe5b0f",
+      "crates/testkit/src/m0f/placement.rs": "a804d8de0e710677d597cab61c1ac72813fc09fb5e7b26a41feee7a9c1393a35",
+      "crates/testkit/src/m0f/grouping.rs": "4567403c8471c80fa90385bb9fc66dcdcc30fcdfa06c77f0783bb1a1489b2fdf",
+      "benchmarks/m0f-profiles.json": "89ac16c7eb5989a9a5ad80702990bb4a74e373f32ec4445f96046b7f6b68f55b",
+      "benchmarks/m0f-calibration.json": "1ac982f5334552905877dcbfc0b9aed9d6000967286a8accc1f7fc6311f81a41",
+      "benchmarks/m0f_oracle.py": "5b391c428e18e1670cf8579158ad5836c907a23f9e93d1a4836ed369ec41462d",
+      "benchmarks/run_m0f_trials.py": "29c85b27e9b09e9104a2dd75fc223f1ab749598bfc1c6ba0e1c5f24b7b762ec9",
+      "benchmarks/test_m0f_trials.py": "cc5d3e92671f938691bf76bf49a6dc9700334ce42f03a61110193777b7215fb8"
+    },
+    "frozen_methodology_files": {
+      "architecture_17": "docs/architecture/17-m0-evaluation-methodology.md",
+      "capacity_model_v1": "benchmarks/capacity-model-v1.json"
+    },
+    "frozen_methodology_hashes": {
+      "architecture_17": "01cb165756d600990f2fde51b3de7c133f6f01f85d8a3eb86581e020cd884a99",
+      "capacity_model_v1": "8fdae644acc4ca48cf4c10765353eff6ac1748e11c806ebe05c17757ffa3422a"
+    },
+    "dependencies": {
+      "rust_version": "rustc 1.101.0 (4fe83d837 2026-12-22) (Arch Linux rust 1:1.101.0-1)",
+      "openraft": "=0.9.26 (workspace pinned, existing Q2 adapter)",
+      "tokio": "1 (workspace lock)",
+      "rovqet_control": "workspace path crate (real metadata snapshot/routing seam)",
+      "rovqet_scheduler": "workspace path crate (existing bounded WRR reference)",
+      "rovqet_wal": "workspace path crate (real Q1 WAL)",
+      "rovqet_consensus": "workspace path crate (real OpenRaft RF=3 adapter)"
+    }
+  },
+  "calibration": {
+    "path": "benchmarks/m0f-calibration.json",
+    "measured_capacity_per_sec": 19817,
+    "service_spin_iters": 12000,
+    "method": "median of five fresh pre-freeze 1s calibration processes; capacities 18406/19709/19817/20004/20691; selected raw output pinned"
+  },
+  "analysis_plan": {
+    "raw_first": "All event counts, class/id accounting, payload digests, per-partition logical offsets, placement owners/replicas/epochs/churn/routing decisions, grouping sync/recovery/catch-up/voter-state reconciliation and nearest-rank quantiles are recomputed from raw JSONL journals and deterministic plans by the independent stdlib Python oracle. Adapter summary counters are never trusted for correctness or aggregate metrics.",
+    "order_policy": "Profile-major in frozen profile_order; blocks 0..4 with seeds 42..46; candidates rotate by (profile_index + block) mod candidate_count; every planned run attempted in order; fresh process and fresh disposable scratch directory per run; failed/invalid attempts retained and never replaced.",
+    "paired_blocks": "Five paired blocks per profile; per-run quantiles are nearest-rank from raw values; never average percentiles; per-block values and ranges reported.",
+    "adr_003_rule": "ADR-003 frozen rule (chapter 17): compare bounded weighted deficit round-robin/fair-queue/EDF-style candidates with existing CONTROL reserve/starvation behavior under identical mixed loads at 30/50/70/80/90/100/110% of measured sustainable capacity including 5% CONTROL. Predeclared exploratory qualification: every scheduler run PASS, every admitted item served, BULK admitted==served, rejected events only at depth >= exact admission limit, observed queue depth <= capacity. Queue-wait disposition uses a seeded deterministic arrival-gap trace and deterministic service time 1e9/calibration_capacity ns; real dispatch CPU overhead is measured from real scheduler operations with monotonic clocks. PERF-P1 exploratory gate compares CONTROL service latency (queue wait + one service quantum): per-block latency p99 at 80% <= 2x same candidate latency p99 at 30%. Selection: retain existing wrr_existing unless an alternative passes gate AND shows strictly lower dispatch overhead mean ns/op in all five paired blocks at 80%, strictly lower CONTROL service latency p99 at 80% in all five paired blocks, no BULK max-wait/p99 regression vs existing in any block, and no CONTROL service-latency regression vs existing at 100%/110% in any paired block; if existing fails the gate, select among passing qualified candidates with no overload CONTROL regression the one with lowest worst-block CONTROL latency, else retain existing. Admission semantics and CONTROL reserve are invariant; ties prefer existing simpler bounded weighted scheduler.",
+    "adr_004_rule": "ADR-004 frozen rule (chapter 17): rendezvous/consistent-hash proposals only; coordinated metadata membership and fencing epochs remain authoritative. Compare uniform and hot-key loads, metadata mutation sequences at 1/10/100 ops/s, placement churn, stale-map/forwarding behavior and neighbor isolation through real rovqet-control snapshot validation/install and routing::decide. Hard invariants for qualification: all runs PASS; committed snapshots validate with single owner per partition (no dual ownership); revision regression rejects old snapshots; stale epochs redirect and refresh once; forwarding bounded to one hop; already-forwarded non-owner rejects loop; expired lease fails closed; zero neighbor isolation violations; replicas cover distinct failure domains; independent oracle reproduces every owner/epoch/churn/request decision. Selection: retain rendezvous unless consistent_ring passes hard invariants AND has strictly lower cumulative placement churn across all three metadata-churn profiles in every paired block AND no owner-imbalance regression in uniform placement in every block; ties/mixed prefer simpler rendezvous. Hot single-key load balancing is not provided by placement.",
+    "adr_005_q1_rule": "ADR-005 frozen rule (chapter 17) evaluated separately for Q1 local WAL grouping. Q1 never uses Raft/quorum cost: testkit-only multi-partition physical-shard adapter over real rovqet-wal append/sync/recovery; per-partition logical offsets and retention floors independently validated. Exploratory isolation budget: a larger partitions-per-shard candidate qualifies only if all runs PASS, median-of-five-blocks cold-partition p99 in hot-partition profile <=2x q1-g1 median, median-of-five-blocks total recovery time (open+scan across all groups in fresh process) <=2x q1-g1 median (all per-block values retained and reported), fsync count <=q1-g1 in every paired block, and retention/offset isolation exact. Choose largest passing group size (fewest WALs); if none passes beyond baseline retain q1-g1. Publish Pareto frontier of groups/fsync/write amplification/cold p99/recovery/metadata/control-probe; M5 rechecks WAL grouping range on H1.",
+    "adr_005_q2_rule": "ADR-005 Q2 aggregation evaluated with real rovqet-consensus OpenRaft RF=3 shard groups (separate from Q1). Predeclared qualification: all runs PASS including committed voter-state agreement, logical offsets, quorum/catch-up/snapshot checks and independent oracle reconstruction. A larger partitions-per-shard candidate qualifies only if all runs PASS, median-of-five-blocks cold-partition p99 in hot-partition profile <=2x q2-g1 median, median-of-five-blocks catch-up time in catch-up/snapshot profile <=2x q2-g1 median (all per-block values retained and reported), and startup RSS/thread median deltas do not increase vs q2-g1 while shard groups/voters decrease. Choose largest passing group size; if none passes retain q2-g1. Publish Pareto frontier; M5 rechecks group range on H1. Per-group fsync call count is UNKNOWN (not exposed); commit latency/stored/write bytes measured.",
+    "semantic_delta": "Symmetric semantic-delta table enumerated in semantic-delta.json; only EQUIVALENT axes support comparison, LIMITED/UNSUPPORTED/UNKNOWN prevent production/VAL-01/TEST-016 claims.",
+    "resource_metrics": "Per-run process snapshots /proc/self/io, /proc/self/stat CPU ticks, RSS/HWM/threads; wall and monotonic per-process timings; ext4 scratch /var/tmp for Q1 WAL/Q2 state; per-group stored bytes/file count and write amplification arithmetic checked by oracle; local CONTROL-priority thread-channel probe samples retained for hot-neighbor interference (not broker network CONTROL path). Scheduler waits are deterministic seeded-arrival/service-time model ns; real wall/CPU/IO overhead and dispatch microbenchmark retained.",
+    "attempts": "Canonical attempt 1. If packaging/reporting is invalidated after measurement, preserve this directory separately and never pool; corrections create a new preserved attempt."
+  },
+  "candidate_details": {
+    "scheduler": {
+      "wrr_existing": "real rovqet-scheduler::Scheduler bounded lanes with fixed 15-slot weighted round-robin (CONTROL 8/INTERACTIVE 4/TELEMETRY 2/BULK 1) and CONTROL reserve",
+      "drr_aged": "bounded per-class deficit-credit (smooth DRR-style) scheduler with same weights, CONTROL reserve and max-wait tick aging",
+      "fair_queue": "bounded per-class weighted virtual-finish fair queue with same weights/reserve and max-wait tick aging",
+      "edf_aged": "bounded class-weighted earliest-deadline-first across class heads (class relative tick deadlines) with same weights/reserve and max-wait tick aging"
+    },
+    "placement": {
+      "rendezvous": "highest-random-weight (rendezvous) hash of node and partition key; top score proposes owner; replicas greedily cover distinct racks",
+      "consistent_ring": "consistent hash ring with 64 virtual nodes per node; clockwise primary; distinct-rack replica preference"
+    },
+    "grouping": {
+      "q1-g1": "16 logical partitions / 16 shared-physical-WAL shards (1 partition/WAL)",
+      "q1-g4": "16 logical partitions / 4 shared-physical-WAL shards (4 partitions/WAL)",
+      "q1-g16": "16 logical partitions / 1 shared-physical-WAL shard (16 partitions/WAL)",
+      "q2-g1": "4 logical partitions / 4 RF=3 Raft shard groups (1 partition/group; 4 Raft shards/node; 12 voters in-process)",
+      "q2-g2": "4 logical partitions / 2 RF=3 Raft shard groups (2 partitions/group; 2 Raft shards/node; 6 voters in-process)",
+      "q2-g4": "4 logical partitions / 1 RF=3 Raft shard group (4 partitions/group; 1 Raft shard/node; 3 voters in-process)"
+    }
+  },
+  "exclusions": [
+    "Exploratory isolated single-host testkit spike only; no H1 separate-generator/multi-host, power-cut, soak, physical NIC attribution or production SLO claim.",
+    "No broker listener, production scheduler/storage/placement/grouping code, protocol registry or default config changed; new testkit path dependencies only.",
+    "No production JWT/ACL/mTLS identity, VAL-01/TEST-016 acceptance or held-out capacity-model V1-V5 validation; frozen methodology and capacity model untouched.",
+    "No production Q1 shared-WAL migration or physical WAL deletion/compaction; retention metadata sidecar testkit-only.",
+    "No O2/Q2 per-group fsync count instrumentation in consensus adapter (UNKNOWN); Q2 multi-host failure domains and hardware durability not claimed.",
+    "No hot single-key balancing by placement; requires per-partition quotas/isolation."
+  ],
+  "previous_attempt": "benchmarks/evidence/m0.1f-m0c-attempt4",
+  "correction_from_previous": "Attempts 1-4 raw measurements are preserved separately and never pooled. Attempts 1-3 were invalidated for oracle reporting, wall-clock/preemption and constant-gap scheduler-trace defects respectively. Attempt 4 produced 290/290 PASS with the frozen profiles, calibration, binary and decision rules; attempt 5 fixes only REPORT.md rendering of existing environment/cpu/memory fields and scheduler/grouping table labels, and updates the oracle source pin. All raw run journals, configs, commands, environment, verdicts, summary and decisions are copied unchanged from attempt 4; no run was re-measured, selected, replaced or pooled.",
+  "previous_attempts": [
+    "benchmarks/evidence/m0.1f-m0c-attempt1",
+    "benchmarks/evidence/m0.1f-m0c-attempt2",
+    "benchmarks/evidence/m0.1f-m0c-attempt3",
+    "benchmarks/evidence/m0.1f-m0c-attempt4"
+  ]
+}

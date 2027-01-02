@@ -1,0 +1,287 @@
+{
+  "campaign": "m0.1f-m0c",
+  "schema": 1,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "blocks_per_profile": 5,
+  "calibration": {
+    "path": "benchmarks/m0f-calibration.json",
+    "measured_capacity_per_sec": 19817,
+    "service_spin_iters": 12000,
+    "method": "median of five fresh pre-freeze 1s capacity-calibration processes of the existing bounded scheduler in the isolated testkit binary (observed capacities 18406/19709/19817/20004/20691); selected raw output pinned separately"
+  },
+  "notes": "Frozen M0.1f M0-C placement, grouping and scheduler trial profiles. ADR-003 compares bounded scheduler candidates at 30/50/70/80/90/100/110% of the previously measured capacity with 5% CONTROL using seeded deterministic arrival-gap disposition and deterministic service time over measured calibration capacity plus separately measured real dispatch CPU overhead; ADR-004 compares rendezvous and consistent-ring desired placement under uniform/hot-key loads and 1/10/100 metadata mutations/s through real metadata snapshot validation and owner-aware routing; ADR-005 measures Q1 local WAL grouping separately from Q2 RF=3 Raft-shard grouping including recovery/catch-up. No production listener/storage/scheduler/grouping behavior, frozen holdouts or H1/VAL-01/TEST-016 acceptance is changed.",
+  "experiment_defaults": {
+    "scheduler": {
+      "candidates": [
+        "wrr_existing",
+        "drr_aged",
+        "fair_queue",
+        "edf_aged"
+      ],
+      "load_percent": 100,
+      "capacity": 128,
+      "control_reserve": 16,
+      "duration_ns": 80000000,
+      "service_spin_iters": 12000,
+      "max_wait_ticks": 64,
+      "measured_capacity_per_sec": 19817,
+      "overhead_samples": 32,
+      "overhead_ops_per_sample": 1024
+    },
+    "placement": {
+      "candidates": [
+        "rendezvous",
+        "consistent_ring"
+      ],
+      "nodes": [
+        {
+          "node": 1,
+          "rack": "a"
+        },
+        {
+          "node": 2,
+          "rack": "a"
+        },
+        {
+          "node": 3,
+          "rack": "b"
+        },
+        {
+          "node": 4,
+          "rack": "b"
+        },
+        {
+          "node": 5,
+          "rack": "c"
+        }
+      ],
+      "partitions": 256,
+      "replicas": 3,
+      "requests": 1024,
+      "hot_fraction_percent": 80,
+      "hot_partition": 0,
+      "mode": "uniform",
+      "duration_ms": 1000,
+      "mutation_rate_per_sec": 1,
+      "stale_transitions": 8,
+      "stale_requests": 512,
+      "stale_requests_per_transition": 64,
+      "ring_vnodes": 64,
+      "lease_valid_for_ms": 60000
+    },
+    "grouping": {
+      "layer": "q1",
+      "mode": "uniform",
+      "q1_partitions": 16,
+      "q2_partitions": 4,
+      "q1_candidates": [
+        {
+          "name": "q1-g1",
+          "partitions_per_shard": 1
+        },
+        {
+          "name": "q1-g4",
+          "partitions_per_shard": 4
+        },
+        {
+          "name": "q1-g16",
+          "partitions_per_shard": 16
+        }
+      ],
+      "q2_candidates": [
+        {
+          "name": "q2-g1",
+          "partitions_per_shard": 1
+        },
+        {
+          "name": "q2-g2",
+          "partitions_per_shard": 2
+        },
+        {
+          "name": "q2-g4",
+          "partitions_per_shard": 4
+        }
+      ],
+      "payload_bytes": 64,
+      "q1_rounds": 4,
+      "q1_hot_rounds": 5,
+      "q1_hot_per_round": 12,
+      "q1_cold_per_round": 4,
+      "q2_uniform_writes": 12,
+      "q2_hot_writes": 20,
+      "q2_hot_fraction_percent": 80,
+      "q2_catchup_initial_writes": 8,
+      "q2_catchup_post_snapshot_writes": 4,
+      "rf": 3,
+      "election_timeout_ms": 150,
+      "heartbeat_interval_ms": 50,
+      "snapshot_logs_since_last": 4,
+      "max_payload_entries": 16,
+      "max_segment_bytes": 1048576,
+      "control_probe": true,
+      "control_probe_interval_us": 2000,
+      "lease_valid_for_ms": 60000
+    }
+  },
+  "profile_order": [
+    "sched-30",
+    "sched-50",
+    "sched-70",
+    "sched-80",
+    "sched-90",
+    "sched-100",
+    "sched-110",
+    "placement-uniform",
+    "placement-hot-key",
+    "metadata-churn-1",
+    "metadata-churn-10",
+    "metadata-churn-100",
+    "stale-map-forwarding",
+    "q1-uniform",
+    "q1-hot-partition",
+    "q1-recovery-retention",
+    "q2-uniform",
+    "q2-hot-partition",
+    "q2-catchup-snapshot"
+  ],
+  "profiles": {
+    "sched-30": {
+      "experiment": "scheduler",
+      "settings": {
+        "load_percent": 30
+      }
+    },
+    "sched-50": {
+      "experiment": "scheduler",
+      "settings": {
+        "load_percent": 50
+      }
+    },
+    "sched-70": {
+      "experiment": "scheduler",
+      "settings": {
+        "load_percent": 70
+      }
+    },
+    "sched-80": {
+      "experiment": "scheduler",
+      "settings": {
+        "load_percent": 80
+      }
+    },
+    "sched-90": {
+      "experiment": "scheduler",
+      "settings": {
+        "load_percent": 90
+      }
+    },
+    "sched-100": {
+      "experiment": "scheduler",
+      "settings": {
+        "load_percent": 100
+      }
+    },
+    "sched-110": {
+      "experiment": "scheduler",
+      "settings": {
+        "load_percent": 110
+      }
+    },
+    "placement-uniform": {
+      "experiment": "placement",
+      "settings": {
+        "mode": "uniform"
+      }
+    },
+    "placement-hot-key": {
+      "experiment": "placement",
+      "settings": {
+        "mode": "hot_key"
+      }
+    },
+    "metadata-churn-1": {
+      "experiment": "placement",
+      "settings": {
+        "mode": "metadata_churn",
+        "mutation_rate_per_sec": 1,
+        "duration_ms": 1000,
+        "partitions": 128
+      }
+    },
+    "metadata-churn-10": {
+      "experiment": "placement",
+      "settings": {
+        "mode": "metadata_churn",
+        "mutation_rate_per_sec": 10,
+        "duration_ms": 1000,
+        "partitions": 128
+      }
+    },
+    "metadata-churn-100": {
+      "experiment": "placement",
+      "settings": {
+        "mode": "metadata_churn",
+        "mutation_rate_per_sec": 100,
+        "duration_ms": 1000,
+        "partitions": 128
+      }
+    },
+    "stale-map-forwarding": {
+      "experiment": "placement",
+      "settings": {
+        "mode": "stale_map",
+        "partitions": 128,
+        "stale_transitions": 8,
+        "stale_requests_per_transition": 64
+      }
+    },
+    "q1-uniform": {
+      "experiment": "grouping",
+      "settings": {
+        "layer": "q1",
+        "mode": "uniform"
+      }
+    },
+    "q1-hot-partition": {
+      "experiment": "grouping",
+      "settings": {
+        "layer": "q1",
+        "mode": "hot_partition"
+      }
+    },
+    "q1-recovery-retention": {
+      "experiment": "grouping",
+      "settings": {
+        "layer": "q1",
+        "mode": "recovery_retention"
+      }
+    },
+    "q2-uniform": {
+      "experiment": "grouping",
+      "settings": {
+        "layer": "q2",
+        "mode": "uniform"
+      }
+    },
+    "q2-hot-partition": {
+      "experiment": "grouping",
+      "settings": {
+        "layer": "q2",
+        "mode": "hot_partition"
+      }
+    },
+    "q2-catchup-snapshot": {
+      "experiment": "grouping",
+      "settings": {
+        "layer": "q2",
+        "mode": "catchup_snapshot"
+      }
+    }
+  }
+}

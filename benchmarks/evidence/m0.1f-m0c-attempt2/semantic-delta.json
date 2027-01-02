@@ -1,0 +1,78 @@
+{
+  "axes": [
+    {
+      "adr": "ADR-003",
+      "axis": "service/send semantics",
+      "classification": "LIMITED",
+      "note": "synthetic bounded service quantum and queue, not broker wire, ACK, TLS or fan-out"
+    },
+    {
+      "adr": "ADR-003",
+      "axis": "admission and CONTROL reserve",
+      "classification": "EQUIVALENT",
+      "note": "identical bounded admission check and CONTROL reserve applied to every candidate"
+    },
+    {
+      "adr": "ADR-003",
+      "axis": "queue/fairness accounting",
+      "classification": "LIMITED",
+      "note": "raw enqueue/dequeue timestamps and BULK admission/served accounting; wall-clock single host"
+    },
+    {
+      "adr": "ADR-004",
+      "axis": "membership authority and fencing",
+      "classification": "EQUIVALENT",
+      "note": "desired placement proposals only; committed snapshots installed/validated through rovqet-control and decisions use owner-aware routing"
+    },
+    {
+      "adr": "ADR-004",
+      "axis": "metadata consensus network mutation",
+      "classification": "LIMITED",
+      "note": "in-process membership mutation loop with real snapshot validation/install; not multi-node metadata Raft network campaign"
+    },
+    {
+      "adr": "ADR-004",
+      "axis": "hot-key load balancing",
+      "classification": "UNSUPPORTED",
+      "note": "placement assigns a logical partition to one owner; no intra-partition split"
+    },
+    {
+      "adr": "ADR-005",
+      "axis": "Q1 local durability",
+      "classification": "LIMITED",
+      "note": "real rovqet-wal append/sync/recovery on ext4 scratch with testkit-only multi-partition adapter; production grouping seam not changed"
+    },
+    {
+      "adr": "ADR-005",
+      "axis": "Q2 RF=3 quorum semantics",
+      "classification": "LIMITED",
+      "note": "real rovqet-consensus OpenRaft RF=3 in-process loopback voters; no multi-host failure domain/power loss"
+    },
+    {
+      "adr": "ADR-005",
+      "axis": "per-group fsync count",
+      "classification": "UNKNOWN",
+      "note": "not exposed by consensus adapter; commit latency and IO/stored bytes measured"
+    },
+    {
+      "adr": "ADR-005",
+      "axis": "retention/tenant isolation",
+      "classification": "LIMITED",
+      "note": "per-partition logical offsets/retention floors verified in testkit metadata; physical WAL segment deletion unsupported"
+    },
+    {
+      "adr": "ADR-001/002",
+      "axis": "transport/storage decisions",
+      "classification": "UNKNOWN",
+      "note": "outside M0.1f scope; frozen evidence and ADRs untouched"
+    }
+  ],
+  "campaign": "m0.1f-m0c",
+  "classification_legend": [
+    "EQUIVALENT",
+    "LIMITED",
+    "UNSUPPORTED",
+    "UNKNOWN"
+  ],
+  "schema": 1
+}
